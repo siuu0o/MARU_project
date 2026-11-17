@@ -9,7 +9,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.api import auth, exhibitions, geometry_layout, assets_artworks, invitations, floorplans, simulations, visits
+from app.api import auth, exhibitions, geometry_layout, assets_artworks, invitations, floorplans, simulations, visits, analysis_exports
 from app.ws.hub import hub
 from app.database import get_db
 
@@ -23,6 +23,7 @@ app.include_router(invitations.router)
 app.include_router(floorplans.router)
 app.include_router(simulations.router)
 app.include_router(visits.router)
+app.include_router(analysis_exports.router)
 
 
 @app.websocket("/ws/exhibitions/{exhibition_id}")

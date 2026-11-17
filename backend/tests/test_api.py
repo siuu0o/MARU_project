@@ -242,3 +242,57 @@ def test_guest_consent_logging_and_revoke(test_client):
     assert events.status_code == 202, events.json()
     assert client.post(f"/api/visits/{visit['sessionId']}/revoke", headers=headers).json() == {"deleted": True}
     assert client.get(f"/api/visits/{visit['sessionId']}/scene", headers=headers).status_code == 404
+
+
+def test_layout_exports_are_versioned_and_downloadable(test_client):
+    client, _ = test_client
+    csrf = register(client, "export-owner@example.com", "Owner")
+    exhibition = create_exhibition(client, csrf)
+    layout_id = exhibition["layoutId"]
+    csv_response = client.get(f"/api/layouts/{layout_id}/export.csv")
+    assert csv_response.status_code == 200
+    assert csv_response.content.startswith(b"\xef\xbb\xbf")
+    assert "geometryVersion" in csv_response.text
+    summary = client.get(f"/api/layouts/{layout_id}/summary.json")
+    assert summary.status_code == 200
+    assert summary.json()["layoutId"] == layout_id
+    assert summary.json()["geometryVersion"] == 1
+    assert summary.json()["layoutVersion"] == 1
+    assert summary.json()["artworks"] == []
+    assert summary.json()["exportedAt"]
+
+
+def test_observation_comparison_keeps_simulated_and_observed_separate(test_client):
+    from datetime import timedelta
+    from app.models import SimulationResult, SimulationRun, VisitEvent, VisitSession, utcnow
+    client, session_factory = test_client
+    csrf = register(client, "analysis-owner@example.com", "Owner")
+    exhibition = create_exhibition(client, csrf)
+    run_id, session_id = str(uuid4()), str(uuid4())
+    now = utcnow()
+    with session_factory() as db:
+        db.add(SimulationRun(id=run_id, exhibition_id=exhibition["id"],
+            requested_by=client.get("/api/auth/me").json()["id"], input_snapshot_json="{}", params_json="{}",
+            engine_version="test", status="completed", progress=1, created_at=now))
+        db.add(SimulationResult(id=str(uuid4()), run_id=run_id, layout_id=exhibition["layoutId"],
+            metrics_json='{"meanTravelDistanceM": 5}',
+            heatmap_json='{"rows": 16, "cols": 24, "cellSizeM": 0.5, "counts": [0]}', path_json='{}'))
+        db.add(VisitSession(id=session_id, exhibition_id=exhibition["id"], layout_id=exhibition["layoutId"],
+            token_hash="0" * 64, consent_version="v1", consented_at=now,
+            expires_at=now + timedelta(days=1)))
+        db.add_all([
+            VisitEvent(id=str(uuid4()), session_id=session_id, t_sec=0, x_m=1, z_m=1, event_type="position"),
+            VisitEvent(id=str(uuid4()), session_id=session_id, t_sec=2, x_m=1, z_m=1,
+                       event_type="view_start", artwork_id="art-1"),
+            VisitEvent(id=str(uuid4()), session_id=session_id, t_sec=8, x_m=1, z_m=1,
+                       event_type="view_end", artwork_id="art-1"),
+        ])
+        db.commit()
+    response = client.get(f"/api/exhibitions/{exhibition['id']}/observations/compare",
+                          params={"layoutId": exhibition["layoutId"], "runId": run_id})
+    assert response.status_code == 200, response.json()
+    result = response.json()
+    assert result["sessionCount"] == 1
+    assert result["observed"]["meanViewDurationSecByArtwork"]["art-1"] == 6
+    assert result["simulated"]["metrics"]["meanTravelDistanceM"] == 5
+    assert "서로 다른 모집단" in result["limitations"]
