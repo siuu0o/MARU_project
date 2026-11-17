@@ -60,7 +60,14 @@ def execute_run(run_id: str) -> None:
     finally:
         db.close()
 
+    last_progress_commit = float("-inf")
+
     def progress(_layout_id: str, done: int, total: int):
+        nonlocal last_progress_commit
+        stamp = time.monotonic()
+        if done < total and stamp - last_progress_commit < 2.0:
+            return
+        last_progress_commit = stamp
         session = SessionLocal()
         try:
             row = session.get(SimulationRun, run_id)
