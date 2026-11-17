@@ -1,0 +1,168 @@
+from importlib import import_module
+from datetime import datetime, timezone
+from uuid import uuid4
+
+import pytest
+import yaml
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from app.database import Base, get_db
+from app.main import app
+from app.models import Artwork, Asset, Member
+
+
+@pytest.fixture
+def test_client(monkeypatch):
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    TestingSession = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+    Base.metadata.create_all(engine)
+
+    def override_db():
+        db = TestingSession()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app.dependency_overrides[get_db] = override_db
+    ws_module = import_module("app.ws.hub")
+    monkeypatch.setattr(ws_module, "SessionLocal", TestingSession)
+    with TestClient(app) as client:
+        yield client, TestingSession
+    app.dependency_overrides.clear()
+    Base.metadata.drop_all(engine)
+    engine.dispose()
+
+
+def register(client, email, name):
+    response = client.post("/api/auth/register", json={
+        "email": email, "password": "a-long-test-password", "name": name,
+    })
+    assert response.status_code == 201
+    csrf = client.get("/api/auth/csrf").json()["csrfToken"]
+    return csrf
+
+
+def create_exhibition(client, csrf):
+    response = client.post("/api/exhibitions", headers={"X-CSRF-Token": csrf}, json={
+        "title": "Test Gallery", "description": "", "widthM": 12, "depthM": 8,
+    })
+    assert response.status_code == 201
+    return response.json()
+
+
+def ws_event(kind, exhibition_id, payload, **extra):
+    return {"type": kind, "eventId": str(uuid4()), "exhibitionId": exhibition_id,
+            "payload": payload, "sentAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"), **extra}
+
+
+def test_auth_csrf_and_session_revocation(test_client):
+    client, _ = test_client
+    csrf = register(client, "owner@example.com", "Owner")
+    assert client.get("/api/auth/me").status_code == 200
+    assert client.post("/api/exhibitions", json={"title": "No CSRF", "widthM": 12, "depthM": 8}).status_code == 403
+    assert client.post("/api/auth/logout", headers={"X-CSRF-Token": csrf}).json() == {"success": True}
+    assert client.get("/api/auth/me").status_code == 401
+
+
+def test_implemented_routes_keep_contract_paths_and_parameters():
+    from pathlib import Path
+
+    contract_path = Path(__file__).resolve().parents[2] / "contracts" / "openapi.yaml"
+    contract = yaml.safe_load(contract_path.read_text(encoding="utf-8"))["paths"]
+    implemented = app.openapi()["paths"]
+    for path, methods in implemented.items():
+        if not path.startswith("/api/"):
+            continue
+        assert path in contract
+        for method, operation in methods.items():
+            assert method in contract[path]
+            actual_params = {p["name"] for p in operation.get("parameters", []) if p["in"] == "path"}
+            expected_params = {p["name"] for p in contract[path][method].get("parameters", []) if p["in"] == "path"}
+            assert actual_params == expected_params, (method, path, actual_params, expected_params)
+
+
+def test_private_exhibition_is_not_disclosed(test_client):
+    client, _ = test_client
+    csrf = register(client, "owner@example.com", "Owner")
+    exhibition = create_exhibition(client, csrf)
+    assert client.get(f"/api/exhibitions/{exhibition['id']}").status_code == 200
+    guest = TestClient(app)
+    response = guest.get(f"/api/exhibitions/{exhibition['id']}")
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "NOT_FOUND"
+
+
+def test_geometry_layout_scene_and_schema(test_client):
+    client, _ = test_client
+    csrf = register(client, "owner@example.com", "Owner")
+    exhibition = create_exhibition(client, csrf)
+    geometry = client.get(f"/api/exhibitions/{exhibition['id']}/geometry")
+    assert geometry.status_code == 200
+    assert len(geometry.json()["walls"]) == 4
+    layouts = client.get(f"/api/exhibitions/{exhibition['id']}/layouts").json()["items"]
+    assert len(layouts) == 1
+    scene = client.get(f"/api/layouts/{layouts[0]['id']}/scene")
+    assert scene.status_code == 200
+    assert scene.json()["geometry"]["geometryVersion"] == 1
+
+
+def test_websocket_lock_has_single_winner_and_private_token(test_client):
+    owner_client, session_factory = test_client
+    csrf = register(owner_client, "owner@example.com", "Owner")
+    exhibition = create_exhibition(owner_client, csrf)
+    layout_id = exhibition["layoutId"]
+
+    member_client = TestClient(app)
+    register(member_client, "editor@example.com", "Editor")
+    artwork_id = str(uuid4())
+    with session_factory() as db:
+        asset_id = str(uuid4())
+        db.add(Asset(id=asset_id, exhibition_id=exhibition["id"], object_key=f"test/{asset_id}",
+                     filename="piece.png", mime_type="image/png", size_bytes=32,
+                     purpose="artwork", status="ready"))
+        db.add(Artwork(id=artwork_id, exhibition_id=exhibition["id"], asset_id=asset_id,
+                       title="Piece", kind="painting"))
+        db.add(Member(id=str(uuid4()), exhibition_id=exhibition["id"],
+                      user_id=member_client.get("/api/auth/me").json()["id"], role="edit"))
+        db.commit()
+
+    with owner_client.websocket_connect(f"/ws/exhibitions/{exhibition['id']}", headers={"origin": "http://testserver"}) as first:
+        assert first.receive_json()["type"] == "system.hello"
+        assert first.receive_json()["type"] == "presence.snapshot"
+        first.send_json(ws_event("layout.subscribe", exhibition["id"], {"layoutId": layout_id}))
+        with member_client.websocket_connect(f"/ws/exhibitions/{exhibition['id']}", headers={"origin": "http://testserver"}) as second:
+            assert second.receive_json()["type"] == "system.hello"
+            assert second.receive_json()["type"] == "presence.snapshot"
+            assert first.receive_json()["type"] == "presence.join"
+            second.send_json(ws_event("layout.subscribe", exhibition["id"], {"layoutId": layout_id}))
+            new_layout = owner_client.post(f"/api/exhibitions/{exhibition['id']}/layouts",
+                headers={"X-CSRF-Token": csrf}, json={"name": "B안", "empty": True})
+            assert new_layout.status_code == 201
+            assert first.receive_json()["type"] == "layout.committed"
+            assert second.receive_json()["type"] == "layout.committed"
+            first.send_json(ws_event("lock.acquire", exhibition["id"], {"layoutId": layout_id, "artworkId": artwork_id}, layoutId=layout_id))
+            granted = first.receive_json()
+            assert granted["type"] == "lock.granted"
+            lock_token = granted["payload"]["lockToken"]
+            assert second.receive_json()["type"] == "lock.changed"
+            second.send_json(ws_event("lock.acquire", exhibition["id"], {"layoutId": layout_id, "artworkId": artwork_id}, layoutId=layout_id))
+            denied = second.receive_json()
+            assert denied["type"] == "lock.denied"
+            assert "lockToken" not in denied["payload"]
+            assert lock_token not in str(denied)
+            saved = owner_client.put(f"/api/layouts/{layout_id}/placements/{artwork_id}",
+                headers={"X-CSRF-Token": csrf, "X-Edit-Lock": lock_token},
+                json={"expectedVersion": 0, "placement": {"mode": "wall", "wallId": f"{exhibition['id']}-north",
+                      "offsetM": 2, "centerYM": 1.5, "side": 1, "widthM": 1, "heightM": 0.8,
+                      "depthM": 0.03, "rotationDeg": 0}})
+            assert saved.status_code == 200, saved.json()
+            assert saved.json()["placement"]["version"] == 1
+            assert first.receive_json()["type"] == "placement.committed"
+            assert second.receive_json()["type"] == "placement.committed"
+            scene = owner_client.get(f"/api/layouts/{layout_id}/scene")
+            assert scene.status_code == 200
+            assert len(scene.json()["placements"]) == 1

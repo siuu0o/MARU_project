@@ -1,0 +1,14 @@
+{
+  "exhibitionId": "ex-1",
+  "layoutIds": [
+    "lay-A",
+    "lay-B"
+  ],
+  "visitorCount": 100,
+  "repetitions": 10,
+  "minStaySec": 30,
+  "maxStaySec": 70,
+  "arrivalsPerHour": 60,
+  "seed": 42,
+  "cellSizeM": 0.5
+}

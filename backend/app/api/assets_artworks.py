@@ -1,0 +1,178 @@
+from uuid import uuid4
+import logging
+import secrets
+import json
+from typing import Annotated
+
+from botocore.exceptions import BotoCoreError, ClientError
+from fastapi import APIRouter, Depends, HTTPException, Path as ApiPath
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.config import get_settings
+from app.database import get_db
+from app.models import Asset, Artwork, Exhibition, User, UserSession
+from app.schemas import ArtworkCreate, UploadComplete, UploadInit
+from app.security import current_user, csrf_session
+from app.api.geometry_layout import edit_access, view_access, fail, artwork_dto
+
+logger = logging.getLogger(__name__)
+router = APIRouter(tags=["Assets", "Artworks"])
+
+LIMITS = {
+    "floorplan": {"image/png": 8 * 1024 * 1024, "image/jpeg": 8 * 1024 * 1024, "image/webp": 8 * 1024 * 1024},
+    "artwork": {"image/png": 8 * 1024 * 1024, "image/jpeg": 8 * 1024 * 1024,
+                "model/gltf-binary": 15 * 1024 * 1024, "application/octet-stream": 15 * 1024 * 1024},
+    "poster": {"image/png": 8 * 1024 * 1024, "image/jpeg": 8 * 1024 * 1024},
+}
+
+
+def _s3():
+    settings = get_settings()
+    if not settings.s3_bucket:
+        fail(503, "S3_NOT_CONFIGURED", "MARU_S3_BUCKET이 설정되지 않아 파일 저장소를 사용할 수 없습니다.")
+    import boto3
+    return boto3.client("s3", region_name=settings.aws_region)
+
+
+def _validate_magic(mime: str, prefix: bytes, total_bytes: int) -> bool:
+    if mime == "image/png": return prefix.startswith(b"\x89PNG\r\n\x1a\n")
+    if mime == "image/jpeg": return prefix.startswith(b"\xff\xd8\xff")
+    if mime == "image/webp": return len(prefix) >= 12 and prefix[:4] == b"RIFF" and prefix[8:12] == b"WEBP"
+    return False
+
+
+def _validate_glb(data: bytes, total_bytes: int) -> bool:
+    if len(data) != total_bytes or len(data) < 20 or data[:4] != b"glTF":
+        return False
+    if int.from_bytes(data[4:8], "little") != 2 or int.from_bytes(data[8:12], "little") != total_bytes:
+        return False
+    offset = 12
+    document = None
+    while offset + 8 <= len(data):
+        chunk_length = int.from_bytes(data[offset:offset+4], "little")
+        chunk_type = int.from_bytes(data[offset+4:offset+8], "little")
+        offset += 8
+        if offset + chunk_length > len(data):
+            return False
+        if chunk_type == 0x4E4F534A and document is None:
+            try:
+                document = json.loads(data[offset:offset+chunk_length].rstrip(b" \t\r\n\x00"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                return False
+        offset += chunk_length
+    if offset != len(data) or not isinstance(document, dict):
+        return False
+    def contains_external_uri(value):
+        if isinstance(value, dict):
+            for key, child in value.items():
+                if key == "uri" and isinstance(child, str) and not child.startswith("data:"):
+                    return True
+                if contains_external_uri(child):
+                    return True
+        elif isinstance(value, list):
+            return any(contains_external_uri(child) for child in value)
+        return False
+    return not contains_external_uri(document)
+
+
+@router.post("/api/assets/uploads", status_code=201)
+def start_upload(body: UploadInit, _: UserSession = Depends(csrf_session), user: User = Depends(current_user), db: Session = Depends(get_db)):
+    exhibition = db.get(Exhibition, body.exhibitionId)
+    if not exhibition: fail(404, "NOT_FOUND", "전시를 찾을 수 없습니다.")
+    edit_access(db, exhibition, user)
+    max_bytes = LIMITS[body.purpose].get(body.mimeType)
+    if not max_bytes or body.sizeBytes > max_bytes:
+        fail(422, "INVALID_FILE", "해당 용도의 파일 형식 또는 크기 제한을 확인해 주세요.", {"purpose": body.purpose})
+    if body.mimeType in {"model/gltf-binary", "application/octet-stream"} and not body.filename.lower().endswith(".glb"):
+        fail(422, "INVALID_FILE", "3D 작품 파일은 GLB 확장자여야 합니다.")
+    if body.purpose == "artwork" and body.mimeType.startswith("image/") and not body.filename.lower().endswith((".png", ".jpg", ".jpeg")):
+        fail(422, "INVALID_FILE", "작품 이미지는 PNG 또는 JPEG만 지원합니다.")
+    if body.purpose == "floorplan" and body.mimeType == "image/webp" and not body.filename.lower().endswith(".webp"):
+        fail(422, "INVALID_FILE", "도면 파일 확장자와 MIME 형식이 일치하지 않습니다.")
+    asset_id = str(uuid4())
+    # Original filenames remain display metadata; S3 keys are random and private.
+    key = f"exhibitions/{exhibition.id}/assets/{secrets.token_urlsafe(32)}"
+    asset = Asset(id=asset_id, exhibition_id=exhibition.id, object_key=key,
+                  filename=body.filename, mime_type=body.mimeType, size_bytes=body.sizeBytes,
+                  purpose=body.purpose, status="pending")
+    db.add(asset); db.commit()
+    try:
+        url = _s3().generate_presigned_url("put_object", Params={"Bucket": get_settings().s3_bucket,
+            "Key": key, "ContentType": body.mimeType}, ExpiresIn=300, HttpMethod="PUT")
+    except (ClientError, BotoCoreError) as exc:
+        logger.exception("S3 presign failed for asset %s", asset_id)
+        db.delete(asset); db.commit()
+        fail(503, "UPLOAD_UNAVAILABLE", "파일 업로드 URL을 발급하지 못했습니다.")
+    return {"assetId": asset_id, "uploadUrl": url, "objectKey": key, "expiresInSec": 300,
+            "requiredHeaders": {"Content-Type": body.mimeType}}
+
+
+@router.post("/api/assets/{assetId}/complete")
+def complete_upload(asset_id: Annotated[str, ApiPath(alias="assetId")], body: UploadComplete, _: UserSession = Depends(csrf_session), user: User = Depends(current_user), db: Session = Depends(get_db)):
+    asset = db.get(Asset, asset_id)
+    if not asset: fail(404, "NOT_FOUND", "파일을 찾을 수 없습니다.")
+    exhibition = db.get(Exhibition, asset.exhibition_id); edit_access(db, exhibition, user)
+    if body.sizeBytes != asset.size_bytes:
+        fail(422, "INVALID_FILE", "업로드한 크기가 선언한 크기와 다릅니다.")
+    try:
+        s3 = _s3(); bucket = get_settings().s3_bucket
+        head = s3.head_object(Bucket=bucket, Key=asset.object_key)
+        valid = head.get("ContentLength") == asset.size_bytes and head.get("ContentType") == asset.mime_type
+        if valid and asset.mime_type in {"model/gltf-binary", "application/octet-stream"}:
+            glb = s3.get_object(Bucket=bucket, Key=asset.object_key)["Body"].read(asset.size_bytes + 1)
+            valid = asset.filename.lower().endswith(".glb") and _validate_glb(glb, asset.size_bytes)
+        elif valid:
+            obj = s3.get_object(Bucket=bucket, Key=asset.object_key, Range="bytes=0-31")
+            valid = _validate_magic(asset.mime_type, obj["Body"].read(32), asset.size_bytes)
+    except (ClientError, BotoCoreError, OSError):
+        logger.exception("S3 verification failed for asset %s", asset_id)
+        asset.status = "failed"; db.commit()
+        fail(422, "ASSET_VERIFICATION_FAILED", "파일의 S3 객체, 크기, MIME 또는 signature 검증에 실패했습니다.")
+    if not valid:
+        asset.status = "failed"; db.commit()
+        fail(422, "ASSET_VERIFICATION_FAILED", "파일의 크기, MIME 또는 signature 검증에 실패했습니다.")
+    asset.status = "ready"; db.commit()
+    return {"assetId": asset.id, "status": "ready"}
+
+
+@router.get("/api/assets/{assetId}/read-url")
+def asset_read_url(asset_id: Annotated[str, ApiPath(alias="assetId")], user: User = Depends(current_user), db: Session = Depends(get_db)):
+    asset = db.get(Asset, asset_id)
+    if not asset: fail(404, "NOT_FOUND", "파일을 찾을 수 없습니다.")
+    if asset.status != "ready": fail(409, "ASSET_NOT_READY", "검증 완료된 파일만 열 수 있습니다.")
+    exhibition = db.get(Exhibition, asset.exhibition_id)
+    if exhibition.visibility != "public": view_access(db, exhibition, user)
+    try:
+        url = _s3().generate_presigned_url("get_object", Params={"Bucket": get_settings().s3_bucket,
+            "Key": asset.object_key}, ExpiresIn=600)
+    except (ClientError, BotoCoreError):
+        logger.exception("S3 read URL failed for asset %s", asset_id)
+        fail(503, "ASSET_READ_UNAVAILABLE", "파일 URL을 발급하지 못했습니다.")
+    return {"url": url, "expiresInSec": 600}
+
+
+@router.get("/api/exhibitions/{id}/artworks")
+def list_artworks(exhibition_id: Annotated[str, ApiPath(alias="id")], user: User = Depends(current_user), db: Session = Depends(get_db)):
+    exhibition = db.get(Exhibition, exhibition_id)
+    if not exhibition: fail(404, "NOT_FOUND", "전시를 찾을 수 없습니다.")
+    view_access(db, exhibition, user)
+    rows = db.scalars(select(Artwork).where(Artwork.exhibition_id == exhibition_id)).all()
+    return {"items": [artwork_dto(db, art) for art in rows]}
+
+
+@router.post("/api/exhibitions/{id}/artworks", status_code=201)
+def create_artwork(exhibition_id: Annotated[str, ApiPath(alias="id")], body: ArtworkCreate, _: UserSession = Depends(csrf_session), user: User = Depends(current_user), db: Session = Depends(get_db)):
+    exhibition = db.get(Exhibition, exhibition_id)
+    if not exhibition: fail(404, "NOT_FOUND", "전시를 찾을 수 없습니다.")
+    edit_access(db, exhibition, user)
+    asset = db.get(Asset, body.assetId)
+    if not asset or asset.exhibition_id != exhibition_id: fail(404, "NOT_FOUND", "파일을 찾을 수 없습니다.")
+    if asset.status != "ready" or asset.purpose != "artwork": fail(409, "ASSET_NOT_READY", "업로드·검증 완료된 작품 파일이 필요합니다.")
+    if body.kind == "sculpture" and asset.mime_type not in {"model/gltf-binary", "application/octet-stream"}:
+        fail(422, "INVALID_ARTWORK", "조각 작품은 GLB 파일을 사용해야 합니다.")
+    if body.kind != "sculpture" and not asset.mime_type.startswith("image/"):
+        fail(422, "INVALID_ARTWORK", "회화와 사진 작품은 이미지 파일을 사용해야 합니다.")
+    art = Artwork(id=str(uuid4()), exhibition_id=exhibition_id, title=body.title.strip(), kind=body.kind, asset_id=asset.id)
+    db.add(art); db.commit(); db.refresh(art)
+    return artwork_dto(db, art)
