@@ -7,14 +7,19 @@ import time
 from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 
-from fastapi import WebSocket, WebSocketDisconnect
+from fastapi import WebSocket, WebSocketDisconnect, HTTPException
+from pydantic import TypeAdapter, ValidationError
 from sqlalchemy import delete, select
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
 from app.database import SessionLocal
-from app.models import Artwork, EditLock, Exhibition, Layout, Member, User, UserSession
+from app.models import Artwork, EditLock, Exhibition, Layout, Member, User, UserSession, Placement
 from app.security import hash_token
 from app.config import get_settings
+from app.schemas import PlacementDraft
+
+
+placement_draft_adapter = TypeAdapter(PlacementDraft)
 
 
 def now_utc():
@@ -32,6 +37,7 @@ class Client:
     user: User
     subscribed: set[str] = field(default_factory=set)
     preview_at: dict[str, float] = field(default_factory=dict)
+    owned_locks: dict[tuple[str, str], str] = field(default_factory=dict)
 
 
 class WebSocketHub:
@@ -111,8 +117,11 @@ class WebSocketHub:
         if kind in {"lock.acquire", "lock.renew", "lock.release", "placement.preview"}:
             layout_id = payload.get("layoutId") or layout_id
             artwork_id = payload.get("artworkId")
-            if not layout_id or not artwork_id or layout_id not in client.subscribed:
+            if not isinstance(layout_id, str) or not isinstance(artwork_id, str) or not artwork_id or layout_id not in client.subscribed:
                 await self.emit(client, "server.error", {"code": "LAYOUT_NOT_SUBSCRIBED", "message": "먼저 유효한 시안을 구독해야 합니다.", "refEventId": event_id}, layout_id)
+                return
+            if kind in {"lock.renew", "lock.release"} and not isinstance(payload.get("lockToken"), str):
+                await self.emit(client, "server.error", {"code": "LOCK_INVALID", "message": "편집 잠금 토큰이 올바르지 않습니다.", "refEventId": event_id}, layout_id)
                 return
             with SessionLocal() as db:
                 layout = db.get(Layout, layout_id)
@@ -137,6 +146,7 @@ class WebSocketHub:
                     result = db.execute(stmt)
                     db.commit()
                     if result.rowcount == 1:
+                        client.owned_locks[(layout_id, artwork_id)] = hash_token(token)
                         await self.emit(client, "lock.granted", {"layoutId": layout_id, "artworkId": artwork_id,
                             "lockToken": token, "expiresAt": expires.isoformat()}, layout_id)
                         await self.broadcast(client.exhibition_id, "lock.changed", {"layoutId": layout_id,
@@ -167,10 +177,26 @@ class WebSocketHub:
                         await self.emit(client, "server.error", {"code": "LOCK_INVALID", "message": "편집 잠금 토큰이 올바르지 않습니다.", "refEventId": event_id}, layout_id)
                         return
                     db.delete(lock); db.commit()
+                    client.owned_locks.pop((layout_id, artwork_id), None)
                     await self.broadcast(client.exhibition_id, "lock.changed", {"layoutId": layout_id,
                         "artworkId": artwork_id, "locked": False}, layout_id)
                     return
                 # Previews are transient: validate current lock holder and throttle to 10 Hz.
+                try:
+                    if set(payload) != {"layoutId", "artworkId", "placementDraft"}:
+                        raise ValueError("Invalid preview payload")
+                    draft = placement_draft_adapter.validate_python(payload.get("placementDraft"), strict=True)
+                    from app.api.geometry_layout import validate_placement
+                    current = db.scalar(select(Placement).where(Placement.layout_id == layout_id, Placement.artwork_id == artwork_id))
+                    validate_placement(db, exhibition, layout_id, artwork, draft, current)
+                except (ValidationError, ValueError, HTTPException):
+                    await self.emit(client, "server.error", {
+                        "code": "INVALID_PLACEMENT",
+                        "message": "배치 미리보기 형식이 올바르지 않습니다.",
+                        "refEventId": event_id,
+                    }, layout_id)
+                    return
+                payload = {**payload, "placementDraft": draft.model_dump()}
                 stamp = time.monotonic()
                 if stamp - client.preview_at.get(artwork_id, 0) < 0.1:
                     return
@@ -224,13 +250,18 @@ class WebSocketHub:
         finally:
             self.clients.pop(socket, None)
             with SessionLocal() as db:
-                # Release the disconnected user's locks; expiration still protects process crashes.
-                exhibition_layouts = select(Layout.id).where(Layout.exhibition_id == exhibition_id)
-                locks = db.scalars(select(EditLock).where(EditLock.user_id == user_id,
-                    EditLock.layout_id.in_(exhibition_layouts))).all()
-                for lock in locks:
-                    db.delete(lock)
+                # A closing tab must not release a lock acquired by another tab/session.
+                released = []
+                for (layout_id, artwork_id), token_hash in client.owned_locks.items():
+                    result = db.execute(delete(EditLock).where(EditLock.layout_id == layout_id,
+                        EditLock.artwork_id == artwork_id, EditLock.user_id == user_id,
+                        EditLock.token_hash == token_hash))
+                    if result.rowcount:
+                        released.append((layout_id, artwork_id))
                 db.commit()
+            for layout_id, artwork_id in released:
+                await self.broadcast(exhibition_id, "lock.changed", {"layoutId": layout_id,
+                    "artworkId": artwork_id, "locked": False}, layout_id)
             await self.broadcast(exhibition_id, "presence.leave", {"userId": user_id})
 
     async def committed(self, exhibition_id: str, layout_id: str, artwork_id: str, placement: dict | None, layout_version: int):

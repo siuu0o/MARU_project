@@ -289,22 +289,8 @@ def artwork_dto(db: Session, artwork: Artwork):
     return result
 
 
-@router.put("/api/layouts/{id}/placements/{artworkId}")
-async def put_placement(layout_id: Annotated[str, ApiPath(alias="id", min_length=1)], artwork_id: Annotated[str, ApiPath(alias="artworkId", min_length=1)], body: PlacementWrite,
-                  lock_token: Annotated[str | None, Header(alias="X-Edit-Lock")] = None,
-                  _: UserSession = Depends(csrf_session), user: User = Depends(current_user), db: Session = Depends(get_db)):
-    layout, exhibition = get_layout_for_user(db, layout_id, user, edit=True)
-    art = db.get(Artwork, artwork_id)
-    if not art or art.exhibition_id != exhibition.id:
-        fail(404, "NOT_FOUND", "작품을 찾을 수 없습니다.")
-    current = db.scalar(select(Placement).where(Placement.layout_id == layout_id, Placement.artwork_id == artwork_id))
-    lock = db.scalar(select(EditLock).where(EditLock.layout_id == layout_id, EditLock.artwork_id == artwork_id,
-                                             EditLock.user_id == user.id, EditLock.token_hash == hash_token(lock_token))) if lock_token else None
-    if not lock or lock.expires_at.replace(tzinfo=timezone.utc) <= datetime.now(timezone.utc):
-        fail(423, "LOCK_EXPIRED", "편집 잠금이 없거나 만료되었습니다.")
-    if body.expectedVersion != (current.version if current else 0):
-        fail(409, "VERSION_CONFLICT", "작품 배치가 다른 작업자에 의해 수정되었습니다.", {"latestVersion": current.version if current else 0})
-    draft = body.placement
+def validate_placement(db, exhibition, layout_id, art, draft, current=None):
+    """Pure DB reads shared by transient previews and authoritative REST saves."""
     if (draft.mode == "floor") != (art.kind == "sculpture"):
         fail(422, "INVALID_PLACEMENT", "조각은 바닥에, 회화·사진은 벽에 배치해야 합니다.")
     vals = dict(mode=draft.mode, wall_id=None, offset_m=None, center_y_m=None, side=None, x_m=None, z_m=None)
@@ -372,6 +358,26 @@ async def put_placement(layout_id: Annotated[str, ApiPath(alias="id", min_length
             if left < other.x_m+other_x and right > other.x_m-other_x and near < other.z_m+other_z and far > other.z_m-other_z:
                 fail(422, "INVALID_PLACEMENT", "바닥 작품이 같은 시안의 다른 작품과 겹칩니다.", {"artworkId": other.artwork_id})
         vals.update(x_m=draft.xM, z_m=draft.zM)
+    return vals
+
+
+@router.put("/api/layouts/{id}/placements/{artworkId}")
+async def put_placement(layout_id: Annotated[str, ApiPath(alias="id", min_length=1)], artwork_id: Annotated[str, ApiPath(alias="artworkId", min_length=1)], body: PlacementWrite,
+                  lock_token: Annotated[str | None, Header(alias="X-Edit-Lock")] = None,
+                  _: UserSession = Depends(csrf_session), user: User = Depends(current_user), db: Session = Depends(get_db)):
+    layout, exhibition = get_layout_for_user(db, layout_id, user, edit=True)
+    art = db.get(Artwork, artwork_id)
+    if not art or art.exhibition_id != exhibition.id:
+        fail(404, "NOT_FOUND", "작품을 찾을 수 없습니다.")
+    current = db.scalar(select(Placement).where(Placement.layout_id == layout_id, Placement.artwork_id == artwork_id))
+    lock = db.scalar(select(EditLock).where(EditLock.layout_id == layout_id, EditLock.artwork_id == artwork_id,
+                                             EditLock.user_id == user.id, EditLock.token_hash == hash_token(lock_token))) if lock_token else None
+    if not lock or lock.expires_at.replace(tzinfo=timezone.utc) <= datetime.now(timezone.utc):
+        fail(423, "LOCK_EXPIRED", "편집 잠금이 없거나 만료되었습니다.")
+    if body.expectedVersion != (current.version if current else 0):
+        fail(409, "VERSION_CONFLICT", "작품 배치가 다른 작업자에 의해 수정되었습니다.", {"latestVersion": current.version if current else 0})
+    draft = body.placement
+    vals = validate_placement(db, exhibition, layout_id, art, draft, current)
     placement_values = {"mode": draft.mode, "width_m": draft.widthM, "height_m": draft.heightM,
                         "depth_m": draft.depthM, "rotation_deg": draft.rotationDeg, **vals}
     if current is None:
