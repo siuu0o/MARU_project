@@ -184,7 +184,7 @@ class FloorplanAnalyze(ContractModel):
 
 class SimulationCompareRequest(ContractModel):
     exhibitionId: str = Field(min_length=1, max_length=80)
-    layoutIds: list[Annotated[str, StringConstraints(min_length=1, max_length=80)]] = Field(min_length=2, max_length=2)
+    layoutIds: list[Annotated[str, StringConstraints(min_length=1, max_length=80)]] = Field(min_length=2, max_length=2, json_schema_extra={"uniqueItems": True})
     visitorCount: int = Field(ge=1, le=100)
     repetitions: int = Field(ge=1, le=10)
     minStaySec: float = Field(ge=0.1, le=3600)
