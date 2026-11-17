@@ -107,7 +107,7 @@ class WebSocketHub:
         if kind == "layout.subscribe":
             layout_id = payload.get("layoutId")
             with SessionLocal() as db:
-                layout = db.get(Layout, layout_id) if layout_id else None
+                layout = db.get(Layout, layout_id) if isinstance(layout_id, str) and layout_id else None
                 if not layout or layout.exhibition_id != client.exhibition_id:
                     await self.emit(client, "server.error", {"code": "NOT_FOUND", "message": "시안을 찾을 수 없습니다.", "refEventId": event_id})
                     return

@@ -49,6 +49,8 @@ def test_preview_shape_geometry_mode_and_nonpersistence(test_client,monkeypatch)
     client,factory,csrf,ex,art,sculpture,hub,clients=setup_clients(test_client,monkeypatch)
     async def run():
         a,b=clients
+        observer=Client(Socket(),ex['id'],a.user,subscribed={'another-layout'})
+        hub.clients[observer.socket]=observer
         await hub.dispatch(a,message('lock.acquire',ex,art)); token=a.socket.messages[-1]['payload']['lockToken']
         for bad in [None,{},draft(ex,xM=2),draft(ex,widthM=-1),draft(ex,wallId='missing'),draft(ex,offsetM=50),draft(ex,offsetM=None),draft(ex,widthM='1')]:
             before=len(b.socket.messages)
@@ -66,6 +68,7 @@ def test_preview_shape_geometry_mode_and_nonpersistence(test_client,monkeypatch)
         a.preview_at.clear()
         await hub.dispatch(a,message('placement.preview',ex,sculpture,placementDraft={**floor,'wallId':'wrong'}))
         assert a.socket.messages[-1]['payload']['code']=='INVALID_PLACEMENT'
+        assert observer.socket.messages==[]  # WS-04: no other-layout preview or lock events.
         # A second connection of the same user has no ownership token for cleanup.
         assert not b.owned_locks
         return token
@@ -79,12 +82,21 @@ def test_preview_shape_geometry_mode_and_nonpersistence(test_client,monkeypatch)
     scene=client.get(f"/api/layouts/{ex['layoutId']}/scene").json()
     assert scene['placements'][0]==saved.json()['placement']
     assert clients[1].socket.messages[-1]['payload']['placement']==saved.json()['placement']
+    from app.models import Exhibition
+    with factory() as db:
+        db.get(Exhibition,ex['id']).visibility='public';db.commit()
+    n=len(clients[1].socket.messages)
+    asyncio.run(hub.dispatch(clients[0],message('placement.preview',ex,art,placementDraft=draft(ex))))
+    assert clients[0].socket.messages[-1]['payload']['code']=='FORBIDDEN'
+    assert len(clients[1].socket.messages)==n
 
 
 def test_lock_renew_release_expiry_and_event_dedup(test_client,monkeypatch):
     _,factory,_,ex,art,_,hub,clients=setup_clients(test_client,monkeypatch)
     async def run():
         a,b=clients
+        await hub.dispatch(a,ws_event('layout.subscribe',ex['id'],{'layoutId':[]}))
+        assert a.socket.messages[-1]['type']=='server.error'
         event=message('lock.acquire',ex,art)
         await hub.dispatch(a,event); first=a.socket.messages[-1]; n=len(a.socket.messages)
         await hub.dispatch(a,event); assert len(a.socket.messages)==n
