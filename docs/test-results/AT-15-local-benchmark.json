@@ -1,0 +1,61 @@
+{
+  "engineVersion": "maru-a-star-1.1.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.12.16",
+  "params": {
+    "visitorCount": 100,
+    "repetitions": 10,
+    "minStaySec": 30,
+    "maxStaySec": 70,
+    "arrivalsPerHour": 60,
+    "seed": 42,
+    "cellSizeM": 0.5
+  },
+  "elapsedSec": 2.151,
+  "layouts": {
+    "lay-A": {
+      "completedVisitors": 100.0,
+      "std_completedVisitors": 0.0,
+      "meanCongestionWaitSec": 0.025,
+      "std_meanCongestionWaitSec": 0.03937003937005906,
+      "meanStaySec_art-1": 50.4085,
+      "std_meanStaySec_art-1": 1.2815733494420045,
+      "meanTravelDistanceM": 21.063,
+      "std_meanTravelDistanceM": 0.14812494725737418,
+      "meanTravelTimeSec": 26.488,
+      "std_meanTravelTimeSec": 0.6512726003756032,
+      "repeatId": 4.5,
+      "std_repeatId": 2.8722813232690143,
+      "stdCongestionWaitSec": 0.19020956736719222,
+      "std_stdCongestionWaitSec": 0.3400666412366634,
+      "stdTravelDistanceM": 1.1881771366282927,
+      "std_stdTravelDistanceM": 0.1653030308064277,
+      "stdTravelTimeSec": 9.43737286652753,
+      "std_stdTravelTimeSec": 0.3816980195519976,
+      "visitRate_art-1": 1.0,
+      "std_visitRate_art-1": 0.0
+    },
+    "lay-B": {
+      "completedVisitors": 100.0,
+      "std_completedVisitors": 0.0,
+      "meanCongestionWaitSec": 0.19849999999999998,
+      "std_meanCongestionWaitSec": 0.23067347051622558,
+      "meanStaySec_art-1": 50.4085,
+      "std_meanStaySec_art-1": 1.2815733494420045,
+      "meanTravelDistanceM": 19.022,
+      "std_meanTravelDistanceM": 0.10860939185908322,
+      "meanTravelTimeSec": 23.928,
+      "std_meanTravelTimeSec": 0.6086345373046128,
+      "repeatId": 4.5,
+      "std_repeatId": 2.8722813232690143,
+      "stdCongestionWaitSec": 1.341659675387201,
+      "std_stdCongestionWaitSec": 1.27987765643436,
+      "stdTravelDistanceM": 1.1284525290760414,
+      "std_stdTravelDistanceM": 0.13533251502091279,
+      "stdTravelTimeSec": 8.554836968119885,
+      "std_stdTravelTimeSec": 0.3480581113684517,
+      "visitRate_art-1": 1.0,
+      "std_visitRate_art-1": 0.0
+    }
+  }
+}
