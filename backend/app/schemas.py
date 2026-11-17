@@ -1,4 +1,4 @@
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Union
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, model_validator
 
@@ -27,8 +27,10 @@ class ExhibitionCreate(ContractModel):
 
 class ExhibitionPatch(ContractModel):
     expectedVersion: int = Field(ge=1)
-    title: str | None = Field(default=None, max_length=120)
-    description: str | None = Field(default=None, max_length=400)
+    # Defaults keep these fields optional while explicit JSON null remains invalid,
+    # matching the contract's optional-but-non-nullable properties.
+    title: str = Field(default=None, max_length=120)
+    description: str = Field(default=None, max_length=400)
 
 
 class VisibilityPatch(ContractModel):
@@ -62,10 +64,10 @@ class WallInput(ContractModel):
 
 class DoorInput(ContractModel):
     id: str = Field(min_length=1, max_length=80)
-    wallId: str
+    wallId: str = Field(min_length=1, max_length=80)
     offsetM: float = Field(ge=0)
-    widthM: float = Field(gt=0)
-    heightM: float = Field(gt=0)
+    widthM: float = Field(ge=0.6, le=3)
+    heightM: float = Field(ge=1.8, le=3)
     role: Literal["entrance", "exit", "both"]
 
 
@@ -73,8 +75,8 @@ class GeometryWrite(ContractModel):
     expectedVersion: int = Field(ge=1)
     widthM: float = Field(ge=4, le=50)
     depthM: float = Field(ge=4, le=50)
-    walls: list[WallInput]
-    doors: list[DoorInput]
+    walls: list[WallInput] = Field(min_length=4)
+    doors: list[DoorInput] = Field(min_length=1)
 
     @model_validator(mode="after")
     def validate_door_refs(self):
@@ -98,26 +100,32 @@ class LayoutDuplicate(ContractModel):
     name: str = Field(min_length=1, max_length=40)
 
 
-class PlacementDraft(ContractModel):
-    mode: Literal["wall", "floor"]
+class WallPlacementDraft(ContractModel):
+    mode: Literal["wall"]
     widthM: float = Field(ge=0.05, le=15)
     heightM: float = Field(ge=0.05, le=8)
     depthM: float = Field(ge=0.01, le=8)
     rotationDeg: float = Field(ge=-360, le=360)
-    wallId: str | None = None
-    offsetM: float | None = Field(default=None, ge=0)
-    centerYM: float | None = Field(default=None, ge=0.05, le=6)
-    side: Literal[-1, 1] | None = None
-    xM: float | None = Field(default=None, ge=0)
-    zM: float | None = Field(default=None, ge=0)
+    wallId: str = Field(min_length=1, max_length=80)
+    offsetM: float = Field(ge=0)
+    centerYM: float = Field(ge=0.05, le=6)
+    side: Literal[-1, 1]
 
-    @model_validator(mode="after")
-    def validate_mode_fields(self):
-        if self.mode == "wall" and (not self.wallId or self.offsetM is None or self.centerYM is None or self.side is None):
-            raise ValueError("wall 배치에는 wallId, offsetM, centerYM, side가 필요합니다.")
-        if self.mode == "floor" and (self.xM is None or self.zM is None):
-            raise ValueError("floor 배치에는 xM, zM가 필요합니다.")
-        return self
+
+class FloorPlacementDraft(ContractModel):
+    mode: Literal["floor"]
+    widthM: float = Field(ge=0.05, le=15)
+    heightM: float = Field(ge=0.05, le=8)
+    depthM: float = Field(ge=0.01, le=8)
+    rotationDeg: float = Field(ge=-360, le=360)
+    xM: float = Field(ge=0)
+    zM: float = Field(ge=0)
+
+
+PlacementDraft = Annotated[
+    Union[WallPlacementDraft, FloorPlacementDraft],
+    Field(discriminator="mode"),
+]
 
 
 class PlacementWrite(ContractModel):
@@ -131,19 +139,23 @@ class PlacementDelete(ContractModel):
 
 class InvitationCreate(ContractModel):
     role: Literal["edit", "view"]
-    expiresInDays: int = Field(ge=1, le=30)
+    expiresInDays: int = Field(default=7, ge=1, le=7)
 
 
 class InvitationAccept(ContractModel):
-    inviteToken: str = Field(min_length=20, max_length=256)
+    inviteToken: str
+
+
+class ArtworkPatch(ContractModel):
+    title: str = Field(min_length=1, max_length=120)
 
 
 class UploadInit(ContractModel):
-    exhibitionId: str
+    exhibitionId: str = Field(min_length=1, max_length=80)
     purpose: Literal["floorplan", "artwork", "poster"]
-    filename: str = Field(min_length=1, max_length=255)
-    mimeType: str = Field(min_length=1, max_length=120)
-    sizeBytes: int = Field(ge=1)
+    filename: str = Field(min_length=1)
+    mimeType: Literal["image/png", "image/jpeg", "image/webp", "model/gltf-binary"]
+    sizeBytes: int = Field(ge=1, le=15 * 1024 * 1024)
 
 
 class ArtworkCreate(ContractModel):
@@ -164,7 +176,7 @@ class ImageBoundsPx(ContractModel):
 
 
 class FloorplanAnalyze(ContractModel):
-    assetId: str = Field(min_length=1)
+    assetId: str
     widthM: float = Field(ge=4, le=50)
     depthM: float = Field(ge=4, le=50)
     imageBoundsPx: ImageBoundsPx
@@ -205,8 +217,12 @@ class VisitEventInput(ContractModel):
     xM: float = Field(ge=0)
     zM: float = Field(ge=0)
     type: Literal["position", "view_start", "view_end"]
-    artworkId: str | None = Field(default=None, min_length=1, max_length=80)
+    artworkId: str = Field(default=None, min_length=1, max_length=80)
 
 
 class VisitEvents(ContractModel):
     events: list[VisitEventInput] = Field(min_length=1, max_length=60)
+
+
+class EmptyBody(ContractModel):
+    pass

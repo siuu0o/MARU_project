@@ -3,17 +3,19 @@ import secrets
 from typing import Annotated
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, Header, Path as ApiPath
+from fastapi import APIRouter, Depends, Path as ApiPath
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.api.geometry_layout import fail, geometry_dto, layout_dto, placement_dto, artwork_dto
 from app.database import get_db
 from app.models import Artwork, Exhibition, Layout, Placement, VisitEvent, VisitSession
-from app.schemas import VisitEvents, VisitStart
+from app.schemas import EmptyBody, VisitEvents, VisitStart
 from app.security import hash_token
 
 router = APIRouter(tags=["Visitors"])
+visitor_bearer = HTTPBearer(scheme_name="visitorBearer", bearerFormat="opaque", auto_error=False)
 CONSENT_VERSION = "v1"
 VISIT_TTL_DAYS = 7
 
@@ -28,10 +30,11 @@ def _public_exhibition(db: Session, exhibition_id: str):
     return exhibition, layout
 
 
-def _session(db: Session, session_id: str, authorization: str | None, allow_inactive: bool = False) -> VisitSession:
-    if not authorization or not authorization.startswith("Bearer "):
+def _session(db: Session, session_id: str, credentials: HTTPAuthorizationCredentials | None,
+             allow_inactive: bool = False) -> VisitSession:
+    if not credentials or credentials.scheme.lower() != "bearer":
         fail(401, "UNAUTHENTICATED", "유효한 방문 토큰이 필요합니다.")
-    token_hash = hash_token(authorization[7:].strip())
+    token_hash = hash_token(credentials.credentials)
     row = db.scalar(select(VisitSession).where(VisitSession.id == session_id, VisitSession.token_hash == token_hash))
     now = datetime.now(timezone.utc)
     if not row:
@@ -83,8 +86,9 @@ def start_visit(body: VisitStart, db: Session = Depends(get_db)):
 
 @router.get("/api/visits/{sessionId}/scene")
 def visit_scene(session_id: Annotated[str, ApiPath(alias="sessionId", min_length=1)],
-                authorization: Annotated[str | None, Header()] = None, db: Session = Depends(get_db)):
-    visit = _session(db, session_id, authorization)
+                credentials: HTTPAuthorizationCredentials | None = Depends(visitor_bearer),
+                db: Session = Depends(get_db)):
+    visit = _session(db, session_id, credentials)
     exhibition = db.get(Exhibition, visit.exhibition_id)
     layout = db.get(Layout, visit.layout_id)
     if not exhibition or not layout:
@@ -106,8 +110,9 @@ def visit_scene(session_id: Annotated[str, ApiPath(alias="sessionId", min_length
 
 @router.post("/api/visits/{sessionId}/events", status_code=202)
 def record_events(session_id: Annotated[str, ApiPath(alias="sessionId", min_length=1)], body: VisitEvents,
-                  authorization: Annotated[str | None, Header()] = None, db: Session = Depends(get_db)):
-    visit = _session(db, session_id, authorization)
+                  credentials: HTTPAuthorizationCredentials | None = Depends(visitor_bearer),
+                  db: Session = Depends(get_db)):
+    visit = _session(db, session_id, credentials)
     recent = db.scalar(select(VisitEvent.id).where(VisitEvent.session_id == visit.id,
                        VisitEvent.created_at >= datetime.now(timezone.utc) - timedelta(minutes=1)).limit(600))
     if recent:
@@ -133,8 +138,10 @@ def record_events(session_id: Annotated[str, ApiPath(alias="sessionId", min_leng
 
 @router.post("/api/visits/{sessionId}/finish")
 def finish_visit(session_id: Annotated[str, ApiPath(alias="sessionId", min_length=1)],
-                 authorization: Annotated[str | None, Header()] = None, db: Session = Depends(get_db)):
-    visit = _session(db, session_id, authorization)
+                 body: EmptyBody,
+                 credentials: HTTPAuthorizationCredentials | None = Depends(visitor_bearer),
+                 db: Session = Depends(get_db)):
+    visit = _session(db, session_id, credentials)
     visit.ended_at = datetime.now(timezone.utc)
     db.commit()
     return {"status": "finished"}
@@ -142,8 +149,10 @@ def finish_visit(session_id: Annotated[str, ApiPath(alias="sessionId", min_lengt
 
 @router.post("/api/visits/{sessionId}/revoke")
 def revoke_visit(session_id: Annotated[str, ApiPath(alias="sessionId", min_length=1)],
-                 authorization: Annotated[str | None, Header()] = None, db: Session = Depends(get_db)):
-    visit = _session(db, session_id, authorization, allow_inactive=True)
+                 body: EmptyBody,
+                 credentials: HTTPAuthorizationCredentials | None = Depends(visitor_bearer),
+                 db: Session = Depends(get_db)):
+    visit = _session(db, session_id, credentials, allow_inactive=True)
     db.execute(delete(VisitEvent).where(VisitEvent.session_id == visit.id))
     db.execute(delete(VisitSession).where(VisitSession.id == visit.id))
     db.commit()

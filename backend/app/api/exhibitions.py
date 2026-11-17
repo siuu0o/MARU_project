@@ -1,7 +1,7 @@
 from uuid import uuid4
 
-from typing import Annotated
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, Path as ApiPath
+from typing import Annotated, Literal
+from fastapi import APIRouter, Depends, HTTPException, Response, Path as ApiPath
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
@@ -35,7 +35,7 @@ def can_view(db: Session, exhibition: Exhibition, user: User | None) -> bool:
 
 
 @router.get("")
-def list_exhibitions(scope: str = Query(pattern="^(public|mine)$"), pair=Depends(optional_session), db: Session = Depends(get_db)):
+def list_exhibitions(scope: Literal["public", "mine"], pair=Depends(optional_session), db: Session = Depends(get_db)):
     user, _ = pair
     if scope == "mine" and not user:
         raise HTTPException(status_code=401, detail={"code": "UNAUTHENTICATED", "message": "로그인이 필요합니다."})
@@ -71,7 +71,7 @@ def create_exhibition(body: ExhibitionCreate, _: UserSession = Depends(csrf_sess
 
 
 @router.get("/{id}")
-def get_exhibition(exhibition_id: Annotated[str, ApiPath(alias="id")], pair=Depends(optional_session), db: Session = Depends(get_db)):
+def get_exhibition(exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1)], pair=Depends(optional_session), db: Session = Depends(get_db)):
     row = db.get(Exhibition, exhibition_id)
     user, _ = pair
     if not row:
@@ -83,7 +83,7 @@ def get_exhibition(exhibition_id: Annotated[str, ApiPath(alias="id")], pair=Depe
 
 
 @router.patch("/{id}")
-def patch_exhibition(exhibition_id: Annotated[str, ApiPath(alias="id")], body: ExhibitionPatch, _: UserSession = Depends(csrf_session),
+def patch_exhibition(exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1)], body: ExhibitionPatch, _: UserSession = Depends(csrf_session),
                      user: User = Depends(current_user), db: Session = Depends(get_db)):
     row = db.get(Exhibition, exhibition_id)
     if not row: fail(404, "NOT_FOUND", "전시를 찾을 수 없습니다.")
@@ -105,7 +105,7 @@ def patch_exhibition(exhibition_id: Annotated[str, ApiPath(alias="id")], body: E
 
 
 @router.patch("/{id}/visibility")
-async def set_visibility(exhibition_id: Annotated[str, ApiPath(alias="id")], body: VisibilityPatch, _: UserSession = Depends(csrf_session),
+async def set_visibility(exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1)], body: VisibilityPatch, _: UserSession = Depends(csrf_session),
                          user: User = Depends(current_user), db: Session = Depends(get_db)):
     row = db.get(Exhibition, exhibition_id)
     if not row: fail(404, "NOT_FOUND", "전시를 찾을 수 없습니다.")
@@ -133,7 +133,7 @@ async def set_visibility(exhibition_id: Annotated[str, ApiPath(alias="id")], bod
 
 
 @router.put("/{id}/final-layout")
-def set_final_layout(exhibition_id: Annotated[str, ApiPath(alias="id")], body: FinalLayoutWrite, _: UserSession = Depends(csrf_session),
+def set_final_layout(exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1)], body: FinalLayoutWrite, _: UserSession = Depends(csrf_session),
                      user: User = Depends(current_user), db: Session = Depends(get_db)):
     row = db.get(Exhibition, exhibition_id)
     if not row: fail(404, "NOT_FOUND", "전시를 찾을 수 없습니다.")
@@ -154,7 +154,7 @@ def set_final_layout(exhibition_id: Annotated[str, ApiPath(alias="id")], body: F
 
 
 @router.get("/{id}/members")
-def list_members(exhibition_id: Annotated[str, ApiPath(alias="id")], user: User = Depends(current_user), db: Session = Depends(get_db)):
+def list_members(exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1)], user: User = Depends(current_user), db: Session = Depends(get_db)):
     row = db.get(Exhibition, exhibition_id)
     if not row: fail(404, "NOT_FOUND", "전시를 찾을 수 없습니다.")
     if not can_view(db, row, user): fail(404, "NOT_FOUND", "전시를 찾을 수 없습니다.")
@@ -166,7 +166,7 @@ def list_members(exhibition_id: Annotated[str, ApiPath(alias="id")], user: User 
 
 
 @router.patch("/{id}/members/{memberId}")
-async def patch_member(exhibition_id: Annotated[str, ApiPath(alias="id")], member_id: Annotated[str, ApiPath(alias="memberId")], body: MemberRolePatch, _: UserSession = Depends(csrf_session),
+async def patch_member(exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1)], member_id: Annotated[str, ApiPath(alias="memberId", min_length=1)], body: MemberRolePatch, _: UserSession = Depends(csrf_session),
                        user: User = Depends(current_user), db: Session = Depends(get_db)):
     row = db.get(Exhibition, exhibition_id)
     if not row: fail(404, "NOT_FOUND", "전시를 찾을 수 없습니다.")
@@ -182,7 +182,7 @@ async def patch_member(exhibition_id: Annotated[str, ApiPath(alias="id")], membe
 
 
 @router.delete("/{id}/members/{memberId}", status_code=204)
-async def delete_member(exhibition_id: Annotated[str, ApiPath(alias="id")], member_id: Annotated[str, ApiPath(alias="memberId")], response: Response, _: UserSession = Depends(csrf_session),
+async def delete_member(exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1)], member_id: Annotated[str, ApiPath(alias="memberId", min_length=1)], response: Response, _: UserSession = Depends(csrf_session),
                         user: User = Depends(current_user), db: Session = Depends(get_db)):
     row = db.get(Exhibition, exhibition_id)
     if not row: fail(404, "NOT_FOUND", "전시를 찾을 수 없습니다.")

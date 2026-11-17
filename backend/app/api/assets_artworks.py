@@ -5,14 +5,14 @@ import json
 from typing import Annotated
 
 from botocore.exceptions import BotoCoreError, ClientError
-from fastapi import APIRouter, Depends, HTTPException, Path as ApiPath
+from fastapi import APIRouter, Depends, HTTPException, Path as ApiPath, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.database import get_db
-from app.models import Asset, Artwork, Exhibition, User, UserSession
-from app.schemas import ArtworkCreate, UploadComplete, UploadInit
+from app.models import Asset, Artwork, Exhibition, Layout, Placement, User, UserSession
+from app.schemas import ArtworkCreate, ArtworkPatch, UploadComplete, UploadInit
 from app.security import current_user, csrf_session
 from app.api.geometry_layout import edit_access, view_access, fail, artwork_dto
 
@@ -22,7 +22,7 @@ router = APIRouter(tags=["Assets", "Artworks"])
 LIMITS = {
     "floorplan": {"image/png": 8 * 1024 * 1024, "image/jpeg": 8 * 1024 * 1024, "image/webp": 8 * 1024 * 1024},
     "artwork": {"image/png": 8 * 1024 * 1024, "image/jpeg": 8 * 1024 * 1024,
-                "model/gltf-binary": 15 * 1024 * 1024, "application/octet-stream": 15 * 1024 * 1024},
+                "model/gltf-binary": 15 * 1024 * 1024},
     "poster": {"image/png": 8 * 1024 * 1024, "image/jpeg": 8 * 1024 * 1024},
 }
 
@@ -84,7 +84,7 @@ def start_upload(body: UploadInit, _: UserSession = Depends(csrf_session), user:
     max_bytes = LIMITS[body.purpose].get(body.mimeType)
     if not max_bytes or body.sizeBytes > max_bytes:
         fail(422, "INVALID_FILE", "해당 용도의 파일 형식 또는 크기 제한을 확인해 주세요.", {"purpose": body.purpose})
-    if body.mimeType in {"model/gltf-binary", "application/octet-stream"} and not body.filename.lower().endswith(".glb"):
+    if body.mimeType == "model/gltf-binary" and not body.filename.lower().endswith(".glb"):
         fail(422, "INVALID_FILE", "3D 작품 파일은 GLB 확장자여야 합니다.")
     if body.purpose == "artwork" and body.mimeType.startswith("image/") and not body.filename.lower().endswith((".png", ".jpg", ".jpeg")):
         fail(422, "INVALID_FILE", "작품 이미지는 PNG 또는 JPEG만 지원합니다.")
@@ -109,7 +109,7 @@ def start_upload(body: UploadInit, _: UserSession = Depends(csrf_session), user:
 
 
 @router.post("/api/assets/{assetId}/complete")
-def complete_upload(asset_id: Annotated[str, ApiPath(alias="assetId")], body: UploadComplete, _: UserSession = Depends(csrf_session), user: User = Depends(current_user), db: Session = Depends(get_db)):
+def complete_upload(asset_id: Annotated[str, ApiPath(alias="assetId", min_length=1)], body: UploadComplete, _: UserSession = Depends(csrf_session), user: User = Depends(current_user), db: Session = Depends(get_db)):
     asset = db.get(Asset, asset_id)
     if not asset: fail(404, "NOT_FOUND", "파일을 찾을 수 없습니다.")
     exhibition = db.get(Exhibition, asset.exhibition_id); edit_access(db, exhibition, user)
@@ -119,7 +119,7 @@ def complete_upload(asset_id: Annotated[str, ApiPath(alias="assetId")], body: Up
         s3 = _s3(); bucket = get_settings().s3_bucket
         head = s3.head_object(Bucket=bucket, Key=asset.object_key)
         valid = head.get("ContentLength") == asset.size_bytes and head.get("ContentType") == asset.mime_type
-        if valid and asset.mime_type in {"model/gltf-binary", "application/octet-stream"}:
+        if valid and asset.mime_type == "model/gltf-binary":
             glb = s3.get_object(Bucket=bucket, Key=asset.object_key)["Body"].read(asset.size_bytes + 1)
             valid = asset.filename.lower().endswith(".glb") and _validate_glb(glb, asset.size_bytes)
         elif valid:
@@ -137,7 +137,7 @@ def complete_upload(asset_id: Annotated[str, ApiPath(alias="assetId")], body: Up
 
 
 @router.get("/api/assets/{assetId}/read-url")
-def asset_read_url(asset_id: Annotated[str, ApiPath(alias="assetId")], user: User = Depends(current_user), db: Session = Depends(get_db)):
+def asset_read_url(asset_id: Annotated[str, ApiPath(alias="assetId", min_length=1)], user: User = Depends(current_user), db: Session = Depends(get_db)):
     asset = db.get(Asset, asset_id)
     if not asset: fail(404, "NOT_FOUND", "파일을 찾을 수 없습니다.")
     if asset.status != "ready": fail(409, "ASSET_NOT_READY", "검증 완료된 파일만 열 수 있습니다.")
@@ -153,7 +153,7 @@ def asset_read_url(asset_id: Annotated[str, ApiPath(alias="assetId")], user: Use
 
 
 @router.get("/api/exhibitions/{id}/artworks")
-def list_artworks(exhibition_id: Annotated[str, ApiPath(alias="id")], user: User = Depends(current_user), db: Session = Depends(get_db)):
+def list_artworks(exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1)], user: User = Depends(current_user), db: Session = Depends(get_db)):
     exhibition = db.get(Exhibition, exhibition_id)
     if not exhibition: fail(404, "NOT_FOUND", "전시를 찾을 수 없습니다.")
     view_access(db, exhibition, user)
@@ -162,7 +162,7 @@ def list_artworks(exhibition_id: Annotated[str, ApiPath(alias="id")], user: User
 
 
 @router.post("/api/exhibitions/{id}/artworks", status_code=201)
-def create_artwork(exhibition_id: Annotated[str, ApiPath(alias="id")], body: ArtworkCreate, _: UserSession = Depends(csrf_session), user: User = Depends(current_user), db: Session = Depends(get_db)):
+def create_artwork(exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1)], body: ArtworkCreate, _: UserSession = Depends(csrf_session), user: User = Depends(current_user), db: Session = Depends(get_db)):
     exhibition = db.get(Exhibition, exhibition_id)
     if not exhibition: fail(404, "NOT_FOUND", "전시를 찾을 수 없습니다.")
     edit_access(db, exhibition, user)
@@ -176,3 +176,57 @@ def create_artwork(exhibition_id: Annotated[str, ApiPath(alias="id")], body: Art
     art = Artwork(id=str(uuid4()), exhibition_id=exhibition_id, title=body.title.strip(), kind=body.kind, asset_id=asset.id)
     db.add(art); db.commit(); db.refresh(art)
     return artwork_dto(db, art)
+
+
+@router.patch("/api/exhibitions/{id}/artworks/{artworkId}")
+def patch_artwork(
+    exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1)],
+    artwork_id: Annotated[str, ApiPath(alias="artworkId", min_length=1)],
+    body: ArtworkPatch,
+    _: UserSession = Depends(csrf_session),
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    exhibition = db.get(Exhibition, exhibition_id)
+    if not exhibition:
+        fail(404, "NOT_FOUND", "전시를 찾을 수 없습니다.")
+    edit_access(db, exhibition, user)
+    artwork = db.get(Artwork, artwork_id)
+    if not artwork or artwork.exhibition_id != exhibition.id:
+        fail(404, "NOT_FOUND", "작품을 찾을 수 없습니다.")
+    title = body.title.strip()
+    if not title:
+        fail(422, "INVALID_ARTWORK", "작품 이름을 입력해 주세요.")
+    artwork.title = title
+    db.commit()
+    db.refresh(artwork)
+    return artwork_dto(db, artwork)
+
+
+@router.delete("/api/exhibitions/{id}/artworks/{artworkId}", status_code=204)
+def delete_artwork(
+    exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1)],
+    artwork_id: Annotated[str, ApiPath(alias="artworkId", min_length=1)],
+    response: Response,
+    _: UserSession = Depends(csrf_session),
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    exhibition = db.get(Exhibition, exhibition_id)
+    if not exhibition:
+        fail(404, "NOT_FOUND", "전시를 찾을 수 없습니다.")
+    edit_access(db, exhibition, user)
+    artwork = db.get(Artwork, artwork_id)
+    if not artwork or artwork.exhibition_id != exhibition.id:
+        fail(404, "NOT_FOUND", "작품을 찾을 수 없습니다.")
+    placed = db.scalar(
+        select(Placement.id)
+        .join(Layout, Layout.id == Placement.layout_id)
+        .where(Layout.exhibition_id == exhibition.id, Placement.artwork_id == artwork.id)
+        .limit(1)
+    )
+    if placed:
+        fail(409, "ARTWORK_PLACED", "모든 시안에서 작품 배치를 제거한 뒤 작품을 삭제해 주세요.")
+    db.delete(artwork)
+    db.commit()
+    response.status_code = 204

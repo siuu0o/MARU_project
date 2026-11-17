@@ -17,7 +17,7 @@ router = APIRouter(tags=["Invitations"])
 
 
 @router.post("/api/exhibitions/{id}/invitations", status_code=201)
-def create_invitation(exhibition_id: Annotated[str, ApiPath(alias="id")], body: InvitationCreate, _: UserSession = Depends(csrf_session),
+def create_invitation(exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1)], body: InvitationCreate, _: UserSession = Depends(csrf_session),
                       user: User = Depends(current_user), db: Session = Depends(get_db)):
     exhibition = db.get(Exhibition, exhibition_id)
     if not exhibition: fail(404, "NOT_FOUND", "전시를 찾을 수 없습니다.")

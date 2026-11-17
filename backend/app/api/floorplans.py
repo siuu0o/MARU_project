@@ -20,7 +20,7 @@ router = APIRouter(tags=["Geometry"])
 
 @router.post("/api/exhibitions/{id}/floorplans/analyze")
 def analyze_floorplan(
-    exhibition_id: Annotated[str, ApiPath(alias="id")],
+    exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1)],
     body: FloorplanAnalyze,
     _: UserSession = Depends(csrf_session),
     user: User = Depends(current_user),

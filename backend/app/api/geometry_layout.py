@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Annotated
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, Path as ApiPath
+from fastapi import APIRouter, Depends, Header, HTTPException, Response, Path as ApiPath
 from sqlalchemy import select, update, delete
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -92,7 +92,7 @@ def get_layout_for_user(db: Session, layout_id: str, user: User, edit=False):
 
 
 @router.get("/api/exhibitions/{id}/geometry")
-def get_geometry(exhibition_id: Annotated[str, ApiPath(alias="id")], user: User = Depends(current_user), db: Session = Depends(get_db)):
+def get_geometry(exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1)], user: User = Depends(current_user), db: Session = Depends(get_db)):
     exhibition = db.get(Exhibition, exhibition_id)
     if not exhibition:
         fail(404, "NOT_FOUND", "전시를 찾을 수 없습니다.")
@@ -101,7 +101,7 @@ def get_geometry(exhibition_id: Annotated[str, ApiPath(alias="id")], user: User 
 
 
 @router.put("/api/exhibitions/{id}/geometry")
-async def put_geometry(exhibition_id: Annotated[str, ApiPath(alias="id")], body: GeometryWrite, _: UserSession = Depends(csrf_session), user: User = Depends(current_user), db: Session = Depends(get_db)):
+async def put_geometry(exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1)], body: GeometryWrite, _: UserSession = Depends(csrf_session), user: User = Depends(current_user), db: Session = Depends(get_db)):
     exhibition = db.get(Exhibition, exhibition_id)
     if not exhibition:
         fail(404, "NOT_FOUND", "전시를 찾을 수 없습니다.")
@@ -199,7 +199,7 @@ async def put_geometry(exhibition_id: Annotated[str, ApiPath(alias="id")], body:
 
 
 @router.get("/api/exhibitions/{id}/layouts")
-def list_layouts(exhibition_id: Annotated[str, ApiPath(alias="id")], user: User = Depends(current_user), db: Session = Depends(get_db)):
+def list_layouts(exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1)], user: User = Depends(current_user), db: Session = Depends(get_db)):
     exhibition = db.get(Exhibition, exhibition_id)
     if not exhibition: fail(404, "NOT_FOUND", "전시를 찾을 수 없습니다.")
     view_access(db, exhibition, user)
@@ -208,7 +208,7 @@ def list_layouts(exhibition_id: Annotated[str, ApiPath(alias="id")], user: User 
 
 
 @router.post("/api/exhibitions/{id}/layouts", status_code=201)
-async def create_layout(exhibition_id: Annotated[str, ApiPath(alias="id")], body: LayoutCreate, _: UserSession = Depends(csrf_session), user: User = Depends(current_user), db: Session = Depends(get_db)):
+async def create_layout(exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1)], body: LayoutCreate, _: UserSession = Depends(csrf_session), user: User = Depends(current_user), db: Session = Depends(get_db)):
     exhibition = db.get(Exhibition, exhibition_id)
     if not exhibition: fail(404, "NOT_FOUND", "전시를 찾을 수 없습니다.")
     edit_access(db, exhibition, user)
@@ -219,7 +219,7 @@ async def create_layout(exhibition_id: Annotated[str, ApiPath(alias="id")], body
 
 
 @router.post("/api/layouts/{id}/duplicate", status_code=201)
-async def duplicate_layout(layout_id: Annotated[str, ApiPath(alias="id")], body: LayoutDuplicate, _: UserSession = Depends(csrf_session), user: User = Depends(current_user), db: Session = Depends(get_db)):
+async def duplicate_layout(layout_id: Annotated[str, ApiPath(alias="id", min_length=1)], body: LayoutDuplicate, _: UserSession = Depends(csrf_session), user: User = Depends(current_user), db: Session = Depends(get_db)):
     source, exhibition = get_layout_for_user(db, layout_id, user, edit=True)
     row = Layout(id=str(uuid4()), exhibition_id=source.exhibition_id, name=body.name.strip(), version=1)
     db.add(row); db.flush()
@@ -233,7 +233,7 @@ async def duplicate_layout(layout_id: Annotated[str, ApiPath(alias="id")], body:
 
 
 @router.delete("/api/layouts/{id}", status_code=204)
-async def delete_layout(layout_id: Annotated[str, ApiPath(alias="id")], response: Response, _: UserSession = Depends(csrf_session), user: User = Depends(current_user), db: Session = Depends(get_db)):
+async def delete_layout(layout_id: Annotated[str, ApiPath(alias="id", min_length=1)], response: Response, _: UserSession = Depends(csrf_session), user: User = Depends(current_user), db: Session = Depends(get_db)):
     row, exhibition = get_layout_for_user(db, layout_id, user, edit=True)
     count = db.scalar(select(Layout.id).where(Layout.exhibition_id == row.exhibition_id).limit(2))
     total = len(db.scalars(select(Layout.id).where(Layout.exhibition_id == row.exhibition_id)).all())
@@ -245,14 +245,14 @@ async def delete_layout(layout_id: Annotated[str, ApiPath(alias="id")], response
 
 
 @router.get("/api/layouts/{id}/placements")
-def list_placements(layout_id: Annotated[str, ApiPath(alias="id")], user: User = Depends(current_user), db: Session = Depends(get_db)):
+def list_placements(layout_id: Annotated[str, ApiPath(alias="id", min_length=1)], user: User = Depends(current_user), db: Session = Depends(get_db)):
     layout, _ = get_layout_for_user(db, layout_id, user)
     rows = db.scalars(select(Placement).where(Placement.layout_id == layout_id)).all()
     return {"layoutVersion": layout.version, "items": [placement_dto(p) for p in rows]}
 
 
 @router.get("/api/layouts/{id}/scene")
-def get_scene(layout_id: Annotated[str, ApiPath(alias="id")], user: User = Depends(current_user), db: Session = Depends(get_db)):
+def get_scene(layout_id: Annotated[str, ApiPath(alias="id", min_length=1)], user: User = Depends(current_user), db: Session = Depends(get_db)):
     layout, exhibition = get_layout_for_user(db, layout_id, user)
     geometry = geometry_dto(db, exhibition)
     artworks = db.scalars(select(Artwork).where(Artwork.exhibition_id == exhibition.id)).all()
@@ -290,14 +290,14 @@ def artwork_dto(db: Session, artwork: Artwork):
 
 
 @router.put("/api/layouts/{id}/placements/{artworkId}")
-async def put_placement(layout_id: Annotated[str, ApiPath(alias="id")], artwork_id: Annotated[str, ApiPath(alias="artworkId")], body: PlacementWrite, request: Request,
+async def put_placement(layout_id: Annotated[str, ApiPath(alias="id", min_length=1)], artwork_id: Annotated[str, ApiPath(alias="artworkId", min_length=1)], body: PlacementWrite,
+                  lock_token: Annotated[str | None, Header(alias="X-Edit-Lock")] = None,
                   _: UserSession = Depends(csrf_session), user: User = Depends(current_user), db: Session = Depends(get_db)):
     layout, exhibition = get_layout_for_user(db, layout_id, user, edit=True)
     art = db.get(Artwork, artwork_id)
     if not art or art.exhibition_id != exhibition.id:
         fail(404, "NOT_FOUND", "작품을 찾을 수 없습니다.")
     current = db.scalar(select(Placement).where(Placement.layout_id == layout_id, Placement.artwork_id == artwork_id))
-    lock_token = request.headers.get("X-Edit-Lock", "")
     lock = db.scalar(select(EditLock).where(EditLock.layout_id == layout_id, EditLock.artwork_id == artwork_id,
                                              EditLock.user_id == user.id, EditLock.token_hash == hash_token(lock_token))) if lock_token else None
     if not lock or lock.expires_at.replace(tzinfo=timezone.utc) <= datetime.now(timezone.utc):
@@ -401,7 +401,7 @@ async def put_placement(layout_id: Annotated[str, ApiPath(alias="id")], artwork_
 
 
 @router.delete("/api/layouts/{id}/placements/{artworkId}")
-async def delete_placement(layout_id: Annotated[str, ApiPath(alias="id")], artwork_id: Annotated[str, ApiPath(alias="artworkId")], body: PlacementDelete, _: UserSession = Depends(csrf_session), user: User = Depends(current_user), db: Session = Depends(get_db)):
+async def delete_placement(layout_id: Annotated[str, ApiPath(alias="id", min_length=1)], artwork_id: Annotated[str, ApiPath(alias="artworkId", min_length=1)], body: PlacementDelete, _: UserSession = Depends(csrf_session), user: User = Depends(current_user), db: Session = Depends(get_db)):
     layout, exhibition = get_layout_for_user(db, layout_id, user, edit=True)
     current = db.scalar(select(Placement).where(Placement.layout_id == layout_id, Placement.artwork_id == artwork_id))
     if not current: fail(404, "NOT_FOUND", "배치를 찾을 수 없습니다.")
