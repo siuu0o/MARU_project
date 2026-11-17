@@ -168,3 +168,23 @@ class FloorplanAnalyze(ContractModel):
     widthM: float = Field(ge=4, le=50)
     depthM: float = Field(ge=4, le=50)
     imageBoundsPx: ImageBoundsPx
+
+
+class SimulationCompareRequest(ContractModel):
+    exhibitionId: str = Field(min_length=1, max_length=80)
+    layoutIds: list[str] = Field(min_length=2, max_length=2)
+    visitorCount: int = Field(ge=1, le=100)
+    repetitions: int = Field(ge=1, le=10)
+    minStaySec: float = Field(ge=0.1, le=3600)
+    maxStaySec: float = Field(ge=0.1, le=3600)
+    arrivalsPerHour: float = Field(ge=0.1, le=10000)
+    seed: int = Field(ge=0, le=2147483647)
+    cellSizeM: Literal[0.5, 1.0] = 0.5
+
+    @model_validator(mode="after")
+    def validate_comparison(self):
+        if self.layoutIds[0] == self.layoutIds[1]:
+            raise ValueError("서로 다른 두 시안을 지정해야 합니다.")
+        if self.minStaySec > self.maxStaySec:
+            raise ValueError("minStaySec는 maxStaySec 이하여야 합니다.")
+        return self
