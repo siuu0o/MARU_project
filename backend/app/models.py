@@ -173,3 +173,27 @@ class SimulationResult(Base):
     path_json: Mapped[str] = mapped_column(Text)
     heatmap_s3_key: Mapped[str | None] = mapped_column(String(500), nullable=True)
     path_s3_key: Mapped[str | None] = mapped_column(String(500), nullable=True)
+
+
+class VisitSession(Base):
+    __tablename__ = "visit_sessions"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    exhibition_id: Mapped[str] = mapped_column(ForeignKey("exhibitions.id", ondelete="CASCADE"), index=True)
+    layout_id: Mapped[str] = mapped_column(ForeignKey("layouts.id", ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    consent_version: Mapped[str] = mapped_column(String(80))
+    consented_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class VisitEvent(Base):
+    __tablename__ = "visit_events"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    session_id: Mapped[str] = mapped_column(ForeignKey("visit_sessions.id", ondelete="CASCADE"), index=True)
+    t_sec: Mapped[float] = mapped_column(Float)
+    x_m: Mapped[float] = mapped_column(Float)
+    z_m: Mapped[float] = mapped_column(Float)
+    event_type: Mapped[str] = mapped_column(String(20))
+    artwork_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)

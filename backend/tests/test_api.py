@@ -203,3 +203,42 @@ def test_websocket_lock_has_single_winner_and_private_token(test_client):
             scene = owner_client.get(f"/api/layouts/{layout_id}/scene")
             assert scene.status_code == 200
             assert len(scene.json()["placements"]) == 1
+
+
+def test_guest_consent_logging_and_revoke(test_client):
+    client, session_factory = test_client
+    csrf = register(client, "public-owner@example.com", "Owner")
+    exhibition = create_exhibition(client, csrf)
+    with session_factory() as db:
+        asset_id, artwork_id = str(uuid4()), str(uuid4())
+        db.add(Asset(id=asset_id, exhibition_id=exhibition["id"], object_key=f"test/{asset_id}",
+                     filename="piece.png", mime_type="image/png", size_bytes=32,
+                     purpose="artwork", status="ready"))
+        db.add(Artwork(id=artwork_id, exhibition_id=exhibition["id"], asset_id=asset_id,
+                       title="Piece", kind="painting"))
+        from app.models import Placement
+        db.add(Placement(id=str(uuid4()), layout_id=exhibition["layoutId"], artwork_id=artwork_id,
+                         mode="wall", wall_id=f"{exhibition['id']}-north", offset_m=2, center_y_m=1.5,
+                         side=1, width_m=1, height_m=0.8, depth_m=0.03, rotation_deg=0))
+        db.commit()
+    assert client.put(f"/api/exhibitions/{exhibition['id']}/final-layout",
+        headers={"X-CSRF-Token": csrf}, json={"layoutId": exhibition["layoutId"], "expectedVersion": 1}).status_code == 200
+    assert client.patch(f"/api/exhibitions/{exhibition['id']}/visibility",
+        headers={"X-CSRF-Token": csrf}, json={"visibility": "public", "expectedVersion": 2}).status_code == 200
+    assert client.get(f"/api/public/exhibitions/{exhibition['id']}").status_code == 200
+    from fastapi.testclient import TestClient
+    guest_client = TestClient(app)
+    assert guest_client.get(f"/api/layouts/{exhibition['layoutId']}/scene").status_code == 401
+    started = client.post("/api/visits/start", json={"exhibitionId": exhibition["id"],
+        "consent": {"accepted": True, "version": "v1"}})
+    assert started.status_code == 201, started.json()
+    visit = started.json()
+    headers = {"Authorization": f"Bearer {visit['visitToken']}"}
+    scene = client.get(f"/api/visits/{visit['sessionId']}/scene", headers=headers)
+    assert scene.status_code == 200, scene.json()
+    events = client.post(f"/api/visits/{visit['sessionId']}/events", headers=headers,
+        json={"events": [{"tSec": 1, "xM": 2, "zM": 2, "type": "position"},
+                          {"tSec": 2, "xM": 2, "zM": 2, "type": "view_start", "artworkId": artwork_id}]})
+    assert events.status_code == 202, events.json()
+    assert client.post(f"/api/visits/{visit['sessionId']}/revoke", headers=headers).json() == {"deleted": True}
+    assert client.get(f"/api/visits/{visit['sessionId']}/scene", headers=headers).status_code == 404

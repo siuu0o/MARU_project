@@ -188,3 +188,25 @@ class SimulationCompareRequest(ContractModel):
         if self.minStaySec > self.maxStaySec:
             raise ValueError("minStaySec는 maxStaySec 이하여야 합니다.")
         return self
+
+
+class VisitConsent(ContractModel):
+    accepted: Literal[True]
+    version: str = Field(min_length=1)
+
+
+class VisitStart(ContractModel):
+    exhibitionId: str = Field(min_length=1, max_length=80)
+    consent: VisitConsent
+
+
+class VisitEventInput(ContractModel):
+    tSec: float = Field(ge=0)
+    xM: float = Field(ge=0)
+    zM: float = Field(ge=0)
+    type: Literal["position", "view_start", "view_end"]
+    artworkId: str | None = Field(default=None, min_length=1, max_length=80)
+
+
+class VisitEvents(ContractModel):
+    events: list[VisitEventInput] = Field(min_length=1, max_length=60)
