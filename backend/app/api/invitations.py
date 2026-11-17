@@ -46,7 +46,7 @@ def accept_invitation(body: InvitationAccept, _: UserSession = Depends(csrf_sess
         fail(409, "ALREADY_MEMBER", "이미 전시 멤버입니다.")
     # Conditional consume makes one-time acceptance race safe.
     result = db.execute(update(Invitation).where(Invitation.id == invite.id, Invitation.used_at.is_(None),
-                      Invitation.expires_at > now).values(used_at=now))
+                      Invitation.expires_at > now).values(used_at=now).execution_options(synchronize_session=False))
     if result.rowcount != 1:
         db.rollback(); fail(409, "INVITATION_EXPIRED", "초대 링크가 이미 사용되었거나 만료되었습니다.")
     db.add(Member(id=str(uuid4()), exhibition_id=invite.exhibition_id, user_id=user.id, role=invite.role))
