@@ -146,6 +146,20 @@ server {
 - 기본 EC2 CPUUtilization/네트워크 지표를 콘솔에서 확인. 애플리케이션 로그를 CloudWatch Agent로 전송하려면 instance role에 에이전트 요구 권한이 있는지 체크(예: `CloudWatchAgentServerPolicy` 권한 포함 여부). **IAM 권한이 없으면 임의로 만들어 우회하지 않는다.**
 - 로그/메트릭 이름: `/maru/api`, `/maru/worker` (허용되는 경우), requestId·runId·errorCode만 남기고 비밀번호/세션/초대/방문 token·S3 URL은 마스킹. Agent 미지원 시 `journalctl` 및 EC2 기본 CloudWatch 지표만 실제 사용으로 보고.
 
+저장소의 `infra/cloudwatch/amazon-cloudwatch-agent.json`은 `/var/log/maru/api.log`,
+`/var/log/maru/worker.log`와 호스트 CPU·메모리·디스크 지표를 수집하도록 준비한 설정이다.
+앱 로그는 JSON allow-list 형식이며 requestId, runId, errorCode, statusCode만 담는다.
+실행 시 다음처럼 로그 경로를 만들고 서비스 환경에 설정한다:
+
+```bash
+sudo install -d -o ubuntu -g ubuntu -m 0750 /var/log/maru
+# /etc/maru/maru.env에 MARU_LOG_DIR=/var/log/maru 추가 (파일 권한 600 유지)
+```
+
+CloudWatch Agent 패키지를 설치한 뒤 실제 AWS LabRole 권한을 확인하고 설정을 적용한다.
+권한이 없으면 IAM policy를 만들거나 임의로 확장하지 말고 journalctl 로그와 EC2 기본 지표를 사용한다.
+이 설정 파일은 권한/수집을 증명하지 않으며 실제 로그 그룹 생성과 PutLogEvents 성공은 콘솔에서 확인해 기록한다.
+
 ## 8. 랩 정지/재개
 
 정지 전:

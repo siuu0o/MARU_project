@@ -10,6 +10,7 @@ from sqlalchemy import select, update
 from app.api.assets_artworks import _s3
 from app.config import get_settings
 from app.database import SessionLocal
+from app.logging_config import configure_logging
 from app.models import SimulationResult, SimulationRun
 from app.simulation.engine import run_comparison
 
@@ -73,7 +74,8 @@ def execute_run(run_id: str) -> None:
         results = run_comparison(snapshot, params, progress)
         _save_artifacts(run_id, results)
     except Exception:
-        log.exception("Simulation failed runId=%s", run_id)
+        log.error("simulation_failed", extra={"service": "worker", "event": "simulation_failed",
+                                               "runId": run_id, "errorCode": "SIMULATION_FAILED"})
         session = SessionLocal()
         try:
             row = session.get(SimulationRun, run_id)
@@ -97,7 +99,7 @@ def recover_interrupted(db=None):
 
 
 def run_forever(poll_seconds: float = 1.0):
-    logging.basicConfig(level=logging.INFO)
+    configure_logging("worker")
     recover_interrupted()
     while True:
         db = SessionLocal()

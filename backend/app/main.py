@@ -12,8 +12,9 @@ from sqlalchemy.orm import Session
 from app.api import auth, exhibitions, geometry_layout, assets_artworks, invitations, floorplans, simulations, visits, analysis_exports
 from app.ws.hub import hub
 from app.database import get_db
+from app.logging_config import configure_logging
 
-logging.basicConfig(level=logging.INFO)
+configure_logging("api")
 app = FastAPI(title="MARU API", version="3.0.0")
 app.include_router(auth.router)
 app.include_router(exhibitions.router)
@@ -38,9 +39,14 @@ async def request_id_middleware(request: Request, call_next):
     try:
         response = await call_next(request)
     except Exception:
-        logging.exception("Unhandled request failure; request_id=%s", request_id)
+        logging.getLogger("maru.api").error("request_failed", extra={
+            "service": "api", "event": "request_failed", "requestId": request_id,
+            "errorCode": "INTERNAL_ERROR"})
         response = error_response(request, "INTERNAL_ERROR", "내부 오류가 발생했습니다.", 500)
     response.headers["X-Request-Id"] = request_id
+    logging.getLogger("maru.api").info("request_complete", extra={
+        "service": "api", "event": "request_complete", "requestId": request_id,
+        "statusCode": response.status_code})
     return response
 
 
