@@ -1,5 +1,7 @@
 from importlib import import_module
 from datetime import datetime, timezone
+from io import BytesIO
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -69,8 +71,6 @@ def test_auth_csrf_and_session_revocation(test_client):
 
 
 def test_implemented_routes_keep_contract_paths_and_parameters():
-    from pathlib import Path
-
     contract_path = Path(__file__).resolve().parents[2] / "contracts" / "openapi.yaml"
     contract = yaml.safe_load(contract_path.read_text(encoding="utf-8"))["paths"]
     implemented = app.openapi()["paths"]
@@ -83,6 +83,43 @@ def test_implemented_routes_keep_contract_paths_and_parameters():
             actual_params = {p["name"] for p in operation.get("parameters", []) if p["in"] == "path"}
             expected_params = {p["name"] for p in contract[path][method].get("parameters", []) if p["in"] == "path"}
             assert actual_params == expected_params, (method, path, actual_params, expected_params)
+
+
+def test_floorplan_analysis_returns_candidates_without_persisting(test_client, monkeypatch):
+    client, session_factory = test_client
+    csrf = register(client, "owner@example.com", "Owner")
+    exhibition = create_exhibition(client, csrf)
+    fixture_path = Path(__file__).resolve().parents[2] / "fixtures" / "floorplan_orthogonal.png"
+    image = fixture_path.read_bytes()
+    asset_id = str(uuid4())
+    with session_factory() as db:
+        db.add(Asset(id=asset_id, exhibition_id=exhibition["id"], object_key=f"fixture/{asset_id}",
+                     filename="floorplan.png", mime_type="image/png", size_bytes=len(image),
+                     purpose="floorplan", status="ready"))
+        db.commit()
+
+    class FakeS3:
+        def head_object(self, **kwargs):
+            return {"ContentLength": len(image), "ContentType": "image/png"}
+
+        def get_object(self, **kwargs):
+            return {"Body": BytesIO(image)}
+
+    floorplan_module = import_module("app.api.floorplans")
+    monkeypatch.setattr(floorplan_module, "_s3", lambda: FakeS3())
+    body = {"assetId": asset_id, "widthM": 12, "depthM": 8,
+            "imageBoundsPx": {"x": 0, "y": 0, "width": 1200, "height": 800}}
+    response = client.post(f"/api/exhibitions/{exhibition['id']}/floorplans/analyze",
+                           headers={"X-CSRF-Token": csrf}, json=body)
+    assert response.status_code == 200, response.json()
+    result = response.json()
+    assert len(result["wallCandidates"]) >= 5
+    assert all(candidate["source"] == "detected" for candidate in result["wallCandidates"])
+    assert all(0 <= candidate["confidence"] <= 1 for candidate in result["wallCandidates"])
+    assert result["warnings"]
+    geometry = client.get(f"/api/exhibitions/{exhibition['id']}/geometry").json()
+    assert geometry["geometryVersion"] == 1
+    assert len(geometry["walls"]) == 4
 
 
 def test_private_exhibition_is_not_disclosed(test_client):

@@ -154,3 +154,17 @@ class ArtworkCreate(ContractModel):
 
 class UploadComplete(ContractModel):
     sizeBytes: int = Field(ge=1)
+
+
+class ImageBoundsPx(ContractModel):
+    x: float = Field(ge=0)
+    y: float = Field(ge=0)
+    width: float = Field(gt=0)
+    height: float = Field(gt=0)
+
+
+class FloorplanAnalyze(ContractModel):
+    assetId: str = Field(min_length=1)
+    widthM: float = Field(ge=4, le=50)
+    depthM: float = Field(ge=4, le=50)
+    imageBoundsPx: ImageBoundsPx
