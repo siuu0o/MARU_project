@@ -174,7 +174,7 @@ async def put_geometry(exhibition_id: Annotated[str, ApiPath(alias="id", min_len
         db.rollback()
         latest = db.scalar(select(Exhibition.geometry_version).where(Exhibition.id == exhibition_id))
         fail(409, "VERSION_CONFLICT", "도면이 다른 작업자에 의해 수정되었습니다.", {"latestVersion": latest})
-    db.query(Door).filter(Door.exhibition_id == exhibition_id).delete(synchronize_session=False)
+    db.query(Door).filter(Door.exhibition_id == exhibition_id).delete(synchronize_session="fetch")
     db.flush()
     for wall_id in deleted:
         db.delete(by_id[wall_id])

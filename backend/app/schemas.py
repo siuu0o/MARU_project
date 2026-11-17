@@ -1,10 +1,28 @@
+from functools import lru_cache
+
+from jsonschema import Draft202012Validator
+
 from typing import Annotated, Literal, Union
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, model_validator
 
 
+@lru_cache(maxsize=None)
+def _input_validator(model):
+    return Draft202012Validator(model.model_json_schema())
+
+
 class ContractModel(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    @model_validator(mode="before")
+    @classmethod
+    def validate_json_types(cls, value):
+        # JSON Schema types are the wire contract: e.g. "7" and true are not integers.
+        # Pydantic's default coercion would otherwise accept both before range checks.
+        if isinstance(value, dict) and next(_input_validator(cls).iter_errors(value), None) is not None:
+            raise ValueError("요청 필드의 필수 여부·타입·범위가 계약과 다릅니다.")
+        return value
 
 
 class RegisterBody(ContractModel):
