@@ -2,7 +2,7 @@
 
 2026-11-18, 담당 B. 공통 ZIP과 저장소 기획/AGENTS/contracts/fixtures 바이트 동일 확인.
 브랜치 fix/b-rest-contract, 기준 86c84e9. frontend/contracts/fixtures 변경 없음.
-`cd backend && <기존 backend/.venv>/bin/pytest -q` → 121 passed, 2 xfailed.
+`cd backend && <기존 backend/.venv>/bin/pytest -q` → 122 passed, 2 xfailed.
 
 | 계약 항목 | 구현/증거 | 판정 |
 |---|---|---|
@@ -24,7 +24,7 @@
 남은 계약 항목은 ADR-0001(미승인): finish/revoke 422, S3 503, 일부 token/ID 길이,
 optional session 문서, login 429 정책. 이 항목을 무시하고 전체 계약 완료를 선언하지 않는다.
 프론트 필수 명령 `npm ci && npm run typecheck && npm run build`: npm ci 성공,
-Missing script: typecheck로 중단. 프론트/A 코드 변경 안 함. 통합 완료 아님.
+Missing script: typecheck로 중단. 별도 npm run build는 성공. 프론트/A 코드 변경 안 함. 통합 완료 아님.
 
 재현: `MARU_CONTRACT_REPORT=/tmp/rest-evidence.json <venv>/bin/pytest -q`.
 결과 JSON은 operation별 관찰 상태와 successExercised를 기록한다. 기록되지 않은 상태는 미검증이다.

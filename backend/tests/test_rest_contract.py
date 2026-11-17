@@ -193,3 +193,10 @@ def test_true_literal_and_integer_wire_types(test_client):
     assert client.post(f"/api/exhibitions/{ex['id']}/layouts",headers=h,json={'name':'B','empty':1}).status_code==422
     for value in ['7',True]:
         assert client.post(f"/api/exhibitions/{ex['id']}/invitations",headers=h,json={'role':'edit','expiresInDays':value}).status_code==422
+
+
+def test_schema_audit_detects_constraints_on_title_and_description_fields():
+    expected=CONTRACT['paths']['/api/exhibitions']['post']['requestBody']['content']['application/json']['schema']
+    for field in ['title','description']:
+        changed=deepcopy(expected);changed['properties'][field]['maxLength']+=1
+        assert canonical(changed,CONTRACT)!=canonical(expected,CONTRACT)
