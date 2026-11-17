@@ -27,6 +27,9 @@ def canonical(value, document):
     if not isinstance(value, dict): return value
     result = {k: canonical(v, document) for k, v in value.items()
               if k not in {'title', 'description', 'default', 'discriminator', 'examples'}}
+    # Property names can themselves be 'title' or 'description'; those are wire fields.
+    if 'properties' in value:
+        result['properties'] = {name: canonical(schema, document) for name, schema in value['properties'].items()}
     if 'const' in result: result['enum'] = [result.pop('const')]
     if 'enum' in result:
         result.pop('type', None); result['enum'] = sorted(result['enum'], key=str)
