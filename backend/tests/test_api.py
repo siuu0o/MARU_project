@@ -240,6 +240,7 @@ def test_guest_consent_logging_and_revoke(test_client):
         json={"events": [{"tSec": 1, "xM": 2, "zM": 2, "type": "position"},
                           {"tSec": 2, "xM": 2, "zM": 2, "type": "view_start", "artworkId": artwork_id}]})
     assert events.status_code == 202, events.json()
+    assert client.post(f"/api/visits/{visit['sessionId']}/finish", headers=headers).json() == {"status": "finished"}
     assert client.post(f"/api/visits/{visit['sessionId']}/revoke", headers=headers).json() == {"deleted": True}
     assert client.get(f"/api/visits/{visit['sessionId']}/scene", headers=headers).status_code == 404
 

@@ -1,6 +1,6 @@
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, model_validator
 
 
 class ContractModel(BaseModel):
@@ -172,7 +172,7 @@ class FloorplanAnalyze(ContractModel):
 
 class SimulationCompareRequest(ContractModel):
     exhibitionId: str = Field(min_length=1, max_length=80)
-    layoutIds: list[str] = Field(min_length=2, max_length=2)
+    layoutIds: list[Annotated[str, StringConstraints(min_length=1, max_length=80)]] = Field(min_length=2, max_length=2)
     visitorCount: int = Field(ge=1, le=100)
     repetitions: int = Field(ge=1, le=10)
     minStaySec: float = Field(ge=0.1, le=3600)

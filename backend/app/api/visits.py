@@ -28,7 +28,7 @@ def _public_exhibition(db: Session, exhibition_id: str):
     return exhibition, layout
 
 
-def _session(db: Session, session_id: str, authorization: str | None) -> VisitSession:
+def _session(db: Session, session_id: str, authorization: str | None, allow_inactive: bool = False) -> VisitSession:
     if not authorization or not authorization.startswith("Bearer "):
         fail(401, "UNAUTHENTICATED", "유효한 방문 토큰이 필요합니다.")
     token_hash = hash_token(authorization[7:].strip())
@@ -37,8 +37,12 @@ def _session(db: Session, session_id: str, authorization: str | None) -> VisitSe
     if not row:
         fail(404, "NOT_FOUND", "방문 세션을 찾을 수 없습니다.")
     expires = row.expires_at if row.expires_at.tzinfo else row.expires_at.replace(tzinfo=timezone.utc)
-    if expires <= now or row.ended_at is not None:
+    if not allow_inactive and (expires <= now or row.ended_at is not None):
         fail(401, "VISIT_EXPIRED", "방문 세션이 만료되었거나 종료되었습니다.")
+    if not allow_inactive:
+        exhibition = db.get(Exhibition, row.exhibition_id)
+        if not exhibition or exhibition.visibility != "public" or exhibition.final_layout_id != row.layout_id:
+            fail(404, "NOT_FOUND", "공개 전시를 찾을 수 없습니다.")
     return row
 
 
@@ -139,7 +143,7 @@ def finish_visit(session_id: Annotated[str, ApiPath(alias="sessionId", min_lengt
 @router.post("/api/visits/{sessionId}/revoke")
 def revoke_visit(session_id: Annotated[str, ApiPath(alias="sessionId", min_length=1)],
                  authorization: Annotated[str | None, Header()] = None, db: Session = Depends(get_db)):
-    visit = _session(db, session_id, authorization)
+    visit = _session(db, session_id, authorization, allow_inactive=True)
     db.execute(delete(VisitEvent).where(VisitEvent.session_id == visit.id))
     db.execute(delete(VisitSession).where(VisitSession.id == visit.id))
     db.commit()
