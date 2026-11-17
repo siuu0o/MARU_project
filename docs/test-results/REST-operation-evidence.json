@@ -1,0 +1,438 @@
+{
+  "pytestExitStatus": 0,
+  "operations": [
+    {
+      "method": "get",
+      "path": "/api/healthz",
+      "observedStatuses": [
+        200
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "get",
+      "path": "/api/auth/csrf",
+      "observedStatuses": [
+        200
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "post",
+      "path": "/api/auth/register",
+      "observedStatuses": [
+        201
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "post",
+      "path": "/api/auth/login",
+      "observedStatuses": [
+        200
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "get",
+      "path": "/api/auth/me",
+      "observedStatuses": [
+        200,
+        401
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "post",
+      "path": "/api/auth/logout",
+      "observedStatuses": [
+        200,
+        401
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "get",
+      "path": "/api/exhibitions",
+      "observedStatuses": [
+        200
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "post",
+      "path": "/api/exhibitions",
+      "observedStatuses": [
+        201,
+        401,
+        403,
+        422
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "get",
+      "path": "/api/exhibitions/{id}",
+      "observedStatuses": [
+        200,
+        404
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "patch",
+      "path": "/api/exhibitions/{id}",
+      "observedStatuses": [
+        200,
+        401,
+        422
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "patch",
+      "path": "/api/exhibitions/{id}/visibility",
+      "observedStatuses": [
+        200,
+        401
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "put",
+      "path": "/api/exhibitions/{id}/final-layout",
+      "observedStatuses": [
+        200,
+        401
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "get",
+      "path": "/api/exhibitions/{id}/members",
+      "observedStatuses": [
+        200,
+        401
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "patch",
+      "path": "/api/exhibitions/{id}/members/{memberId}",
+      "observedStatuses": [
+        200,
+        401
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "delete",
+      "path": "/api/exhibitions/{id}/members/{memberId}",
+      "observedStatuses": [
+        204,
+        401
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "post",
+      "path": "/api/exhibitions/{id}/invitations",
+      "observedStatuses": [
+        201,
+        401,
+        422
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "post",
+      "path": "/api/invitations/accept",
+      "observedStatuses": [
+        200,
+        401,
+        409
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "get",
+      "path": "/api/exhibitions/{id}/geometry",
+      "observedStatuses": [
+        200,
+        401
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "put",
+      "path": "/api/exhibitions/{id}/geometry",
+      "observedStatuses": [
+        200,
+        401,
+        409,
+        422
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "post",
+      "path": "/api/exhibitions/{id}/floorplans/analyze",
+      "observedStatuses": [
+        200,
+        401
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "post",
+      "path": "/api/assets/uploads",
+      "observedStatuses": [
+        201,
+        401,
+        422
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "post",
+      "path": "/api/assets/{assetId}/complete",
+      "observedStatuses": [
+        200,
+        401
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "get",
+      "path": "/api/assets/{assetId}/read-url",
+      "observedStatuses": [
+        200,
+        401
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "get",
+      "path": "/api/exhibitions/{id}/artworks",
+      "observedStatuses": [
+        200,
+        401
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "post",
+      "path": "/api/exhibitions/{id}/artworks",
+      "observedStatuses": [
+        201,
+        401
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "patch",
+      "path": "/api/exhibitions/{id}/artworks/{artworkId}",
+      "observedStatuses": [
+        200,
+        401,
+        403,
+        404,
+        409,
+        422
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "delete",
+      "path": "/api/exhibitions/{id}/artworks/{artworkId}",
+      "observedStatuses": [
+        204,
+        401,
+        403,
+        409
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "get",
+      "path": "/api/exhibitions/{id}/layouts",
+      "observedStatuses": [
+        200,
+        401
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "post",
+      "path": "/api/exhibitions/{id}/layouts",
+      "observedStatuses": [
+        201,
+        401,
+        422
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "post",
+      "path": "/api/layouts/{id}/duplicate",
+      "observedStatuses": [
+        201,
+        401
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "delete",
+      "path": "/api/layouts/{id}",
+      "observedStatuses": [
+        204,
+        401
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "get",
+      "path": "/api/layouts/{id}/placements",
+      "observedStatuses": [
+        200,
+        401
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "put",
+      "path": "/api/layouts/{id}/placements/{artworkId}",
+      "observedStatuses": [
+        200,
+        401
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "delete",
+      "path": "/api/layouts/{id}/placements/{artworkId}",
+      "observedStatuses": [
+        200,
+        401
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "get",
+      "path": "/api/layouts/{id}/scene",
+      "observedStatuses": [
+        200,
+        401,
+        404
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "post",
+      "path": "/api/simulations/compare",
+      "observedStatuses": [
+        202,
+        401
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "get",
+      "path": "/api/simulations/{runId}",
+      "observedStatuses": [
+        200,
+        401
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "get",
+      "path": "/api/simulations/{runId}/results",
+      "observedStatuses": [
+        200,
+        401
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "get",
+      "path": "/api/public/exhibitions/{id}",
+      "observedStatuses": [
+        200
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "post",
+      "path": "/api/visits/start",
+      "observedStatuses": [
+        201
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "get",
+      "path": "/api/visits/{sessionId}/scene",
+      "observedStatuses": [
+        200,
+        404
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "post",
+      "path": "/api/visits/{sessionId}/events",
+      "observedStatuses": [
+        202
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "post",
+      "path": "/api/visits/{sessionId}/finish",
+      "observedStatuses": [
+        200,
+        401,
+        422
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "post",
+      "path": "/api/visits/{sessionId}/revoke",
+      "observedStatuses": [
+        200,
+        401,
+        422
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "get",
+      "path": "/api/exhibitions/{id}/observations/compare",
+      "observedStatuses": [
+        200,
+        401
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "get",
+      "path": "/api/layouts/{id}/export.csv",
+      "observedStatuses": [
+        200,
+        401
+      ],
+      "successExercised": true
+    },
+    {
+      "method": "get",
+      "path": "/api/layouts/{id}/summary.json",
+      "observedStatuses": [
+        200,
+        401
+      ],
+      "successExercised": true
+    }
+  ]
+}

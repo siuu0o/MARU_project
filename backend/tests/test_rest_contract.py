@@ -170,3 +170,26 @@ def test_guest_bearer_empty_body_and_error_contract(test_client):
 @pytest.mark.xfail(strict=True, reason='ADR-0001: shared contract omits invalid-body 422; requires two-person approval')
 def test_pending_invalid_visit_body_response_documentation(action):
     assert '422' in CONTRACT['paths'][f'/api/visits/{{sessionId}}/{action}']['post']['responses']
+
+
+@pytest.mark.parametrize('path,method',[(p,m) for p,m in OPERATIONS if CONTRACT['paths'][p][m].get('security')==[{'maruSession':[]}]])
+def test_every_protected_operation_rejects_missing_session(test_client,path,method):
+    import re
+    client,_=test_client
+    url=re.sub(r'\{[^}]+\}','missing',path)
+    response=client.request(method,url,json={} if method in {'post','put','patch','delete'} else None)
+    assert response.status_code==401,response.text
+
+
+@pytest.mark.parametrize('field,value',[('widthM','12'),('widthM',True),('depthM',[]),('title',12)])
+def test_runtime_json_types_are_not_coerced(test_client,field,value):
+    client,_=test_client;csrf=register(client,'types@example.com','Owner')
+    body={'title':'Gallery','widthM':12,'depthM':8,field:value}
+    assert client.post('/api/exhibitions',headers={'X-CSRF-Token':csrf},json=body).status_code==422
+
+
+def test_true_literal_and_integer_wire_types(test_client):
+    client,_=test_client;csrf=register(client,'literal@example.com','Owner');ex=create_exhibition(client,csrf);h={'X-CSRF-Token':csrf}
+    assert client.post(f"/api/exhibitions/{ex['id']}/layouts",headers=h,json={'name':'B','empty':1}).status_code==422
+    for value in ['7',True]:
+        assert client.post(f"/api/exhibitions/{ex['id']}/invitations",headers=h,json={'role':'edit','expiresInDays':value}).status_code==422
