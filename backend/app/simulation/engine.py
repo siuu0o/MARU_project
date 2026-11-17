@@ -207,10 +207,17 @@ def _simulate_repeat(snapshot: dict, layout: dict, params: dict, repeat_id: int,
     artwork_ids = sorted(targets)
     profiles = _make_profiles(params, artwork_ids, repeat_id)
     occupancy = np.zeros((rows, cols), dtype=np.int32)
+    active_occupancy = np.zeros((rows, cols), dtype=np.int32)
+    active_visitors: list[tuple[float, set[tuple[int, int]]]] = []
     distances, travel_times, wait_times = [], [], []
     views = {art_id: [] for art_id in artwork_ids}
     sample_paths = []
     for agent_id, profile in enumerate(profiles):
+        arrival = profile["arrival"]
+        while active_visitors and active_visitors[0][0] <= arrival:
+            _, occupied_cells = active_visitors.pop(0)
+            for occupied_cell in occupied_cells:
+                active_occupancy[occupied_cell] = max(0, active_occupancy[occupied_cell] - 1)
         stream = np.random.default_rng(np.random.SeedSequence([params["seed"], repeat_id, agent_id, 0xF00D]))
         start = starts[agent_id % len(starts)]
         current = start
@@ -218,14 +225,16 @@ def _simulate_repeat(snapshot: dict, layout: dict, params: dict, repeat_id: int,
         target_count = min(len(artwork_ids), max(0, int(ceil(len(artwork_ids) * profile["visit_fraction"]))))
         distance_m, movement_s, wait_s = 0.0, 0.0, 0.0
         agent_path = [current]
+        agent_cells = {current}
+        total_dwell = 0.0
         visited_count = 0
         while unvisited and visited_count < target_count:
             reachable = []
             for art_id in sorted(unvisited):
-                route = _astar(current, targets[art_id], blocked, occupancy, cell_size)
+                route = _astar(current, targets[art_id], blocked, active_occupancy, cell_size)
                 if route:
                     route_distance = max(0, len(route)-1) * cell_size
-                    crowd = float(np.mean([occupancy[cell] for cell in route])) if route else 0.0
+                    crowd = float(np.mean([active_occupancy[cell] for cell in route])) if route else 0.0
                     normalized_distance = route_distance / max(snapshot["exhibition"]["widthM"] + snapshot["exhibition"]["depthM"], cell_size)
                     interest = profile["interest"][art_id]
                     normalized_crowding = min(1.0, crowd / max(1.0, params["visitorCount"] * 0.1))
@@ -241,20 +250,23 @@ def _simulate_repeat(snapshot: dict, layout: dict, params: dict, repeat_id: int,
                 if current_count > 0:
                     wait_s += TICK_SEC
                 occupancy[cell] += 1
+                agent_cells.add(cell)
             current = route[-1]
             step_count = max(0, len(route)-1)
             distance_m += step_count * cell_size
             movement_s += step_count * cell_size / profile["speed"]
             agent_path.extend(route[1:])
             dwell = profile["stay"]
+            total_dwell += dwell
             views[chosen].append(dwell)
-        route_to_exit = _astar(current, exits, blocked, occupancy, cell_size)
+        route_to_exit = _astar(current, exits, blocked, active_occupancy, cell_size)
         if route_to_exit:
             for cell in route_to_exit[1:]:
                 current_count = int(occupancy[cell])
                 if current_count > 0:
                     wait_s += TICK_SEC
                 occupancy[cell] += 1
+                agent_cells.add(cell)
             step_count = max(0, len(route_to_exit)-1)
             distance_m += step_count * cell_size
             movement_s += step_count * cell_size / profile["speed"]
@@ -262,6 +274,9 @@ def _simulate_repeat(snapshot: dict, layout: dict, params: dict, repeat_id: int,
         distances.append(distance_m)
         travel_times.append(movement_s)
         wait_times.append(wait_s)
+        for cell in agent_cells:
+            active_occupancy[cell] += 1
+        active_visitors.append((arrival + movement_s + total_dwell, agent_cells))
         if agent_id < 3:
             sample_paths.append({"agentId": agent_id, "arrivalSec": round(profile["arrival"], 3),
                                  "cells": [[int(r), int(c)] for r, c in agent_path]})
