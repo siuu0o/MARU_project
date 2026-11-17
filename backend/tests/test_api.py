@@ -296,3 +296,35 @@ def test_observation_comparison_keeps_simulated_and_observed_separate(test_clien
     assert result["observed"]["meanViewDurationSecByArtwork"]["art-1"] == 6
     assert result["simulated"]["metrics"]["meanTravelDistanceM"] == 5
     assert "서로 다른 모집단" in result["limitations"]
+
+def test_compare_api_queue_worker_and_result_polling(test_client, monkeypatch):
+    from importlib import import_module
+    from uuid import uuid4
+    client, session_factory = test_client
+    csrf = client.post("/api/auth/register", json={"email": "sim-owner@example.com",
+        "password": "a-long-test-password", "name": "Owner"}).json()
+    csrf_token = client.get("/api/auth/csrf").json()["csrfToken"]
+    exhibition = client.post("/api/exhibitions", headers={"X-CSRF-Token": csrf_token},
+        json={"title": "Sim", "description": "", "widthM": 8, "depthM": 8}).json()
+    from app.models import Layout
+    second_layout = str(uuid4())
+    with session_factory() as db:
+        db.add(Layout(id=second_layout, exhibition_id=exhibition["id"], name="B안", version=1))
+        db.commit()
+    response = client.post("/api/simulations/compare", headers={"X-CSRF-Token": csrf_token}, json={
+        "exhibitionId": exhibition["id"], "layoutIds": [exhibition["layoutId"], second_layout],
+        "visitorCount": 2, "repetitions": 1, "minStaySec": 10, "maxStaySec": 20,
+        "arrivalsPerHour": 60, "seed": 42, "cellSizeM": 1.0})
+    assert response.status_code == 202, response.json()
+    run_id = response.json()["runId"]
+    assert client.get(f"/api/simulations/{run_id}").json()["status"] == "queued"
+    worker = import_module("app.simulation.worker")
+    monkeypatch.setattr(worker, "SessionLocal", session_factory)
+    worker.execute_run(run_id)
+    status = client.get(f"/api/simulations/{run_id}").json()
+    assert status["status"] == "completed", status
+    assert status["progress"] == 1
+    results = client.get(f"/api/simulations/{run_id}/results")
+    assert results.status_code == 200, results.json()
+    assert len(results.json()["layouts"]) == 2
+    assert all(row["heatmapUrl"].startswith("data:application/json;base64,") for row in results.json()["layouts"])
