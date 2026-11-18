@@ -1,0 +1,197 @@
+{
+  "source": "native FastAPI get_openapi; app.openapi contract overlay bypassed",
+  "expectedCount": 47,
+  "actualCount": 47,
+  "missing": [],
+  "extra": [],
+  "operations": [
+    {
+      "method": "POST",
+      "path": "/api/assets/uploads"
+    },
+    {
+      "method": "POST",
+      "path": "/api/assets/{assetId}/complete"
+    },
+    {
+      "method": "GET",
+      "path": "/api/assets/{assetId}/read-url"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/csrf"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/register"
+    },
+    {
+      "method": "GET",
+      "path": "/api/exhibitions"
+    },
+    {
+      "method": "POST",
+      "path": "/api/exhibitions"
+    },
+    {
+      "method": "GET",
+      "path": "/api/exhibitions/{id}"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/exhibitions/{id}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/exhibitions/{id}/artworks"
+    },
+    {
+      "method": "POST",
+      "path": "/api/exhibitions/{id}/artworks"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/exhibitions/{id}/artworks/{artworkId}"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/exhibitions/{id}/artworks/{artworkId}"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/exhibitions/{id}/final-layout"
+    },
+    {
+      "method": "POST",
+      "path": "/api/exhibitions/{id}/floorplans/analyze"
+    },
+    {
+      "method": "GET",
+      "path": "/api/exhibitions/{id}/geometry"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/exhibitions/{id}/geometry"
+    },
+    {
+      "method": "POST",
+      "path": "/api/exhibitions/{id}/invitations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/exhibitions/{id}/layouts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/exhibitions/{id}/layouts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/exhibitions/{id}/members"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/exhibitions/{id}/members/{memberId}"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/exhibitions/{id}/members/{memberId}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/exhibitions/{id}/observations/compare"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/exhibitions/{id}/visibility"
+    },
+    {
+      "method": "GET",
+      "path": "/api/healthz"
+    },
+    {
+      "method": "POST",
+      "path": "/api/invitations/accept"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/layouts/{id}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/layouts/{id}/duplicate"
+    },
+    {
+      "method": "GET",
+      "path": "/api/layouts/{id}/export.csv"
+    },
+    {
+      "method": "GET",
+      "path": "/api/layouts/{id}/placements"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/layouts/{id}/placements/{artworkId}"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/layouts/{id}/placements/{artworkId}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/layouts/{id}/scene"
+    },
+    {
+      "method": "GET",
+      "path": "/api/layouts/{id}/summary.json"
+    },
+    {
+      "method": "GET",
+      "path": "/api/public/exhibitions/{id}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/simulations/compare"
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/{runId}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/{runId}/results"
+    },
+    {
+      "method": "POST",
+      "path": "/api/visits/start"
+    },
+    {
+      "method": "POST",
+      "path": "/api/visits/{sessionId}/events"
+    },
+    {
+      "method": "POST",
+      "path": "/api/visits/{sessionId}/finish"
+    },
+    {
+      "method": "POST",
+      "path": "/api/visits/{sessionId}/revoke"
+    },
+    {
+      "method": "GET",
+      "path": "/api/visits/{sessionId}/scene"
+    }
+  ]
+}
