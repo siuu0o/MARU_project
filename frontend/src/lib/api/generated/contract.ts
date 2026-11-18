@@ -77,190 +77,237 @@ export interface Operations {
 export const endpoints = {
   "get_api_healthz": {
     "method": "GET",
-    "path": "/api/healthz"
+    "path": "/api/healthz",
+    "requiresCsrf": false
   },
   "get_api_auth_csrf": {
     "method": "GET",
-    "path": "/api/auth/csrf"
+    "path": "/api/auth/csrf",
+    "requiresCsrf": false
   },
   "post_api_auth_register": {
     "method": "POST",
-    "path": "/api/auth/register"
+    "path": "/api/auth/register",
+    "requiresCsrf": false
   },
   "post_api_auth_login": {
     "method": "POST",
-    "path": "/api/auth/login"
+    "path": "/api/auth/login",
+    "requiresCsrf": false
   },
   "get_api_auth_me": {
     "method": "GET",
-    "path": "/api/auth/me"
+    "path": "/api/auth/me",
+    "requiresCsrf": false
   },
   "post_api_auth_logout": {
     "method": "POST",
-    "path": "/api/auth/logout"
+    "path": "/api/auth/logout",
+    "requiresCsrf": true
   },
   "get_api_exhibitions": {
     "method": "GET",
-    "path": "/api/exhibitions"
+    "path": "/api/exhibitions",
+    "requiresCsrf": false
   },
   "post_api_exhibitions": {
     "method": "POST",
-    "path": "/api/exhibitions"
+    "path": "/api/exhibitions",
+    "requiresCsrf": true
   },
   "get_api_exhibitions_id": {
     "method": "GET",
-    "path": "/api/exhibitions/{id}"
+    "path": "/api/exhibitions/{id}",
+    "requiresCsrf": false
   },
   "patch_api_exhibitions_id": {
     "method": "PATCH",
-    "path": "/api/exhibitions/{id}"
+    "path": "/api/exhibitions/{id}",
+    "requiresCsrf": true
   },
   "patch_api_exhibitions_id_visibility": {
     "method": "PATCH",
-    "path": "/api/exhibitions/{id}/visibility"
+    "path": "/api/exhibitions/{id}/visibility",
+    "requiresCsrf": true
   },
   "put_api_exhibitions_id_final_layout": {
     "method": "PUT",
-    "path": "/api/exhibitions/{id}/final-layout"
+    "path": "/api/exhibitions/{id}/final-layout",
+    "requiresCsrf": true
   },
   "get_api_exhibitions_id_members": {
     "method": "GET",
-    "path": "/api/exhibitions/{id}/members"
+    "path": "/api/exhibitions/{id}/members",
+    "requiresCsrf": false
   },
   "patch_api_exhibitions_id_members_memberid": {
     "method": "PATCH",
-    "path": "/api/exhibitions/{id}/members/{memberId}"
+    "path": "/api/exhibitions/{id}/members/{memberId}",
+    "requiresCsrf": true
   },
   "delete_api_exhibitions_id_members_memberid": {
     "method": "DELETE",
-    "path": "/api/exhibitions/{id}/members/{memberId}"
+    "path": "/api/exhibitions/{id}/members/{memberId}",
+    "requiresCsrf": true
   },
   "post_api_exhibitions_id_invitations": {
     "method": "POST",
-    "path": "/api/exhibitions/{id}/invitations"
+    "path": "/api/exhibitions/{id}/invitations",
+    "requiresCsrf": true
   },
   "post_api_invitations_accept": {
     "method": "POST",
-    "path": "/api/invitations/accept"
+    "path": "/api/invitations/accept",
+    "requiresCsrf": true
   },
   "get_api_exhibitions_id_geometry": {
     "method": "GET",
-    "path": "/api/exhibitions/{id}/geometry"
+    "path": "/api/exhibitions/{id}/geometry",
+    "requiresCsrf": false
   },
   "put_api_exhibitions_id_geometry": {
     "method": "PUT",
-    "path": "/api/exhibitions/{id}/geometry"
+    "path": "/api/exhibitions/{id}/geometry",
+    "requiresCsrf": true
   },
   "post_api_exhibitions_id_floorplans_analyze": {
     "method": "POST",
-    "path": "/api/exhibitions/{id}/floorplans/analyze"
+    "path": "/api/exhibitions/{id}/floorplans/analyze",
+    "requiresCsrf": true
   },
   "post_api_assets_uploads": {
     "method": "POST",
-    "path": "/api/assets/uploads"
+    "path": "/api/assets/uploads",
+    "requiresCsrf": true
   },
   "post_api_assets_assetid_complete": {
     "method": "POST",
-    "path": "/api/assets/{assetId}/complete"
+    "path": "/api/assets/{assetId}/complete",
+    "requiresCsrf": true
   },
   "get_api_assets_assetid_read_url": {
     "method": "GET",
-    "path": "/api/assets/{assetId}/read-url"
+    "path": "/api/assets/{assetId}/read-url",
+    "requiresCsrf": false
   },
   "get_api_exhibitions_id_artworks": {
     "method": "GET",
-    "path": "/api/exhibitions/{id}/artworks"
+    "path": "/api/exhibitions/{id}/artworks",
+    "requiresCsrf": false
   },
   "post_api_exhibitions_id_artworks": {
     "method": "POST",
-    "path": "/api/exhibitions/{id}/artworks"
+    "path": "/api/exhibitions/{id}/artworks",
+    "requiresCsrf": true
   },
   "patch_api_exhibitions_id_artworks_artworkid": {
     "method": "PATCH",
-    "path": "/api/exhibitions/{id}/artworks/{artworkId}"
+    "path": "/api/exhibitions/{id}/artworks/{artworkId}",
+    "requiresCsrf": true
   },
   "delete_api_exhibitions_id_artworks_artworkid": {
     "method": "DELETE",
-    "path": "/api/exhibitions/{id}/artworks/{artworkId}"
+    "path": "/api/exhibitions/{id}/artworks/{artworkId}",
+    "requiresCsrf": true
   },
   "get_api_exhibitions_id_layouts": {
     "method": "GET",
-    "path": "/api/exhibitions/{id}/layouts"
+    "path": "/api/exhibitions/{id}/layouts",
+    "requiresCsrf": false
   },
   "post_api_exhibitions_id_layouts": {
     "method": "POST",
-    "path": "/api/exhibitions/{id}/layouts"
+    "path": "/api/exhibitions/{id}/layouts",
+    "requiresCsrf": true
   },
   "post_api_layouts_id_duplicate": {
     "method": "POST",
-    "path": "/api/layouts/{id}/duplicate"
+    "path": "/api/layouts/{id}/duplicate",
+    "requiresCsrf": true
   },
   "delete_api_layouts_id": {
     "method": "DELETE",
-    "path": "/api/layouts/{id}"
+    "path": "/api/layouts/{id}",
+    "requiresCsrf": true
   },
   "get_api_layouts_id_placements": {
     "method": "GET",
-    "path": "/api/layouts/{id}/placements"
+    "path": "/api/layouts/{id}/placements",
+    "requiresCsrf": false
   },
   "put_api_layouts_id_placements_artworkid": {
     "method": "PUT",
-    "path": "/api/layouts/{id}/placements/{artworkId}"
+    "path": "/api/layouts/{id}/placements/{artworkId}",
+    "requiresCsrf": true
   },
   "delete_api_layouts_id_placements_artworkid": {
     "method": "DELETE",
-    "path": "/api/layouts/{id}/placements/{artworkId}"
+    "path": "/api/layouts/{id}/placements/{artworkId}",
+    "requiresCsrf": true
   },
   "get_api_layouts_id_scene": {
     "method": "GET",
-    "path": "/api/layouts/{id}/scene"
+    "path": "/api/layouts/{id}/scene",
+    "requiresCsrf": false
   },
   "post_api_simulations_compare": {
     "method": "POST",
-    "path": "/api/simulations/compare"
+    "path": "/api/simulations/compare",
+    "requiresCsrf": true
   },
   "get_api_simulations_runid": {
     "method": "GET",
-    "path": "/api/simulations/{runId}"
+    "path": "/api/simulations/{runId}",
+    "requiresCsrf": false
   },
   "get_api_simulations_runid_results": {
     "method": "GET",
-    "path": "/api/simulations/{runId}/results"
+    "path": "/api/simulations/{runId}/results",
+    "requiresCsrf": false
   },
   "get_api_public_exhibitions_id": {
     "method": "GET",
-    "path": "/api/public/exhibitions/{id}"
+    "path": "/api/public/exhibitions/{id}",
+    "requiresCsrf": false
   },
   "post_api_visits_start": {
     "method": "POST",
-    "path": "/api/visits/start"
+    "path": "/api/visits/start",
+    "requiresCsrf": false
   },
   "get_api_visits_sessionid_scene": {
     "method": "GET",
-    "path": "/api/visits/{sessionId}/scene"
+    "path": "/api/visits/{sessionId}/scene",
+    "requiresCsrf": false
   },
   "post_api_visits_sessionid_events": {
     "method": "POST",
-    "path": "/api/visits/{sessionId}/events"
+    "path": "/api/visits/{sessionId}/events",
+    "requiresCsrf": false
   },
   "post_api_visits_sessionid_finish": {
     "method": "POST",
-    "path": "/api/visits/{sessionId}/finish"
+    "path": "/api/visits/{sessionId}/finish",
+    "requiresCsrf": false
   },
   "post_api_visits_sessionid_revoke": {
     "method": "POST",
-    "path": "/api/visits/{sessionId}/revoke"
+    "path": "/api/visits/{sessionId}/revoke",
+    "requiresCsrf": false
   },
   "get_api_exhibitions_id_observations_compare": {
     "method": "GET",
-    "path": "/api/exhibitions/{id}/observations/compare"
+    "path": "/api/exhibitions/{id}/observations/compare",
+    "requiresCsrf": false
   },
   "get_api_layouts_id_export_csv": {
     "method": "GET",
-    "path": "/api/layouts/{id}/export.csv"
+    "path": "/api/layouts/{id}/export.csv",
+    "requiresCsrf": false
   },
   "get_api_layouts_id_summary_json": {
     "method": "GET",
-    "path": "/api/layouts/{id}/summary.json"
+    "path": "/api/layouts/{id}/summary.json",
+    "requiresCsrf": false
   }
 } as const;

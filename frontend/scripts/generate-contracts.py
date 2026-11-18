@@ -53,7 +53,11 @@ for path, methods in api['paths'].items():
         response = ts(content['application/json']['schema']) if 'application/json' in content else ('Blob' if content else 'void')
         lines.append(f'  {op["operationId"]}: {{ body: {ts(request) if request else "undefined"}; response: {response} }};')
 lines.append('}')
-lines.append('export const endpoints = ' + json.dumps({op['operationId']: {'method': m.upper(), 'path': p} for p, ms in api['paths'].items() for m, op in ms.items()}, ensure_ascii=False, indent=2) + ' as const;')
+lines.append('export const endpoints = ' + json.dumps({op['operationId']: {
+    'method': m.upper(), 'path': p,
+    'requiresCsrf': any(param.get('in') == 'header' and param.get('name', '').lower() == 'x-csrf-token'
+                        and param.get('required') is True for param in op.get('parameters', [])),
+} for p, ms in api['paths'].items() for m, op in ms.items()}, ensure_ascii=False, indent=2) + ' as const;')
 output = FRONTEND / 'src/lib/api/generated'
 output.mkdir(parents=True, exist_ok=True)
 (output / 'contract.ts').write_text('\n'.join(lines) + '\n', encoding='utf-8')

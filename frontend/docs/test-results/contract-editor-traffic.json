@@ -509,7 +509,7 @@
     "body": null,
     "status": 200,
     "response": {
-      "csrfToken": "test-csrf"
+      "csrfToken": "6709ecc3-b0fc-4481-ab10-af51de9ae391"
     }
   },
   {
@@ -2425,7 +2425,7 @@
           "offsetM": 3.25,
           "centerYM": 1.8,
           "side": 1,
-          "id": "65d7d33b-f22f-433e-8f5f-1e91522a232a",
+          "id": "5b0e05d0-844a-4841-ba28-69f9fe74f23a",
           "layoutId": "lay-2",
           "artworkId": "art-1",
           "version": 1
@@ -2438,7 +2438,7 @@
           "mode": "floor",
           "xM": 4.2,
           "zM": 4,
-          "id": "53483a95-0a74-45bd-9443-bb97cfa6eab7",
+          "id": "400975a2-426d-4446-88c8-a53e5e22f3d7",
           "layoutId": "lay-2",
           "artworkId": "art-2",
           "version": 1
@@ -2593,7 +2593,7 @@
           "offsetM": 3.25,
           "centerYM": 1.8,
           "side": 1,
-          "id": "65d7d33b-f22f-433e-8f5f-1e91522a232a",
+          "id": "5b0e05d0-844a-4841-ba28-69f9fe74f23a",
           "layoutId": "lay-2",
           "artworkId": "art-1",
           "version": 1
@@ -2606,7 +2606,7 @@
           "mode": "floor",
           "xM": 4.2,
           "zM": 4,
-          "id": "53483a95-0a74-45bd-9443-bb97cfa6eab7",
+          "id": "400975a2-426d-4446-88c8-a53e5e22f3d7",
           "layoutId": "lay-2",
           "artworkId": "art-2",
           "version": 1
@@ -2632,7 +2632,7 @@
           "offsetM": 3.25,
           "centerYM": 1.8,
           "side": 1,
-          "id": "65d7d33b-f22f-433e-8f5f-1e91522a232a",
+          "id": "5b0e05d0-844a-4841-ba28-69f9fe74f23a",
           "layoutId": "lay-2",
           "artworkId": "art-1",
           "version": 1
@@ -2645,7 +2645,7 @@
           "mode": "floor",
           "xM": 4.2,
           "zM": 4,
-          "id": "53483a95-0a74-45bd-9443-bb97cfa6eab7",
+          "id": "400975a2-426d-4446-88c8-a53e5e22f3d7",
           "layoutId": "lay-2",
           "artworkId": "art-2",
           "version": 1
@@ -2743,7 +2743,7 @@
         "offsetM": 4.25,
         "centerYM": 1.8,
         "side": 1,
-        "id": "65d7d33b-f22f-433e-8f5f-1e91522a232a",
+        "id": "5b0e05d0-844a-4841-ba28-69f9fe74f23a",
         "layoutId": "lay-2",
         "artworkId": "art-1",
         "version": 2
@@ -2895,7 +2895,7 @@
           "mode": "floor",
           "xM": 4.2,
           "zM": 4,
-          "id": "53483a95-0a74-45bd-9443-bb97cfa6eab7",
+          "id": "400975a2-426d-4446-88c8-a53e5e22f3d7",
           "layoutId": "lay-2",
           "artworkId": "art-2",
           "version": 1
@@ -2910,7 +2910,7 @@
           "offsetM": 4.25,
           "centerYM": 1.8,
           "side": 1,
-          "id": "65d7d33b-f22f-433e-8f5f-1e91522a232a",
+          "id": "5b0e05d0-844a-4841-ba28-69f9fe74f23a",
           "layoutId": "lay-2",
           "artworkId": "art-1",
           "version": 2
@@ -2934,7 +2934,7 @@
           "mode": "floor",
           "xM": 4.2,
           "zM": 4,
-          "id": "53483a95-0a74-45bd-9443-bb97cfa6eab7",
+          "id": "400975a2-426d-4446-88c8-a53e5e22f3d7",
           "layoutId": "lay-2",
           "artworkId": "art-2",
           "version": 1
@@ -2949,7 +2949,7 @@
           "offsetM": 4.25,
           "centerYM": 1.8,
           "side": 1,
-          "id": "65d7d33b-f22f-433e-8f5f-1e91522a232a",
+          "id": "5b0e05d0-844a-4841-ba28-69f9fe74f23a",
           "layoutId": "lay-2",
           "artworkId": "art-1",
           "version": 2
@@ -3102,7 +3102,7 @@
           "mode": "floor",
           "xM": 4.2,
           "zM": 4,
-          "id": "53483a95-0a74-45bd-9443-bb97cfa6eab7",
+          "id": "400975a2-426d-4446-88c8-a53e5e22f3d7",
           "layoutId": "lay-2",
           "artworkId": "art-2",
           "version": 1
@@ -3117,7 +3117,7 @@
           "offsetM": 4.25,
           "centerYM": 1.8,
           "side": 1,
-          "id": "65d7d33b-f22f-433e-8f5f-1e91522a232a",
+          "id": "5b0e05d0-844a-4841-ba28-69f9fe74f23a",
           "layoutId": "lay-2",
           "artworkId": "art-1",
           "version": 2
@@ -3141,7 +3141,7 @@
           "mode": "floor",
           "xM": 4.2,
           "zM": 4,
-          "id": "53483a95-0a74-45bd-9443-bb97cfa6eab7",
+          "id": "400975a2-426d-4446-88c8-a53e5e22f3d7",
           "layoutId": "lay-2",
           "artworkId": "art-2",
           "version": 1
@@ -3156,7 +3156,7 @@
           "offsetM": 4.25,
           "centerYM": 1.8,
           "side": 1,
-          "id": "65d7d33b-f22f-433e-8f5f-1e91522a232a",
+          "id": "5b0e05d0-844a-4841-ba28-69f9fe74f23a",
           "layoutId": "lay-2",
           "artworkId": "art-1",
           "version": 2
@@ -3510,7 +3510,7 @@
           "mode": "floor",
           "xM": 4.2,
           "zM": 4,
-          "id": "53483a95-0a74-45bd-9443-bb97cfa6eab7",
+          "id": "400975a2-426d-4446-88c8-a53e5e22f3d7",
           "layoutId": "lay-2",
           "artworkId": "art-2",
           "version": 1
@@ -3525,7 +3525,7 @@
           "offsetM": 4.25,
           "centerYM": 1.8,
           "side": 1,
-          "id": "65d7d33b-f22f-433e-8f5f-1e91522a232a",
+          "id": "5b0e05d0-844a-4841-ba28-69f9fe74f23a",
           "layoutId": "lay-2",
           "artworkId": "art-1",
           "version": 2
@@ -3678,7 +3678,7 @@
           "mode": "floor",
           "xM": 4.2,
           "zM": 4,
-          "id": "53483a95-0a74-45bd-9443-bb97cfa6eab7",
+          "id": "400975a2-426d-4446-88c8-a53e5e22f3d7",
           "layoutId": "lay-2",
           "artworkId": "art-2",
           "version": 1
@@ -3693,7 +3693,7 @@
           "offsetM": 4.25,
           "centerYM": 1.8,
           "side": 1,
-          "id": "65d7d33b-f22f-433e-8f5f-1e91522a232a",
+          "id": "5b0e05d0-844a-4841-ba28-69f9fe74f23a",
           "layoutId": "lay-2",
           "artworkId": "art-1",
           "version": 2
@@ -3717,7 +3717,7 @@
           "mode": "floor",
           "xM": 4.2,
           "zM": 4,
-          "id": "53483a95-0a74-45bd-9443-bb97cfa6eab7",
+          "id": "400975a2-426d-4446-88c8-a53e5e22f3d7",
           "layoutId": "lay-2",
           "artworkId": "art-2",
           "version": 1
@@ -3732,7 +3732,7 @@
           "offsetM": 4.25,
           "centerYM": 1.8,
           "side": 1,
-          "id": "65d7d33b-f22f-433e-8f5f-1e91522a232a",
+          "id": "5b0e05d0-844a-4841-ba28-69f9fe74f23a",
           "layoutId": "lay-2",
           "artworkId": "art-1",
           "version": 2

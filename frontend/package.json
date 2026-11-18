@@ -15,6 +15,7 @@
     "lint": "oxlint",
     "test": "node --import ./tests/v3/register.mjs --test tests/v3/core.test.mjs",
     "test:e2e": "playwright test",
+    "test:e2e:auth": "playwright test --config playwright.auth.config.ts",
     "generate:contracts": "python scripts/generate-contracts.py"
   },
   "dependencies": {

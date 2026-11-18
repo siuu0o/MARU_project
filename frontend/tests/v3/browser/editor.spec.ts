@@ -29,11 +29,29 @@ test('account login/signup uses passwords; create retains real dimensions; invit
   await page.getByRole('button', { name: '가입하고 로그인' }).click();
   await page.getByRole('button', { name: '초대 수락' }).click(); await expect(page).toHaveURL(/\/exhibitions\/ex-1\/manage$/);
   expect(server.requests.find(r => r.path === '/api/auth/register')?.body).toEqual({ email: 'alice@example.test', name: 'Alice', password: 'correct-password-123' });
+  expect(server.requests.filter(r => ['/api/auth/register', '/api/auth/login', '/api/auth/csrf'].includes(r.path)).map(r => [r.path, r.status])).toEqual([
+    ['/api/auth/register', 201], ['/api/auth/login', 200], ['/api/auth/csrf', 200],
+  ]); // CSRF is first needed for the authenticated invitation acceptance.
   await page.getByRole('link', { name: '◫ 전시 관리', exact: true }).click(); await page.getByRole('button', { name: '＋ 새 전시 만들기' }).click();
   await page.getByLabel('전시 이름', { exact: true }).fill('새 전시'); await page.getByLabel('가로 (m)', { exact: true }).fill('15'); await page.getByLabel('깊이 (m)', { exact: true }).fill('9');
   await page.getByRole('button', { name: '전시 생성하고 편집하기' }).click();
   await expect(page).toHaveURL(/\/editor$/); expect(server.requests.find(r => r.path === '/api/exhibitions' && r.method === 'POST')?.body).toMatchObject({ widthM: 15, depthM: 9, title: '새 전시' });
   writeFileSync(new URL('contract-auth-traffic.json', resultDir), JSON.stringify(server.requests, null, 2));
+});
+
+test('mock rejects anonymous CSRF and protected writes without weakening token validation', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page, null); await page.goto('/');
+  const result = await page.evaluate(async () => {
+    const csrf = await fetch('/api/auth/csrf');
+    const anonymous = await fetch('/api/exhibitions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Private', widthM: 12, depthM: 8 }) });
+    const login = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'alice@example.test', password: 'correct-password-123' }) });
+    const missing = await fetch('/api/exhibitions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Private', widthM: 12, depthM: 8 }) });
+    const token = (await (await fetch('/api/auth/csrf')).json()).csrfToken;
+    const invalid = await fetch('/api/exhibitions', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': 'wrong' }, body: JSON.stringify({ title: 'Private', widthM: 12, depthM: 8 }) });
+    const valid = await fetch('/api/exhibitions', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token }, body: JSON.stringify({ title: 'Private', widthM: 12, depthM: 8 }) });
+    return [csrf.status, anonymous.status, login.status, missing.status, invalid.status, valid.status];
+  });
+  expect(result).toEqual([401, 401, 200, 403, 403, 201]);
 });
 
 test('2D → 3D inspector → 2D shares one placement; A/B duplicate remains independent', async ({ page }) => {

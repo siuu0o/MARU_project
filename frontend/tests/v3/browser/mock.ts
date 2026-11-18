@@ -1,5 +1,5 @@
 // Test-only transport. Production never imports this fixture server.
-import { expect, type Page, type WebSocketRoute } from '@playwright/test';
+import type { Page, WebSocketRoute } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import type { Scene, PlacementDraft, User } from '../../../src/lib/api/generated/contract';
 
@@ -17,6 +17,7 @@ export class FixtureServer {
   private broadcast(type: string, payload: object, layoutId?: string) { for (const connection of this.sockets) if (!layoutId || connection.layout === layoutId) connection.ws.send(this.event(type, payload, layoutId)); }
   async attach(page: Page, initialUser: User | null = alice) {
     let user = initialUser;
+    let csrfToken: string | undefined;
     await page.route('**/__upload/*', route => route.fulfill({ status: 200 }));
     await page.route('**/__fixtures/*', route => route.fulfill({ body: readFileSync(new URL(`fixtures/${route.request().url().split('/').at(-1)}`, root)), contentType: route.request().url().endsWith('.glb') ? 'model/gltf-binary' : 'image/png' }));
     await page.routeWebSocket('**/ws/exhibitions/*', ws => {
@@ -41,14 +42,20 @@ export class FixtureServer {
       const request = route.request(), url = new URL(request.url()), path = url.pathname, method = request.method(), body = request.postDataJSON();
       let response: unknown, status = 200;
       const error = (code: string, message: string) => ({ error: { code, message, details: {} }, requestId: 'test-request' });
-      if (method !== 'GET') expect(request.headers()['x-csrf-token']).toBe('test-csrf');
+      const publicAuth = path === '/api/auth/register' || path === '/api/auth/login';
+      const protectedWrite = method !== 'GET' && !publicAuth;
       const show = this.scenes['lay-A'].exhibition;
-      if (path === '/api/healthz') response = { status: 'ok', version: '3.0.0' };
-      else if (path === '/api/auth/csrf') response = { csrfToken: 'test-csrf' };
+      if (protectedWrite && !user) { response = error('UNAUTHENTICATED', '로그인이 필요합니다.'); status = 401; }
+      else if (protectedWrite && (!csrfToken || request.headers()['x-csrf-token'] !== csrfToken)) { response = error('CSRF_INVALID', 'CSRF 토큰이 올바르지 않습니다.'); status = 403; }
+      else if (path === '/api/healthz') response = { status: 'ok', version: '3.0.0' };
+      else if (path === '/api/auth/csrf') {
+        if (!user) { response = error('UNAUTHENTICATED', '먼저 로그인해 주세요.'); status = 401; }
+        else { csrfToken = crypto.randomUUID(); response = { csrfToken }; }
+      }
       else if (path === '/api/auth/me') { response = user ?? error('UNAUTHENTICATED', '로그인이 필요합니다.'); if (!user) status = 401; }
-      else if (path === '/api/auth/register') { response = { user: alice }; status = 201; }
-      else if (path === '/api/auth/login') { user = alice; response = { user }; }
-      else if (path === '/api/auth/logout') { user = null; response = { success: true }; }
+      else if (path === '/api/auth/register') { user = alice; csrfToken = undefined; response = { user }; status = 201; }
+      else if (path === '/api/auth/login') { user = alice; csrfToken = undefined; response = { user }; }
+      else if (path === '/api/auth/logout') { user = null; csrfToken = undefined; response = { success: true }; }
       else if (path === '/api/exhibitions' && method === 'GET') response = { items: url.searchParams.get('scope') === 'public' ? [] : [show] };
       else if (path === '/api/exhibitions' && method === 'POST') {
         Object.assign(show, { title: body.title, widthM: body.widthM, depthM: body.depthM });

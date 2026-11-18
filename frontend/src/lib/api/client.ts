@@ -30,8 +30,9 @@ export class MaruApi {
     const headers = new Headers();
     if (options.body !== undefined) headers.set('Content-Type', 'application/json');
     if (options.lockToken) headers.set('X-Edit-Lock', options.lockToken);
-    const write = endpoint.method !== 'GET';
-    if (write) {
+    // Only authenticated operations declaring this header in OpenAPI need CSRF.
+    // Registration/login must work before any session exists.
+    if (endpoint.requiresCsrf) {
       if (!this.csrf) this.csrf = (await this.call('get_api_auth_csrf')).csrfToken;
       headers.set('X-CSRF-Token', this.csrf);
     }
@@ -47,6 +48,7 @@ export class MaruApi {
         data?.error?.message ?? (response.status === 404 ? 'v3 API 또는 대상이 없습니다. 팀원 B의 서버 구현을 확인하세요.' : '서버 요청에 실패했습니다.'),
         data?.error?.details, data?.requestId ?? response.headers.get('X-Request-Id') ?? undefined);
     }
+    if (key === 'post_api_auth_register' || key === 'post_api_auth_login' || key === 'post_api_auth_logout') this.clearSession();
     if (response.status === 204) return undefined as Operations[K]['response'];
     if (key === 'get_api_layouts_id_export_csv') return await response.blob() as Operations[K]['response'];
     return await response.json() as Operations[K]['response'];

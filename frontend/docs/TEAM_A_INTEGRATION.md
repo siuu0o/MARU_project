@@ -9,7 +9,7 @@ ZIP 그대로의 `.team-reference/MARU_v3_team_contract/contracts/`를 기준으
 ## 연동 순서
 
 1. `GET /api/healthz` → `{status:"ok",version}`. 기존 workspace 서버에서는404였으나, 현재 `feature/a-b-integration`에 B의 v3 소스를 병합했고 서버 pytest134개가 통과했다. 실제 프론트 연동은 B 인수인계의 실행 절차로 새 서버를 기동해 검증해야 한다.
-2. `GET /api/auth/csrf` → `{csrfToken}`. 가입·로그인·로그아웃과 인증 세션 흐름, `GET /api/auth/me`의 직접 User 응답. 가입 이후 프론트가 별도로 login을 호출한다. 로그인 후 CSRF 캐시를 비우고 다음 쓰기에서 새 토큰을 받는다. REST는 `credentials:include`이며 모든 쓰기에 `X-CSRF-Token`을 보낸다.
+2. 가입·로그인은 선행 CSRF 조회 없이 호출한다. B의 비로그인 `GET /api/auth/csrf`는401이다. 가입 이후 프론트가 별도로 login을 호출하며 `GET /api/auth/me`는 직접 User를 반환한다. REST는 `credentials:include`를 사용한다. **OpenAPI에 필수 `X-CSRF-Token`이 선언된 세션 쓰기 요청**(전시 생성·로그아웃 등)에만 토큰을 조회·첨부한다. 가입·로그인·로그아웃 성공 시 CSRF 캐시를 비워 다음 세션의 토큰을 재사용하지 않는다. 적용 여부는 계약으로 생성한 endpoint 메타데이터를 따른다.
 3. 전시 `scope=mine|public` 목록, 전시 상세/생성, members, layouts 조회. 생성 응답은 `{id,ownerId,visibility,layoutId}`이며 Geometry/Scene 응답으로 오인하지 않는다. owner 또는 member edit만 private 편집 UI를 활성화한다. 서버가 최종 검증한다.
 4. 빈 시안 POST `{name,empty:true}`, duplicate POST `{name}`, DELETE 204. 공통 Geometry 유지, Artwork catalog 유지, Placement만 시안별 독립. 선택 시안은 프론트 URL `?layout=<id>`에 보관한다.
 5. 파일 uploads → **signed URL에 credentials:omit PUT** → complete `{sizeBytes}` → `status:ready` 확인 → Artwork POST. 3D는 `/assets/{assetId}/read-url`을 조회하고 만료 전에 재발급한다. 실제 S3 CORS/만료/signature/외부참조 없는 GLB 검증은 B 필요.

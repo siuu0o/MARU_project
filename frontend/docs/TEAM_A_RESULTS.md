@@ -1,8 +1,36 @@
 # 팀원 A 작업 결과 · 2026-11-18 (Asia/Seoul)
 
-상태: **Node24 전환·P0 프론트 구현·A/B 소스 병합·백엔드 테스트 완료 / 실제 화면–서버 연동 및 AWS 수용 검증 미완료**. 이 문서에 최초 구현, 버전 전환, 팀 B 변경 가져오기 결과를 통합했다. 서비스 출시 판정이나 전체 AT 통과를 의미하지 않는다. P1은 P0 실서버 안정화 이후 진행한다.
+상태: **Node24 전환·P0 프론트 구현·A/B 소스 병합·백엔드 테스트 및 실제 B 서버 인증 흐름 회귀 검증 완료 / 편집 전체 흐름·S3·외부2기기·AWS 수용 검증 미완료**. 이 문서에 최초 구현, 버전 전환, 팀 B 변경 가져오기와 CSRF 수정 결과를 통합했다. 서비스 출시 판정이나 전체 AT 통과를 의미하지 않는다. P1은 P0 실서버 안정화 이후 진행한다.
 
 기준: `.team-reference/MARU_v3_team_contract/README.md`, `MARU_MASTER_PLAN_v3.md`, `AGENTS.md`, 세 계약 및 고정 fixture. 추출한 모든 파일은 ZIP과 바이트 단위 동일함을 확인했다. 공통 계약·fixture 원본 변경 없음. 백엔드·인프라는 B 원격 변경만 병합했으며 A가 수동 수정하지 않았다. AWS 리소스 변경 없음. 기존 작업 트리의 사용자 변경을 보존했다.
+
+## 가입·로그인 CSRF 흐름 수정 · 최신 검증
+
+수정 브랜치: **`fix/a-auth-csrf-flow`**, 기준 커밋 `50e1528` (A/B 통합 결과). 모든 쓰기에 선행 CSRF를 요구한 기존 client와 비로그인 CSRF를 항상 성공시킨 mock의 결합이 원인이었다. 실제 B 서버는 비로그인 CSRF 조회를401로 거절하므로 회원가입·로그인 요청 자체가 도달하지 못했다.
+
+- 공통 OpenAPI의 operation별 필수 `X-CSRF-Token` 헤더 선언을 코드 생성에 반영했다. `generated/contract.ts`는 스크립트로만 재생성했으며 공통 계약·source-hashes는 바꾸지 않았다.
+- 가입·로그인과 공개 동의 시작은 선행 CSRF 조회와 헤더 없이 호출한다. 전시 생성·배치 저장·로그아웃 등 계약상 보호 쓰기에만 CSRF를 조회·첨부한다.
+- 가입·로그인·로그아웃 성공 시 client의 이전 CSRF 캐시를 폐기한다. 보호 요청의 토큰 조회가401이면 쓰기 요청을 전송하지 않고 오류를 전달한다.
+- mock의 비로그인 CSRF 조회·보호 쓰기는401, 로그인 후 CSRF 누락·오류는403, 유효 토큰 쓰기는 성공으로 처리한다. 가입·로그인 시 세션과 토큰 상태도 갱신한다.
+- B 인증 코드·검사·공통 계약은 변경하거나 완화하지 않았다. 현재 작업의 미커밋 루트 README와 기존 문서 삭제도 보존한다.
+
+| 최신 실행 명령 | 결과 |
+|---|---|
+| `npm ci` → `npm run typecheck` → `npm run build` | PASS, 빌드4.09초 |
+| `npm test` | **14 passed**, 익명 가입/로그인·CSRF401 시 쓰기 차단·세션 전환 캐시 폐기 포함 |
+| `npm run test:e2e` | **8 passed**,27.0초. 강화된 mock과 기존 편집·협업 회귀 검사 |
+| `npm run test:e2e:auth` | **2 passed**,20.9초. 실제 B FastAPI+임시 마이그레이션 DB+Vite+Edge, 인증 override/mock 없음 |
+| backend `pytest -q -p no:cacheprovider` | **134 passed, 2 xfailed, 5 warnings**,27.76초. 기존 계약 공백 유지 |
+| `scripts/check-browser-contracts.py` | **132 REST 교환 / 3개 캡처**의 요청·응답 계약 PASS |
+| `tools/check_contracts.py` | **47 operation / 25 domain types / fixture PASS** |
+
+실제 B 서버 회귀 시나리오:
+
+1. 비로그인 CSRF 조회401 확인 → UI 가입201 → UI 로그인200. 두 인증 POST에 CSRF 헤더가 없고 그 사이 선행 CSRF 조회도 없는지 확인.
+2. 첫 전시 생성에서 CSRF 조회200 → 보호 POST201, 로그아웃도 CSRF 포함200 → 다시 CSRF 조회401.
+3. 기존 계정의 UI 직접 로그인200 → CSRF 누락/오류로 직접 보낸 전시 생성은 각각403 `CSRF_INVALID` → UI 전시 생성은 CSRF 포함201.
+
+실서버 테스트는 기존 B 앱을 임시 DB로 실행할 뿐 서버 인증 의존성을 교체하지 않는다. 테스트용 이메일은 B의 기존 이메일 검증을 통과하는 합성 `@example.com` 주소를 사용한다. 토큰 값은 검증 로그에 저장하지 않고 헤더 존재 여부만 확인한다. 실제 S3 업로드나 외부 HTTPS/WSS 전체 검증을 의미하지 않는다. 이전 Node24 검증 수치들은 아래에 실행 이력으로 보존한다.
 
 ## 팀 B 변경 가져오기 및 병합 검증
 

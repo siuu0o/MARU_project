@@ -52,6 +52,59 @@ test('REST sends server session, CSRF, lock token, expectedVersion and contract-
   assert.equal(calls.filter(c => c[0] === '/api/auth/csrf').length, 2);
 });
 
+for (const [operation, path, body] of [
+  ['post_api_auth_register', '/api/auth/register', { email: 'alice@example.test', password: 'correct-password-123', name: 'Alice' }],
+  ['post_api_auth_login', '/api/auth/login', { email: 'alice@example.test', password: 'correct-password-123' }],
+]) test(`${operation} reaches the server without a session, CSRF lookup or CSRF header`, async () => {
+  const calls = [];
+  const api = new MaruApi(async (url, options) => {
+    calls.push([url, options]);
+    if (url === '/api/auth/csrf') return json({ error: { code: 'UNAUTHENTICATED', message: '로그인이 필요합니다.' } }, 401);
+    return json({ user: { id: 'user-1', email: body.email, name: 'Alice' } }, operation === 'post_api_auth_register' ? 201 : 200);
+  });
+  assert.equal((await api.call(operation, { body })).user.id, 'user-1');
+  assert.deepEqual(calls.map(([url]) => url), [path]);
+  assert.equal(calls[0][1].credentials, 'include');
+  assert.equal(calls[0][1].headers.has('X-CSRF-Token'), false);
+  assert.deepEqual(JSON.parse(calls[0][1].body), body);
+});
+
+test('an unauthenticated protected write stops at CSRF 401 and never sends its mutation', async () => {
+  const calls = [];
+  const api = new MaruApi(async url => { calls.push(url); return json({ error: { code: 'UNAUTHENTICATED', message: '먼저 로그인해 주세요.' } }, 401); });
+  await assert.rejects(api.call('post_api_exhibitions', { body: { title: 'Private', widthM: 12, depthM: 8 } }), error => error instanceof ContractError && error.status === 401);
+  assert.deepEqual(calls, ['/api/auth/csrf']);
+});
+
+test('login/logout rotate CSRF cache; protected writes and logout require the current session token', async () => {
+  const calls = []; let session = 0, token;
+  const api = new MaruApi(async (url, options) => {
+    calls.push([url, options]);
+    if (url === '/api/auth/login') { session++; token = `csrf-${session}`; assert.equal(options.headers.has('X-CSRF-Token'), false); return json({ user: { id: 'user-1', name: 'Alice', email: 'alice@example.test' } }); }
+    if (url === '/api/auth/csrf') return json({ csrfToken: token });
+    assert.equal(options.headers.get('X-CSRF-Token'), token);
+    return json(url === '/api/auth/logout' ? { success: true } : { id: 'ex-1' });
+  });
+  const login = () => api.call('post_api_auth_login', { body: { email: 'alice@example.test', password: 'correct-password-123' } });
+  const create = () => api.call('post_api_exhibitions', { body: { title: 'Private', widthM: 12, depthM: 8 } });
+  await login(); await create();
+  // A second login issues a new server session even if already logged in.
+  await login(); await create(); await api.call('post_api_auth_logout');
+  await login(); await create();
+  assert.deepEqual(calls.map(([url]) => url), [
+    '/api/auth/login', '/api/auth/csrf', '/api/exhibitions',
+    '/api/auth/login', '/api/auth/csrf', '/api/exhibitions', '/api/auth/logout',
+    '/api/auth/login', '/api/auth/csrf', '/api/exhibitions',
+  ]);
+});
+
+test('public visit consent does not request session CSRF', async () => {
+  const calls = [];
+  const api = new MaruApi(async (url, options) => { calls.push(url); assert.equal(options.headers.has('X-CSRF-Token'), false); return json({ sessionId: 'visit', visitToken: 'test-only', layoutId: 'lay-A', expiresAt: '2026-12-01T00:00:00Z' }, 201); });
+  await api.call('post_api_visits_start', { body: { exhibitionId: 'ex-1', consent: { accepted: true, version: 'v3.0' } } });
+  assert.deepEqual(calls, ['/api/visits/start']);
+});
+
 test('409 retains structured code, wall references and request ID; malformed errors remain readable', async () => {
   const api = new MaruApi(async () => json({ error: { code: 'WALL_HAS_PLACEMENTS', message: '관련 배치 제거', details: { affectedLayouts: ['lay-A', 'lay-B'] } }, requestId: 'req-1' }, 409));
   await assert.rejects(api.call('get_api_exhibitions_id_geometry', { params: { id: 'ex-1' } }), error => error instanceof ContractError && error.code === 'WALL_HAS_PLACEMENTS' && error.details.affectedLayouts.length === 2 && error.requestId === 'req-1');
