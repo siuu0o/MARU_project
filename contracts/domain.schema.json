@@ -1,0 +1,1028 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maru.local/contracts/domain.schema.json",
+  "title": "MARU v3 Shared Domain Contract",
+  "description": "Server authoritative domain types, meter coordinates, camelCase JSON; immutable endpoint semantics live in openapi.yaml",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/Scene"
+    },
+    {
+      "$ref": "#/$defs/Geometry"
+    },
+    {
+      "$ref": "#/$defs/Placement"
+    },
+    {
+      "$ref": "#/$defs/Exhibition"
+    },
+    {
+      "$ref": "#/$defs/Artwork"
+    }
+  ],
+  "$defs": {
+    "PointXZ": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "xM",
+        "zM"
+      ],
+      "properties": {
+        "xM": {
+          "type": "number",
+          "minimum": 0
+        },
+        "zM": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "Wall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "p1",
+        "p2",
+        "heightM",
+        "thicknessM",
+        "isBoundary",
+        "frontSign"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "p1": {
+          "$ref": "#/$defs/PointXZ"
+        },
+        "p2": {
+          "$ref": "#/$defs/PointXZ"
+        },
+        "heightM": {
+          "type": "number",
+          "minimum": 2,
+          "maximum": 6
+        },
+        "thicknessM": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 0.5
+        },
+        "isBoundary": {
+          "type": "boolean"
+        },
+        "frontSign": {
+          "type": "integer",
+          "enum": [
+            -1,
+            1
+          ]
+        }
+      }
+    },
+    "Door": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "wallId",
+        "offsetM",
+        "widthM",
+        "heightM",
+        "role"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "wallId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "offsetM": {
+          "type": "number",
+          "minimum": 0
+        },
+        "widthM": {
+          "type": "number",
+          "minimum": 0.6,
+          "maximum": 3
+        },
+        "heightM": {
+          "type": "number",
+          "minimum": 1.8,
+          "maximum": 3
+        },
+        "role": {
+          "enum": [
+            "entrance",
+            "exit",
+            "both"
+          ]
+        }
+      }
+    },
+    "Artwork": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "exhibitionId",
+        "title",
+        "kind",
+        "assetId"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "exhibitionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kind": {
+          "enum": [
+            "painting",
+            "photo",
+            "sculpture"
+          ]
+        },
+        "assetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "assetUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "assetStatus": {
+          "enum": [
+            "pending",
+            "ready",
+            "failed"
+          ]
+        }
+      }
+    },
+    "Layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "exhibitionId",
+        "name",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "exhibitionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "Exhibition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "visibility",
+        "widthM",
+        "depthM",
+        "version",
+        "geometryVersion",
+        "finalLayoutId"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "visibility": {
+          "enum": [
+            "private",
+            "public"
+          ]
+        },
+        "widthM": {
+          "type": "number",
+          "minimum": 4,
+          "maximum": 50
+        },
+        "depthM": {
+          "type": "number",
+          "minimum": 4,
+          "maximum": 50
+        },
+        "geometryVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "finalLayoutId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "posterUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "Geometry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exhibitionId",
+        "geometryVersion",
+        "widthM",
+        "depthM",
+        "walls",
+        "doors"
+      ],
+      "properties": {
+        "exhibitionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "geometryVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "widthM": {
+          "type": "number",
+          "minimum": 4,
+          "maximum": 50
+        },
+        "depthM": {
+          "type": "number",
+          "minimum": 4,
+          "maximum": 50
+        },
+        "walls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Wall"
+          },
+          "minItems": 4
+        },
+        "doors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Door"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "WallPlacement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "layoutId",
+        "artworkId",
+        "widthM",
+        "heightM",
+        "depthM",
+        "rotationDeg",
+        "version",
+        "mode",
+        "wallId",
+        "offsetM",
+        "centerYM",
+        "side"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "layoutId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "artworkId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "widthM": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 15
+        },
+        "heightM": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 8
+        },
+        "depthM": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 8
+        },
+        "rotationDeg": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mode": {
+          "const": "wall"
+        },
+        "wallId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "offsetM": {
+          "type": "number",
+          "minimum": 0
+        },
+        "centerYM": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 6
+        },
+        "side": {
+          "type": "integer",
+          "enum": [
+            -1,
+            1
+          ]
+        }
+      }
+    },
+    "FloorPlacement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "layoutId",
+        "artworkId",
+        "widthM",
+        "heightM",
+        "depthM",
+        "rotationDeg",
+        "version",
+        "mode",
+        "xM",
+        "zM"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "layoutId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "artworkId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "widthM": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 15
+        },
+        "heightM": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 8
+        },
+        "depthM": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 8
+        },
+        "rotationDeg": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mode": {
+          "const": "floor"
+        },
+        "xM": {
+          "type": "number",
+          "minimum": 0
+        },
+        "zM": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "Placement": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/WallPlacement"
+        },
+        {
+          "$ref": "#/$defs/FloorPlacement"
+        }
+      ]
+    },
+    "WallPlacementDraft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "widthM",
+        "heightM",
+        "depthM",
+        "rotationDeg",
+        "mode",
+        "wallId",
+        "offsetM",
+        "centerYM",
+        "side"
+      ],
+      "properties": {
+        "widthM": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 15
+        },
+        "heightM": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 8
+        },
+        "depthM": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 8
+        },
+        "rotationDeg": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "mode": {
+          "const": "wall"
+        },
+        "wallId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "offsetM": {
+          "type": "number",
+          "minimum": 0
+        },
+        "centerYM": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 6
+        },
+        "side": {
+          "type": "integer",
+          "enum": [
+            -1,
+            1
+          ]
+        }
+      }
+    },
+    "FloorPlacementDraft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "widthM",
+        "heightM",
+        "depthM",
+        "rotationDeg",
+        "mode",
+        "xM",
+        "zM"
+      ],
+      "properties": {
+        "widthM": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 15
+        },
+        "heightM": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 8
+        },
+        "depthM": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 8
+        },
+        "rotationDeg": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "mode": {
+          "const": "floor"
+        },
+        "xM": {
+          "type": "number",
+          "minimum": 0
+        },
+        "zM": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "PlacementDraft": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/WallPlacementDraft"
+        },
+        {
+          "$ref": "#/$defs/FloorPlacementDraft"
+        }
+      ]
+    },
+    "PlacementWrite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expectedVersion",
+        "placement"
+      ],
+      "properties": {
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "placement": {
+          "$ref": "#/$defs/PlacementDraft"
+        }
+      }
+    },
+    "GeometryWrite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expectedVersion",
+        "widthM",
+        "depthM",
+        "walls",
+        "doors"
+      ],
+      "properties": {
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "widthM": {
+          "type": "number",
+          "minimum": 4,
+          "maximum": 50
+        },
+        "depthM": {
+          "type": "number",
+          "minimum": 4,
+          "maximum": 50
+        },
+        "walls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Wall"
+          },
+          "minItems": 4
+        },
+        "doors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Door"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "Scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exhibition",
+        "geometry",
+        "layout",
+        "artworks",
+        "placements"
+      ],
+      "properties": {
+        "exhibition": {
+          "$ref": "#/$defs/Exhibition"
+        },
+        "geometry": {
+          "$ref": "#/$defs/Geometry"
+        },
+        "layout": {
+          "$ref": "#/$defs/Layout"
+        },
+        "artworks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Artwork"
+          }
+        },
+        "placements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Placement"
+          }
+        },
+        "issuedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "SimulationCompareRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exhibitionId",
+        "layoutIds",
+        "visitorCount",
+        "repetitions",
+        "minStaySec",
+        "maxStaySec",
+        "arrivalsPerHour",
+        "seed"
+      ],
+      "properties": {
+        "exhibitionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "layoutIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "visitorCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "repetitions": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "minStaySec": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 3600
+        },
+        "maxStaySec": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 3600
+        },
+        "arrivalsPerHour": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10000
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "cellSizeM": {
+          "type": "number",
+          "enum": [
+            0.5,
+            1.0
+          ]
+        }
+      }
+    },
+    "ApiError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error",
+        "requestId"
+      ],
+      "properties": {
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "message",
+            "details"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            },
+            "details": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    },
+    "UploadInit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exhibitionId",
+        "purpose",
+        "filename",
+        "mimeType",
+        "sizeBytes"
+      ],
+      "properties": {
+        "exhibitionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "purpose": {
+          "enum": [
+            "floorplan",
+            "artwork",
+            "poster"
+          ]
+        },
+        "filename": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mimeType": {
+          "enum": [
+            "image/png",
+            "image/jpeg",
+            "image/webp",
+            "model/gltf-binary"
+          ]
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 15728640
+        }
+      }
+    },
+    "UploadTicket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assetId",
+        "uploadUrl",
+        "objectKey",
+        "expiresInSec",
+        "requiredHeaders"
+      ],
+      "properties": {
+        "assetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "uploadUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "objectKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expiresInSec": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "requiredHeaders": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "VisitStart": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exhibitionId",
+        "consent"
+      ],
+      "properties": {
+        "exhibitionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "consent": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accepted",
+            "version"
+          ],
+          "properties": {
+            "accepted": {
+              "const": true
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "VisitEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tSec",
+        "xM",
+        "zM",
+        "type"
+      ],
+      "properties": {
+        "tSec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "xM": {
+          "type": "number",
+          "minimum": 0
+        },
+        "zM": {
+          "type": "number",
+          "minimum": 0
+        },
+        "type": {
+          "enum": [
+            "position",
+            "view_start",
+            "view_end"
+          ]
+        },
+        "artworkId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    },
+    "VisitEvents": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "events"
+      ],
+      "properties": {
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VisitEvent"
+          },
+          "minItems": 1,
+          "maxItems": 60
+        }
+      }
+    },
+    "InvitationCreate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role"
+      ],
+      "properties": {
+        "role": {
+          "enum": [
+            "edit",
+            "view"
+          ]
+        },
+        "expiresInDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        }
+      }
+    },
+    "User": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "email"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        }
+      }
+    }
+  }
+}
