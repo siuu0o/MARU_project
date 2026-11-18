@@ -9,6 +9,9 @@ export const alice = { id: 'user-1', name: 'Alice', email: 'alice@example.test' 
 export const bob = { id: 'user-2', name: 'Bob', email: 'bob@example.test' };
 
 export class FixtureServer {
+  lockGrantDelayMs = 0;
+  lockGrantGate?: Promise<void>;
+  lockAcquisitions: string[] = [];
   scenes: Record<string, Scene> = { 'lay-A': structuredClone(fixture) };
   sockets: Array<{ ws: WebSocketRoute; user: User; layout?: string }> = [];
   locks = new Map<string, { user: User; token: string; ws: WebSocketRoute }>();
@@ -22,10 +25,14 @@ export class FixtureServer {
     await page.route('**/__fixtures/*', route => route.fulfill({ body: readFileSync(new URL(`fixtures/${route.request().url().split('/').at(-1)}`, root)), contentType: route.request().url().endsWith('.glb') ? 'model/gltf-binary' : 'image/png' }));
     await page.routeWebSocket('**/ws/exhibitions/*', ws => {
       const connection = { ws, user: user ?? alice, layout: '' }; this.sockets.push(connection);
-      ws.onMessage(raw => {
+      ws.onMessage(async raw => {
         const event = JSON.parse(String(raw)), p = event.payload, lockKey = `${event.layoutId}:${p.artworkId}`;
         if (event.type === 'layout.subscribe') connection.layout = p.layoutId;
         if (event.type === 'lock.acquire') {
+          this.lockAcquisitions.push(p.artworkId);
+          if (this.lockGrantGate) await this.lockGrantGate;
+          if (this.lockGrantDelayMs) await new Promise(resolve => setTimeout(resolve, this.lockGrantDelayMs));
+          if (!this.sockets.includes(connection)) return;
           if (this.locks.has(lockKey)) ws.send(this.event('lock.denied', { ...p, code: 'LOCK_HELD', holderUserId: this.locks.get(lockKey)!.user.id, expiresAt: new Date(Date.now() + 20000).toISOString() }, event.layoutId));
           else { const token = crypto.randomUUID(); this.locks.set(lockKey, { user: connection.user, token, ws }); ws.send(this.event('lock.granted', { ...p, lockToken: token, expiresAt: new Date(Date.now() + 20000).toISOString() }, event.layoutId)); this.broadcast('lock.changed', { ...p, locked: true, holderUserId: connection.user.id }, event.layoutId); }
         }
