@@ -43,9 +43,10 @@ sudo chown -R "$USER":"$USER" /opt/maru /var/lib/maru
 cd /opt/maru/backend
 python3 -m venv .venv
 source .venv/bin/activate
-# poetry/pip/uv 중 lockfile로 확정한 하나의 도구만 사용
-# 예: python -m pip install -r requirements.lock
-# 예: alembic upgrade head
+# 저장소에 있는 정확한 버전 고정 파일을 사용 (requirements.lock은 없음)
+python -m pip install -r requirements.txt
+export MARU_DATABASE_URL=sqlite:////var/lib/maru/maru.db
+alembic upgrade head
 ```
 
 **Node 런타임은 프론트를 EC2에서 빌드할 때만 필요.** 로컬/CI `npm ci && npm run build` 후 `frontend/dist`를 EC2로 전송해도 됨. npm 실행 결과로 생성한 lockfile은 Git에 포함. `uvicorn --workers 1`이 WebSocket hub의 전제.
@@ -197,3 +198,23 @@ sqlite3 /var/lib/maru/maru.db ".backup '/var/lib/maru/backups/maru-last.db'"
 - S3 presigned: https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html
 - CloudWatch Agent 필수 권한: https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/prerequisites.html
 - Quick Tunnels(개발·테스트 전용): https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/
+
+
+## 로컬 복구 증거와 배포 시작 시점
+
+`backend/tests/test_storage.py`는 운영 DB에 접근하지 않고 임시 SQLite DB에서
+fresh `upgrade head`, 단일 migration head, WAL, CSRF hash column, 데이터 snapshot backup/restore,
+전체 table row 비교와 foreign-key/integrity 검사를 수행한다. 빈 별도 DB의 downgrade/재upgrade도 검사한다.
+실제 Lab 중지/재개·S3 재조회 AT-19는 이 로컬 테스트와 별도다.
+
+현재는 배포 준비 단계다. AWS 자원 생성/콘솔 설정을 요구하지 않는다.
+사용자가 실제 배포를 승인하면 다음 순서로 화면과 실행 결과를 확인하고 다음 단계로 진행한다:
+1. 수업 AWS Academy Learner Lab에 접속해 Lab 시작, 남은 credits·session·허용 region/서비스 확인.
+2. EC2/S3/기존 LabRole 권한과 가용 인스턴스/스토리지를 먼저 확인; 허용 여부 추정 금지.
+3. 확인한 콘솔 기준으로 private S3(Block Public Access 전부 유지), 실제 HTTPS origin CORS,
+   EC2 instance profile·SSH 현재 IP·비공개 8000, 환경 파일 권한을 단계별 설정.
+4. API/worker/migration/HTTPS·WSS·브라우저 두 기기·S3/CloudWatch·중지/복구를 실제 증거로 검증.
+
+각 단계에서 필요한 사이트, 화면 메뉴 순서, 입력값, 성공 확인법, 오류별 확인 사항을 담당자가 제공한다.
+권한 거절 시 API·서비스·정확한 오류를 기록하고 IAM 확장/키 생성을 임의로 시도하지 않는다.
+실제 콘솔 화면과 권한이 확인되지 않은 현재 상태에서 메뉴나 서비스 사용 가능을 확정하지 않는다.
