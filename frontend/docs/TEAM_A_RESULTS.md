@@ -1,8 +1,35 @@
 # 팀원 A 작업 결과 · 2026-11-18 (Asia/Seoul)
 
-상태: **Node24 환경 전환·재검증 및 P0 프론트 구현 + 계약 fixture 검증 완료 / 실제 v3 백엔드 통합 미완료**. 이 문서에 최초 구현과 버전 전환 결과를 통합했다. 아래 테스트 표는 현재 Node24 환경의 결과다. 서비스 출시 판정이나 전체 AT 통과를 의미하지 않는다. P1은 P0 실서버 안정화 이후 진행한다.
+상태: **Node24 전환·P0 프론트 구현·A/B 소스 병합·백엔드 테스트 완료 / 실제 화면–서버 연동 및 AWS 수용 검증 미완료**. 이 문서에 최초 구현, 버전 전환, 팀 B 변경 가져오기 결과를 통합했다. 서비스 출시 판정이나 전체 AT 통과를 의미하지 않는다. P1은 P0 실서버 안정화 이후 진행한다.
 
-기준: `.team-reference/MARU_v3_team_contract/README.md`, `MARU_MASTER_PLAN_v3.md`, `AGENTS.md`, 세 계약 및 고정 fixture. 추출한 모든 파일은 ZIP과 바이트 단위 동일함을 확인했다. 공통 계약 변경 없음. 백엔드·인프라·AWS·공유 계약·fixture 원본 수정 없음. 기존 작업 트리의 사용자 변경을 되돌리지 않았다.
+기준: `.team-reference/MARU_v3_team_contract/README.md`, `MARU_MASTER_PLAN_v3.md`, `AGENTS.md`, 세 계약 및 고정 fixture. 추출한 모든 파일은 ZIP과 바이트 단위 동일함을 확인했다. 공통 계약·fixture 원본 변경 없음. 백엔드·인프라는 B 원격 변경만 병합했으며 A가 수동 수정하지 않았다. AWS 리소스 변경 없음. 기존 작업 트리의 사용자 변경을 보존했다.
+
+## 팀 B 변경 가져오기 및 병합 검증
+
+사용자의 요청으로 `origin`을 fetch하고, A 결과 브랜치에서 **`feature/a-b-integration`**을 만들어 B 수정들을 일반 merge로 가져왔다. B의 제출용 `feature/b-handoff-review`가 최신 수정 통합본이 아니라는 인수인계 내용을 확인하고 다음 순서로 병합했다. B 코드를 수동 수정하거나 공통 계약을 변경하지 않았다.
+
+| 가져온 원격 브랜치 | 원격 커밋 | 포함 내용 |
+|---|---|---|
+| `fix/b-ws-contract` | `e46b624` | 기존 B 개발 체인 + 최신 REST·WS 수정 |
+| `fix/b-simulation-ticks` | `d7c3a4d` | 시뮬레이션 tick·점유·대기 수정 |
+| `fix/b-storage-verification` | `f15a8f1` | SQLite WAL·마이그레이션·복구 검증 |
+| `fix/b-export-verification` | `e346495` | 작품이 배치된 A/B 출력 검증 |
+| `feature/b-handoff-review` | `cd7181e` | B 결과 보고서와 브랜치별 인수인계 |
+
+충돌 없이 병합했으며 모든 원격 `feature/b-*`, `fix/b-*`가 통합 HEAD의 조상임을 확인했다. B 소스 병합 마지막 커밋은 `af6983a`다. A의 프론트 소스는 병합 과정에서 바뀌지 않았다. 현재 루트의 AGENTS·계획서·세 계약은 A의 ZIP 참조와 일치하며 계약 검사도 통과했다.
+
+기존 미커밋 백엔드5개 파일은 **`stash@{0}`**에 보관했다. 보관 메시지는 `WIP local backend before team B integration 2026-11-18`, 객체 ID는 `29f431bda45a248a041110f1ffa0923e8bdac003`이다. 기존 workspace 구현인 `backend/main.py`, `requirements.txt`와 미추적 `.gitignore`, `requirements-dev.txt`, `test_api.py`가 포함된다. 새 B 구현을 덮어쓰지 않도록 자동 재적용하지 않았다. 루트 README 변경과 `frontend/docs/NODE24_MIGRATION.md` 삭제 상태는 그대로 유지했다.
+
+병합 후 검증:
+
+- 프론트 `npm run typecheck`, `npm run build` PASS, 빌드3.73초. Node24 환경과 기존 chunk 경고 유지.
+- 백엔드 `pytest -q -p no:cacheprovider`: **134 passed, 2 xfailed, 5 warnings**,32.12초. Windows/Python3.12.10에서 실제 실행했다.
+- `tools/check_contracts.py`: **47 operation / 25 domain types / fixture PASS**.
+- xfail2개는 게스트 `finish/revoke`의 invalid-body422가 공통 계약 응답에 선언되지 않은 기존 공백이다. `docs/ADR/ADR-0001-contract-gaps-proposal.md`를 확인했으며 임의 수정하지 않았다.
+
+가상환경에 pip가 없어 `ensurepip`로 복구했다. B의 원본 requirements 설치는 `RuntimeError: uvloop does not support Windows at the moment`로 실패했다. 원본 파일을 변경하지 않고 **uvloop만 제외한 임시 설치 목록**으로 동일 고정 버전들을 설치해 테스트했다. Windows에서는 Uvicorn의 기본 asyncio를 사용하며, 영구 requirements의 플랫폼 조건 반영은 B 담당 후속 사항이다. 테스트에는 `PYTHONUTF8=1`, `PYTHONDONTWRITEBYTECODE=1`, `AWS_EC2_METADATA_DISABLED=true`를 적용했고 임시 DB만 사용했다.
+
+새 백엔드 실행 기준은 B 인수인계대로 **backend 폴더에서 `uvicorn app.main:app`**이다. DB 마이그레이션·운영 실행 절차는 `docs/B_CONTINUATION_REVIEW.md`를 참고한다. 이번 확인은 서버 테스트와 프론트 빌드이며 실제 브라우저–v3 서버 연동, 실제 S3·외부2기기·AWS 검증은 별도다.
 
 ## 현재 개발 환경과 Node24 전환
 
@@ -55,15 +82,15 @@ NVM 설치 과정의 다운로드 검증과 설치가 정상 완료됐다. 허�
 | `node tests/integration.mjs` | 실제 Vite proxy→FastAPI→임시 SQLite, 저장·재조회·충돌 PASS. 기존 workspace 경로 검증 |
 | Anaconda Python `scripts/check-browser-contracts.py` | **136 REST 교환**,3개 브라우저 시나리오의 요청/응답 Schema PASS |
 | Anaconda Python `../.team-reference/MARU_v3_team_contract/tools/check_contracts.py` | **47 operation,25 domain types**, JSON/PNG/GLB fixture PASS |
-| `.venv/Scripts/python.exe -B -m unittest backend.test_api -v` (루트) | 기존 workspace 백엔드 테스트 **4 passed**, v3 검증은 아님 |
-| `.venv/Scripts/python.exe -B -m pytest -q -p no:cacheprovider backend/test_api.py` | **미통과**: 현재 venv에 pytest 없음. Anaconda에는 FastAPI가 없어 수집 실패. B 환경/테스트 gate 해결 필요 |
+| `.venv/Scripts/python.exe -B -m unittest backend.test_api -v` (루트, B 병합 전) | 기존 workspace 테스트 **4 passed**. 해당 미커밋 구현은 현재 stash에 보관 |
+| backend 폴더에서 `../.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider` | B 병합 후 **134 passed, 2 xfailed**. 기존 pytest 미설치 문제는 환경 설치로 해결 |
 | `npm run lint` | exit0, 기존 레거시 및 일부 신규 모듈의 fast-refresh/effect 경고 있음 |
 | ZIP 파일 바이트 비교 | 전체 추출 원본 불변 PASS |
 | lockfile 의존성 버전 비교 | Node 전환 전후 변경0건 PASS |
 
 최초 Node22 검증 시에는 기본 shim이 미설치24를 가리켜 설치된22의 경로를 지정했다. 최초 build의 Windows sandbox 상위 디렉터리 읽기 제한도 허용된 확장 권한에서 해결했다. 현재24 환경의 의존성 설치·빌드·Edge/Vite 검증 역시 허용된 권한에서 수행했다. 권한 거절로 남은 미실행 프론트 검사는 없다.
 
-기존 백엔드의 TestClient 확인 결과:
+팀 B 변경을 가져오기 전, 기존 workspace 백엔드에서 확인했던 결과:
 
 ```text
 GET /api/healthz                 404
@@ -71,7 +98,7 @@ GET /api/auth/me                 404
 GET /api/layouts/lay-A/scene      404
 ```
 
-따라서 현재 workspace 서버만 실행하면 새 v3 UI의 가입·저장 기능은 사용할 수 없다. Node 업그레이드로 v3 API가 생성되지는 않는다. 기존 Vite→FastAPI→SQLite 통합 성공도 v3 연동 완료를 뜻하지 않는다. 운영 코드에서 mock으로 자동 대체하지 않는다. 위7개 브라우저 검사는 **test-only contract fixture transport**를 사용했고, 실제 S3·비밀번호 해시·DB 잠금·AWS 영속성을 검증한 것은 아니다. 브라우저2 context는 외부 실제 기기2대 AT-20을 대신하지 않는다. 이미지/GLB 클릭 배치는 실제 렌더러·raycaster를 사용했다.
+위404는 B 병합 전의 기록이다. 현재는 B의 v3 소스를 가져왔고 해당 서버 테스트가 통과했지만, 프론트와 실제 v3 서버의 브라우저 연동은 아직 별도 검증해야 한다. 기존 Vite→FastAPI→SQLite 통합 성공도 v3 연동 완료를 뜻하지 않는다. 운영 코드에서 mock으로 자동 대체하지 않는다. 앞서 수행한7개 브라우저 검사는 **test-only contract fixture transport**를 사용했고, 실제 S3·비밀번호 해시·DB 잠금·AWS 영속성을 검증한 것은 아니다. 브라우저2 context는 외부 실제 기기2대 AT-20을 대신하지 않는다. 이미지/GLB 클릭 배치는 실제 렌더러·raycaster를 사용했다.
 
 ## 증거
 
@@ -101,7 +128,8 @@ GET /api/layouts/lay-A/scene      404
 |---|---|---|
 | P0 프론트 구현·fixture 검증 | `feature/a-p0-editor` | `798a45e` |
 | Node24 통일·재검증 | `feature/a-node24` | `bcc6843` |
-| 결과 문서 통합 | `feature/a-results-summary` | 이 문서 정리 작업 |
+| 결과 문서 통합 | `feature/a-results-summary` | `0a15844` |
+| B 수정 브랜치 병합 | `feature/a-b-integration` | B 소스 병합 HEAD `af6983a` |
 
 기능 브랜치는 이전 작업에서 순서대로 분기했다. 원격 push, develop/main merge는 수행하지 않았다.
 
@@ -111,6 +139,6 @@ GET /api/layouts/lay-A/scene      404
 2. 실제 P0 게이트 안정화 후 M03 도면 인식 후보 보정 → M11 시뮬레이션/진행/결과 → M12/13 비회원 명시 동의/WASD/로그/철회 → M14 출력. 현재 P1 구현·성능 측정·CSV/JSON 출력은 미완료다.
 3. `npm audit`은 기존 Vite의 picomatch/fdir/tinyglobby 경로에 **high4건**을 보고했다(GHSA-fc5q-39xc-vjpf). 자동 제안에 Vite major 변경이 있어 강제 수정하지 않았다. 의존성 호환성 기준을 유지하면서 별도 확인 필요.
 4. 빌드 chunk 경고: 앱 약690.5KB, 3D 동적 chunk 약1,023.8KB(압축 전). 실제 기기의 로딩 시간/메모리/성능은 미측정이다. 원본 CSS에 이미지가 포함되어 CSS는169.2KB다.
-5. 전체 서비스 완료/공통 PR gate(`pytest -q` 포함)는 아직 충족하지 않았다. 새 계약 변경은 현재 P0 구현에 필요하지 않다.
+5. 백엔드 pytest는 이제 실행 가능하며134개가 통과했다. 다만 계약 공백 관련 xfail2개와 실제 화면–서버/AWS 수용 검증이 남아 있어 전체 서비스 완료로 판정하지 않는다. 계약 공백은 양측 승인 전 임의 수정하지 않는다.
 
 AWS 리소스를 생성/변경하거나 S3 실제 업로드를 실행하지 않았으므로 **이번 A 작업으로 AWS 비용 변화 없음**.

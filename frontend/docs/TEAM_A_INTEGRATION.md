@@ -8,7 +8,7 @@ ZIP 그대로의 `.team-reference/MARU_v3_team_contract/contracts/`를 기준으
 
 ## 연동 순서
 
-1. `GET /api/healthz` → `{status:"ok",version}`. 현재 저장소 backend에서는 404다.
+1. `GET /api/healthz` → `{status:"ok",version}`. 기존 workspace 서버에서는404였으나, 현재 `feature/a-b-integration`에 B의 v3 소스를 병합했고 서버 pytest134개가 통과했다. 실제 프론트 연동은 B 인수인계의 실행 절차로 새 서버를 기동해 검증해야 한다.
 2. `GET /api/auth/csrf` → `{csrfToken}`. 가입·로그인·로그아웃과 인증 세션 흐름, `GET /api/auth/me`의 직접 User 응답. 가입 이후 프론트가 별도로 login을 호출한다. 로그인 후 CSRF 캐시를 비우고 다음 쓰기에서 새 토큰을 받는다. REST는 `credentials:include`이며 모든 쓰기에 `X-CSRF-Token`을 보낸다.
 3. 전시 `scope=mine|public` 목록, 전시 상세/생성, members, layouts 조회. 생성 응답은 `{id,ownerId,visibility,layoutId}`이며 Geometry/Scene 응답으로 오인하지 않는다. owner 또는 member edit만 private 편집 UI를 활성화한다. 서버가 최종 검증한다.
 4. 빈 시안 POST `{name,empty:true}`, duplicate POST `{name}`, DELETE 204. 공통 Geometry 유지, Artwork catalog 유지, Placement만 시안별 독립. 선택 시안은 프론트 URL `?layout=<id>`에 보관한다.
