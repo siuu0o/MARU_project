@@ -4,7 +4,7 @@
 
 `App.tsx`는 React Router/Query 기반 v3 화면을 실행합니다. `src/styles.css`의 기존 디자인을 재사용하며 `templates.ts`, `legacy-controller.ts`, `api.ts`, `types.ts`는 이전 구현 기록으로 보존합니다. 새 화면은 레거시 컨트롤러, workspace API, localStorage 데모 계정·배치·실험 수치를 사용하지 않습니다. 아래의 이전 구현 설명과 실행 결과를 구분하세요.
 
-현재 개발 기준은 사용자 요청에 따라 Node **24.22.3**으로 통일했습니다. 루트와 `frontend/.nvmrc`가 같은 버전을 지정하며 `package.json`에도 Node 24 요구 범위를 명시했습니다. 최초 Node22 검증 기록은 보존하고, Node24 재검증 결과는 [NODE24_MIGRATION.md](docs/NODE24_MIGRATION.md)에 기록합니다.
+현재 개발 기준은 사용자 요청에 따라 Node **24.22.3 / npm 11.19.1**로 통일했습니다. 루트와 `frontend/.nvmrc`가 같은 버전을 지정하며 `package.json`에도 Node24 요구 범위를 명시했습니다. 구현 현황, 환경 전환, 최신 테스트 결과와 남은 문제는 [통합 결과 보고서](docs/TEAM_A_RESULTS.md)에서 확인할 수 있습니다.
 
 ```powershell
 cd frontend
