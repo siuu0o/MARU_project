@@ -1,0 +1,3804 @@
+[
+  {
+    "path": "/api/auth/me",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "id": "user-1",
+      "name": "Alice",
+      "email": "alice@example.test"
+    }
+  },
+  {
+    "path": "/api/healthz",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "status": "ok",
+      "version": "3.0.0"
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "id": "ex-1",
+      "ownerId": "user-1",
+      "title": "MARU 검증 전시",
+      "description": "합성 평면도 및 2D·3D 계약 검증용",
+      "visibility": "private",
+      "widthM": 12,
+      "depthM": 8,
+      "geometryVersion": 1,
+      "finalLayoutId": null,
+      "version": 1
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/layouts",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "id": "lay-A",
+          "exhibitionId": "ex-1",
+          "name": "A안",
+          "version": 3
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/members",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "userId": "user-1",
+          "name": "Alice",
+          "role": "owner"
+        },
+        {
+          "userId": "user-2",
+          "name": "Bob",
+          "role": "edit"
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/layouts/lay-A/scene",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "exhibition": {
+        "id": "ex-1",
+        "ownerId": "user-1",
+        "title": "MARU 검증 전시",
+        "description": "합성 평면도 및 2D·3D 계약 검증용",
+        "visibility": "private",
+        "widthM": 12,
+        "depthM": 8,
+        "geometryVersion": 1,
+        "finalLayoutId": null,
+        "version": 1
+      },
+      "geometry": {
+        "exhibitionId": "ex-1",
+        "geometryVersion": 1,
+        "widthM": 12,
+        "depthM": 8,
+        "walls": [
+          {
+            "id": "wall-north",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 0
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-south",
+            "p1": {
+              "xM": 0,
+              "zM": 8
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-west",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 0,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-east",
+            "p1": {
+              "xM": 12,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-inner",
+            "p1": {
+              "xM": 6,
+              "zM": 1.5
+            },
+            "p2": {
+              "xM": 6,
+              "zM": 6
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": false,
+            "frontSign": 1
+          }
+        ],
+        "doors": [
+          {
+            "id": "door-1",
+            "wallId": "wall-south",
+            "offsetM": 5.4,
+            "widthM": 1.2,
+            "heightM": 2.2,
+            "role": "both"
+          }
+        ]
+      },
+      "layout": {
+        "id": "lay-A",
+        "exhibitionId": "ex-1",
+        "name": "A안",
+        "version": 3
+      },
+      "artworks": [
+        {
+          "id": "art-1",
+          "exhibitionId": "ex-1",
+          "title": "테스트 벽면 회화",
+          "kind": "painting",
+          "assetId": "asset-png",
+          "assetStatus": "ready"
+        },
+        {
+          "id": "art-2",
+          "exhibitionId": "ex-1",
+          "title": "테스트 조각",
+          "kind": "sculpture",
+          "assetId": "asset-glb",
+          "assetStatus": "ready"
+        }
+      ],
+      "placements": [
+        {
+          "id": "placement-a-1",
+          "layoutId": "lay-A",
+          "artworkId": "art-1",
+          "mode": "wall",
+          "wallId": "wall-north",
+          "offsetM": 2.2,
+          "centerYM": 1.55,
+          "side": 1,
+          "widthM": 1.2,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 0,
+          "version": 1
+        },
+        {
+          "id": "placement-a-2",
+          "layoutId": "lay-A",
+          "artworkId": "art-2",
+          "mode": "floor",
+          "xM": 3,
+          "zM": 4,
+          "widthM": 0.8,
+          "heightM": 1.3,
+          "depthM": 0.8,
+          "rotationDeg": 45,
+          "version": 1
+        }
+      ],
+      "issuedAt": "2026-11-11T12:00:00Z"
+    }
+  },
+  {
+    "path": "/api/layouts/lay-A/scene",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "exhibition": {
+        "id": "ex-1",
+        "ownerId": "user-1",
+        "title": "MARU 검증 전시",
+        "description": "합성 평면도 및 2D·3D 계약 검증용",
+        "visibility": "private",
+        "widthM": 12,
+        "depthM": 8,
+        "geometryVersion": 1,
+        "finalLayoutId": null,
+        "version": 1
+      },
+      "geometry": {
+        "exhibitionId": "ex-1",
+        "geometryVersion": 1,
+        "widthM": 12,
+        "depthM": 8,
+        "walls": [
+          {
+            "id": "wall-north",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 0
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-south",
+            "p1": {
+              "xM": 0,
+              "zM": 8
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-west",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 0,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-east",
+            "p1": {
+              "xM": 12,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-inner",
+            "p1": {
+              "xM": 6,
+              "zM": 1.5
+            },
+            "p2": {
+              "xM": 6,
+              "zM": 6
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": false,
+            "frontSign": 1
+          }
+        ],
+        "doors": [
+          {
+            "id": "door-1",
+            "wallId": "wall-south",
+            "offsetM": 5.4,
+            "widthM": 1.2,
+            "heightM": 2.2,
+            "role": "both"
+          }
+        ]
+      },
+      "layout": {
+        "id": "lay-A",
+        "exhibitionId": "ex-1",
+        "name": "A안",
+        "version": 3
+      },
+      "artworks": [
+        {
+          "id": "art-1",
+          "exhibitionId": "ex-1",
+          "title": "테스트 벽면 회화",
+          "kind": "painting",
+          "assetId": "asset-png",
+          "assetStatus": "ready"
+        },
+        {
+          "id": "art-2",
+          "exhibitionId": "ex-1",
+          "title": "테스트 조각",
+          "kind": "sculpture",
+          "assetId": "asset-glb",
+          "assetStatus": "ready"
+        }
+      ],
+      "placements": [
+        {
+          "id": "placement-a-1",
+          "layoutId": "lay-A",
+          "artworkId": "art-1",
+          "mode": "wall",
+          "wallId": "wall-north",
+          "offsetM": 2.2,
+          "centerYM": 1.55,
+          "side": 1,
+          "widthM": 1.2,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 0,
+          "version": 1
+        },
+        {
+          "id": "placement-a-2",
+          "layoutId": "lay-A",
+          "artworkId": "art-2",
+          "mode": "floor",
+          "xM": 3,
+          "zM": 4,
+          "widthM": 0.8,
+          "heightM": 1.3,
+          "depthM": 0.8,
+          "rotationDeg": 45,
+          "version": 1
+        }
+      ],
+      "issuedAt": "2026-11-11T12:00:00Z"
+    }
+  },
+  {
+    "path": "/api/layouts/lay-A/placements",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "id": "placement-a-1",
+          "layoutId": "lay-A",
+          "artworkId": "art-1",
+          "mode": "wall",
+          "wallId": "wall-north",
+          "offsetM": 2.2,
+          "centerYM": 1.55,
+          "side": 1,
+          "widthM": 1.2,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 0,
+          "version": 1
+        },
+        {
+          "id": "placement-a-2",
+          "layoutId": "lay-A",
+          "artworkId": "art-2",
+          "mode": "floor",
+          "xM": 3,
+          "zM": 4,
+          "widthM": 0.8,
+          "heightM": 1.3,
+          "depthM": 0.8,
+          "rotationDeg": 45,
+          "version": 1
+        }
+      ],
+      "layoutVersion": 3
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "id": "ex-1",
+      "ownerId": "user-1",
+      "title": "MARU 검증 전시",
+      "description": "합성 평면도 및 2D·3D 계약 검증용",
+      "visibility": "private",
+      "widthM": 12,
+      "depthM": 8,
+      "geometryVersion": 1,
+      "finalLayoutId": null,
+      "version": 1
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/layouts",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "id": "lay-A",
+          "exhibitionId": "ex-1",
+          "name": "A안",
+          "version": 3
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/members",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "userId": "user-1",
+          "name": "Alice",
+          "role": "owner"
+        },
+        {
+          "userId": "user-2",
+          "name": "Bob",
+          "role": "edit"
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/auth/csrf",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "csrfToken": "test-csrf"
+    }
+  },
+  {
+    "path": "/api/layouts/lay-A/placements/art-1",
+    "method": "PUT",
+    "body": {
+      "expectedVersion": 1,
+      "placement": {
+        "widthM": 1.2,
+        "heightM": 0.8,
+        "depthM": 0.03,
+        "rotationDeg": 0,
+        "mode": "wall",
+        "wallId": "wall-north",
+        "offsetM": 3.25,
+        "centerYM": 1.55,
+        "side": 1
+      }
+    },
+    "status": 200,
+    "response": {
+      "placement": {
+        "widthM": 1.2,
+        "heightM": 0.8,
+        "depthM": 0.03,
+        "rotationDeg": 0,
+        "mode": "wall",
+        "wallId": "wall-north",
+        "offsetM": 3.25,
+        "centerYM": 1.55,
+        "side": 1,
+        "id": "placement-a-1",
+        "layoutId": "lay-A",
+        "artworkId": "art-1",
+        "version": 2
+      },
+      "layoutVersion": 4
+    }
+  },
+  {
+    "path": "/api/layouts/lay-A/scene",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "exhibition": {
+        "id": "ex-1",
+        "ownerId": "user-1",
+        "title": "MARU 검증 전시",
+        "description": "합성 평면도 및 2D·3D 계약 검증용",
+        "visibility": "private",
+        "widthM": 12,
+        "depthM": 8,
+        "geometryVersion": 1,
+        "finalLayoutId": null,
+        "version": 1
+      },
+      "geometry": {
+        "exhibitionId": "ex-1",
+        "geometryVersion": 1,
+        "widthM": 12,
+        "depthM": 8,
+        "walls": [
+          {
+            "id": "wall-north",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 0
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-south",
+            "p1": {
+              "xM": 0,
+              "zM": 8
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-west",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 0,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-east",
+            "p1": {
+              "xM": 12,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-inner",
+            "p1": {
+              "xM": 6,
+              "zM": 1.5
+            },
+            "p2": {
+              "xM": 6,
+              "zM": 6
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": false,
+            "frontSign": 1
+          }
+        ],
+        "doors": [
+          {
+            "id": "door-1",
+            "wallId": "wall-south",
+            "offsetM": 5.4,
+            "widthM": 1.2,
+            "heightM": 2.2,
+            "role": "both"
+          }
+        ]
+      },
+      "layout": {
+        "id": "lay-A",
+        "exhibitionId": "ex-1",
+        "name": "A안",
+        "version": 4
+      },
+      "artworks": [
+        {
+          "id": "art-1",
+          "exhibitionId": "ex-1",
+          "title": "테스트 벽면 회화",
+          "kind": "painting",
+          "assetId": "asset-png",
+          "assetStatus": "ready"
+        },
+        {
+          "id": "art-2",
+          "exhibitionId": "ex-1",
+          "title": "테스트 조각",
+          "kind": "sculpture",
+          "assetId": "asset-glb",
+          "assetStatus": "ready"
+        }
+      ],
+      "placements": [
+        {
+          "id": "placement-a-2",
+          "layoutId": "lay-A",
+          "artworkId": "art-2",
+          "mode": "floor",
+          "xM": 3,
+          "zM": 4,
+          "widthM": 0.8,
+          "heightM": 1.3,
+          "depthM": 0.8,
+          "rotationDeg": 45,
+          "version": 1
+        },
+        {
+          "widthM": 1.2,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 0,
+          "mode": "wall",
+          "wallId": "wall-north",
+          "offsetM": 3.25,
+          "centerYM": 1.55,
+          "side": 1,
+          "id": "placement-a-1",
+          "layoutId": "lay-A",
+          "artworkId": "art-1",
+          "version": 2
+        }
+      ],
+      "issuedAt": "2026-11-11T12:00:00Z"
+    }
+  },
+  {
+    "path": "/api/layouts/lay-A/placements",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "id": "placement-a-2",
+          "layoutId": "lay-A",
+          "artworkId": "art-2",
+          "mode": "floor",
+          "xM": 3,
+          "zM": 4,
+          "widthM": 0.8,
+          "heightM": 1.3,
+          "depthM": 0.8,
+          "rotationDeg": 45,
+          "version": 1
+        },
+        {
+          "widthM": 1.2,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 0,
+          "mode": "wall",
+          "wallId": "wall-north",
+          "offsetM": 3.25,
+          "centerYM": 1.55,
+          "side": 1,
+          "id": "placement-a-1",
+          "layoutId": "lay-A",
+          "artworkId": "art-1",
+          "version": 2
+        }
+      ],
+      "layoutVersion": 4
+    }
+  },
+  {
+    "path": "/api/layouts/lay-A/scene",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "exhibition": {
+        "id": "ex-1",
+        "ownerId": "user-1",
+        "title": "MARU 검증 전시",
+        "description": "합성 평면도 및 2D·3D 계약 검증용",
+        "visibility": "private",
+        "widthM": 12,
+        "depthM": 8,
+        "geometryVersion": 1,
+        "finalLayoutId": null,
+        "version": 1
+      },
+      "geometry": {
+        "exhibitionId": "ex-1",
+        "geometryVersion": 1,
+        "widthM": 12,
+        "depthM": 8,
+        "walls": [
+          {
+            "id": "wall-north",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 0
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-south",
+            "p1": {
+              "xM": 0,
+              "zM": 8
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-west",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 0,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-east",
+            "p1": {
+              "xM": 12,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-inner",
+            "p1": {
+              "xM": 6,
+              "zM": 1.5
+            },
+            "p2": {
+              "xM": 6,
+              "zM": 6
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": false,
+            "frontSign": 1
+          }
+        ],
+        "doors": [
+          {
+            "id": "door-1",
+            "wallId": "wall-south",
+            "offsetM": 5.4,
+            "widthM": 1.2,
+            "heightM": 2.2,
+            "role": "both"
+          }
+        ]
+      },
+      "layout": {
+        "id": "lay-A",
+        "exhibitionId": "ex-1",
+        "name": "A안",
+        "version": 4
+      },
+      "artworks": [
+        {
+          "id": "art-1",
+          "exhibitionId": "ex-1",
+          "title": "테스트 벽면 회화",
+          "kind": "painting",
+          "assetId": "asset-png",
+          "assetStatus": "ready"
+        },
+        {
+          "id": "art-2",
+          "exhibitionId": "ex-1",
+          "title": "테스트 조각",
+          "kind": "sculpture",
+          "assetId": "asset-glb",
+          "assetStatus": "ready"
+        }
+      ],
+      "placements": [
+        {
+          "id": "placement-a-2",
+          "layoutId": "lay-A",
+          "artworkId": "art-2",
+          "mode": "floor",
+          "xM": 3,
+          "zM": 4,
+          "widthM": 0.8,
+          "heightM": 1.3,
+          "depthM": 0.8,
+          "rotationDeg": 45,
+          "version": 1
+        },
+        {
+          "widthM": 1.2,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 0,
+          "mode": "wall",
+          "wallId": "wall-north",
+          "offsetM": 3.25,
+          "centerYM": 1.55,
+          "side": 1,
+          "id": "placement-a-1",
+          "layoutId": "lay-A",
+          "artworkId": "art-1",
+          "version": 2
+        }
+      ],
+      "issuedAt": "2026-11-11T12:00:00Z"
+    }
+  },
+  {
+    "path": "/api/layouts/lay-A/placements",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "id": "placement-a-2",
+          "layoutId": "lay-A",
+          "artworkId": "art-2",
+          "mode": "floor",
+          "xM": 3,
+          "zM": 4,
+          "widthM": 0.8,
+          "heightM": 1.3,
+          "depthM": 0.8,
+          "rotationDeg": 45,
+          "version": 1
+        },
+        {
+          "widthM": 1.2,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 0,
+          "mode": "wall",
+          "wallId": "wall-north",
+          "offsetM": 3.25,
+          "centerYM": 1.55,
+          "side": 1,
+          "id": "placement-a-1",
+          "layoutId": "lay-A",
+          "artworkId": "art-1",
+          "version": 2
+        }
+      ],
+      "layoutVersion": 4
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "id": "ex-1",
+      "ownerId": "user-1",
+      "title": "MARU 검증 전시",
+      "description": "합성 평면도 및 2D·3D 계약 검증용",
+      "visibility": "private",
+      "widthM": 12,
+      "depthM": 8,
+      "geometryVersion": 1,
+      "finalLayoutId": null,
+      "version": 1
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/layouts",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "id": "lay-A",
+          "exhibitionId": "ex-1",
+          "name": "A안",
+          "version": 4
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/members",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "userId": "user-1",
+          "name": "Alice",
+          "role": "owner"
+        },
+        {
+          "userId": "user-2",
+          "name": "Bob",
+          "role": "edit"
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "id": "ex-1",
+      "ownerId": "user-1",
+      "title": "MARU 검증 전시",
+      "description": "합성 평면도 및 2D·3D 계약 검증용",
+      "visibility": "private",
+      "widthM": 12,
+      "depthM": 8,
+      "geometryVersion": 1,
+      "finalLayoutId": null,
+      "version": 1
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/layouts",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "id": "lay-A",
+          "exhibitionId": "ex-1",
+          "name": "A안",
+          "version": 4
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/members",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "userId": "user-1",
+          "name": "Alice",
+          "role": "owner"
+        },
+        {
+          "userId": "user-2",
+          "name": "Bob",
+          "role": "edit"
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/assets/asset-glb/read-url",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "url": "http://127.0.0.1:4178/__fixtures/sculpture_sample.glb",
+      "expiresInSec": 600
+    }
+  },
+  {
+    "path": "/api/assets/asset-png/read-url",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "url": "http://127.0.0.1:4178/__fixtures/artwork_sample.png",
+      "expiresInSec": 600
+    }
+  },
+  {
+    "path": "/api/layouts/lay-A/placements/art-1",
+    "method": "PUT",
+    "body": {
+      "expectedVersion": 2,
+      "placement": {
+        "widthM": 1.2,
+        "heightM": 0.8,
+        "depthM": 0.03,
+        "rotationDeg": 15,
+        "mode": "wall",
+        "wallId": "wall-north",
+        "offsetM": 3.25,
+        "centerYM": 1.8,
+        "side": 1
+      }
+    },
+    "status": 200,
+    "response": {
+      "placement": {
+        "widthM": 1.2,
+        "heightM": 0.8,
+        "depthM": 0.03,
+        "rotationDeg": 15,
+        "mode": "wall",
+        "wallId": "wall-north",
+        "offsetM": 3.25,
+        "centerYM": 1.8,
+        "side": 1,
+        "id": "placement-a-1",
+        "layoutId": "lay-A",
+        "artworkId": "art-1",
+        "version": 3
+      },
+      "layoutVersion": 5
+    }
+  },
+  {
+    "path": "/api/layouts/lay-A/scene",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "exhibition": {
+        "id": "ex-1",
+        "ownerId": "user-1",
+        "title": "MARU 검증 전시",
+        "description": "합성 평면도 및 2D·3D 계약 검증용",
+        "visibility": "private",
+        "widthM": 12,
+        "depthM": 8,
+        "geometryVersion": 1,
+        "finalLayoutId": null,
+        "version": 1
+      },
+      "geometry": {
+        "exhibitionId": "ex-1",
+        "geometryVersion": 1,
+        "widthM": 12,
+        "depthM": 8,
+        "walls": [
+          {
+            "id": "wall-north",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 0
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-south",
+            "p1": {
+              "xM": 0,
+              "zM": 8
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-west",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 0,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-east",
+            "p1": {
+              "xM": 12,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-inner",
+            "p1": {
+              "xM": 6,
+              "zM": 1.5
+            },
+            "p2": {
+              "xM": 6,
+              "zM": 6
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": false,
+            "frontSign": 1
+          }
+        ],
+        "doors": [
+          {
+            "id": "door-1",
+            "wallId": "wall-south",
+            "offsetM": 5.4,
+            "widthM": 1.2,
+            "heightM": 2.2,
+            "role": "both"
+          }
+        ]
+      },
+      "layout": {
+        "id": "lay-A",
+        "exhibitionId": "ex-1",
+        "name": "A안",
+        "version": 5
+      },
+      "artworks": [
+        {
+          "id": "art-1",
+          "exhibitionId": "ex-1",
+          "title": "테스트 벽면 회화",
+          "kind": "painting",
+          "assetId": "asset-png",
+          "assetStatus": "ready"
+        },
+        {
+          "id": "art-2",
+          "exhibitionId": "ex-1",
+          "title": "테스트 조각",
+          "kind": "sculpture",
+          "assetId": "asset-glb",
+          "assetStatus": "ready"
+        }
+      ],
+      "placements": [
+        {
+          "id": "placement-a-2",
+          "layoutId": "lay-A",
+          "artworkId": "art-2",
+          "mode": "floor",
+          "xM": 3,
+          "zM": 4,
+          "widthM": 0.8,
+          "heightM": 1.3,
+          "depthM": 0.8,
+          "rotationDeg": 45,
+          "version": 1
+        },
+        {
+          "widthM": 1.2,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 15,
+          "mode": "wall",
+          "wallId": "wall-north",
+          "offsetM": 3.25,
+          "centerYM": 1.8,
+          "side": 1,
+          "id": "placement-a-1",
+          "layoutId": "lay-A",
+          "artworkId": "art-1",
+          "version": 3
+        }
+      ],
+      "issuedAt": "2026-11-11T12:00:00Z"
+    }
+  },
+  {
+    "path": "/api/layouts/lay-A/placements",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "id": "placement-a-2",
+          "layoutId": "lay-A",
+          "artworkId": "art-2",
+          "mode": "floor",
+          "xM": 3,
+          "zM": 4,
+          "widthM": 0.8,
+          "heightM": 1.3,
+          "depthM": 0.8,
+          "rotationDeg": 45,
+          "version": 1
+        },
+        {
+          "widthM": 1.2,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 15,
+          "mode": "wall",
+          "wallId": "wall-north",
+          "offsetM": 3.25,
+          "centerYM": 1.8,
+          "side": 1,
+          "id": "placement-a-1",
+          "layoutId": "lay-A",
+          "artworkId": "art-1",
+          "version": 3
+        }
+      ],
+      "layoutVersion": 5
+    }
+  },
+  {
+    "path": "/api/layouts/lay-A/scene",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "exhibition": {
+        "id": "ex-1",
+        "ownerId": "user-1",
+        "title": "MARU 검증 전시",
+        "description": "합성 평면도 및 2D·3D 계약 검증용",
+        "visibility": "private",
+        "widthM": 12,
+        "depthM": 8,
+        "geometryVersion": 1,
+        "finalLayoutId": null,
+        "version": 1
+      },
+      "geometry": {
+        "exhibitionId": "ex-1",
+        "geometryVersion": 1,
+        "widthM": 12,
+        "depthM": 8,
+        "walls": [
+          {
+            "id": "wall-north",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 0
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-south",
+            "p1": {
+              "xM": 0,
+              "zM": 8
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-west",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 0,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-east",
+            "p1": {
+              "xM": 12,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-inner",
+            "p1": {
+              "xM": 6,
+              "zM": 1.5
+            },
+            "p2": {
+              "xM": 6,
+              "zM": 6
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": false,
+            "frontSign": 1
+          }
+        ],
+        "doors": [
+          {
+            "id": "door-1",
+            "wallId": "wall-south",
+            "offsetM": 5.4,
+            "widthM": 1.2,
+            "heightM": 2.2,
+            "role": "both"
+          }
+        ]
+      },
+      "layout": {
+        "id": "lay-A",
+        "exhibitionId": "ex-1",
+        "name": "A안",
+        "version": 5
+      },
+      "artworks": [
+        {
+          "id": "art-1",
+          "exhibitionId": "ex-1",
+          "title": "테스트 벽면 회화",
+          "kind": "painting",
+          "assetId": "asset-png",
+          "assetStatus": "ready"
+        },
+        {
+          "id": "art-2",
+          "exhibitionId": "ex-1",
+          "title": "테스트 조각",
+          "kind": "sculpture",
+          "assetId": "asset-glb",
+          "assetStatus": "ready"
+        }
+      ],
+      "placements": [
+        {
+          "id": "placement-a-2",
+          "layoutId": "lay-A",
+          "artworkId": "art-2",
+          "mode": "floor",
+          "xM": 3,
+          "zM": 4,
+          "widthM": 0.8,
+          "heightM": 1.3,
+          "depthM": 0.8,
+          "rotationDeg": 45,
+          "version": 1
+        },
+        {
+          "widthM": 1.2,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 15,
+          "mode": "wall",
+          "wallId": "wall-north",
+          "offsetM": 3.25,
+          "centerYM": 1.8,
+          "side": 1,
+          "id": "placement-a-1",
+          "layoutId": "lay-A",
+          "artworkId": "art-1",
+          "version": 3
+        }
+      ],
+      "issuedAt": "2026-11-11T12:00:00Z"
+    }
+  },
+  {
+    "path": "/api/layouts/lay-A/placements",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "id": "placement-a-2",
+          "layoutId": "lay-A",
+          "artworkId": "art-2",
+          "mode": "floor",
+          "xM": 3,
+          "zM": 4,
+          "widthM": 0.8,
+          "heightM": 1.3,
+          "depthM": 0.8,
+          "rotationDeg": 45,
+          "version": 1
+        },
+        {
+          "widthM": 1.2,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 15,
+          "mode": "wall",
+          "wallId": "wall-north",
+          "offsetM": 3.25,
+          "centerYM": 1.8,
+          "side": 1,
+          "id": "placement-a-1",
+          "layoutId": "lay-A",
+          "artworkId": "art-1",
+          "version": 3
+        }
+      ],
+      "layoutVersion": 5
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "id": "ex-1",
+      "ownerId": "user-1",
+      "title": "MARU 검증 전시",
+      "description": "합성 평면도 및 2D·3D 계약 검증용",
+      "visibility": "private",
+      "widthM": 12,
+      "depthM": 8,
+      "geometryVersion": 1,
+      "finalLayoutId": null,
+      "version": 1
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/layouts",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "id": "lay-A",
+          "exhibitionId": "ex-1",
+          "name": "A안",
+          "version": 5
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/members",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "userId": "user-1",
+          "name": "Alice",
+          "role": "owner"
+        },
+        {
+          "userId": "user-2",
+          "name": "Bob",
+          "role": "edit"
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "id": "ex-1",
+      "ownerId": "user-1",
+      "title": "MARU 검증 전시",
+      "description": "합성 평면도 및 2D·3D 계약 검증용",
+      "visibility": "private",
+      "widthM": 12,
+      "depthM": 8,
+      "geometryVersion": 1,
+      "finalLayoutId": null,
+      "version": 1
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/layouts",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "id": "lay-A",
+          "exhibitionId": "ex-1",
+          "name": "A안",
+          "version": 5
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/members",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "userId": "user-1",
+          "name": "Alice",
+          "role": "owner"
+        },
+        {
+          "userId": "user-2",
+          "name": "Bob",
+          "role": "edit"
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/layouts/lay-A/placements/art-2",
+    "method": "PUT",
+    "body": {
+      "expectedVersion": 1,
+      "placement": {
+        "widthM": 0.8,
+        "heightM": 1.6,
+        "depthM": 0.8,
+        "rotationDeg": 45,
+        "mode": "floor",
+        "xM": 4.2,
+        "zM": 4
+      }
+    },
+    "status": 200,
+    "response": {
+      "placement": {
+        "widthM": 0.8,
+        "heightM": 1.6,
+        "depthM": 0.8,
+        "rotationDeg": 45,
+        "mode": "floor",
+        "xM": 4.2,
+        "zM": 4,
+        "id": "placement-a-2",
+        "layoutId": "lay-A",
+        "artworkId": "art-2",
+        "version": 2
+      },
+      "layoutVersion": 6
+    }
+  },
+  {
+    "path": "/api/layouts/lay-A/scene",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "exhibition": {
+        "id": "ex-1",
+        "ownerId": "user-1",
+        "title": "MARU 검증 전시",
+        "description": "합성 평면도 및 2D·3D 계약 검증용",
+        "visibility": "private",
+        "widthM": 12,
+        "depthM": 8,
+        "geometryVersion": 1,
+        "finalLayoutId": null,
+        "version": 1
+      },
+      "geometry": {
+        "exhibitionId": "ex-1",
+        "geometryVersion": 1,
+        "widthM": 12,
+        "depthM": 8,
+        "walls": [
+          {
+            "id": "wall-north",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 0
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-south",
+            "p1": {
+              "xM": 0,
+              "zM": 8
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-west",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 0,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-east",
+            "p1": {
+              "xM": 12,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-inner",
+            "p1": {
+              "xM": 6,
+              "zM": 1.5
+            },
+            "p2": {
+              "xM": 6,
+              "zM": 6
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": false,
+            "frontSign": 1
+          }
+        ],
+        "doors": [
+          {
+            "id": "door-1",
+            "wallId": "wall-south",
+            "offsetM": 5.4,
+            "widthM": 1.2,
+            "heightM": 2.2,
+            "role": "both"
+          }
+        ]
+      },
+      "layout": {
+        "id": "lay-A",
+        "exhibitionId": "ex-1",
+        "name": "A안",
+        "version": 6
+      },
+      "artworks": [
+        {
+          "id": "art-1",
+          "exhibitionId": "ex-1",
+          "title": "테스트 벽면 회화",
+          "kind": "painting",
+          "assetId": "asset-png",
+          "assetStatus": "ready"
+        },
+        {
+          "id": "art-2",
+          "exhibitionId": "ex-1",
+          "title": "테스트 조각",
+          "kind": "sculpture",
+          "assetId": "asset-glb",
+          "assetStatus": "ready"
+        }
+      ],
+      "placements": [
+        {
+          "widthM": 1.2,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 15,
+          "mode": "wall",
+          "wallId": "wall-north",
+          "offsetM": 3.25,
+          "centerYM": 1.8,
+          "side": 1,
+          "id": "placement-a-1",
+          "layoutId": "lay-A",
+          "artworkId": "art-1",
+          "version": 3
+        },
+        {
+          "widthM": 0.8,
+          "heightM": 1.6,
+          "depthM": 0.8,
+          "rotationDeg": 45,
+          "mode": "floor",
+          "xM": 4.2,
+          "zM": 4,
+          "id": "placement-a-2",
+          "layoutId": "lay-A",
+          "artworkId": "art-2",
+          "version": 2
+        }
+      ],
+      "issuedAt": "2026-11-11T12:00:00Z"
+    }
+  },
+  {
+    "path": "/api/layouts/lay-A/placements",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "widthM": 1.2,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 15,
+          "mode": "wall",
+          "wallId": "wall-north",
+          "offsetM": 3.25,
+          "centerYM": 1.8,
+          "side": 1,
+          "id": "placement-a-1",
+          "layoutId": "lay-A",
+          "artworkId": "art-1",
+          "version": 3
+        },
+        {
+          "widthM": 0.8,
+          "heightM": 1.6,
+          "depthM": 0.8,
+          "rotationDeg": 45,
+          "mode": "floor",
+          "xM": 4.2,
+          "zM": 4,
+          "id": "placement-a-2",
+          "layoutId": "lay-A",
+          "artworkId": "art-2",
+          "version": 2
+        }
+      ],
+      "layoutVersion": 6
+    }
+  },
+  {
+    "path": "/api/layouts/lay-A/scene",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "exhibition": {
+        "id": "ex-1",
+        "ownerId": "user-1",
+        "title": "MARU 검증 전시",
+        "description": "합성 평면도 및 2D·3D 계약 검증용",
+        "visibility": "private",
+        "widthM": 12,
+        "depthM": 8,
+        "geometryVersion": 1,
+        "finalLayoutId": null,
+        "version": 1
+      },
+      "geometry": {
+        "exhibitionId": "ex-1",
+        "geometryVersion": 1,
+        "widthM": 12,
+        "depthM": 8,
+        "walls": [
+          {
+            "id": "wall-north",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 0
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-south",
+            "p1": {
+              "xM": 0,
+              "zM": 8
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-west",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 0,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-east",
+            "p1": {
+              "xM": 12,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-inner",
+            "p1": {
+              "xM": 6,
+              "zM": 1.5
+            },
+            "p2": {
+              "xM": 6,
+              "zM": 6
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": false,
+            "frontSign": 1
+          }
+        ],
+        "doors": [
+          {
+            "id": "door-1",
+            "wallId": "wall-south",
+            "offsetM": 5.4,
+            "widthM": 1.2,
+            "heightM": 2.2,
+            "role": "both"
+          }
+        ]
+      },
+      "layout": {
+        "id": "lay-A",
+        "exhibitionId": "ex-1",
+        "name": "A안",
+        "version": 6
+      },
+      "artworks": [
+        {
+          "id": "art-1",
+          "exhibitionId": "ex-1",
+          "title": "테스트 벽면 회화",
+          "kind": "painting",
+          "assetId": "asset-png",
+          "assetStatus": "ready"
+        },
+        {
+          "id": "art-2",
+          "exhibitionId": "ex-1",
+          "title": "테스트 조각",
+          "kind": "sculpture",
+          "assetId": "asset-glb",
+          "assetStatus": "ready"
+        }
+      ],
+      "placements": [
+        {
+          "widthM": 1.2,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 15,
+          "mode": "wall",
+          "wallId": "wall-north",
+          "offsetM": 3.25,
+          "centerYM": 1.8,
+          "side": 1,
+          "id": "placement-a-1",
+          "layoutId": "lay-A",
+          "artworkId": "art-1",
+          "version": 3
+        },
+        {
+          "widthM": 0.8,
+          "heightM": 1.6,
+          "depthM": 0.8,
+          "rotationDeg": 45,
+          "mode": "floor",
+          "xM": 4.2,
+          "zM": 4,
+          "id": "placement-a-2",
+          "layoutId": "lay-A",
+          "artworkId": "art-2",
+          "version": 2
+        }
+      ],
+      "issuedAt": "2026-11-11T12:00:00Z"
+    }
+  },
+  {
+    "path": "/api/layouts/lay-A/placements",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "widthM": 1.2,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 15,
+          "mode": "wall",
+          "wallId": "wall-north",
+          "offsetM": 3.25,
+          "centerYM": 1.8,
+          "side": 1,
+          "id": "placement-a-1",
+          "layoutId": "lay-A",
+          "artworkId": "art-1",
+          "version": 3
+        },
+        {
+          "widthM": 0.8,
+          "heightM": 1.6,
+          "depthM": 0.8,
+          "rotationDeg": 45,
+          "mode": "floor",
+          "xM": 4.2,
+          "zM": 4,
+          "id": "placement-a-2",
+          "layoutId": "lay-A",
+          "artworkId": "art-2",
+          "version": 2
+        }
+      ],
+      "layoutVersion": 6
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "id": "ex-1",
+      "ownerId": "user-1",
+      "title": "MARU 검증 전시",
+      "description": "합성 평면도 및 2D·3D 계약 검증용",
+      "visibility": "private",
+      "widthM": 12,
+      "depthM": 8,
+      "geometryVersion": 1,
+      "finalLayoutId": null,
+      "version": 1
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/layouts",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "id": "lay-A",
+          "exhibitionId": "ex-1",
+          "name": "A안",
+          "version": 6
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/members",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "userId": "user-1",
+          "name": "Alice",
+          "role": "owner"
+        },
+        {
+          "userId": "user-2",
+          "name": "Bob",
+          "role": "edit"
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "id": "ex-1",
+      "ownerId": "user-1",
+      "title": "MARU 검증 전시",
+      "description": "합성 평면도 및 2D·3D 계약 검증용",
+      "visibility": "private",
+      "widthM": 12,
+      "depthM": 8,
+      "geometryVersion": 1,
+      "finalLayoutId": null,
+      "version": 1
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/layouts",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "id": "lay-A",
+          "exhibitionId": "ex-1",
+          "name": "A안",
+          "version": 6
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/members",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "userId": "user-1",
+          "name": "Alice",
+          "role": "owner"
+        },
+        {
+          "userId": "user-2",
+          "name": "Bob",
+          "role": "edit"
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/layouts/lay-A/duplicate",
+    "method": "POST",
+    "body": {
+      "name": "B안"
+    },
+    "status": 201,
+    "response": {
+      "id": "lay-2",
+      "exhibitionId": "ex-1",
+      "name": "B안",
+      "version": 1
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "id": "ex-1",
+      "ownerId": "user-1",
+      "title": "MARU 검증 전시",
+      "description": "합성 평면도 및 2D·3D 계약 검증용",
+      "visibility": "private",
+      "widthM": 12,
+      "depthM": 8,
+      "geometryVersion": 1,
+      "finalLayoutId": null,
+      "version": 1
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/layouts",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "id": "lay-A",
+          "exhibitionId": "ex-1",
+          "name": "A안",
+          "version": 6
+        },
+        {
+          "id": "lay-2",
+          "exhibitionId": "ex-1",
+          "name": "B안",
+          "version": 1
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/members",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "userId": "user-1",
+          "name": "Alice",
+          "role": "owner"
+        },
+        {
+          "userId": "user-2",
+          "name": "Bob",
+          "role": "edit"
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/layouts/lay-2/scene",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "exhibition": {
+        "id": "ex-1",
+        "ownerId": "user-1",
+        "title": "MARU 검증 전시",
+        "description": "합성 평면도 및 2D·3D 계약 검증용",
+        "visibility": "private",
+        "widthM": 12,
+        "depthM": 8,
+        "geometryVersion": 1,
+        "finalLayoutId": null,
+        "version": 1
+      },
+      "geometry": {
+        "exhibitionId": "ex-1",
+        "geometryVersion": 1,
+        "widthM": 12,
+        "depthM": 8,
+        "walls": [
+          {
+            "id": "wall-north",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 0
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-south",
+            "p1": {
+              "xM": 0,
+              "zM": 8
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-west",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 0,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-east",
+            "p1": {
+              "xM": 12,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-inner",
+            "p1": {
+              "xM": 6,
+              "zM": 1.5
+            },
+            "p2": {
+              "xM": 6,
+              "zM": 6
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": false,
+            "frontSign": 1
+          }
+        ],
+        "doors": [
+          {
+            "id": "door-1",
+            "wallId": "wall-south",
+            "offsetM": 5.4,
+            "widthM": 1.2,
+            "heightM": 2.2,
+            "role": "both"
+          }
+        ]
+      },
+      "layout": {
+        "id": "lay-2",
+        "exhibitionId": "ex-1",
+        "name": "B안",
+        "version": 1
+      },
+      "artworks": [
+        {
+          "id": "art-1",
+          "exhibitionId": "ex-1",
+          "title": "테스트 벽면 회화",
+          "kind": "painting",
+          "assetId": "asset-png",
+          "assetStatus": "ready"
+        },
+        {
+          "id": "art-2",
+          "exhibitionId": "ex-1",
+          "title": "테스트 조각",
+          "kind": "sculpture",
+          "assetId": "asset-glb",
+          "assetStatus": "ready"
+        }
+      ],
+      "placements": [
+        {
+          "widthM": 1.2,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 15,
+          "mode": "wall",
+          "wallId": "wall-north",
+          "offsetM": 3.25,
+          "centerYM": 1.8,
+          "side": 1,
+          "id": "de1ec062-bc4a-4593-9f9f-db1b32dd1c45",
+          "layoutId": "lay-2",
+          "artworkId": "art-1",
+          "version": 1
+        },
+        {
+          "widthM": 0.8,
+          "heightM": 1.6,
+          "depthM": 0.8,
+          "rotationDeg": 45,
+          "mode": "floor",
+          "xM": 4.2,
+          "zM": 4,
+          "id": "4e1ec8b4-33a3-432b-9ce7-8714051bac59",
+          "layoutId": "lay-2",
+          "artworkId": "art-2",
+          "version": 1
+        }
+      ],
+      "issuedAt": "2026-11-11T12:00:00Z"
+    }
+  },
+  {
+    "path": "/api/layouts/lay-2/scene",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "exhibition": {
+        "id": "ex-1",
+        "ownerId": "user-1",
+        "title": "MARU 검증 전시",
+        "description": "합성 평면도 및 2D·3D 계약 검증용",
+        "visibility": "private",
+        "widthM": 12,
+        "depthM": 8,
+        "geometryVersion": 1,
+        "finalLayoutId": null,
+        "version": 1
+      },
+      "geometry": {
+        "exhibitionId": "ex-1",
+        "geometryVersion": 1,
+        "widthM": 12,
+        "depthM": 8,
+        "walls": [
+          {
+            "id": "wall-north",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 0
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-south",
+            "p1": {
+              "xM": 0,
+              "zM": 8
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-west",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 0,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-east",
+            "p1": {
+              "xM": 12,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-inner",
+            "p1": {
+              "xM": 6,
+              "zM": 1.5
+            },
+            "p2": {
+              "xM": 6,
+              "zM": 6
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": false,
+            "frontSign": 1
+          }
+        ],
+        "doors": [
+          {
+            "id": "door-1",
+            "wallId": "wall-south",
+            "offsetM": 5.4,
+            "widthM": 1.2,
+            "heightM": 2.2,
+            "role": "both"
+          }
+        ]
+      },
+      "layout": {
+        "id": "lay-2",
+        "exhibitionId": "ex-1",
+        "name": "B안",
+        "version": 1
+      },
+      "artworks": [
+        {
+          "id": "art-1",
+          "exhibitionId": "ex-1",
+          "title": "테스트 벽면 회화",
+          "kind": "painting",
+          "assetId": "asset-png",
+          "assetStatus": "ready"
+        },
+        {
+          "id": "art-2",
+          "exhibitionId": "ex-1",
+          "title": "테스트 조각",
+          "kind": "sculpture",
+          "assetId": "asset-glb",
+          "assetStatus": "ready"
+        }
+      ],
+      "placements": [
+        {
+          "widthM": 1.2,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 15,
+          "mode": "wall",
+          "wallId": "wall-north",
+          "offsetM": 3.25,
+          "centerYM": 1.8,
+          "side": 1,
+          "id": "de1ec062-bc4a-4593-9f9f-db1b32dd1c45",
+          "layoutId": "lay-2",
+          "artworkId": "art-1",
+          "version": 1
+        },
+        {
+          "widthM": 0.8,
+          "heightM": 1.6,
+          "depthM": 0.8,
+          "rotationDeg": 45,
+          "mode": "floor",
+          "xM": 4.2,
+          "zM": 4,
+          "id": "4e1ec8b4-33a3-432b-9ce7-8714051bac59",
+          "layoutId": "lay-2",
+          "artworkId": "art-2",
+          "version": 1
+        }
+      ],
+      "issuedAt": "2026-11-11T12:00:00Z"
+    }
+  },
+  {
+    "path": "/api/layouts/lay-2/placements",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "widthM": 1.2,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 15,
+          "mode": "wall",
+          "wallId": "wall-north",
+          "offsetM": 3.25,
+          "centerYM": 1.8,
+          "side": 1,
+          "id": "de1ec062-bc4a-4593-9f9f-db1b32dd1c45",
+          "layoutId": "lay-2",
+          "artworkId": "art-1",
+          "version": 1
+        },
+        {
+          "widthM": 0.8,
+          "heightM": 1.6,
+          "depthM": 0.8,
+          "rotationDeg": 45,
+          "mode": "floor",
+          "xM": 4.2,
+          "zM": 4,
+          "id": "4e1ec8b4-33a3-432b-9ce7-8714051bac59",
+          "layoutId": "lay-2",
+          "artworkId": "art-2",
+          "version": 1
+        }
+      ],
+      "layoutVersion": 1
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "id": "ex-1",
+      "ownerId": "user-1",
+      "title": "MARU 검증 전시",
+      "description": "합성 평면도 및 2D·3D 계약 검증용",
+      "visibility": "private",
+      "widthM": 12,
+      "depthM": 8,
+      "geometryVersion": 1,
+      "finalLayoutId": null,
+      "version": 1
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/layouts",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "id": "lay-A",
+          "exhibitionId": "ex-1",
+          "name": "A안",
+          "version": 6
+        },
+        {
+          "id": "lay-2",
+          "exhibitionId": "ex-1",
+          "name": "B안",
+          "version": 1
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/members",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "userId": "user-1",
+          "name": "Alice",
+          "role": "owner"
+        },
+        {
+          "userId": "user-2",
+          "name": "Bob",
+          "role": "edit"
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/layouts/lay-2/placements/art-1",
+    "method": "PUT",
+    "body": {
+      "expectedVersion": 1,
+      "placement": {
+        "widthM": 1.2,
+        "heightM": 0.8,
+        "depthM": 0.03,
+        "rotationDeg": 15,
+        "mode": "wall",
+        "wallId": "wall-north",
+        "offsetM": 4.25,
+        "centerYM": 1.8,
+        "side": 1
+      }
+    },
+    "status": 200,
+    "response": {
+      "placement": {
+        "widthM": 1.2,
+        "heightM": 0.8,
+        "depthM": 0.03,
+        "rotationDeg": 15,
+        "mode": "wall",
+        "wallId": "wall-north",
+        "offsetM": 4.25,
+        "centerYM": 1.8,
+        "side": 1,
+        "id": "de1ec062-bc4a-4593-9f9f-db1b32dd1c45",
+        "layoutId": "lay-2",
+        "artworkId": "art-1",
+        "version": 2
+      },
+      "layoutVersion": 2
+    }
+  },
+  {
+    "path": "/api/layouts/lay-2/scene",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "exhibition": {
+        "id": "ex-1",
+        "ownerId": "user-1",
+        "title": "MARU 검증 전시",
+        "description": "합성 평면도 및 2D·3D 계약 검증용",
+        "visibility": "private",
+        "widthM": 12,
+        "depthM": 8,
+        "geometryVersion": 1,
+        "finalLayoutId": null,
+        "version": 1
+      },
+      "geometry": {
+        "exhibitionId": "ex-1",
+        "geometryVersion": 1,
+        "widthM": 12,
+        "depthM": 8,
+        "walls": [
+          {
+            "id": "wall-north",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 0
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-south",
+            "p1": {
+              "xM": 0,
+              "zM": 8
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-west",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 0,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-east",
+            "p1": {
+              "xM": 12,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-inner",
+            "p1": {
+              "xM": 6,
+              "zM": 1.5
+            },
+            "p2": {
+              "xM": 6,
+              "zM": 6
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": false,
+            "frontSign": 1
+          }
+        ],
+        "doors": [
+          {
+            "id": "door-1",
+            "wallId": "wall-south",
+            "offsetM": 5.4,
+            "widthM": 1.2,
+            "heightM": 2.2,
+            "role": "both"
+          }
+        ]
+      },
+      "layout": {
+        "id": "lay-2",
+        "exhibitionId": "ex-1",
+        "name": "B안",
+        "version": 2
+      },
+      "artworks": [
+        {
+          "id": "art-1",
+          "exhibitionId": "ex-1",
+          "title": "테스트 벽면 회화",
+          "kind": "painting",
+          "assetId": "asset-png",
+          "assetStatus": "ready"
+        },
+        {
+          "id": "art-2",
+          "exhibitionId": "ex-1",
+          "title": "테스트 조각",
+          "kind": "sculpture",
+          "assetId": "asset-glb",
+          "assetStatus": "ready"
+        }
+      ],
+      "placements": [
+        {
+          "widthM": 0.8,
+          "heightM": 1.6,
+          "depthM": 0.8,
+          "rotationDeg": 45,
+          "mode": "floor",
+          "xM": 4.2,
+          "zM": 4,
+          "id": "4e1ec8b4-33a3-432b-9ce7-8714051bac59",
+          "layoutId": "lay-2",
+          "artworkId": "art-2",
+          "version": 1
+        },
+        {
+          "widthM": 1.2,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 15,
+          "mode": "wall",
+          "wallId": "wall-north",
+          "offsetM": 4.25,
+          "centerYM": 1.8,
+          "side": 1,
+          "id": "de1ec062-bc4a-4593-9f9f-db1b32dd1c45",
+          "layoutId": "lay-2",
+          "artworkId": "art-1",
+          "version": 2
+        }
+      ],
+      "issuedAt": "2026-11-11T12:00:00Z"
+    }
+  },
+  {
+    "path": "/api/layouts/lay-2/placements",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "widthM": 0.8,
+          "heightM": 1.6,
+          "depthM": 0.8,
+          "rotationDeg": 45,
+          "mode": "floor",
+          "xM": 4.2,
+          "zM": 4,
+          "id": "4e1ec8b4-33a3-432b-9ce7-8714051bac59",
+          "layoutId": "lay-2",
+          "artworkId": "art-2",
+          "version": 1
+        },
+        {
+          "widthM": 1.2,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 15,
+          "mode": "wall",
+          "wallId": "wall-north",
+          "offsetM": 4.25,
+          "centerYM": 1.8,
+          "side": 1,
+          "id": "de1ec062-bc4a-4593-9f9f-db1b32dd1c45",
+          "layoutId": "lay-2",
+          "artworkId": "art-1",
+          "version": 2
+        }
+      ],
+      "layoutVersion": 2
+    }
+  },
+  {
+    "path": "/api/layouts/lay-2/scene",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "exhibition": {
+        "id": "ex-1",
+        "ownerId": "user-1",
+        "title": "MARU 검증 전시",
+        "description": "합성 평면도 및 2D·3D 계약 검증용",
+        "visibility": "private",
+        "widthM": 12,
+        "depthM": 8,
+        "geometryVersion": 1,
+        "finalLayoutId": null,
+        "version": 1
+      },
+      "geometry": {
+        "exhibitionId": "ex-1",
+        "geometryVersion": 1,
+        "widthM": 12,
+        "depthM": 8,
+        "walls": [
+          {
+            "id": "wall-north",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 0
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-south",
+            "p1": {
+              "xM": 0,
+              "zM": 8
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-west",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 0,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-east",
+            "p1": {
+              "xM": 12,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-inner",
+            "p1": {
+              "xM": 6,
+              "zM": 1.5
+            },
+            "p2": {
+              "xM": 6,
+              "zM": 6
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": false,
+            "frontSign": 1
+          }
+        ],
+        "doors": [
+          {
+            "id": "door-1",
+            "wallId": "wall-south",
+            "offsetM": 5.4,
+            "widthM": 1.2,
+            "heightM": 2.2,
+            "role": "both"
+          }
+        ]
+      },
+      "layout": {
+        "id": "lay-2",
+        "exhibitionId": "ex-1",
+        "name": "B안",
+        "version": 2
+      },
+      "artworks": [
+        {
+          "id": "art-1",
+          "exhibitionId": "ex-1",
+          "title": "테스트 벽면 회화",
+          "kind": "painting",
+          "assetId": "asset-png",
+          "assetStatus": "ready"
+        },
+        {
+          "id": "art-2",
+          "exhibitionId": "ex-1",
+          "title": "테스트 조각",
+          "kind": "sculpture",
+          "assetId": "asset-glb",
+          "assetStatus": "ready"
+        }
+      ],
+      "placements": [
+        {
+          "widthM": 0.8,
+          "heightM": 1.6,
+          "depthM": 0.8,
+          "rotationDeg": 45,
+          "mode": "floor",
+          "xM": 4.2,
+          "zM": 4,
+          "id": "4e1ec8b4-33a3-432b-9ce7-8714051bac59",
+          "layoutId": "lay-2",
+          "artworkId": "art-2",
+          "version": 1
+        },
+        {
+          "widthM": 1.2,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 15,
+          "mode": "wall",
+          "wallId": "wall-north",
+          "offsetM": 4.25,
+          "centerYM": 1.8,
+          "side": 1,
+          "id": "de1ec062-bc4a-4593-9f9f-db1b32dd1c45",
+          "layoutId": "lay-2",
+          "artworkId": "art-1",
+          "version": 2
+        }
+      ],
+      "issuedAt": "2026-11-11T12:00:00Z"
+    }
+  },
+  {
+    "path": "/api/layouts/lay-2/placements",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "widthM": 0.8,
+          "heightM": 1.6,
+          "depthM": 0.8,
+          "rotationDeg": 45,
+          "mode": "floor",
+          "xM": 4.2,
+          "zM": 4,
+          "id": "4e1ec8b4-33a3-432b-9ce7-8714051bac59",
+          "layoutId": "lay-2",
+          "artworkId": "art-2",
+          "version": 1
+        },
+        {
+          "widthM": 1.2,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 15,
+          "mode": "wall",
+          "wallId": "wall-north",
+          "offsetM": 4.25,
+          "centerYM": 1.8,
+          "side": 1,
+          "id": "de1ec062-bc4a-4593-9f9f-db1b32dd1c45",
+          "layoutId": "lay-2",
+          "artworkId": "art-1",
+          "version": 2
+        }
+      ],
+      "layoutVersion": 2
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "id": "ex-1",
+      "ownerId": "user-1",
+      "title": "MARU 검증 전시",
+      "description": "합성 평면도 및 2D·3D 계약 검증용",
+      "visibility": "private",
+      "widthM": 12,
+      "depthM": 8,
+      "geometryVersion": 1,
+      "finalLayoutId": null,
+      "version": 1
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/layouts",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "id": "lay-A",
+          "exhibitionId": "ex-1",
+          "name": "A안",
+          "version": 6
+        },
+        {
+          "id": "lay-2",
+          "exhibitionId": "ex-1",
+          "name": "B안",
+          "version": 2
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/members",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "userId": "user-1",
+          "name": "Alice",
+          "role": "owner"
+        },
+        {
+          "userId": "user-2",
+          "name": "Bob",
+          "role": "edit"
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "id": "ex-1",
+      "ownerId": "user-1",
+      "title": "MARU 검증 전시",
+      "description": "합성 평면도 및 2D·3D 계약 검증용",
+      "visibility": "private",
+      "widthM": 12,
+      "depthM": 8,
+      "geometryVersion": 1,
+      "finalLayoutId": null,
+      "version": 1
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/layouts",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "id": "lay-A",
+          "exhibitionId": "ex-1",
+          "name": "A안",
+          "version": 6
+        },
+        {
+          "id": "lay-2",
+          "exhibitionId": "ex-1",
+          "name": "B안",
+          "version": 2
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/members",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "userId": "user-1",
+          "name": "Alice",
+          "role": "owner"
+        },
+        {
+          "userId": "user-2",
+          "name": "Bob",
+          "role": "edit"
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/auth/me",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "id": "user-1",
+      "name": "Alice",
+      "email": "alice@example.test"
+    }
+  },
+  {
+    "path": "/api/healthz",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "status": "ok",
+      "version": "3.0.0"
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "id": "ex-1",
+      "ownerId": "user-1",
+      "title": "MARU 검증 전시",
+      "description": "합성 평면도 및 2D·3D 계약 검증용",
+      "visibility": "private",
+      "widthM": 12,
+      "depthM": 8,
+      "geometryVersion": 1,
+      "finalLayoutId": null,
+      "version": 1
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/layouts",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "id": "lay-A",
+          "exhibitionId": "ex-1",
+          "name": "A안",
+          "version": 6
+        },
+        {
+          "id": "lay-2",
+          "exhibitionId": "ex-1",
+          "name": "B안",
+          "version": 2
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/members",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "userId": "user-1",
+          "name": "Alice",
+          "role": "owner"
+        },
+        {
+          "userId": "user-2",
+          "name": "Bob",
+          "role": "edit"
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/layouts/lay-2/scene",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "exhibition": {
+        "id": "ex-1",
+        "ownerId": "user-1",
+        "title": "MARU 검증 전시",
+        "description": "합성 평면도 및 2D·3D 계약 검증용",
+        "visibility": "private",
+        "widthM": 12,
+        "depthM": 8,
+        "geometryVersion": 1,
+        "finalLayoutId": null,
+        "version": 1
+      },
+      "geometry": {
+        "exhibitionId": "ex-1",
+        "geometryVersion": 1,
+        "widthM": 12,
+        "depthM": 8,
+        "walls": [
+          {
+            "id": "wall-north",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 0
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-south",
+            "p1": {
+              "xM": 0,
+              "zM": 8
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-west",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 0,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-east",
+            "p1": {
+              "xM": 12,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-inner",
+            "p1": {
+              "xM": 6,
+              "zM": 1.5
+            },
+            "p2": {
+              "xM": 6,
+              "zM": 6
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": false,
+            "frontSign": 1
+          }
+        ],
+        "doors": [
+          {
+            "id": "door-1",
+            "wallId": "wall-south",
+            "offsetM": 5.4,
+            "widthM": 1.2,
+            "heightM": 2.2,
+            "role": "both"
+          }
+        ]
+      },
+      "layout": {
+        "id": "lay-2",
+        "exhibitionId": "ex-1",
+        "name": "B안",
+        "version": 2
+      },
+      "artworks": [
+        {
+          "id": "art-1",
+          "exhibitionId": "ex-1",
+          "title": "테스트 벽면 회화",
+          "kind": "painting",
+          "assetId": "asset-png",
+          "assetStatus": "ready"
+        },
+        {
+          "id": "art-2",
+          "exhibitionId": "ex-1",
+          "title": "테스트 조각",
+          "kind": "sculpture",
+          "assetId": "asset-glb",
+          "assetStatus": "ready"
+        }
+      ],
+      "placements": [
+        {
+          "widthM": 0.8,
+          "heightM": 1.6,
+          "depthM": 0.8,
+          "rotationDeg": 45,
+          "mode": "floor",
+          "xM": 4.2,
+          "zM": 4,
+          "id": "4e1ec8b4-33a3-432b-9ce7-8714051bac59",
+          "layoutId": "lay-2",
+          "artworkId": "art-2",
+          "version": 1
+        },
+        {
+          "widthM": 1.2,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 15,
+          "mode": "wall",
+          "wallId": "wall-north",
+          "offsetM": 4.25,
+          "centerYM": 1.8,
+          "side": 1,
+          "id": "de1ec062-bc4a-4593-9f9f-db1b32dd1c45",
+          "layoutId": "lay-2",
+          "artworkId": "art-1",
+          "version": 2
+        }
+      ],
+      "issuedAt": "2026-11-11T12:00:00Z"
+    }
+  },
+  {
+    "path": "/api/layouts/lay-2/scene",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "exhibition": {
+        "id": "ex-1",
+        "ownerId": "user-1",
+        "title": "MARU 검증 전시",
+        "description": "합성 평면도 및 2D·3D 계약 검증용",
+        "visibility": "private",
+        "widthM": 12,
+        "depthM": 8,
+        "geometryVersion": 1,
+        "finalLayoutId": null,
+        "version": 1
+      },
+      "geometry": {
+        "exhibitionId": "ex-1",
+        "geometryVersion": 1,
+        "widthM": 12,
+        "depthM": 8,
+        "walls": [
+          {
+            "id": "wall-north",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 0
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-south",
+            "p1": {
+              "xM": 0,
+              "zM": 8
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-west",
+            "p1": {
+              "xM": 0,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 0,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "wall-east",
+            "p1": {
+              "xM": 12,
+              "zM": 0
+            },
+            "p2": {
+              "xM": 12,
+              "zM": 8
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "wall-inner",
+            "p1": {
+              "xM": 6,
+              "zM": 1.5
+            },
+            "p2": {
+              "xM": 6,
+              "zM": 6
+            },
+            "heightM": 3,
+            "thicknessM": 0.12,
+            "isBoundary": false,
+            "frontSign": 1
+          }
+        ],
+        "doors": [
+          {
+            "id": "door-1",
+            "wallId": "wall-south",
+            "offsetM": 5.4,
+            "widthM": 1.2,
+            "heightM": 2.2,
+            "role": "both"
+          }
+        ]
+      },
+      "layout": {
+        "id": "lay-2",
+        "exhibitionId": "ex-1",
+        "name": "B안",
+        "version": 2
+      },
+      "artworks": [
+        {
+          "id": "art-1",
+          "exhibitionId": "ex-1",
+          "title": "테스트 벽면 회화",
+          "kind": "painting",
+          "assetId": "asset-png",
+          "assetStatus": "ready"
+        },
+        {
+          "id": "art-2",
+          "exhibitionId": "ex-1",
+          "title": "테스트 조각",
+          "kind": "sculpture",
+          "assetId": "asset-glb",
+          "assetStatus": "ready"
+        }
+      ],
+      "placements": [
+        {
+          "widthM": 0.8,
+          "heightM": 1.6,
+          "depthM": 0.8,
+          "rotationDeg": 45,
+          "mode": "floor",
+          "xM": 4.2,
+          "zM": 4,
+          "id": "4e1ec8b4-33a3-432b-9ce7-8714051bac59",
+          "layoutId": "lay-2",
+          "artworkId": "art-2",
+          "version": 1
+        },
+        {
+          "widthM": 1.2,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 15,
+          "mode": "wall",
+          "wallId": "wall-north",
+          "offsetM": 4.25,
+          "centerYM": 1.8,
+          "side": 1,
+          "id": "de1ec062-bc4a-4593-9f9f-db1b32dd1c45",
+          "layoutId": "lay-2",
+          "artworkId": "art-1",
+          "version": 2
+        }
+      ],
+      "issuedAt": "2026-11-11T12:00:00Z"
+    }
+  },
+  {
+    "path": "/api/layouts/lay-2/placements",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "widthM": 0.8,
+          "heightM": 1.6,
+          "depthM": 0.8,
+          "rotationDeg": 45,
+          "mode": "floor",
+          "xM": 4.2,
+          "zM": 4,
+          "id": "4e1ec8b4-33a3-432b-9ce7-8714051bac59",
+          "layoutId": "lay-2",
+          "artworkId": "art-2",
+          "version": 1
+        },
+        {
+          "widthM": 1.2,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 15,
+          "mode": "wall",
+          "wallId": "wall-north",
+          "offsetM": 4.25,
+          "centerYM": 1.8,
+          "side": 1,
+          "id": "de1ec062-bc4a-4593-9f9f-db1b32dd1c45",
+          "layoutId": "lay-2",
+          "artworkId": "art-1",
+          "version": 2
+        }
+      ],
+      "layoutVersion": 2
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "id": "ex-1",
+      "ownerId": "user-1",
+      "title": "MARU 검증 전시",
+      "description": "합성 평면도 및 2D·3D 계약 검증용",
+      "visibility": "private",
+      "widthM": 12,
+      "depthM": 8,
+      "geometryVersion": 1,
+      "finalLayoutId": null,
+      "version": 1
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/layouts",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "id": "lay-A",
+          "exhibitionId": "ex-1",
+          "name": "A안",
+          "version": 6
+        },
+        {
+          "id": "lay-2",
+          "exhibitionId": "ex-1",
+          "name": "B안",
+          "version": 2
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/members",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "userId": "user-1",
+          "name": "Alice",
+          "role": "owner"
+        },
+        {
+          "userId": "user-2",
+          "name": "Bob",
+          "role": "edit"
+        }
+      ]
+    }
+  }
+]

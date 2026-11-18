@@ -11,6 +11,15 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+docs/test-results/playwright-report/
+docs/test-results/browser-artifacts/
+# The root Python .gitignore ignores every lib/ directory; this is frontend source.
+!src/lib/
+!src/lib/**
 
 # Editor directories and files
 .vscode/*

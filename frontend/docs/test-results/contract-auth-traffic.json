@@ -1,0 +1,223 @@
+[
+  {
+    "path": "/api/auth/me",
+    "method": "GET",
+    "body": null,
+    "status": 401,
+    "response": {
+      "error": {
+        "code": "UNAUTHENTICATED",
+        "message": "로그인이 필요합니다.",
+        "details": {}
+      },
+      "requestId": "test-request"
+    }
+  },
+  {
+    "path": "/api/healthz",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "status": "ok",
+      "version": "3.0.0"
+    }
+  },
+  {
+    "path": "/api/auth/csrf",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "csrfToken": "test-csrf"
+    }
+  },
+  {
+    "path": "/api/auth/register",
+    "method": "POST",
+    "body": {
+      "email": "alice@example.test",
+      "password": "correct-password-123",
+      "name": "Alice"
+    },
+    "status": 201,
+    "response": {
+      "user": {
+        "id": "user-1",
+        "name": "Alice",
+        "email": "alice@example.test"
+      }
+    }
+  },
+  {
+    "path": "/api/auth/csrf",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "csrfToken": "test-csrf"
+    }
+  },
+  {
+    "path": "/api/auth/login",
+    "method": "POST",
+    "body": {
+      "email": "alice@example.test",
+      "password": "correct-password-123"
+    },
+    "status": 200,
+    "response": {
+      "user": {
+        "id": "user-1",
+        "name": "Alice",
+        "email": "alice@example.test"
+      }
+    }
+  },
+  {
+    "path": "/api/healthz",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "status": "ok",
+      "version": "3.0.0"
+    }
+  },
+  {
+    "path": "/api/auth/csrf",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "csrfToken": "test-csrf"
+    }
+  },
+  {
+    "path": "/api/invitations/accept",
+    "method": "POST",
+    "body": {
+      "inviteToken": "private-invite"
+    },
+    "status": 200,
+    "response": {
+      "exhibitionId": "ex-1",
+      "role": "edit"
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "id": "ex-1",
+      "ownerId": "user-1",
+      "title": "MARU 검증 전시",
+      "description": "합성 평면도 및 2D·3D 계약 검증용",
+      "visibility": "private",
+      "widthM": 12,
+      "depthM": 8,
+      "geometryVersion": 1,
+      "finalLayoutId": null,
+      "version": 1
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/layouts",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "id": "lay-A",
+          "exhibitionId": "ex-1",
+          "name": "A안",
+          "version": 3
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/exhibitions/ex-1/members",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "userId": "user-1",
+          "name": "Alice",
+          "role": "owner"
+        },
+        {
+          "userId": "user-2",
+          "name": "Bob",
+          "role": "edit"
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/exhibitions",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "id": "ex-1",
+          "ownerId": "user-1",
+          "title": "MARU 검증 전시",
+          "description": "합성 평면도 및 2D·3D 계약 검증용",
+          "visibility": "private",
+          "widthM": 12,
+          "depthM": 8,
+          "geometryVersion": 1,
+          "finalLayoutId": null,
+          "version": 1
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/exhibitions",
+    "method": "POST",
+    "body": {
+      "title": "새 전시",
+      "description": "",
+      "widthM": 15,
+      "depthM": 9
+    },
+    "status": 201,
+    "response": {
+      "id": "ex-1",
+      "ownerId": "user-1",
+      "visibility": "private",
+      "layoutId": "lay-A"
+    }
+  },
+  {
+    "path": "/api/exhibitions",
+    "method": "GET",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "id": "ex-1",
+          "ownerId": "user-1",
+          "title": "새 전시",
+          "description": "합성 평면도 및 2D·3D 계약 검증용",
+          "visibility": "private",
+          "widthM": 15,
+          "depthM": 9,
+          "geometryVersion": 1,
+          "finalLayoutId": null,
+          "version": 1
+        }
+      ]
+    }
+  }
+]
