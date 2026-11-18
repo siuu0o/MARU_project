@@ -1,0 +1,117 @@
+"""Single-process SQLite simulation queue worker: python -m app.simulation.worker."""
+import json
+import logging
+import time
+from datetime import datetime, timezone
+from uuid import uuid4
+
+from sqlalchemy import select, update
+
+from app.api.assets_artworks import _s3
+from app.config import get_settings
+from app.database import SessionLocal
+from app.logging_config import configure_logging
+from app.models import SimulationResult, SimulationRun
+from app.simulation.engine import run_comparison
+
+log = logging.getLogger("maru.worker")
+
+
+def _claim(db):
+    run = db.scalar(select(SimulationRun).where(SimulationRun.status == "queued").order_by(SimulationRun.created_at).with_for_update().limit(1))
+    if not run:
+        return None
+    changed = db.execute(update(SimulationRun).where(SimulationRun.id == run.id, SimulationRun.status == "queued")
+                         .values(status="running", progress=0).execution_options(synchronize_session=False))
+    db.commit()
+    return run.id if changed.rowcount == 1 else None
+
+
+def _save_artifacts(run_id: str, result: dict) -> None:
+    settings = get_settings()
+    db = SessionLocal()
+    try:
+        run = db.get(SimulationRun, run_id)
+        for layout_id, value in result.items():
+            heat_json = json.dumps(value["heatmap"], separators=(",", ":"), sort_keys=True)
+            path_json = json.dumps(value["paths"], separators=(",", ":"), sort_keys=True)
+            heat_key = path_key = None
+            if settings.s3_bucket:
+                s3 = _s3()
+                base = f"simulations/{run_id}/{layout_id}"
+                heat_key, path_key = f"{base}/heatmap.json", f"{base}/paths.json"
+                s3.put_object(Bucket=settings.s3_bucket, Key=heat_key, Body=heat_json.encode(), ContentType="application/json")
+                s3.put_object(Bucket=settings.s3_bucket, Key=path_key, Body=path_json.encode(), ContentType="application/json")
+            db.add(SimulationResult(id=str(uuid4()), run_id=run_id, layout_id=layout_id,
+                                    metrics_json=json.dumps(value["metrics"], separators=(",", ":"), sort_keys=True),
+                                    heatmap_json=heat_json, path_json=path_json,
+                                    heatmap_s3_key=heat_key, path_s3_key=path_key))
+        run.status, run.progress, run.finished_at = "completed", 1.0, datetime.now(timezone.utc)
+        db.commit()
+    finally:
+        db.close()
+
+
+def execute_run(run_id: str) -> None:
+    db = SessionLocal()
+    try:
+        run = db.get(SimulationRun, run_id)
+        snapshot, params = json.loads(run.input_snapshot_json), json.loads(run.params_json)
+    finally:
+        db.close()
+
+    def progress(_layout_id: str, done: int, total: int):
+        session = SessionLocal()
+        try:
+            row = session.get(SimulationRun, run_id)
+            if row and row.status == "running":
+                row.progress = min(0.99, done / max(1, total))
+                session.commit()
+        finally:
+            session.close()
+
+    try:
+        results = run_comparison(snapshot, params, progress)
+        _save_artifacts(run_id, results)
+    except Exception:
+        log.error("simulation_failed", extra={"service": "worker", "event": "simulation_failed",
+                                               "runId": run_id, "errorCode": "SIMULATION_FAILED"})
+        session = SessionLocal()
+        try:
+            row = session.get(SimulationRun, run_id)
+            if row:
+                row.status, row.error_code, row.finished_at = "failed", "SIMULATION_FAILED", datetime.now(timezone.utc)
+                session.commit()
+        finally:
+            session.close()
+
+
+def recover_interrupted(db=None):
+    own = db is None
+    db = db or SessionLocal()
+    try:
+        db.execute(update(SimulationRun).where(SimulationRun.status == "running")
+                   .values(status="failed", error_code="WORKER_INTERRUPTED", finished_at=datetime.now(timezone.utc)))
+        db.commit()
+    finally:
+        if own:
+            db.close()
+
+
+def run_forever(poll_seconds: float = 1.0):
+    configure_logging("worker")
+    recover_interrupted()
+    while True:
+        db = SessionLocal()
+        try:
+            run_id = _claim(db)
+        finally:
+            db.close()
+        if run_id:
+            execute_run(run_id)
+        else:
+            time.sleep(poll_seconds)
+
+
+if __name__ == "__main__":
+    run_forever()
