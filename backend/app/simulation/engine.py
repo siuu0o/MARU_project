@@ -1,12 +1,13 @@
 from __future__ import annotations
 
+from collections import deque
 from heapq import heappop, heappush
 from math import ceil, hypot
 from typing import Callable
 
 import numpy as np
 
-ENGINE_VERSION = "maru-a-star-1.0.0"
+ENGINE_VERSION = "maru-a-star-1.1.0"
 TICK_SEC = 0.5
 CONGESTION_ALPHA = 2.0
 WALK_SPEED_MPS = (0.8, 1.6)
@@ -43,7 +44,7 @@ def build_grid(snapshot: dict, layout: dict, cell_size: float) -> tuple[np.ndarr
     for wall in snapshot["geometry"]["walls"]:
         p1, p2 = wall["p1"], wall["p2"]
         door_rows = [door for door in snapshot["geometry"]["doors"] if door["wallId"] == wall["id"]]
-        tolerance = wall["thicknessM"] / 2 + cell_size * 0.25
+        tolerance = wall["thicknessM"] / 2 + cell_size / 2 - 1e-9
         vertical = abs(p2["xM"] - p1["xM"]) < 1e-6
         if vertical:
             x, z_min, z_max = p1["xM"], min(p1["zM"], p2["zM"]), max(p1["zM"], p2["zM"])
@@ -175,7 +176,7 @@ def _astar(start: tuple[int, int], goals: list[tuple[int, int]], blocked: np.nda
 
 
 def _profile_generator(seed: int, repeat_id: int) -> np.random.Generator:
-    return np.random.default_rng(np.random.SeedSequence([seed, repeat_id, 0xA8B1]))
+    return np.random.default_rng(seed + repeat_id)
 
 
 def _make_profiles(params: dict, artwork_ids: list[str], repeat_id: int) -> list[dict]:
@@ -196,7 +197,9 @@ def _make_profiles(params: dict, artwork_ids: list[str], repeat_id: int) -> list
 
 
 def _simulate_repeat(snapshot: dict, layout: dict, params: dict, repeat_id: int,
-                     report_progress: Callable[[int], None] | None = None) -> dict:
+                     report_progress: Callable[[int], None] | None = None,
+                     profiles: list[dict] | None = None) -> dict:
+    """Advance agents on a shared 0.5s clock; occupancy is never historical traffic."""
     cell_size = params["cellSizeM"]
     blocked, cols, rows = build_grid(snapshot, layout, cell_size)
     starts = _door_cells(snapshot, blocked, cell_size, cols, rows, "entrance")
@@ -205,100 +208,123 @@ def _simulate_repeat(snapshot: dict, layout: dict, params: dict, repeat_id: int,
         raise ValueError("도면에서 접근 가능한 입구 또는 출구 셀을 찾지 못했습니다.")
     targets = _artwork_targets(snapshot, layout, blocked, cell_size)
     artwork_ids = sorted(targets)
-    profiles = _make_profiles(params, artwork_ids, repeat_id)
+    if profiles is None:
+        profiles = _make_profiles(params, sorted(a["id"] for a in snapshot["artworks"]), repeat_id)
     occupancy = np.zeros((rows, cols), dtype=np.int32)
-    active_occupancy = np.zeros((rows, cols), dtype=np.int32)
-    active_visitors: list[tuple[float, set[tuple[int, int]]]] = []
-    distances, travel_times, wait_times = [], [], []
-    views = {art_id: [] for art_id in artwork_ids}
-    sample_paths = []
+    heat = np.zeros((rows, cols), dtype=np.int64)
+    agents = []
     for agent_id, profile in enumerate(profiles):
-        arrival = profile["arrival"]
-        while active_visitors and active_visitors[0][0] <= arrival:
-            _, occupied_cells = active_visitors.pop(0)
-            for occupied_cell in occupied_cells:
-                active_occupancy[occupied_cell] = max(0, active_occupancy[occupied_cell] - 1)
-        stream = np.random.default_rng(np.random.SeedSequence([params["seed"], repeat_id, agent_id, 0xF00D]))
-        start = starts[agent_id % len(starts)]
-        current = start
-        unvisited = set(artwork_ids)
-        target_count = min(len(artwork_ids), max(0, int(ceil(len(artwork_ids) * profile["visit_fraction"]))))
-        distance_m, movement_s, wait_s = 0.0, 0.0, 0.0
-        agent_path = [current]
-        agent_cells = {current}
-        total_dwell = 0.0
-        visited_count = 0
-        while unvisited and visited_count < target_count:
-            reachable = []
-            for art_id in sorted(unvisited):
-                route = _astar(current, targets[art_id], blocked, active_occupancy, cell_size)
-                if route:
-                    route_distance = max(0, len(route)-1) * cell_size
-                    crowd = float(np.mean([active_occupancy[cell] for cell in route])) if route else 0.0
-                    normalized_distance = route_distance / max(snapshot["exhibition"]["widthM"] + snapshot["exhibition"]["depthM"], cell_size)
-                    interest = profile["interest"][art_id]
-                    normalized_crowding = min(1.0, crowd / max(1.0, params["visitorCount"] * 0.1))
-                    score = 0.5 * normalized_distance - 0.35 * interest + 0.15 * normalized_crowding
-                    reachable.append((score, art_id, route))
-            if not reachable:
-                break
-            _, chosen, route = min(reachable, key=lambda item: (item[0], item[1]))
-            unvisited.remove(chosen)
-            visited_count += 1
-            for cell in route[1:]:
-                current_count = int(occupancy[cell])
-                if current_count > 0:
-                    wait_s += TICK_SEC
-                occupancy[cell] += 1
-                agent_cells.add(cell)
-            current = route[-1]
-            step_count = max(0, len(route)-1)
-            distance_m += step_count * cell_size
-            movement_s += step_count * cell_size / profile["speed"]
-            agent_path.extend(route[1:])
-            dwell = profile["stay"]
-            total_dwell += dwell
-            views[chosen].append(dwell)
-        route_to_exit = _astar(current, exits, blocked, active_occupancy, cell_size)
-        if route_to_exit:
-            for cell in route_to_exit[1:]:
-                current_count = int(occupancy[cell])
-                if current_count > 0:
-                    wait_s += TICK_SEC
-                occupancy[cell] += 1
-                agent_cells.add(cell)
-            step_count = max(0, len(route_to_exit)-1)
-            distance_m += step_count * cell_size
-            movement_s += step_count * cell_size / profile["speed"]
-            agent_path.extend(route_to_exit[1:])
-        distances.append(distance_m)
-        travel_times.append(movement_s)
-        wait_times.append(wait_s)
-        for cell in agent_cells:
-            active_occupancy[cell] += 1
-        active_visitors.append((arrival + movement_s + total_dwell, agent_cells))
-        if agent_id < 3:
-            sample_paths.append({"agentId": agent_id, "arrivalSec": round(profile["arrival"], 3),
-                                 "cells": [[int(r), int(c)] for r, c in agent_path]})
-        if report_progress and (agent_id + 1) % max(1, params["visitorCount"] // 5) == 0:
-            report_progress(agent_id + 1)
+        agents.append({"id": agent_id, "profile": profile, "state": "WAITING", "cell": None,
+                       "remaining": set(artwork_ids), "visited": 0,
+                       "limit": min(len(artwork_ids), ceil(len(artwork_ids) * profile["visit_fraction"])),
+                       "route": deque(), "goal": None, "ready": 0,
+                       "step_ticks": max(1, ceil(cell_size / profile["speed"] / TICK_SEC)),
+                       "distance": 0.0, "movement": 0.0, "wait": 0.0, "path": []})
+    views = {art_id: [] for art_id in artwork_ids}
+    tick, finished, stalled = 0, 0, 0
+    # Detect gridlock explicitly rather than fabricate completed visitors or loop forever.
+    stall_limit = ceil((params["maxStaySec"] + rows * cols * cell_size / WALK_SPEED_MPS[0] + 30) / TICK_SEC)
+    while finished < len(agents):
+        changed = False
+        if not any(a["state"] not in {"WAITING", "FINISHED"} for a in agents):
+            arrivals = [ceil(a["profile"]["arrival"] / TICK_SEC) for a in agents if a["state"] == "WAITING"]
+            if arrivals:
+                tick = max(tick, min(arrivals))
+        for a in agents:
+            state = a["state"]
+            if state == "FINISHED":
+                continue
+            if state == "WAITING":
+                if tick * TICK_SEC < a["profile"]["arrival"]:
+                    continue
+                free = [cell for cell in starts if occupancy[cell] == 0]
+                if not free:
+                    a["wait"] += TICK_SEC
+                    continue
+                cell = free[a["id"] % len(free)]
+                a["cell"] = cell; a["path"].append(cell); occupancy[cell] += 1
+                a["state"] = "CHOOSE_TARGET"; changed = True
+            if a["state"] == "VIEWING":
+                if tick < a["ready"]:
+                    continue
+                a["state"] = "CHOOSE_TARGET"; changed = True
+            if a["state"] == "CHOOSE_TARGET":
+                choices = []
+                if a["visited"] < a["limit"]:
+                    for art_id in sorted(a["remaining"]):
+                        route = _astar(a["cell"], targets[art_id], blocked, occupancy, cell_size)
+                        if not route:
+                            continue
+                        distance = (len(route)-1) * cell_size
+                        crowd = float(np.mean([occupancy[cell] for cell in route]))
+                        score = (0.5 * distance / max(snapshot["exhibition"]["widthM"] + snapshot["exhibition"]["depthM"], cell_size)
+                                 - 0.35 * a["profile"]["interest"][art_id]
+                                 + 0.15 * min(1.0, crowd / max(1, params["visitorCount"] * 0.1)))
+                        choices.append((score, art_id, route))
+                if choices:
+                    _, goal, route = min(choices, key=lambda item: (item[0], item[1]))
+                    a["remaining"].remove(goal)
+                    a["goal"] = goal; a["state"] = "WALKING"
+                else:
+                    route = _astar(a["cell"], exits, blocked, occupancy, cell_size)
+                    if not route:
+                        raise ValueError("UNREACHABLE_EXIT")
+                    a["goal"] = None; a["state"] = "EXITING"
+                a["route"] = deque(route[1:]); a["ready"] = tick + a["step_ticks"]
+                changed = True
+            if a["state"] not in {"WALKING", "EXITING"}:
+                continue
+            if a["route"] and tick >= a["ready"]:
+                nxt = a["route"][0]
+                if occupancy[nxt] > 0:
+                    # Try a free detour; otherwise retain current cell and wait one tick.
+                    dynamic = blocked | (occupancy > 0); dynamic[a["cell"]] = False
+                    goals = exits if a["goal"] is None else targets[a["goal"]]
+                    detour = _astar(a["cell"], goals, dynamic, occupancy, cell_size)
+                    if len(detour) > 1:
+                        a["route"] = deque(detour[1:]); nxt = a["route"][0]
+                    else:
+                        a["wait"] += TICK_SEC
+                        continue
+                occupancy[a["cell"]] -= 1; occupancy[nxt] += 1
+                a["cell"] = a["route"].popleft(); a["path"].append(a["cell"])
+                a["distance"] += cell_size
+                a["movement"] += a["step_ticks"] * TICK_SEC
+                a["ready"] = tick + a["step_ticks"]; changed = True
+            if not a["route"]:
+                if a["state"] == "EXITING":
+                    occupancy[a["cell"]] -= 1; a["state"] = "FINISHED"; finished += 1
+                    if report_progress:
+                        report_progress(finished)
+                else:
+                    dwell_ticks = max(1, ceil(a["profile"]["stay"] / TICK_SEC))
+                    views[a["goal"]].append(dwell_ticks * TICK_SEC)
+                    a["visited"] += 1; a["state"] = "VIEWING"; a["ready"] = tick + dwell_ticks
+                changed = True
+        heat += occupancy
+        if np.any(occupancy > 1) or np.any(occupancy < 0):
+            raise RuntimeError("CELL_CAPACITY_VIOLATION")
+        stalled = 0 if changed else stalled + 1
+        if stalled > stall_limit:
+            raise ValueError("CONGESTION_DEADLOCK")
+        tick += 1
+    distances = [a["distance"] for a in agents]
+    travel_times = [a["movement"] for a in agents]
+    wait_times = [a["wait"] for a in agents]
     metrics = {
-        "meanTravelDistanceM": float(np.mean(distances)),
-        "stdTravelDistanceM": float(np.std(distances)),
-        "meanTravelTimeSec": float(np.mean(travel_times)),
-        "stdTravelTimeSec": float(np.std(travel_times)),
-        "meanCongestionWaitSec": float(np.mean(wait_times)),
-        "stdCongestionWaitSec": float(np.std(wait_times)),
-        "completedVisitors": float(len(profiles)),
-        "repeatId": float(repeat_id),
+        "meanTravelDistanceM": float(np.mean(distances)), "stdTravelDistanceM": float(np.std(distances)),
+        "meanTravelTimeSec": float(np.mean(travel_times)), "stdTravelTimeSec": float(np.std(travel_times)),
+        "meanCongestionWaitSec": float(np.mean(wait_times)), "stdCongestionWaitSec": float(np.std(wait_times)),
+        "completedVisitors": float(finished), "repeatId": float(repeat_id),
     }
     for artwork_id in artwork_ids:
         metrics[f"visitRate_{artwork_id}"] = len(views[artwork_id]) / max(1, len(profiles))
         metrics[f"meanStaySec_{artwork_id}"] = float(np.mean(views[artwork_id])) if views[artwork_id] else 0.0
     heatmap = {"rows": rows, "cols": cols, "cellSizeM": cell_size,
-               "counts": occupancy.reshape(-1).astype(int).tolist()}
-    path_artifact = {"repeatId": repeat_id, "samplePaths": sample_paths}
-    return {"metrics": metrics, "heatmap": heatmap, "paths": path_artifact}
+               "counts": heat.reshape(-1).astype(int).tolist()}
+    sample_paths = [{"agentId": a["id"], "arrivalSec": round(a["profile"]["arrival"], 3),
+                     "cells": [[int(r), int(c)] for r, c in a["path"]]} for a in agents[:3]]
+    return {"metrics": metrics, "heatmap": heatmap, "paths": {"repeatId": repeat_id, "samplePaths": sample_paths}}
 
 
 def run_comparison(snapshot: dict, params: dict,
@@ -306,14 +332,17 @@ def run_comparison(snapshot: dict, params: dict,
     """Compute two layouts from one immutable input snapshot with identical profiles."""
     layout_results: dict[str, dict] = {}
     layouts = sorted(snapshot["layouts"], key=lambda item: item["layoutId"])
-    for layout in layouts:
+    # One shared draw per repeat, independent of targets present in either layout.
+    profiles_by_repeat = [_make_profiles(params, sorted(a["id"] for a in snapshot["artworks"]), r)
+                          for r in range(params["repetitions"])]
+    for layout_index, layout in enumerate(layouts):
         repeat_results = []
         for repeat_id in range(params["repetitions"]):
             def progress(done: int):
                 if report_progress:
-                    report_progress(layout["layoutId"], repeat_id * params["visitorCount"] + done,
+                    report_progress(layout["layoutId"], (layout_index * params["repetitions"] + repeat_id) * params["visitorCount"] + done,
                                     params["repetitions"] * params["visitorCount"] * len(layouts))
-            repeat_results.append(_simulate_repeat(snapshot, layout, params, repeat_id, progress))
+            repeat_results.append(_simulate_repeat(snapshot, layout, params, repeat_id, progress, profiles_by_repeat[repeat_id]))
         metric_keys = sorted(repeat_results[0]["metrics"])
         metrics = {}
         for key in metric_keys:
