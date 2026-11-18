@@ -1,5 +1,7 @@
 # 팀원 A 작업 결과 · 2026-11-18 (Asia/Seoul)
 
+아래 표는 최초 Node22.23.2 검증 기록이다. 이후 사용자의 요청으로 **Node24.22.3/npm11.19.1로 전환하고 재설치·빌드·테스트를 재수행했다.** 현재 환경과 재검증 결과는 [NODE24_MIGRATION.md](NODE24_MIGRATION.md)를 참고한다.
+
 상태: **P0 프론트 구현 + 계약 fixture 검증 완료 / 실제 v3 백엔드 통합 미완료**. 서비스 출시 판정이나 전체 AT 통과를 의미하지 않는다. P1은 P0 실서버 안정화 이후 진행한다.
 
 기준: `.team-reference/MARU_v3_team_contract/README.md`, `MARU_MASTER_PLAN_v3.md`, `AGENTS.md`, 세 계약 및 고정 fixture. 추출한 모든 파일은 ZIP과 바이트 단위 동일함을 확인했다. 공통 계약 변경 없음. 백엔드·인프라·AWS·공유 계약·fixture 원본 수정 없음. 기존 작업 트리의 사용자 변경을 되돌리지 않았다.

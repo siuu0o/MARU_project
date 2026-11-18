@@ -3,13 +3,17 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "packageManager": "npm@11.19.1",
+  "engines": {
+    "node": ">=24.22.3 <25"
+  },
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
-    "test": "node --loader ./tests/v3/loader.mjs --test tests/v3/core.test.mjs",
+    "test": "node --import ./tests/v3/register.mjs --test tests/v3/core.test.mjs",
     "test:e2e": "playwright test",
     "generate:contracts": "python scripts/generate-contracts.py"
   },
@@ -34,5 +38,8 @@
     "oxlint": "^1.89.0",
     "typescript": "^5.9.3",
     "vite": "^7.1.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }
