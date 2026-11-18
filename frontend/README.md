@@ -1,32 +1,72 @@
-# React + TypeScript + Vite
+# MARU — React + TypeScript + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+## 현재 실행 경로: 공통 계약 v3 프론트엔드 (2026-11-18)
 
-Currently, two official plugins are available:
+`App.tsx`는 React Router/Query 기반 v3 화면을 실행합니다. `src/styles.css`의 기존 디자인을 재사용하며 `templates.ts`, `legacy-controller.ts`, `api.ts`, `types.ts`는 이전 구현 기록으로 보존합니다. 새 화면은 레거시 컨트롤러, workspace API, localStorage 데모 계정·배치·실험 수치를 사용하지 않습니다. 아래의 이전 구현 설명과 실행 결과를 구분하세요.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+현재 개발 기준은 사용자 요청에 따라 Node **24.22.3 / npm 11.19.1**로 통일했습니다. 루트와 `frontend/.nvmrc`가 같은 버전을 지정하며 `package.json`에도 Node24 요구 범위를 명시했습니다. 구현 현황, 환경 전환, 최신 테스트 결과와 남은 문제는 [통합 결과 보고서](docs/TEAM_A_RESULTS.md)에서 확인할 수 있습니다.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```powershell
+cd frontend
+npm ci
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+v3 구현 서버가 필요합니다. `.env.example`의 `MARU_API_PROXY_TARGET`으로 로컬 서버를 지정합니다. 프론트는 같은 origin의 `/api`, `/ws`만 사용하며 배포 프록시도 두 경로를 전달해야 합니다. 현재 저장소의 workspace 백엔드만 실행하면 v3 경로는 404이며 새 UI가 이를 표시합니다. 실제 인증·영속 저장·S3·외부 두 기기 협업은 팀원 B와 통합 검증해야 합니다.
+
+```powershell
+npm run typecheck
+npm run build
+npm test
+npm run test:e2e
+npm run test:e2e:auth
+python scripts/generate-contracts.py
+python scripts/check-browser-contracts.py
+```
+
+- 코드 생성/계약 검사 Python에는 `PyYAML`, `jsonschema`가 필요합니다. 현재 Anaconda Python에서 검증했습니다. 생성 결과를 직접 편집하지 마세요.
+- 브라우저 테스트는 로컬 4178 포트와 설치된 Microsoft Edge를 사용합니다. `playwright.config.ts`에서 환경에 맞는 채널로 바꿀 수 있습니다. test-only fixture transport를 사용하며 운영 빌드에는 포함되지 않습니다.
+- `test:e2e:auth`는 mock 없이 실제 B 앱·인증 검사·Alembic으로 마이그레이션한 임시 DB와 Vite를4180/4181 포트에서 실행합니다. B 의존성이 설치된 루트 `.venv`가 필요하며 다른 Python은 `PYTHON` 환경변수로 지정합니다. 실제 사용자 DB·S3는 사용하지 않습니다. 가입·로그인 전 CSRF 조회가 없고, 보호 요청에는 CSRF가 적용되는지 검사합니다.
+- 기준 ZIP 원본은 `../.team-reference/MARU_v3_team_contract/`에 보존했습니다. 다른 팀원과 연동할 때 `src/lib/api/generated/source-hashes.json`을 비교하세요.
+- 작업 범위·순서: [TEAM_A_PLAN.md](docs/TEAM_A_PLAN.md), 실제 결과·미완료: [TEAM_A_RESULTS.md](docs/TEAM_A_RESULTS.md), B 연동 체크: [TEAM_A_INTEGRATION.md](docs/TEAM_A_INTEGRATION.md).
+
+## 이전 구현 기록
+
+기존 MARU 데모의 화면과 스타일을 보존하면서 **React TSX**로 전환한 버전입니다.
+
+## 실행
+```bash
+npm install
+npm run dev
+```
+
+## 타입 검사 및 빌드
+```bash
+npm run typecheck
+npm run build
+```
+
+프로젝트는 GitHub 저장소의 `frontend/`에 넣어주세요. 현재 MARU 아이보리·브라운 테마와 4열 2:3 전시 포스터 레이아웃을 유지합니다.
+
+이 저장소에서는 `MARU_React_TypeScript.zip`의 내용을 `frontend/`에 반영했습니다. Node.js 24 환경에서 `frontend/`로 이동해 실행하세요. 잠금 파일 기준 설치는 `npm ci`, 린트 검사는 `npm run lint`로 실행합니다.
+
+ZIP의 의존성 버전 범위를 사용하며 기존 프로젝트의 Oxlint와 Node.js 타입 의존성은 유지합니다. `main.tsx`의 사용하지 않는 React 기본 import는 엄격한 타입 검사를 통과하도록 제거했습니다. `.gitignore`에는 기존 개발 환경 설정과 ZIP의 제외 규칙을 함께 반영했습니다.
+
+## 주요 파일
+- `src/App.tsx` / `src/main.tsx` — 타입을 지정한 React 컴포넌트 및 진입점
+- `src/templates.ts` — 기존 HTML 화면 템플릿 문자열
+- `src/legacy-controller.ts` — 기존 기능(API 저장, 로컬 캐시, 이벤트, 편집, 비교분석)의 임시 호환 로직
+- `src/types.ts` — 전시, 참여자 권한, 시안, 작품, 실험 설정의 TypeScript 자료형
+- `src/styles.css` — MARU 디자인
+- `vite.config.ts` / `tsconfig.json` — Vite·TypeScript 설정
+
+## 주의: TypeScript 전환 범위
+JS/JSX 소스 파일은 모두 `.ts`/`.tsx`로 옮겼지만, **기존 컨트롤러는 여전히 DOM을 직접 조작하는 레거시 코드**입니다. 이 파일에는 `// @ts-nocheck`가 적용되어 있으므로 아직 정적 타입 검사 대상이 아닙니다. React 컴포넌트와 신규 타입 모델은 엄격한 TypeScript 검사 대상입니다. 따라서 이것은 기존 데모를 보존한 *1차 변환본*이며, 완전한 타입 안전 React 네이티브 코드로 재작성한 것은 아닙니다.
+
+데모 로그인/권한과 시뮬레이션은 프론트엔드 시연용이며 실제 인증이나 검증된 예측 기능을 제공하지 않습니다.
+
+FastAPI 백엔드와 연결되어 전시·작품 배치·설정을 서버에 저장하고 복원합니다. 백엔드를 먼저 실행하세요. 개발 프록시, 배포 환경변수, 저장·충돌 처리 방법은 루트 [README](../README.md)를 참고하세요.
+
+- `src/api.ts` — API 연결, 서버 저장·복원, 로컬 미전송 데이터 보관 및 재시도
+- `tests/api.test.mjs` — 저장·복원·충돌·재시도 검증 (`node --test tests/api.test.mjs`)
+- `tests/integration.mjs` — 실제 Vite 프록시·FastAPI·SQLite 통합 검증 (`node tests/integration.mjs`)
