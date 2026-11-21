@@ -1,5 +1,7 @@
 # MARU — React + TypeScript + Vite
 
+> 2026-11-21: 실제 두 계정·두 context의 잠금·preview·저장·자동 재접속·충돌 UI 검사는 [Day 8 협업 결과](docs/TEAM_A_DAY8_WS_COLLABORATION.md)와 `npm run test:e2e:ws:server`를 확인하세요. HTTP/WS mock·fixture transport 없이 검사했으며 실제 기기 2대 검증과 구분합니다.
+
 > 2026-11-21: 실제 React 3D·FastAPI·잠금·충돌 UI 검증은 [Day 8 3D 결과](docs/TEAM_A_DAY8_3D_SERVER.md)와 `npm run test:e2e:3d:server`를 확인하세요. 실제 PNG/GLB 바이트를 사용하는 loopback 저장소 검사이며 실제 S3 검증과 구분합니다.
 
 > 2026-11-21: `feature/b-day8-integration` 기준의 **2D 실제 FastAPI 연동 검사**는 [Day 8 2D 결과](docs/TEAM_A_DAY8_2D_SERVER.md)를 확인하세요. `npm run test:e2e:2d:server`로 2D만 검사합니다. 3D·전체 협업·실제 S3 검증과 구분합니다.
