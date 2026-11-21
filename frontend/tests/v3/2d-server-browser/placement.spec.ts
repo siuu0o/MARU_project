@@ -152,6 +152,25 @@ test('2D wall: actual canvas placement, acquire-before-PUT, reload and independe
   const listPath = `/api/layouts/${show.layoutId}/placements`, list = await page.request.get(listPath);
   expect(list.status()).toBe(200);
   expect((await record(exchanges, list, 'GET', listPath)).items).toEqual([original]);
+  // Both layouts still reference this wall; geometry writes must be rejected.
+  await page.getByRole('button', { name: '벽·문 편집' }).click();
+  const height = page.getByRole('dialog').getByLabel('높이 (m)', { exact: true }).first();
+  await height.fill('3.5');
+  const blocked = page.waitForResponse(r => r.request().method() === 'PUT' && new URL(r.url()).pathname.endsWith('/geometry'));
+  await page.getByRole('button', { name: '공통 공간 저장' }).click();
+  const refusal = await blocked;
+  expect(refusal.status()).toBe(409);
+  const refusalBody = await refusal.json();
+  exchanges.push({ method: 'PUT', path: new URL(refusal.url()).pathname, status: refusal.status(), body: refusal.request().postDataJSON(), response: refusalBody });
+  expect(refusalBody.error.code).toBe('WALL_HAS_PLACEMENTS');
+  expect(refusalBody.error.details.affectedLayouts.sort()).toEqual([show.layoutId, duplicateId].sort());
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('WALL_HAS_PLACEMENTS');
+  await expect(height).toHaveValue('3.5');
+  const unchanged = await scene(page, show.layoutId, exchanges);
+  expect(unchanged.geometry).toEqual(initial.geometry);
+  expect(unchanged.placements).toEqual([original]);
+  await page.getByRole('button', { name: '닫기', exact: true }).click();
+  await select(page, artwork, '벽 시작에서 거리 (m)');
   await page.screenshot({ path: test.info().outputPath('wall-actual-server.png'), fullPage: true });
   evidence('wall', exchanges, observed.writes, observed.errors);
 });
