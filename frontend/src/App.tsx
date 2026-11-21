@@ -40,7 +40,8 @@ function Shell() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/mine" element={<HomePage mine />} />
-          <Route path="/invite/:token" element={<InvitePage />} />
+          <Route path="/invite/:token" element={<InvitePage key={location.pathname + location.search} />} />
+          <Route path="/invitations/accept" element={<InvitePage key={location.pathname + location.search} />} />
           <Route path="/exhibitions/:id/:tab?" element={user.isPending ? <p>계정 확인 중…</p> : user.data ? <ExhibitionPage /> : <div className="panel v3-section"><h3>로그인이 필요합니다.</h3><button className="button" onClick={() => setAuthOpen(true)}>로그인</button></div>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

@@ -11,6 +11,8 @@ function track(page: Page) {
 
 async function createExhibition(page: Page, title: string) {
   await page.getByRole('link', { name: '◫ 전시 관리', exact: true }).click();
+  await expect(page).toHaveURL(/\/mine$/);
+  await expect(page.getByRole('heading', { name: '내 전시 관리', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '＋ 새 전시 만들기' }).click();
   await page.getByLabel('전시 이름', { exact: true }).fill(title);
   const created = page.waitForResponse(response => new URL(response.url()).pathname === '/api/exhibitions' && response.request().method() === 'POST');
