@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { FixtureServer, alice, bob } from './mock';
-import { PerspectiveCamera, Vector3 } from 'three';
+import { clickFixtureWorld, selectPlacementDraft } from './editor3d-helpers';
 
 const resultDir = new URL('../../../docs/test-results/', import.meta.url);
 mkdirSync(resultDir, { recursive: true });
@@ -105,30 +105,30 @@ test('wall protection error preserves server and local form; unsupported P1 has 
   await expect(page.getByText('데모 계산 결과는 제공하지 않습니다.', { exact: false })).toBeVisible();
 });
 
-test('3D raycast adds GLB on floor and uploaded image on wall using expectedVersion zero', async ({ page }) => {
+for (const lockGrantDelayMs of [0, 750]) {
+test(`3D raycast adds GLB on floor and uploaded image on wall using expectedVersion zero${lockGrantDelayMs ? ' (delayed lock grant)' : ''}`, async ({ page }) => {
   const server = new FixtureServer(); server.scenes['lay-A'].placements = [];
+  // Simulated server latency is a stress input; the client test waits on state, not time.
+  server.lockGrantDelayMs = lockGrantDelayMs;
   await server.attach(page); await page.goto('/exhibitions/ex-1/3d');
   await expect(page.getByRole('status').filter({ hasText: '실시간 연결됨' })).toBeVisible(); await expect(page.locator('.v3-three canvas')).toBeVisible();
-  const clickWorld = async (x: number, y: number, z: number) => {
-    const bounds = await page.locator('.v3-three canvas').boundingBox(); if (!bounds) throw new Error('3D canvas missing');
-    const camera = new PerspectiveCamera(48, bounds.width / bounds.height, .1, 1000); camera.position.set(9.6, 12, 13.6); camera.lookAt(6, 0, 4); camera.updateMatrixWorld(); camera.updateProjectionMatrix();
-    const point = new Vector3(x, y, z).project(camera);
-    await page.mouse.click(bounds.x + (point.x + 1) / 2 * bounds.width, bounds.y + (1 - point.y) / 2 * bounds.height);
-  };
-  await page.getByRole('button', { name: /테스트 조각/ }).click();
-  await clickWorld(3, -.015, 3); await expect.poll(async () => Number(await page.getByLabel('가로 위치 x (m)').inputValue())).toBeCloseTo(3, 1);
+  await selectPlacementDraft(page, /테스트 조각/, '가로 위치 x (m)', 6);
+  await clickFixtureWorld(page, 3, -.015, 3); await expect.poll(async () => Number(await page.getByLabel('가로 위치 x (m)').inputValue())).toBeCloseTo(3, 1);
+  await expect.poll(async () => Number(await page.getByLabel('깊이 위치 z (m)').inputValue())).toBeCloseTo(3, 1);
   await page.getByRole('button', { name: '배치 저장' }).click(); await expect.poll(() => server.scenes['lay-A'].placements.length).toBe(1);
   expect(server.scenes['lay-A'].placements[0]).toMatchObject({ mode: 'floor', version: 1 });
   await page.getByRole('button', { name: '＋ 작품 등록' }).click(); await page.getByLabel('작품명').fill('업로드 회화');
   await page.getByLabel('작품 파일').setInputFiles(fileURLToPath(new URL('../../../../.team-reference/MARU_v3_team_contract/fixtures/artwork_sample.png', import.meta.url)));
   await page.getByRole('button', { name: '업로드하고 등록' }).click(); await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.getByRole('button', { name: /업로드 회화/ }).click(); await clickWorld(4, 1.5, .06);
+  await selectPlacementDraft(page, /업로드 회화/, '벽 시작에서 거리 (m)', 6);
+  await clickFixtureWorld(page, 4, 1.5, .06);
   await expect.poll(async () => Number(await page.getByLabel('벽 시작에서 거리 (m)').inputValue())).toBeCloseTo(4, 1);
   await page.getByRole('button', { name: '배치 저장' }).click(); await expect.poll(() => server.scenes['lay-A'].placements.length).toBe(2);
   expect(server.scenes['lay-A'].placements.find(p => p.artworkId === 'art-uploaded')).toMatchObject({ mode: 'wall', wallId: 'wall-north', side: 1, version: 1 });
   const writes = server.requests.filter(r => r.method === 'PUT' && r.path.includes('/placements/')); expect(writes.every(r => (r.body as { expectedVersion: number }).expectedVersion === 0)).toBe(true);
   writeFileSync(new URL('contract-upload-raycast-traffic.json', resultDir), JSON.stringify(server.requests, null, 2));
 });
+}
 
 test('public state disables editing; invalid numeric draft does not crash renderer', async ({ page }) => {
   const server = new FixtureServer(); server.scenes['lay-A'].exhibition.visibility = 'public'; server.scenes['lay-A'].exhibition.finalLayoutId = 'lay-A';

@@ -4,6 +4,47 @@
 
 기준: `.team-reference/MARU_v3_team_contract/README.md`, `MARU_MASTER_PLAN_v3.md`, `AGENTS.md`, 세 계약 및 고정 fixture. 추출한 모든 파일은 ZIP과 바이트 단위 동일함을 확인했다. 공통 계약·fixture 원본 변경 없음. 백엔드·인프라는 B 원격 변경만 병합했으며 A가 수동 수정하지 않았다. AWS 리소스 변경 없음. 기존 작업 트리의 사용자 변경을 보존했다.
 
+## 3D 신규 클릭 배치 E2E 비동기 대기 수정
+
+브랜치 **`fix/a-3d-placement-readiness`**, 기준 `6c8547b`. B의 `origin/feature/b-day8-integration`(`a4a7e10`)에서 보고한 GLB/회화 신규 배치 테스트를 검토했다. 양쪽의 관련 프론트 소스·백엔드·계약이 동일함을 확인했다. 이 수정은 **테스트와 테스트 설정에 한정**되며 `frontend/src/**`, B 서버·잠금 정책, 공통 계약·fixture와 의존성 버전은 변경하지 않았다.
+
+확인한 순서:
+
+1. 카탈로그 클릭 → `select()`가 기존 선택을 취소하고 busy 설정 → WS `lock.acquire`를 비동기로 기다린다.
+2. `lock.granted` 수신 → client에 lease 보관 → 현재 scene에서 신규 draft 생성(기본x/offset6m) → 선택 표시와 속성 입력 활성화.
+3. 그 다음 캔버스 클릭 → draft 갱신·preview → 명시적 저장 시 잠금 토큰과 `expectedVersion=0`으로 PUT.
+
+기존 E2E는1번의 DOM 클릭만 기다린 뒤 바로 캔버스를 눌렀다. Playwright의 `click()` 완료는 비동기 `acquire()` 완료를 뜻하지 않는다. 잠금 전 클릭은 제품에서 올바르게 무시되며, 나중에 만들어진 draft는 초기6m가 된다. 기존 assertion의 polling은 이미 유실된 클릭을 다시 실행하지 않으므로 기대3m/4m에 도달하지 않는다.
+
+재현과 판단:
+
+- Windows Chrome에서 원래 무지연 테스트는5/5 통과했다. 따라서 B의 Mac 환경에서 나온 자연 실패를 이 환경에서도 항상 재현했다고 단정하지 않는다.
+- **잠금 응답만750ms 늦춘 수정 전 테스트는 기대3m 대신6m로 실패**했다. B가 보고한 초기값 유지 현상과 같은 증상을 재현했다.
+- 테스트가 카탈로그의 선택 상태·활성화, 해당 속성 입력의 활성화·초기값을 기다린 뒤 클릭하도록 바꾸자 즉시/지연 응답 모두 통과했다. 재현 실험에서는 **테스트의 준비 상태 대기 누락**이 원인이며, 준비 후 클릭을 잃는 제품 오류는 관찰하지 못했다.
+- 앱 좌표 계산·카메라·R3F 렌더링이나 잠금 획득 코드를 추측해서 바꾸지 않았다. Mac의 모든 GPU/프레임 타이밍 문제까지 배제한 결과는 아니다. B는 같은 수정 테스트를 Mac에서 재실행할 수 있다.
+
+최소 수정과 회귀 검사:
+
+- `editor3d-helpers.ts`: 선택 후 draft 준비 상태를 assertion으로 기다린다. 고정 sleep, 기대 좌표 완화, 테스트 skip, 무조건 재클릭은 사용하지 않는다.
+- 원래 GLB+업로드 회화 시나리오는0ms/750ms 응답 두 조건을 검사한다.750ms는 mock 서버 지연 입력이며 클라이언트 대기 시간이 아니다. 바닥x/z와 벽offset의 기존 좌표 정밀도 및 신규 배치 `expectedVersion=0` 검증을 유지한다.
+- `placement-readiness.spec.ts`: 수동 Promise gate로 잠금 응답을 보류하고, 준비 전 클릭이 저장되거나 나중에 자동 재생되지 않는지 확인한다. grant 후 입력이 초기6m로 준비되면 새 클릭으로3m 갱신·정상 저장하는지 검사한다.
+- `playwright.config.ts`: `MARU_BROWSER_CHANNEL`로 Chrome/Edge 선택 가능. 기본 Edge는 유지한다.
+- 반복 실행에서 자동 재생성된 기존 캡처·traffic 파일은 제품 수정 범위가 아니므로 이전 커밋 내용으로 보존했다. 로컬 재현 trace/실패 캡처는 gitignore된 `docs/test-results/raycast-*` 폴더에 남는다.
+
+검증 환경: Windows, Node24.22.3/npm11.19.1, **Chrome157.0.8103.79**, **Edge157.0.4341.60**, headless/software WebGL. 실제 mouse click과 기존 raycaster를 사용한다.
+
+| 검사 | 실제 결과 |
+|---|---|
+| `npm ci` / `npm run typecheck` / `npm run build` | PASS, 빌드3.92초 |
+| `npm test` | **14 passed** |
+| Chrome 전체 fixture E2E | **10 passed**,29.0초 (즉시·지연·준비 전 클릭 포함) |
+| Edge 전체 fixture E2E | **10 passed**,27.0초 |
+| 지연 배치+수동 gate2종을 각5회 반복 (즉시 응답 변형 추가 전) | Chrome **10/10**, Edge **10/10** 통과 |
+| backend pytest | **134 passed, 2 xfailed, 5 warnings**,16.32초. 기존 계약 공백 유지 |
+| 공통 계약/fixture 검사 | **47 operation / 25 domain types PASS** |
+
+Chrome에서 재실행: PowerShell `$env:MARU_BROWSER_CHANNEL='chrome'` 또는 macOS `MARU_BROWSER_CHANNEL=chrome npm run test:e2e -- --grep '3D raycast'`. 전체 E2E는 grep 옵션 없이 실행한다. `--repeat-each=5`를 붙이면 최종3개 raycast 시나리오를 각5회 실행한다. Edge는 `MARU_BROWSER_CHANNEL=msedge`를 사용한다. 이번 작업에서는 B가 진행 중인 실제 백엔드 회원가입·로그인 검증을 변경하지 않았다.
+
 ## 가입·로그인 CSRF 흐름 수정 · 최신 검증
 
 수정 브랜치: **`fix/a-auth-csrf-flow`**, 기준 커밋 `50e1528` (A/B 통합 결과). 모든 쓰기에 선행 CSRF를 요구한 기존 client와 비로그인 CSRF를 항상 성공시킨 mock의 결합이 원인이었다. 실제 B 서버는 비로그인 CSRF 조회를401로 거절하므로 회원가입·로그인 요청 자체가 도달하지 못했다.
