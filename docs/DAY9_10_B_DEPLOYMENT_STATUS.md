@@ -3,7 +3,7 @@
 기준: `feature/b-day8-integration` @ `bb0f5041fe7fc86474910fed66a418ba86954357`.
 작업: `feature/b-day9-deployment`, 별도 `/private/tmp/maru-day9-deployment` worktree.
 
-**상태: 로컬 배포 설정 준비, 실제 AWS 배포는 아직 미완료.** 계획서 일정표의 B 범위는
+**상태: EC2·S3 생성 및 기본 연결 확인, 앱 배포·HTTPS·외부 두 기기 검증은 미완료.** 계획서 일정표의 B 범위는
 EC2 배포·TLS 검증·권한/로깅이며, 완료 게이트는 EC2 외부 두 기기의 업로드·인증·WS다.
 사용자는 콘솔 작업을 한 단계씩 직접 수행한다. 실제 성공 증거 전에는 완료 체크하지 않는다.
 
@@ -44,7 +44,7 @@ Nginx 템플릿은 **실제 HTTPS edge 뒤에서만** 사용한다. 자체 TLS �
 ## 사용자 확인·현재 다음 단계
 
 사용자 제공: 총 예산 $50, 사용 $0.40, 잔여 약 $49.60, 세션 제한 4시간.
-기존 EC2 인스턴스와 S3 버킷은 없다고 확인했다. **현재 리전과 활성 Lab 시간은 확인 대기**다.
+기존 EC2 인스턴스와 S3 버킷은 없다고 확인했다. 이후 리전은 `us-east-1`로 확인됐다. 아래 재개 기록이 현재 상태다.
 이 값은 사용자 보고이며 AWS API 실측이나 비용 보장으로 간주하지 않는다.
 
 지금 수행할 1단계:
@@ -75,3 +75,75 @@ S3·HTTPS 방법을 그 콘솔 상태에 맞춰 한 단계씩 안내한다. 역�
 [S3 Block Public Access](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html),
 [Cloudflare Quick Tunnel 제약](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/).
 Quick Tunnel은 수업 정책이 허용할 때만 개발/시연용으로 검토하며 실제 허용 여부는 미확인이다.
+
+
+## 2026-11-21 중단·재개 인수인계 — 여기부터 읽기
+
+사용자가 사용량을 고려해 다음 세션에서 이어가기로 했다. 다음 항목은 콘솔/터미널
+스크린샷 또는 사용자의 명시적 성공 보고로 확인했으며, 자동 AWS 전체 감사 결과는 아니다.
+
+### 실제 확인된 진행
+
+- 리전: 미국 버지니아 북부 `us-east-1`.
+- EC2: `maru-server`, `i-0feb6a880d3e8c1e7`, Ubuntu 24.04 amd64, t3.small 1대.
+  EBS 20GiB gp3/3000 IOPS/125 처리량, 기본 aws/ebs 암호화 설정 완료 보고.
+  SG `maru-sg`: SSH 22/현재 관리자 IP만. 80/443/8000/8080 인바운드 미개방 안내.
+- 기존 `LabInstanceProfile` 선택, STS 결과 `assumed-role/LabRole/i-0feb6a880d3e8c1e7` 확인.
+- 당시 DNS `ec2-52-201-229-193.compute-1.amazonaws.com`, private IP `172.31.16.18`.
+  Stop/Start 후 public IP/DNS가 바뀔 수 있으므로 재개 시 콘솔에서 다시 확인한다.
+- Mac SSH 접속 성공. AWS 시스템 로그의 ED25519 지문과 Mac known_hosts 공개키 지문을
+  직접 대조해 일치 확인. 지문 끝부분은 `FtXEFl+p/EKs`(소문자 l)이다.
+- 패키지: Python3.12.3, nginx1.24.0, git2.43.0, sqlite3.45.1 확인.
+- EC2 git clone은 GitHub 인증 요구로 중단했다. GitHub 토큰·저장소 공개 전환을 하지 않았다.
+- 대신 Mac에서 확정 커밋 `ff91c95a979f71dd91d9a500cd85b3fa6a72a7ae`의
+  backend/contracts/fixtures/infra와 기존 검증 frontend/dist를 패키징해 scp로 전달했다.
+  `/opt/maru`에 압축 해제 후 backend, contracts, fixtures, frontend, infra,
+  deployment-manifest.json 확인. EC2 복사본은 Git clone이 아니므로 git pull로 갱신하지 않는다.
+- Mac 패키지 `/private/tmp/maru-day9-ff91c95.tar.gz`, SHA256
+  `0c8146bc54d661c51cd44c23007fc127f44f98603475171b164593cec86acf17`.
+  frontend 빌드 기준 bb0f5041, 배포 브랜치와 frontend 소스 동일 확인.
+- SSH 키는 Mac MARU 상위 폴더의 `Maru-key.pem`에 있다. Downloads가 아니다.
+  키 내용은 읽거나 전송하지 않았으며 패키지에 포함하지 않았다.
+- `/opt/maru/backend/.venv` 생성·requirements.txt 설치 완료 보고.
+  `pip check`와 `from app.main import app` 확인 성공 보고. 전체 테스트는 재실행하지 않았다.
+- S3: `maru-ialim-assets-20261121`, 범용/글로벌 네임스페이스/us-east-1.
+  생성 설정: ACL 비활성화, 모든 퍼블릭 액세스 차단, 버전 관리 비활성화,
+  SSE-S3, 버킷 키 비활성화. CORS는 아직 설정하지 않았다.
+- EC2 boto3로 head_bucket 성공. 임의 UUID 이름의 작은 테스트 객체로 PUT/HEAD/GET/DELETE
+  모두 OK, HEAD의 AES256 및 다운로드 내용 일치 확인 성공 보고. 테스트 파일은 삭제했다.
+  이는 SDK 권한 확인이며 실제 앱 presigned 업로드·PNG/GLB·브라우저 검증은 아니다.
+- Linux 서비스 사용자/그룹 `maru` 생성 완료 보고.
+  `/var/lib/maru`, `/var/log/maru`를 maru:maru/0750으로 생성 완료 보고.
+- `/etc/maru` root:root/0700, `/etc/maru/maru.env` root:root/0600으로 템플릿 복사·치환 완료.
+  사용자가 출력으로 확인한 값:
+  `MARU_DATABASE_URL=sqlite:////var/lib/maru/maru.db`, `MARU_COOKIE_SECURE=true`,
+  `MARU_S3_BUCKET=maru-ialim-assets-20261121`, `AWS_REGION=us-east-1`.
+  템플릿의 로그 경로는 `/var/log/maru`, 키는 없고 instance profile을 사용한다.
+
+### 정확한 중단 지점
+
+아래 migration 명령을 안내했으나 **실행 여부/결과를 아직 받지 못했다.**
+다음 세션에서는 사용자에게 먼저 확인하고, 이미 적용됐다면 다시 준비 과정을 반복하지 않는다.
+
+```bash
+sudo bash -c 'set -a; . /etc/maru/maru.env; set +a; cd /opt/maru/backend; exec runuser -u maru --preserve-environment -- .venv/bin/alembic upgrade head'
+```
+
+### 다음 순서
+
+1. Learner Lab 시작·크레딧/남은 시간 확인, 기존 EC2 Start. 새 EC2/S3를 중복 생성하지 않는다.
+2. 실제 public IP/DNS와 SSH My IP 규칙을 확인해 재접속. venv는
+   `cd /opt/maru/backend` 후 `source .venv/bin/activate`로 다시 활성화한다.
+3. migration 실행 여부·alembic revision·DB 소유권 확인 후 미적용분만 적용.
+4. 기존 infra 템플릿으로 API systemd 설치·시작 및 loopback health 검사.
+5. Nginx 템플릿 설치·기본 외부 리스너 점검·`nginx -t`·loopback health 검사.
+6. 수업에서 허용하는 HTTPS 방식 확인 후 적용. Quick Tunnel 정책/접속 가능 여부 미확인.
+   임의로 SG를 전체 공개하거나 Secure 쿠키를 끄지 않는다.
+7. 실제 HTTPS origin으로 S3 CORS 설정, 실제 앱 PNG/GLB upload/complete/read와 인증/WSS,
+   외부 서로 다른 두 기기 검증·재시작 후 영속성과 로그 확인.
+8. 실제 증거만 Day9~10 완료 게이트에 기록. Day11 이후 작업은 시작하지 않는다.
+
+현 시점에 systemd 앱 서비스·custom nginx 설정·HTTPS·CORS·외부 두 기기 검증은 미완료다.
+중단 안내는 SSH exit → 콘솔 EC2 **중지(Stop)** → 상태 stopped 확인 → End Lab 순서다.
+**실제 중지/End Lab 완료 여부는 아직 확인하지 않았다.** 종료(Terminate)/버킷 삭제를 하지 않는다.
+보관된 EBS/S3 비용 및 재개 시 크레딧을 확인한다. 원본 미커밋 작업·develop/main은 보존한다.
