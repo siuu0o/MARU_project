@@ -1,0 +1,186 @@
+INFO:     Started server process [57295]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:57244 (Press CTRL+C to quit)
+{"timestamp":"2026-11-21T14:23:49+0900","level":"INFO","service":"api","event":"request_complete","requestId":"54cc5790-190e-4646-bcd6-d12ae6991659","statusCode":200}
+INFO:     127.0.0.1:57250 - "GET /api/healthz HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:49+0900","level":"INFO","service":"api","event":"request_complete","requestId":"a73c4bdd-3035-4fb2-b2d4-965e2aff83e3","statusCode":201}
+INFO:     127.0.0.1:57251 - "POST /api/auth/register HTTP/1.1" 201 Created
+{"timestamp":"2026-11-21T14:23:49+0900","level":"INFO","service":"api","event":"request_complete","requestId":"c26a96e0-09ca-4fdf-aad6-c2b5195d3765","statusCode":200}
+INFO:     127.0.0.1:57251 - "GET /api/auth/csrf HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:49+0900","level":"INFO","service":"api","event":"request_complete","requestId":"c6959dbe-787d-423c-ad02-45f8561f20fe","statusCode":201}
+INFO:     127.0.0.1:57252 - "POST /api/auth/register HTTP/1.1" 201 Created
+{"timestamp":"2026-11-21T14:23:49+0900","level":"INFO","service":"api","event":"request_complete","requestId":"456d2694-a6ee-4c38-a565-75127a4c87d9","statusCode":200}
+INFO:     127.0.0.1:57252 - "GET /api/auth/csrf HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:49+0900","level":"INFO","service":"api","event":"request_complete","requestId":"bc5adce9-efc5-400b-96d1-5fb6318c40d7","statusCode":201}
+INFO:     127.0.0.1:57251 - "POST /api/exhibitions HTTP/1.1" 201 Created
+{"timestamp":"2026-11-21T14:23:49+0900","level":"INFO","service":"api","event":"request_complete","requestId":"d572b78f-14a3-4b09-96ed-7b0166d0a2de","statusCode":201}
+INFO:     127.0.0.1:57251 - "POST /api/exhibitions/4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5/artworks HTTP/1.1" 201 Created
+{"timestamp":"2026-11-21T14:23:49+0900","level":"INFO","service":"api","event":"request_complete","requestId":"1b0165fa-c0d5-4cd5-a5fb-24fce0e7564c","statusCode":201}
+INFO:     127.0.0.1:57251 - "POST /api/exhibitions/4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5/artworks HTTP/1.1" 201 Created
+{"timestamp":"2026-11-21T14:23:49+0900","level":"INFO","service":"api","event":"request_complete","requestId":"68296af8-af31-414f-bea6-17b69e75fbc9","statusCode":404}
+INFO:     127.0.0.1:57252 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:57253 - "WebSocket /ws/exhibitions/4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5" 403
+INFO:     connection rejected (403 Forbidden)
+{"timestamp":"2026-11-21T14:23:49+0900","level":"INFO","service":"api","event":"request_complete","requestId":"eab64e3a-2eb5-4b15-935e-8a01dc8bc590","statusCode":201}
+INFO:     127.0.0.1:57251 - "POST /api/exhibitions/4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5/invitations HTTP/1.1" 201 Created
+{"timestamp":"2026-11-21T14:23:49+0900","level":"INFO","service":"api","event":"request_complete","requestId":"23d22475-3261-4865-ad5b-1a2eede0bd4d","statusCode":200}
+INFO:     127.0.0.1:57252 - "POST /api/invitations/accept HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57254 - "WebSocket /ws/exhibitions/4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5" [accepted]
+INFO:     connection open
+{"timestamp":"2026-11-21T14:23:49+0900","level":"INFO","service":"api","event":"request_complete","requestId":"ff199331-7ced-47fe-b538-41fb7f3e9e19","statusCode":200}
+INFO:     127.0.0.1:57252 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:49+0900","level":"INFO","service":"api","event":"request_complete","requestId":"79b43381-3cfe-4ebe-adf8-1d0487d83843","statusCode":403}
+INFO:     127.0.0.1:57252 - "PUT /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/placements/128e0aa6-9b45-4d25-9c26-47dac53c2e3d HTTP/1.1" 403 Forbidden
+{"timestamp":"2026-11-21T14:23:49+0900","level":"INFO","service":"api","event":"request_complete","requestId":"3d10750b-56f8-403e-ba2e-9151a02be820","statusCode":200}
+INFO:     127.0.0.1:57252 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:49+0900","level":"INFO","service":"api","event":"request_complete","requestId":"d1ee40a6-b93d-44ad-a3c5-5edb42ba74fb","statusCode":200}
+INFO:     127.0.0.1:57251 - "PATCH /api/exhibitions/4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5/members/0a59bd44-6470-4562-829e-8f7a80fd1c2d HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:49+0900","level":"INFO","service":"api","event":"request_complete","requestId":"fb490076-ef28-4844-90d6-11877d18246d","statusCode":200}
+INFO:     127.0.0.1:57251 - "GET /api/exhibitions/4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5/members HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:49+0900","level":"INFO","service":"api","event":"request_complete","requestId":"3ebd81ed-031e-46e0-8fc1-2a9ca998214c","statusCode":201}
+INFO:     127.0.0.1:57251 - "POST /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/duplicate HTTP/1.1" 201 Created
+INFO:     127.0.0.1:57255 - "WebSocket /ws/exhibitions/4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5" [accepted]
+INFO:     connection open
+{"timestamp":"2026-11-21T14:23:49+0900","level":"INFO","service":"api","event":"request_complete","requestId":"20bed1a2-9f2a-4556-85e8-e4dda3782c97","statusCode":200}
+INFO:     127.0.0.1:57251 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57256 - "WebSocket /ws/exhibitions/4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5" [accepted]
+INFO:     connection open
+{"timestamp":"2026-11-21T14:23:49+0900","level":"INFO","service":"api","event":"request_complete","requestId":"c608ea51-3f75-473c-b3fb-1ef7817c5adf","statusCode":200}
+INFO:     127.0.0.1:57252 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57257 - "WebSocket /ws/exhibitions/4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5" [accepted]
+INFO:     connection open
+{"timestamp":"2026-11-21T14:23:49+0900","level":"INFO","service":"api","event":"request_complete","requestId":"377b8c45-7af7-4953-bb5e-9cea07fe4571","statusCode":200}
+INFO:     127.0.0.1:57252 - "GET /api/layouts/66200819-e068-4672-a28d-3476c3ffc830/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:49+0900","level":"INFO","service":"api","event":"request_complete","requestId":"cd6f38d7-4271-480e-82e1-9078a4f6a0dc","statusCode":200}
+INFO:     127.0.0.1:57251 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:49+0900","level":"INFO","service":"api","event":"request_complete","requestId":"7272079d-b45d-47aa-8ae0-c8a74e7d001d","statusCode":200}
+INFO:     127.0.0.1:57252 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:49+0900","level":"INFO","service":"api","event":"request_complete","requestId":"b0560113-7289-469d-9422-81c48e80f207","statusCode":423}
+INFO:     127.0.0.1:57252 - "PUT /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/placements/128e0aa6-9b45-4d25-9c26-47dac53c2e3d HTTP/1.1" 423 Locked
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"d9d6daf1-b2b6-4e49-bbdd-e125d3f5bc96","statusCode":423}
+INFO:     127.0.0.1:57252 - "PUT /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/placements/128e0aa6-9b45-4d25-9c26-47dac53c2e3d HTTP/1.1" 423 Locked
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"10cccc91-f20e-4b85-800e-c5cf4081511c","statusCode":200}
+INFO:     127.0.0.1:57251 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"38cd4354-1ce7-4c03-a97a-c0c84bae5b89","statusCode":200}
+INFO:     127.0.0.1:57251 - "PUT /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/placements/128e0aa6-9b45-4d25-9c26-47dac53c2e3d HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"576efef0-1ab9-4084-9f23-bc250198c460","statusCode":200}
+INFO:     127.0.0.1:57251 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"3d3d9127-7513-4c39-aa5b-84fe66fd8bff","statusCode":200}
+INFO:     127.0.0.1:57252 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"06384c5c-b39b-4654-b38b-3af4f9d17e57","statusCode":423}
+INFO:     127.0.0.1:57251 - "PUT /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/placements/128e0aa6-9b45-4d25-9c26-47dac53c2e3d HTTP/1.1" 423 Locked
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"1cf8c74b-fd71-48b0-b853-2e9f6d07cf2f","statusCode":200}
+INFO:     127.0.0.1:57252 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"565c8c7d-d079-44a6-9ae7-57ff7749bf73","statusCode":409}
+INFO:     127.0.0.1:57252 - "PUT /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/placements/128e0aa6-9b45-4d25-9c26-47dac53c2e3d HTTP/1.1" 409 Conflict
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"1ee8b290-b3e5-4e7d-9081-dd36fbbdc47b","statusCode":200}
+INFO:     127.0.0.1:57251 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"82fa967f-bb31-48be-8631-509abfa9b38b","statusCode":200}
+INFO:     127.0.0.1:57252 - "PUT /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/placements/128e0aa6-9b45-4d25-9c26-47dac53c2e3d HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"e3e10b57-159a-4146-834f-5513e27795a5","statusCode":200}
+INFO:     127.0.0.1:57251 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"b992afd2-3086-45dc-8a37-f742093ef823","statusCode":200}
+INFO:     127.0.0.1:57252 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"e3c127d5-739a-4cd4-8c83-6bf5d04a5dbe","statusCode":423}
+INFO:     127.0.0.1:57252 - "PUT /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/placements/128e0aa6-9b45-4d25-9c26-47dac53c2e3d HTTP/1.1" 423 Locked
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"2ce07e8d-464b-4e43-87de-efaddd6e7b16","statusCode":200}
+INFO:     127.0.0.1:57251 - "PUT /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/placements/128e0aa6-9b45-4d25-9c26-47dac53c2e3d HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"70062adb-6387-49bd-9704-40731a2edbe1","statusCode":200}
+INFO:     127.0.0.1:57251 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57258 - "WebSocket /ws/exhibitions/4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5" [accepted]
+INFO:     connection open
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"f103b04e-534a-44f4-b1b9-f9f588cff09f","statusCode":200}
+INFO:     127.0.0.1:57252 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"7dd5395c-b406-4f41-a4ad-6438698be81c","statusCode":200}
+INFO:     127.0.0.1:57252 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"c8d5c33a-d322-4dac-965c-60c0f2077bce","statusCode":423}
+INFO:     127.0.0.1:57252 - "PUT /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/placements/128e0aa6-9b45-4d25-9c26-47dac53c2e3d HTTP/1.1" 423 Locked
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"98ca36b0-0ea5-4234-a559-6a47e9fecad1","statusCode":200}
+INFO:     127.0.0.1:57252 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"0202fd26-fd7b-462c-b61b-9df74c879f53","statusCode":200}
+INFO:     127.0.0.1:57251 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"9b0ef735-7a5a-4895-a7ac-a12de62bc2a0","statusCode":200}
+INFO:     127.0.0.1:57252 - "PUT /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/placements/128e0aa6-9b45-4d25-9c26-47dac53c2e3d HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"82e5463f-338c-4692-b32c-c1aef73a553c","statusCode":200}
+INFO:     127.0.0.1:57251 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"17fa5cbf-4319-4460-980d-2a269e3a75ff","statusCode":200}
+INFO:     127.0.0.1:57252 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"e6919ebc-1c44-425b-a0bc-40b07f04ef0a","statusCode":200}
+INFO:     127.0.0.1:57252 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"8bd23753-278f-4ef7-9757-1c1490a525af","statusCode":200}
+INFO:     127.0.0.1:57251 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"9632efc4-62f7-480b-aa92-f944c42efadc","statusCode":423}
+INFO:     127.0.0.1:57251 - "PUT /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/placements/4760ad18-ee62-4b02-b042-9531ac761228 HTTP/1.1" 423 Locked
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"14f35afe-966f-486c-b496-18df44a11d1a","statusCode":423}
+INFO:     127.0.0.1:57251 - "PUT /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/placements/4760ad18-ee62-4b02-b042-9531ac761228 HTTP/1.1" 423 Locked
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"29164668-953e-41ec-a7fe-f268539fea65","statusCode":200}
+INFO:     127.0.0.1:57252 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"ab1dd354-5f00-473f-b265-14bc636d2bbb","statusCode":200}
+INFO:     127.0.0.1:57252 - "PUT /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/placements/4760ad18-ee62-4b02-b042-9531ac761228 HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"e912acbc-8929-432b-8551-3f7f9ac2722d","statusCode":200}
+INFO:     127.0.0.1:57252 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"9326d971-c1a8-4fe0-b09c-c55abf1c92bf","statusCode":200}
+INFO:     127.0.0.1:57251 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"cfa49b8c-3106-4d14-a8ed-36be8a9714da","statusCode":423}
+INFO:     127.0.0.1:57252 - "PUT /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/placements/4760ad18-ee62-4b02-b042-9531ac761228 HTTP/1.1" 423 Locked
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"1ea2bf3e-5bd0-4999-8e99-d122a911334e","statusCode":200}
+INFO:     127.0.0.1:57251 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"eae74a4b-cc73-4be8-ab70-c224777ea13d","statusCode":409}
+INFO:     127.0.0.1:57251 - "PUT /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/placements/4760ad18-ee62-4b02-b042-9531ac761228 HTTP/1.1" 409 Conflict
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"d416ace1-4a01-4889-9a0d-b71490d7828a","statusCode":200}
+INFO:     127.0.0.1:57252 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"638e2719-5583-438e-99be-a23aa43d21d0","statusCode":200}
+INFO:     127.0.0.1:57251 - "PUT /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/placements/4760ad18-ee62-4b02-b042-9531ac761228 HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"08bb5d5d-be0d-4509-9b00-dfe81907688f","statusCode":200}
+INFO:     127.0.0.1:57252 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"3772c354-cc31-431f-b017-0f5c60ba8a49","statusCode":200}
+INFO:     127.0.0.1:57251 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"846be271-ad19-4d7e-a37b-50e11e63d19c","statusCode":423}
+INFO:     127.0.0.1:57251 - "PUT /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/placements/4760ad18-ee62-4b02-b042-9531ac761228 HTTP/1.1" 423 Locked
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"4f7a900c-2fc0-4a41-bcfe-bbb8d3e3b06b","statusCode":200}
+INFO:     127.0.0.1:57252 - "PUT /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/placements/4760ad18-ee62-4b02-b042-9531ac761228 HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"e249f439-ddd0-4380-be27-b58967fde98b","statusCode":200}
+INFO:     127.0.0.1:57252 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57259 - "WebSocket /ws/exhibitions/4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5" [accepted]
+INFO:     connection open
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"c8c7074c-0fc6-4245-a9fe-1493658eca1e","statusCode":200}
+INFO:     127.0.0.1:57251 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"6a7de850-158d-4452-858b-53b84bf511aa","statusCode":200}
+INFO:     127.0.0.1:57251 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"afbd55ac-09d0-44b1-aa44-992e0ce5f97e","statusCode":423}
+INFO:     127.0.0.1:57251 - "PUT /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/placements/4760ad18-ee62-4b02-b042-9531ac761228 HTTP/1.1" 423 Locked
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"624c6d8e-cbbd-45f7-b8a2-56c9fdc4e466","statusCode":200}
+INFO:     127.0.0.1:57251 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"aad13f41-92ab-4e37-a9a4-86aeb331f6c8","statusCode":200}
+INFO:     127.0.0.1:57252 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"dd0485cc-3235-4359-bd0a-75be83006430","statusCode":200}
+INFO:     127.0.0.1:57251 - "PUT /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/placements/4760ad18-ee62-4b02-b042-9531ac761228 HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"86f76f62-f870-40ee-b92b-005e4091fdd6","statusCode":200}
+INFO:     127.0.0.1:57252 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"9523750e-4166-4490-a2f3-22c2f1310f88","statusCode":200}
+INFO:     127.0.0.1:57251 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:23:50+0900","level":"INFO","service":"api","event":"request_complete","requestId":"4266170b-4c98-452e-9ed2-3914c743ef01","statusCode":200}
+INFO:     127.0.0.1:57251 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:24:10+0900","level":"INFO","service":"api","event":"request_complete","requestId":"df9127db-76cb-4383-80c8-4ab1dac67d8f","statusCode":423}
+INFO:     127.0.0.1:57262 - "PUT /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/placements/128e0aa6-9b45-4d25-9c26-47dac53c2e3d HTTP/1.1" 423 Locked
+{"timestamp":"2026-11-21T14:24:10+0900","level":"INFO","service":"api","event":"request_complete","requestId":"1f8e9756-f420-443e-b38e-2799ce629fc2","statusCode":200}
+INFO:     127.0.0.1:57263 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:24:10+0900","level":"INFO","service":"api","event":"request_complete","requestId":"9071ba67-1887-4fb8-bf80-5bd9bbf298b8","statusCode":200}
+INFO:     127.0.0.1:57263 - "PATCH /api/exhibitions/4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5/members/0a59bd44-6470-4562-829e-8f7a80fd1c2d HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:24:10+0900","level":"INFO","service":"api","event":"request_complete","requestId":"8d141110-182b-4eb8-9beb-7870ea2683dd","statusCode":403}
+INFO:     127.0.0.1:57262 - "PUT /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/placements/128e0aa6-9b45-4d25-9c26-47dac53c2e3d HTTP/1.1" 403 Forbidden
+{"timestamp":"2026-11-21T14:24:10+0900","level":"INFO","service":"api","event":"request_complete","requestId":"9a238284-f583-4b78-b719-250711745a67","statusCode":200}
+INFO:     127.0.0.1:57262 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:24:10+0900","level":"INFO","service":"api","event":"request_complete","requestId":"8d0f4b25-7331-4fc4-aedb-073a51d9373e","statusCode":200}
+INFO:     127.0.0.1:57263 - "PATCH /api/exhibitions/4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5/members/0a59bd44-6470-4562-829e-8f7a80fd1c2d HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:24:10+0900","level":"INFO","service":"api","event":"request_complete","requestId":"f7875adc-c0c6-4081-89bf-538d682c00b3","statusCode":200}
+INFO:     127.0.0.1:57263 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:24:10+0900","level":"INFO","service":"api","event":"request_complete","requestId":"56bc4d18-d69c-4bd9-b42c-b4cab977ae07","statusCode":200}
+INFO:     127.0.0.1:57262 - "GET /api/layouts/0eaba1ac-540f-426c-a63b-57551c1964d6/scene HTTP/1.1" 200 OK
+{"timestamp":"2026-11-21T14:24:10+0900","level":"INFO","service":"api","event":"request_complete","requestId":"9ffa9421-ac50-4aea-b065-24f68d045b8c","statusCode":200}
+INFO:     127.0.0.1:57263 - "GET /api/layouts/66200819-e068-4672-a28d-3476c3ffc830/scene HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [57295]

@@ -24,6 +24,8 @@
     "vite.config.ts",
     "playwright.ws-server.config.ts",
     "tests/v3/ws-server-browser/**/*.ts",
+    "playwright.3d-server.config.ts",
+    "tests/v3/3d-server-browser/**/*.ts",
     "playwright.2d-server.config.ts",
     "tests/v3/2d-server-browser/**/*.ts"
   ]
