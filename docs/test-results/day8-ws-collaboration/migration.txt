@@ -1,0 +1,6 @@
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> fd0e8f556b34, initial schema
+INFO  [alembic.runtime.migration] Running upgrade fd0e8f556b34 -> 7057da55d1e4, store csrf token hash
+INFO  [alembic.runtime.migration] Running upgrade 7057da55d1e4 -> dd19c4f6d7d5, add simulation queue and results
+INFO  [alembic.runtime.migration] Running upgrade dd19c4f6d7d5 -> 949928de1d74, add anonymous visit sessions and events
