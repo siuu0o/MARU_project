@@ -1,0 +1,42 @@
+[
+  {
+    "name": "chrome-fixture",
+    "exitCode": 0,
+    "seconds": 26.51
+  },
+  {
+    "name": "chrome-auth",
+    "exitCode": 0,
+    "seconds": 11.67
+  },
+  {
+    "name": "chrome-2d",
+    "exitCode": 0,
+    "seconds": 10.23
+  },
+  {
+    "name": "check-2d",
+    "exitCode": 0,
+    "seconds": 0.19
+  },
+  {
+    "name": "chrome-3d",
+    "exitCode": 0,
+    "seconds": 57.42
+  },
+  {
+    "name": "check-3d",
+    "exitCode": 0,
+    "seconds": 0.18
+  },
+  {
+    "name": "chrome-ws-2d",
+    "exitCode": 0,
+    "seconds": 17.18
+  },
+  {
+    "name": "check-ws",
+    "exitCode": 0,
+    "seconds": 0.19
+  }
+]

@@ -1,0 +1,1 @@
+PASS: 26 real HTTP exchanges / 4 3D scenarios; contract, grant-before-PUT, token/header and local asset bytes

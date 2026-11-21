@@ -1,0 +1,1 @@
+PASS: 21 real HTTP exchanges / 2 2D scenarios; request/response schema and lock-before-PUT evidence

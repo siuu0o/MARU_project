@@ -1,0 +1,22 @@
+[
+  {
+    "name": "npm-ci",
+    "exitCode": 0,
+    "seconds": 2.72
+  },
+  {
+    "name": "typecheck",
+    "exitCode": 0,
+    "seconds": 1.56
+  },
+  {
+    "name": "build",
+    "exitCode": 0,
+    "seconds": 4.19
+  },
+  {
+    "name": "unit",
+    "exitCode": 0,
+    "seconds": 0.4
+  }
+]
