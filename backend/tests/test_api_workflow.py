@@ -59,9 +59,27 @@ def test_upload_complete_artwork_and_layout_lifecycle(test_client,monkeypatch):
         ws.receive_json()
         r=client.post(f'/api/layouts/{lid}/duplicate',headers=h,json={'name':'B'});assert r.status_code==201;duplicate=r.json()['id'];ws.receive_json()
         assert client.get(f'/api/layouts/{duplicate}/placements').json()['items'][0]['offsetM']==2
-        assert client.request('DELETE',path,headers=h,json={'expectedVersion':1}).status_code==200;ws.receive_json()
+        # AT-04: editing A after duplication must preserve B's independent scene.
+        scene_b_before = client.get(f'/api/layouts/{duplicate}/scene').json()
+        moved = client.put(path, headers={**h, 'X-Edit-Lock': token},
+                           json={'expectedVersion': 1, 'placement': {**draft, 'offsetM': 3}})
+        assert moved.status_code == 200
+        ws.receive_json()
+        scene_a = client.get(f'/api/layouts/{lid}/scene').json()
+        scene_b_after = client.get(f'/api/layouts/{duplicate}/scene').json()
+        assert scene_a['placements'][0]['offsetM'] == 3
+        assert scene_a['placements'][0]['version'] == 2
+        assert scene_a['layout']['version'] == moved.json()['layoutVersion']
+        assert scene_b_after['placements'] == scene_b_before['placements']
+        assert scene_b_after['layout'] == scene_b_before['layout']
+        assert scene_b_after['geometry'] == scene_a['geometry']
+        assert client.request('DELETE',path,headers=h,json={'expectedVersion':2}).status_code==200;ws.receive_json()
         # B still references the boundary wall after A's placement is removed.
         g=client.get(f"/api/exhibitions/{ex['id']}/geometry").json()
         body={k:g[k] for k in ['widthM','depthM','walls','doors']};body['expectedVersion']=g['geometryVersion'];next(w for w in body['walls'] if w['id'].endswith('-north'))['heightM']=3.5
-        assert client.put(f"/api/exhibitions/{ex['id']}/geometry",headers=h,json=body).status_code==409
+        rejected = client.put(f"/api/exhibitions/{ex['id']}/geometry", headers=h, json=body)
+        assert rejected.status_code == 409
+        assert rejected.json()['error']['code'] == 'WALL_HAS_PLACEMENTS'
+        assert client.get(f'/api/layouts/{duplicate}/scene').json()['geometry'] == scene_b_after['geometry']
+        assert client.get(f'/api/layouts/{duplicate}/scene').json()['placements'] == scene_b_after['placements']
         assert client.delete(f'/api/layouts/{duplicate}',headers=h).status_code==204;ws.receive_json()
