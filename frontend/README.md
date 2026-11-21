@@ -1,6 +1,6 @@
 # MARU — React + TypeScript + Vite
 
-## 현재 실행 경로: 공통 계약 v3 프론트엔드 (2026-11-18)
+## 현재 실행 경로: 공통 계약 v3 프론트엔드 (2026-11-21)
 
 `App.tsx`는 React Router/Query 기반 v3 화면을 실행합니다. `src/styles.css`의 기존 디자인을 재사용하며 `templates.ts`, `legacy-controller.ts`, `api.ts`, `types.ts`는 이전 구현 기록으로 보존합니다. 새 화면은 레거시 컨트롤러, workspace API, localStorage 데모 계정·배치·실험 수치를 사용하지 않습니다. 아래의 이전 구현 설명과 실행 결과를 구분하세요.
 
@@ -12,7 +12,7 @@ npm ci
 npm run dev
 ```
 
-v3 구현 서버가 필요합니다. `.env.example`의 `MARU_API_PROXY_TARGET`으로 로컬 서버를 지정합니다. 프론트는 같은 origin의 `/api`, `/ws`만 사용하며 배포 프록시도 두 경로를 전달해야 합니다. 현재 저장소의 workspace 백엔드만 실행하면 v3 경로는 404이며 새 UI가 이를 표시합니다. 실제 인증·영속 저장·S3·외부 두 기기 협업은 팀원 B와 통합 검증해야 합니다.
+v3 서버는 `backend` 폴더에서 `uvicorn app.main:app`으로 실행합니다. DB migration과 환경 설정은 `../docs/B_CONTINUATION_REVIEW.md`를 따르세요. `.env.example`의 `MARU_API_PROXY_TARGET`으로 로컬 서버를 지정합니다. 프론트는 같은 origin의 `/api`, `/ws`만 사용하며 배포 프록시도 두 경로를 전달해야 합니다. 실제 B 서버의 인증·편집·협업은 로컬 통합 검사로 확인하며, 실제 S3·AWS·외부 두 기기 HTTPS/WSS 검증은 남아 있습니다. 최신 범위·실행 명령·배포 후 공동 절차는 [Day 10 인수인계](docs/TEAM_A_DAY10.md)를 확인하세요.
 
 ```powershell
 npm run typecheck
@@ -20,6 +20,7 @@ npm run build
 npm test
 npm run test:e2e
 npm run test:e2e:auth
+npm run test:e2e:integration
 python scripts/generate-contracts.py
 python scripts/check-browser-contracts.py
 ```
@@ -28,6 +29,8 @@ python scripts/check-browser-contracts.py
 - 브라우저 테스트는 로컬4178 포트를 사용하며 기본 브라우저는 설치된 Microsoft Edge입니다. 환경변수 `MARU_BROWSER_CHANNEL=chrome`으로 Chrome을 선택할 수 있습니다(PowerShell: `$env:MARU_BROWSER_CHANNEL='chrome'`). `npm run test:e2e -- --grep '3D raycast'`로 즉시/지연 잠금과 준비 전 클릭 회귀 검사를 실행할 수 있습니다. test-only fixture transport를 사용하며 운영 빌드에는 포함되지 않습니다.
 - `test:e2e:auth`는 mock 없이 실제 B 앱·인증 검사·Alembic으로 마이그레이션한 임시 DB와 Vite를4180/4181 포트에서 실행합니다. B 의존성이 설치된 루트 `.venv`가 필요하며 다른 Python은 `PYTHON` 환경변수로 지정합니다. 실제 사용자 DB·S3는 사용하지 않습니다. 가입·로그인 전 CSRF 조회가 없고, 보호 요청에는 CSRF가 적용되는지 검사합니다.
 - 기준 ZIP 원본은 `../.team-reference/MARU_v3_team_contract/`에 보존했습니다. 다른 팀원과 연동할 때 `src/lib/api/generated/source-hashes.json`을 비교하세요.
+- `test:e2e:integration`은 4180/4181 포트에서 실제 B 앱·임시 DB·WS와 loopback 파일 저장소 대역으로 편집·협업·권한·공개 소개를 검사합니다. 실제 AWS 서명·IAM 검사가 아닙니다. `auth`와 동시에 실행하지 마세요. WebGL 브라우저 검사와 빌드도 이 환경에서는 순차 실행을 권장합니다.
+- `test:e2e:deployed`는 B의 실제 HTTPS origin을 `MARU_DEPLOYED_BASE_URL`로 지정한 뒤 실행하는 읽기 전용 배포 검사입니다. 인증·S3·WSS·외부 기기 2대 수용 검사는 별도로 진행합니다.
 - 작업 범위·순서: [TEAM_A_PLAN.md](docs/TEAM_A_PLAN.md), 실제 결과·미완료: [TEAM_A_RESULTS.md](docs/TEAM_A_RESULTS.md), B 연동 체크: [TEAM_A_INTEGRATION.md](docs/TEAM_A_INTEGRATION.md).
 
 ## 이전 구현 기록

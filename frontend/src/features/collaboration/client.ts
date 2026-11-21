@@ -8,6 +8,7 @@ type Callbacks = {
   event: (event: Envelope) => void;
   interrupted: () => void;
   status: (message: string, ready: boolean) => void;
+  accessChanged?: () => void;
 };
 
 export class CollaborationClient {
@@ -43,8 +44,9 @@ export class CollaborationClient {
       this.reset();
       if (this.stopped) return;
       if ([1008, 4401, 4403].includes(event.code)) {
-        this.callbacks.status('접근 권한 또는 세션이 종료되었습니다. 다시 로그인하세요.', false);
+        this.callbacks.status('전시 공개 상태·접근 권한 또는 로그인 상태가 변경되었습니다.', false);
         this.stopped = true;
+        this.callbacks.accessChanged?.();
         return;
       }
       this.callbacks.status('연결 끊김 · 초안을 취소하고 서버 재동기화 대기', false);
@@ -102,7 +104,7 @@ export class CollaborationClient {
       }
       if (this.leases.size) { socket.close(); return; }
     } else if (event.type === 'lock.changed' && p.locked === false && this.leases.has(art)) {
-      this.leases.delete(art); this.callbacks.interrupted();
+      this.leases.delete(art); this.scheduleExpiry(); this.callbacks.interrupted();
     }
     // Do not expose lockToken to UI state or logs.
     if (event.type !== 'lock.granted') this.callbacks.event(event);
@@ -160,6 +162,6 @@ export class CollaborationClient {
   stop(): void {
     this.stopped = true; clearTimeout(this.retry);
     for (const art of this.leases.keys()) this.release(art);
-    this.socket?.close(); this.reset();
+    this.socket?.close(); this.reset(); this.callbacks.status('실시간 연결 종료 · 편집 잠김', false);
   }
 }

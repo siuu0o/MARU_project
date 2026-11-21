@@ -21,6 +21,9 @@
   },
   "include": [
     "src",
-    "vite.config.ts"
+    "vite.config.ts",
+    "playwright*.config.ts",
+    "tests/v3/integration-browser/**/*.ts",
+    "tests/v3/deployed-browser/**/*.ts"
   ]
 }

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ContractError, errorMessage } from '../../lib/api/client';
-import type { Artwork, Placement, PlacementDraft, PointXZ, Scene } from '../../lib/api/generated/contract';
+import type { Artwork, Layout, Placement, PlacementDraft, PointXZ, Scene } from '../../lib/api/generated/contract';
 import { Dialog, NumberField, QueryError, useUi } from '../../components/ui';
 import { CollaborationClient } from '../collaboration/client';
 import { GeometryEditor } from './GeometryEditor';
@@ -18,7 +18,7 @@ export function toDraft(p: Placement): PlacementDraft {
 export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refresh }: { exhibitionId: string; layoutId: string; editable: boolean; view3d: boolean; refresh: () => Promise<void> }) {
   const cache = useQueryClient(), { notify } = useUi();
   const key = ['scene', layoutId];
-  const scene = useQuery({ queryKey: key, queryFn: () => api.call('get_api_layouts_id_scene', { params: { id: layoutId } }), refetchOnWindowFocus: false });
+  const scene = useQuery({ queryKey: key, queryFn: () => api.call('get_api_layouts_id_scene', { params: { id: layoutId } }), refetchOnWindowFocus: false, refetchInterval: editable ? false : 10000 });
   const [selected, setSelected] = useState(''), [draft, setDraft] = useState<PlacementDraft | null>(null);
   const [version, setVersion] = useState(0), [ready, setReady] = useState(false), [status, setStatus] = useState('실시간 연결 대기');
   const [busy, setBusy] = useState(false), [upload, setUpload] = useState(false), [geometryOpen, setGeometryOpen] = useState(false);
@@ -44,9 +44,21 @@ export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refr
     await refresh();
   };
   useEffect(() => {
+    if (!editable) {
+      setReady(false); setStatus('조회 전용 · 편집 잠김'); setPeers([]);
+      return;
+    }
     const c = new CollaborationClient(exhibitionId, layoutId, {
       sync,
       status: (message, connected) => { setStatus(message); setReady(connected); },
+      accessChanged: () => {
+        setGeometryOpen(false); setUpload(false);
+        void Promise.all([
+          cache.invalidateQueries({ queryKey: ['auth'] }),
+          cache.invalidateQueries({ queryKey: key }),
+          refresh(),
+        ]);
+      },
       interrupted: () => { selection.current++; selectedRef.current = ''; setSelected(''); setDraft(null); setPreviews({}); setLocks({}); },
       event: event => {
         const p = event.payload;
@@ -124,7 +136,7 @@ export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refr
   if (!scene.data) return <p>Scene 불러오는 중…</p>;
   const data = scene.data, invalid = draft ? validatePlacement(draft, data.geometry) : undefined;
   return <>
-    <div className="v3-editor-status" role="status">{status} · 참여자 {peers.length}명 {peers.map(p => p.name).join(', ')}<button className="button secondary" disabled={!editable || busy} onClick={() => { cancel(); setGeometryOpen(true); }}>벽·문 편집</button></div>
+    <div className="v3-editor-status" role="status">{status}{editable && <> · 참여자 {peers.length}명 {peers.map(p => p.name).join(', ')}</>}<div className="v3-actions">{editable && !ready && <button className="button secondary" onClick={() => { client.current?.stop(); client.current?.start(); }}>실시간 다시 연결</button>}<button className="button secondary" disabled={!editable || busy} onClick={() => { cancel(); setGeometryOpen(true); }}>벽·문 편집</button></div></div>
     <div className="workspace v3-workspace">
       <aside className="panel v3-section"><h3>작품 카탈로그</h3><p className="hint">작품 선택 → 벽 또는 바닥 클릭 → 속성 조절 → 저장</p><button className="button" disabled={!editable || busy} onClick={() => { cancel(); setUpload(true); }}>＋ 작품 등록</button><div className="v3-catalog">{data.artworks.map(art => <button key={art.id} className={`v3-art ${selected === art.id ? 'selected' : ''}`} disabled={busy || !editable || !ready} onClick={() => void select(art)}><b>{art.title}</b><small>{art.kind === 'sculpture' ? 'GLB 조각' : art.kind === 'photo' ? '사진' : '회화'} · {data.placements.some(p => p.artworkId === art.id) ? '배치됨' : '미배치'} {locks[art.id] ? '🔒' : ''}</small></button>)}{!data.artworks.length && <p className="empty">등록된 작품이 없습니다.</p>}</div></aside>
       <div className="panel v3-canvas-panel"><div className="workhead"><b>{view3d ? '3D 전시 편집' : '2D 평면도'}</b><span className="hint">{data.geometry.widthM} × {data.geometry.depthM} m · 시안 {data.layout.name}</span></div>{view3d ? <Suspense fallback={<p className="empty">3D 편집기 불러오는 중…</p>}><Editor3D scene={data} selected={selected} draft={draft} previews={previews} place={place} select={art => void select(art)} /></Suspense> : <PlanCanvas scene={data} selected={selected} draft={draft} previews={previews} place={place} select={art => void select(art)} change={change} />}</div>
@@ -134,7 +146,7 @@ export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refr
         {invalid && <p role="alert">{invalid}</p>}<button className="button" disabled={!!invalid}>배치 저장</button><button className="button secondary" type="button" onClick={cancel}>취소</button>{version > 0 && <button className="button danger" type="button" onClick={() => void commit(true)}>배치만 제거</button>}
       </fieldset></form> : <p className="hint">카탈로그 또는 배치된 작품을 선택하세요. 2D와 3D는 같은 미터 좌표를 저장합니다.</p>}</aside>
     </div>
-    {geometryOpen && <GeometryEditor geometry={data.geometry} close={() => setGeometryOpen(false)} save={async body => { try { await api.call('put_api_exhibitions_id_geometry', { params: { id: exhibitionId }, body }); await sync(); } catch (error) { throw new Error(errorMessage(error)); } }} />}
+    {geometryOpen && <GeometryEditor geometry={data.geometry} exhibitionId={exhibitionId} layoutNames={Object.fromEntries((cache.getQueryData<{ items: Layout[] }>(['layouts', exhibitionId])?.items ?? []).map(l => [l.id, l.name]))} close={() => setGeometryOpen(false)} save={async body => { await api.call('put_api_exhibitions_id_geometry', { params: { id: exhibitionId }, body }); await sync(); }} />}
     {upload && <UploadArtwork exhibitionId={exhibitionId} close={() => setUpload(false)} uploaded={sync} />}
   </>;
 }

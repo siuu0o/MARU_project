@@ -20,6 +20,10 @@ docs/test-results/browser-artifacts/
 docs/test-results/auth-report/
 docs/test-results/auth-artifacts/
 docs/test-results/raycast-*/
+docs/test-results/day10-report/
+docs/test-results/day10-artifacts/
+docs/test-results/deployed-report/
+docs/test-results/deployed-artifacts/
 # The root Python .gitignore ignores every lib/ directory; this is frontend source.
 !src/lib/
 !src/lib/**

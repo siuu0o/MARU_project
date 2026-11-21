@@ -3,6 +3,8 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import runpy
+import secrets
 from tempfile import TemporaryDirectory
 
 BACKEND = Path(__file__).resolve().parents[3] / 'backend'
@@ -16,6 +18,15 @@ with TemporaryDirectory(prefix='maru-auth-regression-') as temporary:
         'PYTHONUTF8': '1',
         'PYTHONDONTWRITEBYTECODE': '1',
     })
+    if os.getenv('MARU_TEST_STORAGE') == 'local':
+        store = runpy.run_path(str(Path(__file__).with_name('local-object-store.py')))['start_store']()
+        # Ephemeral test values, never real AWS credentials. No remote AWS calls.
+        os.environ.update({
+            'MARU_S3_BUCKET': 'maru-integration-only',
+            'AWS_ACCESS_KEY_ID': secrets.token_hex(12),
+            'AWS_SECRET_ACCESS_KEY': secrets.token_hex(24),
+            'AWS_ENDPOINT_URL_S3': f'http://127.0.0.1:{store.server_port}',
+        })
     subprocess.run([sys.executable, '-m', 'alembic', 'upgrade', 'head'], cwd=BACKEND, check=True)
     sys.path.insert(0, str(BACKEND))
     import uvicorn

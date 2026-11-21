@@ -1,0 +1,242 @@
+import { test, expect, type Page } from '@playwright/test';
+import { fileURLToPath } from 'node:url';
+
+const fixture = (name: string) => fileURLToPath(new URL(`../../../../fixtures/${name}`, import.meta.url));
+const connected = (page: Page) => page.getByRole('status').filter({ hasText: '실시간 연결됨' });
+
+async function account(page: Page, name: string) {
+  const email = `${crypto.randomUUID()}@example.com`, password = 'integration-password-123';
+  expect((await page.request.post('/api/auth/register', { data: { email, password, name } })).status()).toBe(201);
+  const login = await page.request.post('/api/auth/login', { data: { email, password } });
+  expect(login.status()).toBe(200);
+  return { user: (await login.json()).user, email, password };
+}
+
+async function write(page: Page, path: string, data: object, method = 'POST', lock?: string) {
+  const csrf = (await (await page.request.get('/api/auth/csrf')).json()).csrfToken;
+  return page.request.fetch(path, { method, data, headers: { 'X-CSRF-Token': csrf, ...(lock ? { 'X-Edit-Lock': lock } : {}) } });
+}
+
+async function exhibition(page: Page) {
+  const credentials = await account(page, '편집 관리자');
+  const created = await write(page, '/api/exhibitions', { title: 'Day10 실제 서버 전시', description: '공개 소개 설명', widthM: 12, depthM: 8 });
+  expect(created.status()).toBe(201);
+  return { ...await created.json() as { id: string; layoutId: string }, credentials };
+}
+
+async function upload(page: Page, kind: 'painting' | 'sculpture', title: string) {
+  await page.getByRole('button', { name: '＋ 작품 등록' }).click();
+  await page.getByLabel('작품명', { exact: true }).fill(title);
+  await page.getByLabel('작품 종류').selectOption(kind);
+  await page.getByLabel('작품 파일').setInputFiles(fixture(kind === 'painting' ? 'artwork_sample.png' : 'sculpture_sample.glb'));
+  await page.getByRole('button', { name: '업로드하고 등록' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: new RegExp(title) })).toBeVisible();
+}
+
+async function select(page: Page, title: string, label: string) {
+  await expect(connected(page)).toBeVisible();
+  await page.getByRole('button', { name: new RegExp(title) }).click();
+  await expect(page.getByLabel(label, { exact: true })).toBeEnabled();
+}
+
+async function save(page: Page) {
+  const saved = page.waitForResponse(r => r.request().method() === 'PUT' && r.url().includes('/placements/'));
+  await page.getByRole('button', { name: '배치 저장', exact: true }).click();
+  expect((await saved).status()).toBe(200);
+  await expect(page.getByRole('button', { name: '배치 저장', exact: true })).toHaveCount(0);
+}
+
+test('real API/DB/WS: upload PNG+GLB, 2D↔3D persistence and independent A/B layouts', async ({ page }) => {
+  const show = await exhibition(page), pageErrors: string[] = [];
+  page.on('pageerror', e => pageErrors.push(e.message));
+  await page.goto(`/exhibitions/${show.id}/editor`);
+  await expect(connected(page)).toBeVisible();
+  await upload(page, 'painting', '서버 회화');
+  await select(page, '서버 회화', '벽 시작에서 거리 (m)');
+  await page.getByLabel('벽 시작에서 거리 (m)').fill('3.25');
+  await save(page);
+  await upload(page, 'sculpture', '서버 조각');
+  await select(page, '서버 조각', '가로 위치 x (m)');
+  await page.getByLabel('가로 위치 x (m)').fill('4');
+  await page.getByLabel('깊이 위치 z (m)').fill('4');
+  await save(page);
+  await page.getByRole('link', { name: '3D 편집', exact: true }).click();
+  await expect(page.locator('.v3-three canvas')).toBeVisible();
+  await select(page, '서버 회화', '벽 시작에서 거리 (m)');
+  await expect(page.getByLabel('벽 시작에서 거리 (m)')).toHaveValue('3.25');
+  await page.getByLabel('작품 중심 높이 (m)').fill('1.8');
+  await page.getByLabel('회전 (°)').fill('10');
+  await save(page);
+  await expect.poll(async () => page.getByText('파일 불러오는 중…', { exact: false }).count()).toBe(0);
+  await expect(page.getByText('파일 URL 조회 실패', { exact: false })).toHaveCount(0);
+  await expect(page.getByText('파일 로드 실패', { exact: false })).toHaveCount(0);
+  await page.screenshot({ path: test.info().outputPath('real-server-3d.png'), fullPage: true });
+  await page.getByRole('link', { name: '2D 편집', exact: true }).click();
+  await page.reload();
+  await select(page, '서버 회화', '벽 시작에서 거리 (m)');
+  await expect(page.getByLabel('작품 중심 높이 (m)')).toHaveValue('1.8');
+  await page.getByRole('button', { name: '취소', exact: true }).click();
+  await page.getByRole('button', { name: '시안 복제', exact: true }).click();
+  await page.getByLabel('시안 이름').fill('B 복제');
+  await page.getByRole('button', { name: '만들기', exact: true }).click();
+  await expect(page.getByText('12 × 8 m · 시안 B 복제', { exact: true })).toBeVisible();
+  await select(page, '서버 회화', '벽 시작에서 거리 (m)');
+  await page.getByLabel('벽 시작에서 거리 (m)').fill('4.25'); await save(page);
+  const original = await (await page.request.get(`/api/layouts/${show.layoutId}/scene`)).json();
+  expect(original.placements.find((p: { mode: string }) => p.mode === 'wall')).toMatchObject({ offsetM: 3.25, centerYM: 1.8, rotationDeg: 10 });
+  await page.reload(); await select(page, '서버 회화', '벽 시작에서 거리 (m)');
+  await expect(page.getByLabel('벽 시작에서 거리 (m)')).toHaveValue('4.25');
+  await page.getByRole('button', { name: '로그아웃', exact: true }).click();
+  await page.getByRole('button', { name: '로그인', exact: true }).click();
+  await page.getByLabel('이메일', { exact: true }).fill(show.credentials.email);
+  await page.getByLabel('비밀번호', { exact: true }).fill(show.credentials.password);
+  await page.getByRole('dialog').getByRole('button', { name: '로그인', exact: true }).click();
+  await expect(page.getByRole('button', { name: '로그아웃', exact: true })).toBeVisible();
+  await page.goto(`/exhibitions/${show.id}/3d?layout=${show.layoutId}`);
+  await select(page, '서버 회화', '벽 시작에서 거리 (m)');
+  await expect(page.getByLabel('벽 시작에서 거리 (m)')).toHaveValue('3.25');
+  await expect(page.getByLabel('작품 중심 높이 (m)')).toHaveValue('1.8');
+  expect(pageErrors).toEqual([]);
+});
+
+test('real API/DB/WS: invitation, two users lock/preview/commit, stale version and reconnect', async ({ browser }) => {
+  const a = await browser.newContext(), b = await browser.newContext();
+  const first = await a.newPage(), second = await b.newPage();
+  try {
+    await first.addInitScript(() => {
+      const Native = window.WebSocket;
+      const sockets: WebSocket[] = [];
+      Object.assign(window, { disconnectTestSockets: () => sockets.forEach(s => s.close(1000)) });
+      window.WebSocket = class extends Native { constructor(url: string | URL, protocols?: string | string[]) { super(url, protocols); sockets.push(this); } };
+    });
+    const show = await exhibition(first);
+    await first.goto(`/exhibitions/${show.id}/editor`); await expect(connected(first)).toBeVisible();
+    await upload(first, 'painting', '공동 회화');
+    await first.getByRole('link', { name: '관리', exact: true }).click();
+    await first.getByRole('button', { name: '초대 링크 생성' }).click();
+    const invitation = await first.getByLabel('1회용 초대 링크').inputValue();
+    await account(second, '공동 편집자'); await second.goto(invitation);
+    await second.getByRole('button', { name: '초대 수락', exact: true }).click();
+    await expect(second).toHaveURL(/\/manage$/);
+    await first.getByRole('link', { name: '2D 편집', exact: true }).click();
+    await second.getByRole('link', { name: '3D 편집', exact: true }).click();
+    await expect(connected(second)).toBeVisible();
+    await select(first, '공동 회화', '벽 시작에서 거리 (m)');
+    await second.getByRole('button', { name: /공동 회화/ }).click();
+    await expect(second.getByRole('alert')).toContainText('LOCK_HELD');
+    await expect(second.getByLabel('벽 시작에서 거리 (m)')).toHaveCount(0);
+    await first.getByLabel('벽 시작에서 거리 (m)').fill('3.5');
+    await expect(second.getByText('다른 참여자의 미저장 미리보기')).toBeVisible();
+    expect((await (await first.request.get(`/api/layouts/${show.layoutId}/placements`)).json()).items).toEqual([]);
+    await save(first);
+    let lease = '';
+    second.on('websocket', socket => socket.on('framereceived', event => {
+      const message = JSON.parse(String(event.payload));
+      if (message.type === 'lock.granted') lease = message.payload.lockToken;
+    }));
+    // Navigate to create a new socket observed by the listener above.
+    await second.reload(); await select(second, '공동 회화', '벽 시작에서 거리 (m)');
+    await expect(second.getByLabel('벽 시작에서 거리 (m)')).toHaveValue('3.5');
+    const placed = (await (await second.request.get(`/api/layouts/${show.layoutId}/placements`)).json()).items[0];
+    const { id: _id, artworkId, layoutId: _layout, version: _version, ...placement } = placed;
+    const stale = await write(second, `/api/layouts/${show.layoutId}/placements/${artworkId}`, { expectedVersion: 0, placement }, 'PUT', lease);
+    expect(stale.status()).toBe(409); expect((await stale.json()).error.code).toBe('VERSION_CONFLICT');
+    await second.getByRole('button', { name: '취소', exact: true }).click();
+    await select(first, '공동 회화', '벽 시작에서 거리 (m)');
+    await first.getByLabel('벽 시작에서 거리 (m)').fill('4.5');
+    await first.evaluate(() => (window as unknown as { disconnectTestSockets: () => void }).disconnectTestSockets());
+    await expect(first.getByLabel('벽 시작에서 거리 (m)')).toHaveCount(0);
+    await expect(connected(first)).toBeVisible();
+    await select(first, '공동 회화', '벽 시작에서 거리 (m)');
+    await expect(first.getByLabel('벽 시작에서 거리 (m)')).toHaveValue('3.5');
+    await first.getByRole('button', { name: '취소', exact: true }).click();
+    await select(second, '공동 회화', '벽 시작에서 거리 (m)');
+    await first.getByRole('link', { name: '관리', exact: true }).click();
+    await first.getByRole('combobox', { name: '공동 편집자 권한', exact: true }).selectOption('view');
+    await expect(second.getByLabel('벽 시작에서 거리 (m)')).toHaveCount(0);
+    await expect(second.getByRole('button', { name: '＋ 작품 등록' })).toBeDisabled();
+    await expect(second.getByRole('button', { name: '벽·문 편집' })).toBeDisabled();
+  } finally { await a.close(); await b.close(); }
+});
+
+test('real API/DB: wall protection checks every layout and keeps rejected input', async ({ page }) => {
+  const show = await exhibition(page); await page.goto(`/exhibitions/${show.id}/editor`);
+  await expect(connected(page)).toBeVisible(); await upload(page, 'painting', '벽 보호 회화');
+  await select(page, '벽 보호 회화', '벽 시작에서 거리 (m)'); await save(page);
+  await page.getByRole('button', { name: '＋ 빈 시안' }).click(); await page.getByLabel('시안 이름').fill('빈 B');
+  await page.getByRole('button', { name: '만들기', exact: true }).click();
+  await expect(page.getByText('12 × 8 m · 시안 빈 B', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '벽·문 편집' }).click();
+  const height = page.getByRole('dialog').getByLabel('높이 (m)', { exact: true }).first();
+  await height.fill('3.5'); await page.getByRole('button', { name: '공통 공간 저장' }).click();
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('WALL_HAS_PLACEMENTS');
+  await expect(height).toHaveValue('3.5');
+  const affected = page.getByRole('link', { name: 'A안 배치 확인', exact: true });
+  await expect(affected).toHaveAttribute('href', `/exhibitions/${show.id}/editor?layout=${show.layoutId}`);
+  await affected.click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await select(page, '벽 보호 회화', '벽 시작에서 거리 (m)');
+  const deleted = page.waitForResponse(r => r.request().method() === 'DELETE' && r.url().includes('/placements/'));
+  await page.getByRole('button', { name: '배치만 제거' }).click(); expect((await deleted).status()).toBe(200);
+  await page.getByRole('button', { name: '벽·문 편집' }).click();
+  await page.getByRole('dialog').getByLabel('높이 (m)', { exact: true }).first().fill('3.5');
+  await page.getByRole('button', { name: '공통 공간 저장' }).click(); await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /벽 보호 회화/ })).toContainText('미배치');
+});
+
+test('real API/DB: view permission, public edit lock, guest intro and no pre-consent scene', async ({ browser }) => {
+  const owner = await browser.newContext(), viewer = await browser.newContext(), guest = await browser.newContext();
+  const first = await owner.newPage(), second = await viewer.newPage(), anonymous = await guest.newPage();
+  try {
+    const show = await exhibition(first); await account(second, '조회 참여자');
+    await first.goto(`/exhibitions/${show.id}/editor`); await expect(connected(first)).toBeVisible();
+    await upload(first, 'painting', '공개 회화');
+    await select(first, '공개 회화', '벽 시작에서 거리 (m)'); await save(first);
+    expect((await anonymous.request.get(`/api/public/exhibitions/${show.id}`)).status()).toBe(404);
+    expect((await second.request.get(`/api/layouts/${show.layoutId}/scene`)).status()).toBe(404);
+    const invite = await (await write(first, `/api/exhibitions/${show.id}/invitations`, { role: 'view', expiresInDays: 7 })).json();
+    await second.goto(new URL(invite.invitePath, 'http://127.0.0.1:4180').href);
+    await second.getByRole('button', { name: '초대 수락', exact: true }).click();
+    await expect(second).toHaveURL(/\/manage$/);
+    await second.getByRole('link', { name: '2D 편집', exact: true }).click();
+    await expect(second.getByRole('button', { name: '＋ 작품 등록' })).toBeDisabled();
+    await expect(second.getByRole('button', { name: '벽·문 편집' })).toBeDisabled();
+    await expect(second.getByRole('button', { name: '시안 복제', exact: true })).toBeDisabled();
+    expect((await write(second, `/api/exhibitions/${show.id}/layouts`, { name: '차단 대상', empty: true })).status()).toBe(403);
+    await first.goto(`/exhibitions/${show.id}/manage`);
+    await expect(first.getByRole('combobox', { name: '최종 시안', exact: true })).toHaveValue(show.layoutId);
+    await expect(first.getByRole('button', { name: '확정 시안 공개' })).toBeEnabled();
+    const published = first.waitForResponse(r => r.url().endsWith('/visibility') && r.request().method() === 'PATCH');
+    await first.getByRole('button', { name: '확정 시안 공개' }).click(); expect((await published).status()).toBe(200);
+    await first.getByRole('link', { name: '2D 편집', exact: true }).click();
+    await expect(first.getByRole('button', { name: '벽·문 편집' })).toBeDisabled();
+    await expect(first.getByRole('button', { name: '＋ 작품 등록' })).toBeDisabled();
+    const paths: string[] = [];
+    anonymous.on('request', r => { const path = new URL(r.url()).pathname; if (path.startsWith('/api/') || path.startsWith('/ws/')) paths.push(path); });
+    await anonymous.goto('/'); await anonymous.getByRole('link', { name: '전시 소개 보기' }).click();
+    await expect(anonymous.getByRole('heading', { name: 'Day10 실제 서버 전시' })).toBeVisible();
+    await expect(anonymous.getByText('공개 소개 설명')).toBeVisible();
+    await anonymous.getByRole('button', { name: '관람 동의 안내' }).click();
+    await expect(anonymous.getByRole('checkbox')).not.toBeChecked();
+    await anonymous.getByRole('checkbox').check();
+    await expect(anonymous.getByRole('button', { name: '3D 관람 준비 중', exact: true })).toBeDisabled();
+    await anonymous.getByRole('button', { name: '소개로 돌아가기' }).click();
+    await anonymous.getByRole('button', { name: '관람 동의 안내' }).click();
+    await expect(anonymous.getByRole('checkbox')).not.toBeChecked();
+    expect(paths.some(p => p.includes('/scene') || p.startsWith('/api/visits') || p.startsWith('/ws/') || p.includes('/members') || p.includes('/layouts'))).toBe(false);
+    await anonymous.screenshot({ path: test.info().outputPath('public-consent.png'), fullPage: true });
+  } finally { await owner.close(); await viewer.close(); await guest.close(); }
+});
+
+test('real file validator rejects an image with invalid magic and preserves upload errors', async ({ page }) => {
+  const show = await exhibition(page); await page.goto(`/exhibitions/${show.id}/editor`);
+  await expect(connected(page)).toBeVisible(); await page.getByRole('button', { name: '＋ 작품 등록' }).click();
+  await page.getByLabel('작품명', { exact: true }).fill('잘못된 파일');
+  await page.getByLabel('작품 파일').setInputFiles({ name: 'invalid.png', mimeType: 'image/png', buffer: Buffer.from('not an image') });
+  const complete = page.waitForResponse(r => r.url().endsWith('/complete'));
+  await page.getByRole('button', { name: '업로드하고 등록' }).click();
+  expect((await complete).status()).toBe(422);
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('ASSET_VERIFICATION_FAILED');
+  expect((await (await page.request.get(`/api/layouts/${show.layoutId}/scene`)).json()).artworks).toEqual([]);
+});

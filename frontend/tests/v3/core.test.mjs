@@ -190,3 +190,26 @@ test('wrong protocol blocks edit; cross-layout previews and duplicate event IDs 
   socket.emit('system.hello', { protocolVersion: 'v2' }); await settle();
   assert.equal(socket.closed, true); assert.equal(state.statuses.at(-1).ready, false);
 });
+
+test('stopping a connected client disables editing and restart requires fresh server sync', async t => {
+  let syncs = 0;
+  const state = setup(async () => { syncs++; }); t.after(() => state.client.stop());
+  state.sockets[0].emit('system.hello', { protocolVersion: 'v3.0' }); await settle();
+  assert.equal(state.statuses.at(-1).ready, true);
+  state.client.stop(); assert.equal(state.statuses.at(-1).ready, false);
+  state.client.start(); await assert.rejects(state.client.acquire('art-1'), /동기화/);
+  state.sockets[1].emit('system.hello', { protocolVersion: 'v3.0' }); await settle();
+  assert.equal(syncs, 2); assert.equal(state.statuses.at(-1).ready, true);
+});
+
+test('server-released lease cancels its expiry timer instead of closing a healthy channel', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
+  const state = setup(); t.after(() => state.client.stop()); const socket = state.sockets[0];
+  socket.emit('system.hello', { protocolVersion: 'v3.0' }); await settle();
+  const acquired = state.client.acquire('art-1');
+  socket.emit('lock.granted', { artworkId: 'art-1', lockToken: 'secret', expiresAt: new Date(Date.now() + 20000).toISOString() });
+  await acquired;
+  socket.emit('lock.changed', { artworkId: 'art-1', locked: false });
+  assert.throws(() => state.client.token('art-1'), /만료/);
+  t.mock.timers.tick(21000); assert.equal(socket.closed, false);
+});
