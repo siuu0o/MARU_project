@@ -53,88 +53,68 @@ alembic upgrade head
 
 ## 4. systemd 예시(서비스 계정/경로는 실제 환경에 맞춤)
 
-`/etc/systemd/system/maru-api.service`:
+**Day 9~10 배포에는 저장소의 `infra/systemd/maru-api.service`,
+`infra/nginx/maru.conf`, `infra/maru.env.example`을 우선 사용한다.**
+서비스 정의를 문서에 중복 복사하지 않고 저장소 템플릿 한 곳에서 관리한다.
+새 템플릿의 서비스 계정은 `maru`, DB는 `/var/lib/maru/maru.db`, 로그는
+`/var/log/maru/api.log`다. 원문 URL을 기록하는 Uvicorn/Nginx access log는
+끄고 기존 API의 allow-list JSON 요청 로그를 사용한다. worker는 이미 코드가
+있더라도 Day 11 이후 범위이므로 Day 9~10에 활성화하지 않는다.
 
-```ini
-[Unit]
-Description=MARU FastAPI
-After=network-online.target
-Wants=network-online.target
-[Service]
-User=ubuntu
-WorkingDirectory=/opt/maru/backend
-EnvironmentFile=/etc/maru/maru.env
-ExecStart=/opt/maru/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1 --proxy-headers --forwarded-allow-ips=127.0.0.1
-Restart=on-failure
-RestartSec=3
-[Install]
-WantedBy=multi-user.target
-```
-
-`/etc/systemd/system/maru-worker.service`:
-
-```ini
-[Unit]
-Description=MARU simulation worker
-After=network-online.target
-Wants=network-online.target
-[Service]
-User=ubuntu
-WorkingDirectory=/opt/maru/backend
-EnvironmentFile=/etc/maru/maru.env
-ExecStart=/opt/maru/backend/.venv/bin/python -m app.simulation.worker
-Restart=on-failure
-RestartSec=3
-[Install]
-WantedBy=multi-user.target
-```
-
-- **유의:** `User=ubuntu`는 해당 OS에 이 사용자가 실제 존재하고 `/opt/maru`, `/var/lib/maru`에 쓸 권한이 있을 때만 적용. 가능하면 전용 `maru` 서비스 사용자 생성. `EnvironmentFile`은 `sudo install -m 600` 등 제한 권한 파일로 배포, **비밀번호/키를 Git에 추가하지 않음**.
+코드를 `/opt/maru`에 준비한 뒤, **EC2의 실제 OS·Python·역할 권한을 확인한 경우에만**:
 
 ```bash
+id maru || sudo useradd --system --user-group --home-dir /var/lib/maru --shell /usr/sbin/nologin maru
+sudo install -d -o maru -g maru -m 0750 /var/lib/maru /var/log/maru
+sudo install -d -o root -g root -m 0700 /etc/maru
+sudo install -o root -g root -m 0600 /opt/maru/infra/maru.env.example /etc/maru/maru.env
+sudoedit /etc/maru/maru.env
+# bucket/region의 REPLACE 값을 실제 값으로 치환. AWS 키를 이 파일에 저장하지 않는다.
+# 코드/venv/static dist는 maru/www-data가 읽고 상위 디렉터리를 통과할 수 있어야 한다.
+sudo bash -c 'set -a; . /etc/maru/maru.env; set +a; cd /opt/maru/backend; exec runuser -u maru --preserve-environment -- .venv/bin/alembic upgrade head'
+sudo install -m 0644 /opt/maru/infra/systemd/maru-api.service /etc/systemd/system/maru-api.service
 sudo systemctl daemon-reload
-sudo systemctl enable --now maru-api maru-worker
-sudo systemctl status maru-api maru-worker --no-pager
-journalctl -u maru-api -n 80 --no-pager
-curl -f http://127.0.0.1:8000/api/healthz
+sudo systemctl enable --now maru-api
+sudo systemctl status maru-api --no-pager
+curl --fail http://127.0.0.1:8000/api/healthz
 ```
+
+서비스 시작 전 환경 파일 값·DB 권한·실제 인스턴스 프로필을 확인한다.
+코드 변경/재배포 시 기존 환경 파일을 템플릿으로 덮어쓰지 않는다.
 
 ## 5. Nginx 프록시(로컬 origin)
 
-```nginx
-server {
-    listen 127.0.0.1:8080;
-    server_name _;
-    root /opt/maru/frontend/dist;
-    index index.html;
-    client_max_body_size 16m;
+Day 9~10에는 `infra/nginx/maru.conf`를 설치한다. 이 파일은 승인된 **HTTPS edge 전용**
+loopback origin이며 외부 HTTP 서비스나 인증 origin으로 사용하지 않는다.
+`Host $http_host`로 포트까지 보존해 WebSocket Origin 검사를 맞추고,
+forwarded Host/proto/for를 덮어쓴다. 외부 TLS는 이 설정만으로 생성되지 않는다.
 
-    location /api/ {
-        proxy_pass http://127.0.0.1:8000;
-        proxy_http_version 1.1;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        # 이 Nginx는 로컬 터널만 접속 가능하게 제한한 뒤 forwarded proto를 확인
-        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
-    }
-    location /ws/ {
-        proxy_pass http://127.0.0.1:8000;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
-        proxy_read_timeout 75s;
-    }
-    location / { try_files $uri $uri/ /index.html; }
-}
+```bash
+sudo install -m 0644 /opt/maru/infra/nginx/maru.conf /etc/nginx/sites-available/maru
+sudo ln -s /etc/nginx/sites-available/maru /etc/nginx/sites-enabled/maru
+# 이미 링크가 있으면 중복 생성하지 않는다. 기존 서비스와 listen 충돌 여부 확인.
+sudo nginx -t
+sudo systemctl reload nginx
+curl --fail http://127.0.0.1:8080/api/healthz
 ```
+
+Nginx 기본 사이트가 외부 80을 listen하는지도 확인해 불필요한 공개 리스너를
+정리한다. SG에는 8000/8080을 개방하지 않는다. loopback health 검사에는
+로그인 정보를 보내지 않는다. 실제 HTTPS 주소 확정 전에는 로그인·가입하지 않는다.
+
+
 
 - `cloudflared`로부터 실제 HTTPS가 forwarded header에 전달되는지 **브라우저 devtools·FastAPI 요청 로그(민감 정보 제외)로 확인**해야 함. 로그인 세션의 Secure 쿠키가 잘 설정되는지 반드시 확인. origin→FastAPI로 `http`가 전달되는 것만을 이유로 보안 쿠키를 끄지 말 것.
 - `nginx -t` 확인 후 reload. `curl http://127.0.0.1:8080/api/healthz` 성공해야 Tunnel 연결 진행.
 - 외부 TLS endpoint가 필요하지만 도메인이 없으면 **테스트용** `cloudflared tunnel --url http://127.0.0.1:8080` 사용 검토. 생성된 `trycloudflare.com` 주소는 임시이며 변경됨. 학과/수업의 외부 터널 사용 정책 확인. 실행 중 주소와 종료 명령 기록.
 
 ## 6. S3 검증(버킷 private 확인)
+
+브라우저 업로드용 CORS JSON 예시는 `infra/s3/cors.example.json`이다.
+`AllowedOrigins`를 실제 HTTPS origin(경로·끝 슬래시 제외)으로 치환한 뒤
+S3 해당 버킷 → Permissions → CORS에서 설정한다. Quick Tunnel 주소가
+바뀌면 origin도 다시 맞춘다. CORS는 S3 접근 권한이나 public 허용을 대체하지
+않으며 Block Public Access 네 항목을 유지한다.
 
 1. bucket Block Public Access 및 SSE-S3 기본 암호화 확인.
 2. EC2의 앱 계정이 **버킷 특정 prefix만** 접근 가능한지(최소 권한이 불가능한 제한된 LabRole이면 제약 보고) 확인.
@@ -207,8 +187,9 @@ fresh `upgrade head`, 단일 migration head, WAL, CSRF hash column, 데이터 sn
 전체 table row 비교와 foreign-key/integrity 검사를 수행한다. 빈 별도 DB의 downgrade/재upgrade도 검사한다.
 실제 Lab 중지/재개·S3 재조회 AT-19는 이 로컬 테스트와 별도다.
 
-현재는 배포 준비 단계다. AWS 자원 생성/콘솔 설정을 요구하지 않는다.
-사용자가 실제 배포를 승인하면 다음 순서로 화면과 실행 결과를 확인하고 다음 단계로 진행한다:
+사용자는 Day 9~10 실제 배포 진행을 요청했다. 현재는 아래 단계의 실제 확인을
+진행하는 시점이며, 이 문서나 템플릿의 존재만으로 배포 완료 처리하지 않는다.
+사용자가 콘솔에서 한 단계씩 진행하고 결과를 공유하면 다음 단계로 이어간다:
 1. 수업 AWS Academy Learner Lab에 접속해 Lab 시작, 남은 credits·session·허용 region/서비스 확인.
 2. EC2/S3/기존 LabRole 권한과 가용 인스턴스/스토리지를 먼저 확인; 허용 여부 추정 금지.
 3. 확인한 콘솔 기준으로 private S3(Block Public Access 전부 유지), 실제 HTTPS origin CORS,
