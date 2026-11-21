@@ -1,0 +1,407 @@
+{
+  "status": "PASS",
+  "baseURL": "http://127.0.0.1:49820",
+  "steps": [
+    {
+      "name": "실제 React에서 회원가입 및 로그인 스모크",
+      "status": "PASS"
+    },
+    {
+      "name": "세션 쿠키와 실제 전시 생성·조회 HTTP",
+      "status": "PASS"
+    },
+    {
+      "name": "실제 React 관리 화면에서 전시 조회 및 빈 시안 생성",
+      "status": "PASS"
+    },
+    {
+      "name": "React에서 기본 정보 저장 후 실제 서버 재조회",
+      "status": "PASS"
+    },
+    {
+      "name": "페이지 새로고침·목록 재진입 후 전시/시안 유지",
+      "status": "PASS"
+    },
+    {
+      "name": "잘못된/누락 CSRF와 비로그인 접근 거부·DB 불변",
+      "status": "PASS"
+    }
+  ],
+  "requests": [
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/healthz",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": false
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 401,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": false
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/exhibitions?scope=public",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": false
+    },
+    {
+      "source": "react-browser",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "status": 201,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": false
+    },
+    {
+      "source": "react-browser",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/healthz",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "browser-session-http",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/exhibitions?scope=public",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/exhibitions?scope=mine",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "browser-session-http",
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "status": 200
+    },
+    {
+      "source": "browser-session-http",
+      "method": "POST",
+      "path": "/api/exhibitions",
+      "status": 201
+    },
+    {
+      "source": "browser-session-http",
+      "method": "GET",
+      "path": "/api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25",
+      "status": 200
+    },
+    {
+      "source": "browser-session-http",
+      "method": "GET",
+      "path": "/api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/layouts",
+      "status": 200
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/healthz",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/layouts",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/members",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "react-browser",
+      "method": "POST",
+      "path": "/api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/layouts",
+      "status": 201,
+      "hasCsrfHeader": true,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/members",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/layouts",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "react-browser",
+      "method": "PATCH",
+      "path": "/api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25",
+      "status": 200,
+      "hasCsrfHeader": true,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/layouts",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/members",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "browser-session-http",
+      "method": "GET",
+      "path": "/api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25",
+      "status": 200
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/healthz",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/members",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/layouts",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/healthz",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/exhibitions?scope=mine",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "browser-session-http",
+      "method": "POST",
+      "path": "/api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/layouts",
+      "status": 403
+    },
+    {
+      "source": "browser-session-http",
+      "method": "POST",
+      "path": "/api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/layouts",
+      "status": 403
+    },
+    {
+      "source": "browser-session-http",
+      "method": "GET",
+      "path": "/api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25",
+      "status": 404
+    },
+    {
+      "source": "browser-session-http",
+      "method": "GET",
+      "path": "/api/exhibitions?scope=mine",
+      "status": 401
+    },
+    {
+      "source": "browser-session-http",
+      "method": "POST",
+      "path": "/api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/layouts",
+      "status": 401
+    },
+    {
+      "source": "browser-session-http",
+      "method": "GET",
+      "path": "/api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/layouts",
+      "status": 200
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/healthz",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/members",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    },
+    {
+      "source": "react-browser",
+      "method": "GET",
+      "path": "/api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/layouts",
+      "status": 200,
+      "hasCsrfHeader": false,
+      "hasSessionCookie": true
+    }
+  ],
+  "pageErrors": [],
+  "websockets": [],
+  "developmentHmrConnections": 5,
+  "cookie": {
+    "name": "maru_session",
+    "httpOnly": true,
+    "sameSite": "Lax",
+    "secure": false
+  },
+  "exhibitionId": "de7fc930-fc4b-464b-be0e-47e582217a25",
+  "initialLayoutId": "e463f763-5552-4566-aff4-fe1660eb04af",
+  "newLayoutId": "f7eec359-9322-4e24-9305-603161e6e06a",
+  "descriptionLabelAfterReload": [
+    "전시 소개실제 FastAPI와 SQLite에 저장한 전시 설명"
+  ],
+  "expectedDatabase": {
+    "title": "MARU 실제 서버 49feb639 저장됨",
+    "description": "실제 FastAPI와 SQLite에 저장한 전시 설명",
+    "widthM": 14,
+    "depthM": 9,
+    "version": 2,
+    "layoutName": "B 실서버 49feb639"
+  }
+}
