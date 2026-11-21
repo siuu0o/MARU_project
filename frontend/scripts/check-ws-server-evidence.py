@@ -44,6 +44,10 @@ for path in captures:
             assert frame['direction'] in {'sent', 'received'} and frame['connection'] >= 1
             if frame['direction'] == 'received' and frame['type'] in {'lock.changed', 'placement.preview', 'placement.committed'}:
                 assert 'tokenPresent' not in frame['payload'], 'A token must not be broadcast'
+            if frame['direction'] == 'received' and frame['type'] == 'placement.preview':
+                validate({'$ref': '#/$defs/PlacementDraft'}, frame['payload']['placementDraft'])
+            if frame['direction'] == 'received' and frame['type'] == 'placement.committed' and frame['payload']['placement'] is not None:
+                validate({'$ref': '#/$defs/Placement'}, frame['payload']['placement'])
             frames += 1
         for write in actor['writes']:
             assert write['grantBeforeRequest'] and write['tokenMatched'] and write['csrfPresent']
