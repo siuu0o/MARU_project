@@ -23,6 +23,9 @@ export class CollaborationClient {
   private leases = new Map<string, Lease>();
   private pending = new Map<string, Pending>();
   private previewAt = new Map<string, number>();
+  // Contract permits at most 10 Hz. Leave headroom for server validation and
+  // transport jitter before its independent 100 ms receive-side throttle.
+  private readonly previewIntervalMs = 125;
   private previewPending = new Map<string, { draft: PlacementDraft; timer: ReturnType<typeof setTimeout> }>();
   private seen = new Map<string, number>();
   constructor(private exhibitionId: string, private layoutId: string, private callbacks: Callbacks,
@@ -136,7 +139,7 @@ export class CollaborationClient {
   preview(artworkId: string, placementDraft: PlacementDraft): void {
     this.token(artworkId);
     const now = performance.now();
-    const remaining = 100 - (now - (this.previewAt.get(artworkId) ?? -Infinity));
+    const remaining = this.previewIntervalMs - (now - (this.previewAt.get(artworkId) ?? -Infinity));
     this.clearPreview(artworkId);
     if (remaining > 0) {
       // Coalesce rapid changes, but always deliver their latest value. A leading

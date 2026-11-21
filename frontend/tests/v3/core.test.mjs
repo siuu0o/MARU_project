@@ -156,16 +156,23 @@ test('WS must finish full resync before subscribe/acquire; same-origin WSS and v
 });
 
 test('lock granted/denied, preview throttle, commit is REST only, release clears token', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
   const state = setup(); t.after(() => state.client.stop()); const socket = state.sockets[0];
   socket.emit('system.hello', { protocolVersion: 'v3.0' }); await settle();
   const acquired = state.client.acquire('art-1');
   socket.emit('lock.granted', { artworkId: 'art-1', lockToken: 'secret', expiresAt: new Date(Date.now() + 20000).toISOString() });
   assert.equal(await acquired, 'secret');
-  for (let i = 0; i < 20; i++) state.client.preview('art-1', fixture.placements[0]);
+  for (let i = 0; i < 20; i++) state.client.preview('art-1', { ...fixture.placements[0], rotationDeg: i });
   assert.equal(socket.sent.filter(e => e.type === 'placement.preview').length, 1);
+  t.mock.timers.tick(126);
+  assert.equal(socket.sent.filter(e => e.type === 'placement.preview').length, 2);
+  assert.equal(socket.sent.at(-1).payload.placementDraft.rotationDeg, 19);
+  state.client.preview('art-1', { ...fixture.placements[0], rotationDeg: 30 });
   assert.ok(!socket.sent.some(e => e.type === 'placement.committed'));
   assert.ok(!state.events.some(e => JSON.stringify(e).includes('secret')));
   state.client.release('art-1'); assert.throws(() => state.client.token('art-1'), /만료/);
+  t.mock.timers.tick(126);
+  assert.equal(socket.sent.filter(e => e.type === 'placement.preview').length, 2, 'release must cancel queued preview');
   const denied = state.client.acquire('art-2'); socket.emit('lock.denied', { artworkId: 'art-2', code: 'LOCK_HELD' });
   await assert.rejects(denied, /LOCK_HELD/);
 });

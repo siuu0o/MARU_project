@@ -138,5 +138,8 @@ test('cross-editor: real 2D ↔ 3D locks, bidirectional transforms, conflict, re
     await finish('cross-editor', t, { editors: { A: '2D', B: '3D' }, automaticWritesAfterReconnect: 0,
       assetMode: 'Existing ready Asset metadata seed; genuine read-url 503 with S3 unset; actual 3D fallback geometry. GLB bytes/rendering excluded.',
       finalPlacement: final });
+  } catch (error) {
+    await finish('cross-editor-failure', t, { failure: String(error), last3D: await three(t.b), last2D: await plan(t.a, t.artwork.title) });
+    throw error;
   } finally { await t.bContext.setOffline(false); await close(t); }
 });
