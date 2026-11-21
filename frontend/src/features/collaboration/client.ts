@@ -23,6 +23,10 @@ export class CollaborationClient {
   private leases = new Map<string, Lease>();
   private pending = new Map<string, Pending>();
   private previewAt = new Map<string, number>();
+  // Contract permits at most 10 Hz. Leave headroom for server validation and
+  // transport jitter before its independent 100 ms receive-side throttle.
+  private readonly previewIntervalMs = 125;
+  private previewPending = new Map<string, { draft: PlacementDraft; timer: ReturnType<typeof setTimeout> }>();
   private seen = new Map<string, number>();
   constructor(private exhibitionId: string, private layoutId: string, private callbacks: Callbacks,
     private factory = (url: string) => new WebSocket(url), private origin = window.location.origin) {}
@@ -102,6 +106,7 @@ export class CollaborationClient {
       }
       if (this.leases.size) { socket.close(); return; }
     } else if (event.type === 'lock.changed' && p.locked === false && this.leases.has(art)) {
+      this.clearPreview(art);
       this.leases.delete(art); this.callbacks.interrupted();
     }
     // Do not expose lockToken to UI state or logs.
@@ -134,15 +139,34 @@ export class CollaborationClient {
   preview(artworkId: string, placementDraft: PlacementDraft): void {
     this.token(artworkId);
     const now = performance.now();
-    if (now - (this.previewAt.get(artworkId) ?? -Infinity) < 100) return;
+    const remaining = this.previewIntervalMs - (now - (this.previewAt.get(artworkId) ?? -Infinity));
+    this.clearPreview(artworkId);
+    if (remaining > 0) {
+      // Coalesce rapid changes, but always deliver their latest value. A leading
+      // throttle alone leaves peers showing a stale final position/rotation.
+      const pending = { draft: placementDraft, timer: setTimeout(() => {
+        this.previewPending.delete(artworkId);
+        const lease = this.leases.get(artworkId);
+        if (!this.ready || this.socket?.readyState !== 1 || !lease || lease.expires <= Date.now()) return;
+        this.previewAt.set(artworkId, performance.now());
+        this.send('placement.preview', { layoutId: this.layoutId, artworkId, placementDraft: pending.draft });
+      }, Math.ceil(remaining)) };
+      this.previewPending.set(artworkId, pending);
+      return;
+    }
     this.previewAt.set(artworkId, now);
     this.send('placement.preview', { layoutId: this.layoutId, artworkId, placementDraft });
   }
   release(artworkId: string): void {
+    this.clearPreview(artworkId); this.previewAt.delete(artworkId);
     const lease = this.leases.get(artworkId);
     if (lease && this.socket?.readyState === 1) this.send('lock.release', { layoutId: this.layoutId, artworkId, lockToken: lease.token });
     this.leases.delete(artworkId);
     this.scheduleExpiry();
+  }
+  private clearPreview(artworkId: string): void {
+    clearTimeout(this.previewPending.get(artworkId)?.timer);
+    this.previewPending.delete(artworkId);
   }
   private scheduleExpiry(): void {
     clearTimeout(this.expiryTimer);
@@ -153,6 +177,7 @@ export class CollaborationClient {
   private reset(): void {
     this.ready = false;
     clearInterval(this.heartbeat); clearInterval(this.renew); clearTimeout(this.helloTimeout); clearTimeout(this.expiryTimer);
+    for (const art of this.previewPending.keys()) this.clearPreview(art);
     this.leases.clear(); this.previewAt.clear();
     for (const pending of this.pending.values()) { clearTimeout(pending.timer); pending.reject(new Error('연결이 종료되어 편집을 취소했습니다.')); }
     this.pending.clear(); this.callbacks.interrupted();

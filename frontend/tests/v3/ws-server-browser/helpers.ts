@@ -119,7 +119,7 @@ async function nativeSockets(page: Page) {
   });
 }
 
-export async function team(browser: Browser) {
+export async function team(browser: Browser, bView: '2D 편집' | '3D 편집' = '2D 편집') {
   const aContext = await browser.newContext(), bContext = await browser.newContext();
   const a = await aContext.newPage(), b = await bContext.newPage();
   const pa = new Probe(a, 'A'), pb = new Probe(b, 'B');
@@ -138,7 +138,7 @@ export async function team(browser: Browser) {
     const accepted = b.waitForResponse(r => new URL(r.url()).pathname === '/api/invitations/accept');
     await b.getByRole('button', { name: '초대 수락', exact: true }).click(); expect((await accepted).status()).toBe(200);
     await expect(b).toHaveURL(new RegExp(`/exhibitions/${show.id}/manage$`));
-    await a.getByRole('link', { name: '2D 편집', exact: true }).click(); await b.getByRole('link', { name: '2D 편집', exact: true }).click();
+    await a.getByRole('link', { name: '2D 편집', exact: true }).click(); await b.getByRole('link', { name: bView, exact: true }).click();
     await expect(connected(a)).toBeVisible(); await expect(connected(b)).toBeVisible();
     for (const probe of [pa, pb]) {
       await expect.poll(() => probe.frames.some(f => f.direction === 'sent' && f.type === 'layout.subscribe' && f.payload.layoutId === show.layoutId)).toBe(true);
