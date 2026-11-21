@@ -8,15 +8,17 @@
 
 | 항목 | 확인 결과 |
 |---|---|
-| A+B 기준 | `origin/feature/b-day8-integration` @ `a4a7e10607c4e217f57669cb5a422d965874145c` |
-| 이번 기능 브랜치 | `fix/a-day8-2d-server`, 위 B 통합본에서 직접 분기 |
-| 검증 코드 커밋 | `4124d88a47113e455665507dd8a84d6799f8db82` — `test(frontend): verify 2D placement against day8 FastAPI` |
-| A의 최신 3D E2E 수정 | `origin/fix/a-3d-placement-readiness` @ `b241cc6f9bbfd6b1ce0703572df014da3ab5e67d`, 원격 존재 확인. B 기준의 조상에는 없으며 이번 2D 브랜치에 가져오지 않음 |
+| A+B 최종 검증 기준 | `origin/feature/b-day8-integration` @ `83a3e8db47bcb5c8823ce56a5dc8c6c342266e69` |
+| 이번 기능 브랜치 | `fix/a-day8-2d-server`. 최초 `a4a7e10`에서 분기한 뒤 작업 중 갱신된 B 기준을 `21e221511c1aefeab2f786f651ccddcc191522de`로 일반 merge하고 모든 필수 게이트 재실행 |
+| 검증 코드 커밋 | 최초 `4124d88a47113e455665507dd8a84d6799f8db82`, 최신 B 기준의 참조 벽 거절 검사 `6528324af6111f566a12fd43055ae3ab600825dd` |
+| A의 최신 3D E2E 수정 | `origin/fix/a-3d-placement-readiness` @ `b241cc6f9bbfd6b1ce0703572df014da3ab5e67d`. 최종 B 기준에는 이미 포함됐음을 확인. 이번에는 그 3D 검사를 실행하지 않음 |
 | 계약 패키지 | 저장소의 `.team-reference/MARU_v3_team_contract/` 추출본을 사용. 이 폴더에는 원본 ZIP 파일 자체가 없어 ZIP 전체 바이트 비교는 재수행하지 않음 |
 | 계약 대조 | AGENTS·마스터 계획·REST/domain/WS 3종 모두 추출본과 줄바꿈 정규화 후 텍스트 일치. checkout의 CRLF와 참조본 LF 차이만 있음 |
 | 불변 확인 | B 기준 대비 `backend/**`, `infra/**`, `contracts/**`, `fixtures/**`, 생성 타입 및 `frontend/src/**` 변경 없음 |
 
 원래 작업 폴더의 `feature/a-day10-integration`과 미커밋 README 수정·NODE24_MIGRATION.md 삭제는 그대로 보존했다. 이번 브랜치는 별도 `.worktrees/a-day8-2d`에서 작업했고, Day 10 변경을 병합하지 않았다. `develop`, `main`, B 통합 브랜치로 직접 푸시·병합하지 않았다.
+
+최초 검증과 문서 커밋을 푸시한 직후 원격 확인에서 B 기준이 갱신된 것을 발견했다. 최신 B의 배치 API 테스트·실전시 검증 도구·A의 기존 3D 테스트 수정은 B 원격 내용 그대로 일반 merge했다. `.gitignore` 한 곳의 충돌은 두 ignore 규칙을 모두 유지하여 해결했고 백엔드·계약을 수동 수정하지 않았다. 아래 수치와 첨부 증거는 **최종 `83a3e8d` 기준 재실행** 결과다. 이전 커밋의 `a4a7e10` 검증 기록은 이력으로 남아 있다.
 
 ## 2. 실제 서버 연결과 데이터 준비
 
@@ -37,6 +39,7 @@
 | 바닥 클릭·드래그 | 실제 Konva 클릭으로 `(2.99, 2.99)m` 신규 저장 → 새로고침 → 실제 mouse drag로 `(3.99, 3.99)m` 이동·version 2 저장 → 새로고침 후 x/z 정확히 유지 |
 | 잠금 선행 | UI PUT 4건 모두 실제 grant 수신 순서가 PUT보다 먼저이고, 받은 lockToken과 요청 헤더 일치·CSRF 존재 확인. 최초 expectedVersion 0, 기존 배치 수정 1 |
 | 서버의 무잠금 거절 | 유효 세션·CSRF가 있어도 X-Edit-Lock 없는 실제 PUT은 **423 `LOCK_EXPIRED`**, 전후 GET scene의 placements는 빈 배열 그대로 |
+| 참조 벽 보호 | A/B 모두 같은 외곽 벽을 참조한 상태에서 2D 벽 편집 모달로 높이 변경 → 실제 PUT geometry **409 `WALL_HAS_PLACEMENTS`**, affectedLayouts에 A/B 모두 포함. 거절 후 로컬 높이 입력 `3.5` 보존, GET scene의 geometry와 A placement 전체 불변 |
 | 프론트 오류 | 두 시나리오의 브라우저 `pageerror` 0건. 제품 코드 수정 필요 없음 |
 
 캔버스 클릭 목표는 벽 `3.25/4.25m`, 바닥 약 `3/4m`이며, 픽셀 입력과 기존 1cm 스냅으로 바닥 값이 `2.99/3.99m`가 됐다. **클릭 목표 근접 검사와 저장 후 정확한 동일성 검사는 별개**다. 후자는 허용 오차 없이 요청 Placement·실제 DB 조회 응답·새로고침 입력값이 일치하는지 검사했다.
@@ -49,6 +52,7 @@ GET  /api/layouts/{id}/scene                            200
 GET  /api/layouts/{id}/placements                       200
 PUT  /api/layouts/{id}/placements/{artworkId}            200
 PUT  /api/layouts/{id}/placements/{artworkId} (no lock)  423 LOCK_EXPIRED
+PUT  /api/exhibitions/{id}/geometry (referenced wall)    409 WALL_HAS_PLACEMENTS
 
 request:  {expectedVersion: 0|1, placement: wall|floor}
 response: {placement: {..., version: 1|2}, layoutVersion: ...}
@@ -64,11 +68,11 @@ response: {placement: {..., version: 1|2}, layoutVersion: ...}
 |---|---|
 | `npm ci` | PASS, lockfile 기준 148개 설치 |
 | `npm run typecheck` | PASS, 2D 테스트·추가 설정 포함 |
-| `npm run build` | PASS, 4.00초. 기존 500kB 초과 chunk 경고 유지 |
+| `npm run build` | PASS, 6.21초. 기존 500kB 초과 chunk 경고 유지 |
 | `npm test` | **14 passed**. 기존 좌표·API·잠금 단위 회귀이며 전체 협업 E2E를 의미하지 않음 |
-| `npm run test:e2e:2d:server` | **2 passed, 최종 17.1초**, 실제 React·FastAPI·SQLite·단일 사용자 WS 잠금 |
-| `python scripts/check-2d-server-evidence.py` | **19개 실제 HTTP 요청/응답·2개 시나리오**, 원본 REST/domain schema와 잠금 선행 증거 PASS |
-| backend `pytest -q -p no:cacheprovider` | **134 passed, 2 xfailed, 5 warnings, 19.29초**. 서버 소스 불변. 기존 finish/revoke 422 선언 공백과 deprecation 경고 유지 |
+| `npm run test:e2e:2d:server` | **2 passed, 최종 29.1초**, 실제 React·FastAPI·SQLite·단일 사용자 WS 잠금 |
+| `python scripts/check-2d-server-evidence.py` | **21개 실제 HTTP 요청/응답·2개 시나리오**, 원본 REST/domain schema와 잠금 선행 증거 PASS |
+| backend `pytest -q -p no:cacheprovider` | **134 passed, 2 xfailed, 5 warnings, 26.85초**. B의 최신 테스트 포함, 서버 소스 불변. 기존 finish/revoke 422 선언 공백과 deprecation 경고 유지 |
 | `python tools/check_contracts.py` | **47 operation / 25 domain types / fixtures PASS** |
 
 검토용 증거:
@@ -110,6 +114,6 @@ npm run test:e2e:2d:server
 
 ## 7. B에게 전달할 사항과 종료 범위
 
-**이번 2D 범위에서 재현된 백엔드 결함이나 계약 수정 요청은 없다.** 위 요청·응답 증거와 기능 브랜치를 통합 검토하면 된다. 무잠금 423 거절은 정상 동작이다. 기존 두 xfail 계약 공백은 변경하지 않았다.
+**이번 2D 범위에서 재현된 백엔드 결함이나 계약 수정 요청은 없다.** 위 요청·응답 증거와 기능 브랜치를 통합 검토하면 된다. 무잠금 423과 참조 벽 409 거절은 정상 동작이다. B 최신 보고서에서 요청한 실행 SHA·asset 준비 방식·PUT/Scene 좌표와 버전·A/B 독립성·참조 벽 409 증거를 모두 남겼다. 기존 두 xfail 계약 공백은 변경하지 않았다.
 
-3D, 다중 사용자 잠금 경쟁·broadcast·재연결 전체, 실제 S3 업로드/만료, AWS·외부 두 기기 검증은 이번 결과에 포함하지 않는다. 최신 A 3D 테스트 커밋은 원격에 있으나 B 기준에는 아직 포함되지 않았다는 상태만 기록하고 추가 작업하지 않는다.
+3D, 다중 사용자 잠금 경쟁·broadcast·재연결 전체, 실제 S3 업로드/만료, AWS·외부 두 기기 검증은 이번 결과에 포함하지 않는다. 최종 B 기준에 A 3D 테스트 커밋이 포함됐다는 상태만 확인하고 추가 검증하지 않는다.
