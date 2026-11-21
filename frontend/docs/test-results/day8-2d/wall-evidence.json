@@ -1,0 +1,1019 @@
+{
+  "transport": "real FastAPI + SQLite + WebSocket; seeded asset metadata; no S3",
+  "exchanges": [
+    {
+      "method": "POST",
+      "path": "/api/exhibitions/bb7ba2aa-9880-446b-a294-e5ed9380bc63/artworks",
+      "status": 201,
+      "body": {
+        "title": "2D 벽면 작품",
+        "kind": "painting",
+        "assetId": "cac39100-9716-4f8c-b6ee-e87cf85b1490"
+      },
+      "response": {
+        "id": "c27b1add-8b70-4502-9931-ffd057e1d1fd",
+        "exhibitionId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+        "title": "2D 벽면 작품",
+        "kind": "painting",
+        "assetId": "cac39100-9716-4f8c-b6ee-e87cf85b1490",
+        "assetStatus": "ready"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/exhibitions/bb7ba2aa-9880-446b-a294-e5ed9380bc63/artworks",
+      "status": 201,
+      "body": {
+        "title": "2D 바닥 작품",
+        "kind": "sculpture",
+        "assetId": "a9a363c9-2cf0-4d88-8125-d21fe91b6c80"
+      },
+      "response": {
+        "id": "4c012f63-7d85-42e1-9c9b-c028a497416e",
+        "exhibitionId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+        "title": "2D 바닥 작품",
+        "kind": "sculpture",
+        "assetId": "a9a363c9-2cf0-4d88-8125-d21fe91b6c80",
+        "assetStatus": "ready"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/layouts/5fdf3388-d77b-4b42-a7c9-72df439487f3/scene",
+      "status": 200,
+      "body": null,
+      "response": {
+        "exhibition": {
+          "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+          "ownerId": "1f01076e-cf19-4bae-87dd-2e71f41082e5",
+          "title": "Day8 실제 2D 전시",
+          "description": "",
+          "visibility": "private",
+          "widthM": 12,
+          "depthM": 8,
+          "geometryVersion": 1,
+          "finalLayoutId": "5fdf3388-d77b-4b42-a7c9-72df439487f3",
+          "version": 1
+        },
+        "geometry": {
+          "exhibitionId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+          "geometryVersion": 1,
+          "widthM": 12,
+          "depthM": 8,
+          "walls": [
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-north",
+              "p1": {
+                "xM": 0,
+                "zM": 0
+              },
+              "p2": {
+                "xM": 12,
+                "zM": 0
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": 1
+            },
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-east",
+              "p1": {
+                "xM": 12,
+                "zM": 0
+              },
+              "p2": {
+                "xM": 12,
+                "zM": 8
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": -1
+            },
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-south",
+              "p1": {
+                "xM": 12,
+                "zM": 8
+              },
+              "p2": {
+                "xM": 0,
+                "zM": 8
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": -1
+            },
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-west",
+              "p1": {
+                "xM": 0,
+                "zM": 8
+              },
+              "p2": {
+                "xM": 0,
+                "zM": 0
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": 1
+            }
+          ],
+          "doors": [
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-entry",
+              "wallId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-south",
+              "offsetM": 1,
+              "widthM": 0.9,
+              "heightM": 2.1,
+              "role": "both"
+            }
+          ]
+        },
+        "layout": {
+          "id": "5fdf3388-d77b-4b42-a7c9-72df439487f3",
+          "exhibitionId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+          "name": "A안",
+          "version": 1
+        },
+        "artworks": [
+          {
+            "id": "c27b1add-8b70-4502-9931-ffd057e1d1fd",
+            "exhibitionId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+            "title": "2D 벽면 작품",
+            "kind": "painting",
+            "assetId": "cac39100-9716-4f8c-b6ee-e87cf85b1490",
+            "assetStatus": "ready"
+          },
+          {
+            "id": "4c012f63-7d85-42e1-9c9b-c028a497416e",
+            "exhibitionId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+            "title": "2D 바닥 작품",
+            "kind": "sculpture",
+            "assetId": "a9a363c9-2cf0-4d88-8125-d21fe91b6c80",
+            "assetStatus": "ready"
+          }
+        ],
+        "placements": [],
+        "issuedAt": "2026-11-21T04:46:03.696381+00:00"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/layouts/5fdf3388-d77b-4b42-a7c9-72df439487f3/placements/c27b1add-8b70-4502-9931-ffd057e1d1fd",
+      "status": 423,
+      "body": {
+        "expectedVersion": 0,
+        "placement": {
+          "mode": "wall",
+          "wallId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-north",
+          "offsetM": 3.25,
+          "side": 1,
+          "centerYM": 1.8,
+          "widthM": 1.1,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 10
+        }
+      },
+      "response": {
+        "error": {
+          "code": "LOCK_EXPIRED",
+          "message": "편집 잠금이 없거나 만료되었습니다.",
+          "details": {}
+        },
+        "requestId": "3d7fde58-17d7-4918-94dc-1302f97f6ba4"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/layouts/5fdf3388-d77b-4b42-a7c9-72df439487f3/scene",
+      "status": 200,
+      "body": null,
+      "response": {
+        "exhibition": {
+          "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+          "ownerId": "1f01076e-cf19-4bae-87dd-2e71f41082e5",
+          "title": "Day8 실제 2D 전시",
+          "description": "",
+          "visibility": "private",
+          "widthM": 12,
+          "depthM": 8,
+          "geometryVersion": 1,
+          "finalLayoutId": "5fdf3388-d77b-4b42-a7c9-72df439487f3",
+          "version": 1
+        },
+        "geometry": {
+          "exhibitionId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+          "geometryVersion": 1,
+          "widthM": 12,
+          "depthM": 8,
+          "walls": [
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-north",
+              "p1": {
+                "xM": 0,
+                "zM": 0
+              },
+              "p2": {
+                "xM": 12,
+                "zM": 0
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": 1
+            },
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-east",
+              "p1": {
+                "xM": 12,
+                "zM": 0
+              },
+              "p2": {
+                "xM": 12,
+                "zM": 8
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": -1
+            },
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-south",
+              "p1": {
+                "xM": 12,
+                "zM": 8
+              },
+              "p2": {
+                "xM": 0,
+                "zM": 8
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": -1
+            },
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-west",
+              "p1": {
+                "xM": 0,
+                "zM": 8
+              },
+              "p2": {
+                "xM": 0,
+                "zM": 0
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": 1
+            }
+          ],
+          "doors": [
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-entry",
+              "wallId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-south",
+              "offsetM": 1,
+              "widthM": 0.9,
+              "heightM": 2.1,
+              "role": "both"
+            }
+          ]
+        },
+        "layout": {
+          "id": "5fdf3388-d77b-4b42-a7c9-72df439487f3",
+          "exhibitionId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+          "name": "A안",
+          "version": 1
+        },
+        "artworks": [
+          {
+            "id": "c27b1add-8b70-4502-9931-ffd057e1d1fd",
+            "exhibitionId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+            "title": "2D 벽면 작품",
+            "kind": "painting",
+            "assetId": "cac39100-9716-4f8c-b6ee-e87cf85b1490",
+            "assetStatus": "ready"
+          },
+          {
+            "id": "4c012f63-7d85-42e1-9c9b-c028a497416e",
+            "exhibitionId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+            "title": "2D 바닥 작품",
+            "kind": "sculpture",
+            "assetId": "a9a363c9-2cf0-4d88-8125-d21fe91b6c80",
+            "assetStatus": "ready"
+          }
+        ],
+        "placements": [],
+        "issuedAt": "2026-11-21T04:46:03.763556+00:00"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/layouts/5fdf3388-d77b-4b42-a7c9-72df439487f3/placements/c27b1add-8b70-4502-9931-ffd057e1d1fd",
+      "status": 200,
+      "body": {
+        "expectedVersion": 0,
+        "placement": {
+          "mode": "wall",
+          "wallId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-north",
+          "offsetM": 3.25,
+          "centerYM": 1.8,
+          "side": 1,
+          "widthM": 1.1,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 10
+        }
+      },
+      "response": {
+        "placement": {
+          "id": "8b661d5c-fa09-4583-a443-6858a55ee514",
+          "layoutId": "5fdf3388-d77b-4b42-a7c9-72df439487f3",
+          "artworkId": "c27b1add-8b70-4502-9931-ffd057e1d1fd",
+          "mode": "wall",
+          "widthM": 1.1,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 10,
+          "version": 1,
+          "wallId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-north",
+          "offsetM": 3.25,
+          "centerYM": 1.8,
+          "side": 1
+        },
+        "layoutVersion": 2
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/layouts/5fdf3388-d77b-4b42-a7c9-72df439487f3/scene",
+      "status": 200,
+      "body": null,
+      "response": {
+        "exhibition": {
+          "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+          "ownerId": "1f01076e-cf19-4bae-87dd-2e71f41082e5",
+          "title": "Day8 실제 2D 전시",
+          "description": "",
+          "visibility": "private",
+          "widthM": 12,
+          "depthM": 8,
+          "geometryVersion": 1,
+          "finalLayoutId": "5fdf3388-d77b-4b42-a7c9-72df439487f3",
+          "version": 1
+        },
+        "geometry": {
+          "exhibitionId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+          "geometryVersion": 1,
+          "widthM": 12,
+          "depthM": 8,
+          "walls": [
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-north",
+              "p1": {
+                "xM": 0,
+                "zM": 0
+              },
+              "p2": {
+                "xM": 12,
+                "zM": 0
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": 1
+            },
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-east",
+              "p1": {
+                "xM": 12,
+                "zM": 0
+              },
+              "p2": {
+                "xM": 12,
+                "zM": 8
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": -1
+            },
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-south",
+              "p1": {
+                "xM": 12,
+                "zM": 8
+              },
+              "p2": {
+                "xM": 0,
+                "zM": 8
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": -1
+            },
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-west",
+              "p1": {
+                "xM": 0,
+                "zM": 8
+              },
+              "p2": {
+                "xM": 0,
+                "zM": 0
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": 1
+            }
+          ],
+          "doors": [
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-entry",
+              "wallId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-south",
+              "offsetM": 1,
+              "widthM": 0.9,
+              "heightM": 2.1,
+              "role": "both"
+            }
+          ]
+        },
+        "layout": {
+          "id": "5fdf3388-d77b-4b42-a7c9-72df439487f3",
+          "exhibitionId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+          "name": "A안",
+          "version": 2
+        },
+        "artworks": [
+          {
+            "id": "c27b1add-8b70-4502-9931-ffd057e1d1fd",
+            "exhibitionId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+            "title": "2D 벽면 작품",
+            "kind": "painting",
+            "assetId": "cac39100-9716-4f8c-b6ee-e87cf85b1490",
+            "assetStatus": "ready"
+          },
+          {
+            "id": "4c012f63-7d85-42e1-9c9b-c028a497416e",
+            "exhibitionId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+            "title": "2D 바닥 작품",
+            "kind": "sculpture",
+            "assetId": "a9a363c9-2cf0-4d88-8125-d21fe91b6c80",
+            "assetStatus": "ready"
+          }
+        ],
+        "placements": [
+          {
+            "id": "8b661d5c-fa09-4583-a443-6858a55ee514",
+            "layoutId": "5fdf3388-d77b-4b42-a7c9-72df439487f3",
+            "artworkId": "c27b1add-8b70-4502-9931-ffd057e1d1fd",
+            "mode": "wall",
+            "widthM": 1.1,
+            "heightM": 0.8,
+            "depthM": 0.03,
+            "rotationDeg": 10,
+            "version": 1,
+            "wallId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-north",
+            "offsetM": 3.25,
+            "centerYM": 1.8,
+            "side": 1
+          }
+        ],
+        "issuedAt": "2026-11-21T04:46:04.364722+00:00"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/layouts/0ac1d494-8ab9-4c40-8813-5c24f0d21373/scene",
+      "status": 200,
+      "body": null,
+      "response": {
+        "exhibition": {
+          "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+          "ownerId": "1f01076e-cf19-4bae-87dd-2e71f41082e5",
+          "title": "Day8 실제 2D 전시",
+          "description": "",
+          "visibility": "private",
+          "widthM": 12,
+          "depthM": 8,
+          "geometryVersion": 1,
+          "finalLayoutId": "5fdf3388-d77b-4b42-a7c9-72df439487f3",
+          "version": 1
+        },
+        "geometry": {
+          "exhibitionId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+          "geometryVersion": 1,
+          "widthM": 12,
+          "depthM": 8,
+          "walls": [
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-north",
+              "p1": {
+                "xM": 0,
+                "zM": 0
+              },
+              "p2": {
+                "xM": 12,
+                "zM": 0
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": 1
+            },
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-east",
+              "p1": {
+                "xM": 12,
+                "zM": 0
+              },
+              "p2": {
+                "xM": 12,
+                "zM": 8
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": -1
+            },
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-south",
+              "p1": {
+                "xM": 12,
+                "zM": 8
+              },
+              "p2": {
+                "xM": 0,
+                "zM": 8
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": -1
+            },
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-west",
+              "p1": {
+                "xM": 0,
+                "zM": 8
+              },
+              "p2": {
+                "xM": 0,
+                "zM": 0
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": 1
+            }
+          ],
+          "doors": [
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-entry",
+              "wallId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-south",
+              "offsetM": 1,
+              "widthM": 0.9,
+              "heightM": 2.1,
+              "role": "both"
+            }
+          ]
+        },
+        "layout": {
+          "id": "0ac1d494-8ab9-4c40-8813-5c24f0d21373",
+          "exhibitionId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+          "name": "B 독립 시안",
+          "version": 1
+        },
+        "artworks": [
+          {
+            "id": "c27b1add-8b70-4502-9931-ffd057e1d1fd",
+            "exhibitionId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+            "title": "2D 벽면 작품",
+            "kind": "painting",
+            "assetId": "cac39100-9716-4f8c-b6ee-e87cf85b1490",
+            "assetStatus": "ready"
+          },
+          {
+            "id": "4c012f63-7d85-42e1-9c9b-c028a497416e",
+            "exhibitionId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+            "title": "2D 바닥 작품",
+            "kind": "sculpture",
+            "assetId": "a9a363c9-2cf0-4d88-8125-d21fe91b6c80",
+            "assetStatus": "ready"
+          }
+        ],
+        "placements": [
+          {
+            "id": "0e11fd32-4451-4863-8a4a-d86479e1a55b",
+            "layoutId": "0ac1d494-8ab9-4c40-8813-5c24f0d21373",
+            "artworkId": "c27b1add-8b70-4502-9931-ffd057e1d1fd",
+            "mode": "wall",
+            "widthM": 1.1,
+            "heightM": 0.8,
+            "depthM": 0.03,
+            "rotationDeg": 10,
+            "version": 1,
+            "wallId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-north",
+            "offsetM": 3.25,
+            "centerYM": 1.8,
+            "side": 1
+          }
+        ],
+        "issuedAt": "2026-11-21T04:46:06.142749+00:00"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/layouts/0ac1d494-8ab9-4c40-8813-5c24f0d21373/placements/c27b1add-8b70-4502-9931-ffd057e1d1fd",
+      "status": 200,
+      "body": {
+        "expectedVersion": 1,
+        "placement": {
+          "widthM": 1.1,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 10,
+          "mode": "wall",
+          "wallId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-north",
+          "offsetM": 4.25,
+          "centerYM": 1.8,
+          "side": 1
+        }
+      },
+      "response": {
+        "placement": {
+          "id": "0e11fd32-4451-4863-8a4a-d86479e1a55b",
+          "layoutId": "0ac1d494-8ab9-4c40-8813-5c24f0d21373",
+          "artworkId": "c27b1add-8b70-4502-9931-ffd057e1d1fd",
+          "mode": "wall",
+          "widthM": 1.1,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 10,
+          "version": 2,
+          "wallId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-north",
+          "offsetM": 4.25,
+          "centerYM": 1.8,
+          "side": 1
+        },
+        "layoutVersion": 2
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/layouts/5fdf3388-d77b-4b42-a7c9-72df439487f3/scene",
+      "status": 200,
+      "body": null,
+      "response": {
+        "exhibition": {
+          "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+          "ownerId": "1f01076e-cf19-4bae-87dd-2e71f41082e5",
+          "title": "Day8 실제 2D 전시",
+          "description": "",
+          "visibility": "private",
+          "widthM": 12,
+          "depthM": 8,
+          "geometryVersion": 1,
+          "finalLayoutId": "5fdf3388-d77b-4b42-a7c9-72df439487f3",
+          "version": 1
+        },
+        "geometry": {
+          "exhibitionId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+          "geometryVersion": 1,
+          "widthM": 12,
+          "depthM": 8,
+          "walls": [
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-north",
+              "p1": {
+                "xM": 0,
+                "zM": 0
+              },
+              "p2": {
+                "xM": 12,
+                "zM": 0
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": 1
+            },
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-east",
+              "p1": {
+                "xM": 12,
+                "zM": 0
+              },
+              "p2": {
+                "xM": 12,
+                "zM": 8
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": -1
+            },
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-south",
+              "p1": {
+                "xM": 12,
+                "zM": 8
+              },
+              "p2": {
+                "xM": 0,
+                "zM": 8
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": -1
+            },
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-west",
+              "p1": {
+                "xM": 0,
+                "zM": 8
+              },
+              "p2": {
+                "xM": 0,
+                "zM": 0
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": 1
+            }
+          ],
+          "doors": [
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-entry",
+              "wallId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-south",
+              "offsetM": 1,
+              "widthM": 0.9,
+              "heightM": 2.1,
+              "role": "both"
+            }
+          ]
+        },
+        "layout": {
+          "id": "5fdf3388-d77b-4b42-a7c9-72df439487f3",
+          "exhibitionId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+          "name": "A안",
+          "version": 2
+        },
+        "artworks": [
+          {
+            "id": "c27b1add-8b70-4502-9931-ffd057e1d1fd",
+            "exhibitionId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+            "title": "2D 벽면 작품",
+            "kind": "painting",
+            "assetId": "cac39100-9716-4f8c-b6ee-e87cf85b1490",
+            "assetStatus": "ready"
+          },
+          {
+            "id": "4c012f63-7d85-42e1-9c9b-c028a497416e",
+            "exhibitionId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+            "title": "2D 바닥 작품",
+            "kind": "sculpture",
+            "assetId": "a9a363c9-2cf0-4d88-8125-d21fe91b6c80",
+            "assetStatus": "ready"
+          }
+        ],
+        "placements": [
+          {
+            "id": "8b661d5c-fa09-4583-a443-6858a55ee514",
+            "layoutId": "5fdf3388-d77b-4b42-a7c9-72df439487f3",
+            "artworkId": "c27b1add-8b70-4502-9931-ffd057e1d1fd",
+            "mode": "wall",
+            "widthM": 1.1,
+            "heightM": 0.8,
+            "depthM": 0.03,
+            "rotationDeg": 10,
+            "version": 1,
+            "wallId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-north",
+            "offsetM": 3.25,
+            "centerYM": 1.8,
+            "side": 1
+          }
+        ],
+        "issuedAt": "2026-11-21T04:46:06.578698+00:00"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/layouts/0ac1d494-8ab9-4c40-8813-5c24f0d21373/scene",
+      "status": 200,
+      "body": null,
+      "response": {
+        "exhibition": {
+          "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+          "ownerId": "1f01076e-cf19-4bae-87dd-2e71f41082e5",
+          "title": "Day8 실제 2D 전시",
+          "description": "",
+          "visibility": "private",
+          "widthM": 12,
+          "depthM": 8,
+          "geometryVersion": 1,
+          "finalLayoutId": "5fdf3388-d77b-4b42-a7c9-72df439487f3",
+          "version": 1
+        },
+        "geometry": {
+          "exhibitionId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+          "geometryVersion": 1,
+          "widthM": 12,
+          "depthM": 8,
+          "walls": [
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-north",
+              "p1": {
+                "xM": 0,
+                "zM": 0
+              },
+              "p2": {
+                "xM": 12,
+                "zM": 0
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": 1
+            },
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-east",
+              "p1": {
+                "xM": 12,
+                "zM": 0
+              },
+              "p2": {
+                "xM": 12,
+                "zM": 8
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": -1
+            },
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-south",
+              "p1": {
+                "xM": 12,
+                "zM": 8
+              },
+              "p2": {
+                "xM": 0,
+                "zM": 8
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": -1
+            },
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-west",
+              "p1": {
+                "xM": 0,
+                "zM": 8
+              },
+              "p2": {
+                "xM": 0,
+                "zM": 0
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": 1
+            }
+          ],
+          "doors": [
+            {
+              "id": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-entry",
+              "wallId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-south",
+              "offsetM": 1,
+              "widthM": 0.9,
+              "heightM": 2.1,
+              "role": "both"
+            }
+          ]
+        },
+        "layout": {
+          "id": "0ac1d494-8ab9-4c40-8813-5c24f0d21373",
+          "exhibitionId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+          "name": "B 독립 시안",
+          "version": 2
+        },
+        "artworks": [
+          {
+            "id": "c27b1add-8b70-4502-9931-ffd057e1d1fd",
+            "exhibitionId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+            "title": "2D 벽면 작품",
+            "kind": "painting",
+            "assetId": "cac39100-9716-4f8c-b6ee-e87cf85b1490",
+            "assetStatus": "ready"
+          },
+          {
+            "id": "4c012f63-7d85-42e1-9c9b-c028a497416e",
+            "exhibitionId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63",
+            "title": "2D 바닥 작품",
+            "kind": "sculpture",
+            "assetId": "a9a363c9-2cf0-4d88-8125-d21fe91b6c80",
+            "assetStatus": "ready"
+          }
+        ],
+        "placements": [
+          {
+            "id": "0e11fd32-4451-4863-8a4a-d86479e1a55b",
+            "layoutId": "0ac1d494-8ab9-4c40-8813-5c24f0d21373",
+            "artworkId": "c27b1add-8b70-4502-9931-ffd057e1d1fd",
+            "mode": "wall",
+            "widthM": 1.1,
+            "heightM": 0.8,
+            "depthM": 0.03,
+            "rotationDeg": 10,
+            "version": 2,
+            "wallId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-north",
+            "offsetM": 4.25,
+            "centerYM": 1.8,
+            "side": 1
+          }
+        ],
+        "issuedAt": "2026-11-21T04:46:06.615263+00:00"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/layouts/5fdf3388-d77b-4b42-a7c9-72df439487f3/placements",
+      "status": 200,
+      "body": null,
+      "response": {
+        "layoutVersion": 2,
+        "items": [
+          {
+            "id": "8b661d5c-fa09-4583-a443-6858a55ee514",
+            "layoutId": "5fdf3388-d77b-4b42-a7c9-72df439487f3",
+            "artworkId": "c27b1add-8b70-4502-9931-ffd057e1d1fd",
+            "mode": "wall",
+            "widthM": 1.1,
+            "heightM": 0.8,
+            "depthM": 0.03,
+            "rotationDeg": 10,
+            "version": 1,
+            "wallId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-north",
+            "offsetM": 3.25,
+            "centerYM": 1.8,
+            "side": 1
+          }
+        ]
+      }
+    }
+  ],
+  "writes": [
+    {
+      "artworkId": "c27b1add-8b70-4502-9931-ffd057e1d1fd",
+      "body": {
+        "expectedVersion": 0,
+        "placement": {
+          "mode": "wall",
+          "wallId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-north",
+          "offsetM": 3.25,
+          "centerYM": 1.8,
+          "side": 1,
+          "widthM": 1.1,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 10
+        }
+      },
+      "lockMatched": true,
+      "csrfPresent": true,
+      "grantBeforeRequest": true
+    },
+    {
+      "artworkId": "c27b1add-8b70-4502-9931-ffd057e1d1fd",
+      "body": {
+        "expectedVersion": 1,
+        "placement": {
+          "widthM": 1.1,
+          "heightM": 0.8,
+          "depthM": 0.03,
+          "rotationDeg": 10,
+          "mode": "wall",
+          "wallId": "bb7ba2aa-9880-446b-a294-e5ed9380bc63-north",
+          "offsetM": 4.25,
+          "centerYM": 1.8,
+          "side": 1
+        }
+      },
+      "lockMatched": true,
+      "csrfPresent": true,
+      "grantBeforeRequest": true
+    }
+  ],
+  "errors": []
+}
