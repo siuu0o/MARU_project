@@ -21,6 +21,8 @@
   },
   "include": [
     "src",
-    "vite.config.ts"
+    "vite.config.ts",
+    "playwright.2d-server.config.ts",
+    "tests/v3/2d-server-browser/**/*.ts"
   ]
 }

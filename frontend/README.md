@@ -1,5 +1,7 @@
 # MARU — React + TypeScript + Vite
 
+> 2026-11-21: `feature/b-day8-integration` 기준의 **2D 실제 FastAPI 연동 검사**는 [Day 8 2D 결과](docs/TEAM_A_DAY8_2D_SERVER.md)를 확인하세요. `npm run test:e2e:2d:server`로 2D만 검사합니다. 3D·전체 협업·실제 S3 검증과 구분합니다.
+
 ## 현재 실행 경로: 공통 계약 v3 프론트엔드 (2026-11-18)
 
 `App.tsx`는 React Router/Query 기반 v3 화면을 실행합니다. `src/styles.css`의 기존 디자인을 재사용하며 `templates.ts`, `legacy-controller.ts`, `api.ts`, `types.ts`는 이전 구현 기록으로 보존합니다. 새 화면은 레거시 컨트롤러, workspace API, localStorage 데모 계정·배치·실험 수치를 사용하지 않습니다. 아래의 이전 구현 설명과 실행 결과를 구분하세요.
