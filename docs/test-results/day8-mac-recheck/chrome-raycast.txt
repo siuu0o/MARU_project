@@ -1,0 +1,16 @@
+
+> maru-react-typescript@1.0.0 test:e2e
+> playwright test --grep 3D raycast --reporter=list --output=/private/tmp/maru-nov21-raycast-artifacts
+
+
+Running 3 tests using 1 worker
+
+  ✓  1 tests/v3/browser/editor.spec.ts:109:1 › 3D raycast adds GLB on floor and uploaded image on wall using expectedVersion zero (5.0s)
+  ✓  2 tests/v3/browser/editor.spec.ts:109:1 › 3D raycast adds GLB on floor and uploaded image on wall using expectedVersion zero (delayed lock grant) (4.2s)
+  ✓  3 tests/v3/browser/placement-readiness.spec.ts:5:1 › 3D raycast waits for lock grant and draft before accepting a floor placement click (1.4s)
+
+  3 passed (15.4s)
+[WebServer] (node:43569) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+(node:43571) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
