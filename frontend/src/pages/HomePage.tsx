@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Dialog, NumberField, QueryError, useUi } from '../components/ui';
 import { api, errorMessage } from '../lib/api/client';
 
@@ -55,7 +55,9 @@ export function HomePage({ mine = false }: { mine?: boolean }) {
 }
 
 export function InvitePage() {
-  const { token } = useParams(), { user, login } = useUi(), navigate = useNavigate(), query = useQueryClient();
+  const params = useParams(), [search] = useSearchParams();
+  const token = params.token ?? search.get('token');
+  const { user, login } = useUi(), navigate = useNavigate(), query = useQueryClient();
   const [busy, setBusy] = useState(false), [error, setError] = useState('');
   const accept = async () => {
     if (!token) return;
@@ -63,5 +65,5 @@ export function InvitePage() {
     try { const result = await api.call('post_api_invitations_accept', { body: { inviteToken: token } }); await query.invalidateQueries({ queryKey: ['exhibitions'] }); navigate(`/exhibitions/${encodeURIComponent(result.exhibitionId)}/manage`, { replace: true }); }
     catch (err) { setError(errorMessage(err)); } finally { setBusy(false); }
   };
-  return <div className="panel v3-section"><h3>전시 참여 초대</h3><p>초대 링크는 한 번만 사용할 수 있습니다. 수락하려면 로그인하세요.</p>{error && <p role="alert">{error}</p>}<button className="button" disabled={busy} onClick={() => user ? void accept() : login()}>{user ? '초대 수락' : '로그인'}</button></div>;
+  return <div className="panel v3-section"><h3>전시 참여 초대</h3><p>초대 링크는 한 번만 사용할 수 있습니다. 수락하려면 로그인하세요.</p>{!token && <p role="alert">초대 링크가 올바르지 않습니다. 관리자에게 새 링크를 요청하세요.</p>}{error && <p role="alert">{error}</p>}<button className="button" disabled={busy || !token} onClick={() => user ? void accept() : login()}>{user ? '초대 수락' : '로그인'}</button></div>;
 }
