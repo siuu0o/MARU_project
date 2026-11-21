@@ -12,7 +12,10 @@ PACKAGE = FRONTEND.parent / '.team-reference/MARU_v3_team_contract'
 API = yaml.safe_load((PACKAGE / 'contracts/openapi.yaml').read_text(encoding='utf-8'))
 DOMAIN = json.loads((PACKAGE / 'contracts/domain.schema.json').read_text(encoding='utf-8'))
 captures = sorted((FRONTEND / 'docs/test-results/day8-ws-artifacts').glob('*/*-evidence.json'))
-assert len(captures) == 3, 'Run the full npm run test:e2e:ws:server suite first'
+cross = '--cross-editor' in sys.argv
+captures = [path for path in captures if (path.name == 'cross-editor-evidence.json') == cross]
+assert len(captures) == (1 if cross else 3), 'Run test:e2e:integration or the three existing WS regression tests first'
+target = FRONTEND / 'docs/test-results' / ('day8-cross' if cross else 'day8-ws')
 
 
 def local_refs(value):
@@ -67,14 +70,14 @@ for path in captures:
             validate(operation['responses'][str(exchange['status'])]['content']['application/json']['schema'], exchange['response'])
             http += 1
     if '--export' in sys.argv:
-        target = FRONTEND / 'docs/test-results/day8-ws'
         target.mkdir(parents=True, exist_ok=True)
         (target / path.name).write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
 if '--export' in sys.argv:
-    for name in ['b-receives-preview.png', 'a-receives-b-commit.png', 'b-reconnected-latest.png', 'real-ui-conflict-recovered.png']:
+    names = ['cross-preview.png', 'cross-restored.png'] if cross else ['b-receives-preview.png', 'a-receives-b-commit.png', 'b-reconnected-latest.png', 'real-ui-conflict-recovered.png']
+    for name in names:
         matches = list((FRONTEND / 'docs/test-results/day8-ws-artifacts').glob(f'*/{name}'))
         assert len(matches) == 1, name
-        shutil.copyfile(matches[0], FRONTEND / 'docs/test-results/day8-ws' / name)
+        shutil.copyfile(matches[0], target / name)
 
-print(f'PASS: 3 scenarios / {http} real HTTP exchanges / {frames} native WS frames / {writes} token-checked writes / {raw_rows} raw DB row checks')
+print(f'PASS: {len(captures)} scenarios / {http} real HTTP exchanges / {frames} native WS frames / {writes} token-checked writes / {raw_rows} raw DB row checks')
