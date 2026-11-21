@@ -16,6 +16,7 @@
     "test": "node --import ./tests/v3/register.mjs --test tests/v3/core.test.mjs",
     "test:e2e": "playwright test",
     "test:e2e:auth": "playwright test --config playwright.auth.config.ts",
+    "test:e2e:ws:server": "playwright test --config playwright.ws-server.config.ts",
     "test:e2e:2d:server": "playwright test --config playwright.2d-server.config.ts",
     "generate:contracts": "python scripts/generate-contracts.py"
   },
