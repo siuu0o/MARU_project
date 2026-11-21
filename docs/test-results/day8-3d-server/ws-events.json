@@ -1,0 +1,566 @@
+[
+  {
+    "type": "system.hello",
+    "eventId": "d68ce33c-9693-48f9-8457-5c5f5518ac88",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "protocolVersion": "v3.0",
+      "serverTime": "2026-11-21T05:00:59.899640+00:00",
+      "geometryVersion": 1,
+      "userId": "de722b2a-fd8b-4d14-be3a-61103bc3ac1d"
+    },
+    "sentAt": "2026-11-21T05:00:59.899664Z"
+  },
+  {
+    "type": "presence.snapshot",
+    "eventId": "92e21d00-c96d-4c49-a5e4-29427149abb9",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "members": [
+        {
+          "userId": "de722b2a-fd8b-4d14-be3a-61103bc3ac1d",
+          "name": "3D server probe"
+        }
+      ]
+    },
+    "sentAt": "2026-11-21T05:00:59.899716Z"
+  },
+  {
+    "type": "lock.granted",
+    "eventId": "af3f124e-f9d9-4bf7-9afb-01918fb49504",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b",
+      "artworkId": "32be63f4-5308-42b2-b3f8-f8b5987a2e6c",
+      "lockToken": "<redacted>",
+      "expiresAt": "2026-11-21T05:01:19.900698+00:00"
+    },
+    "sentAt": "2026-11-21T05:00:59.901632Z",
+    "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b"
+  },
+  {
+    "type": "placement.committed",
+    "eventId": "002fd36c-c0cb-4d7d-859e-812e1e1bbe72",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b",
+      "artworkId": "32be63f4-5308-42b2-b3f8-f8b5987a2e6c",
+      "placement": {
+        "id": "f9941b89-8b33-4d05-8e6d-df638111a65d",
+        "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b",
+        "artworkId": "32be63f4-5308-42b2-b3f8-f8b5987a2e6c",
+        "mode": "wall",
+        "widthM": 1.2,
+        "heightM": 0.8,
+        "depthM": 0.04,
+        "rotationDeg": 0.0,
+        "version": 1,
+        "wallId": "97071cfc-3104-41f4-9592-733353691d23-north",
+        "offsetM": 3.0,
+        "centerYM": 1.55,
+        "side": 1
+      },
+      "layoutVersion": 2
+    },
+    "sentAt": "2026-11-21T05:00:59.905775Z",
+    "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b"
+  },
+  {
+    "type": "lock.changed",
+    "eventId": "bc080b96-b9b5-4b58-89db-88d4f0f46dd1",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b",
+      "artworkId": "32be63f4-5308-42b2-b3f8-f8b5987a2e6c",
+      "locked": false
+    },
+    "sentAt": "2026-11-21T05:00:59.907270Z",
+    "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b"
+  },
+  {
+    "type": "system.hello",
+    "eventId": "8fa70415-c542-47a2-a58d-3e8f9ae4db7d",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "protocolVersion": "v3.0",
+      "serverTime": "2026-11-21T05:00:59.919470+00:00",
+      "geometryVersion": 1,
+      "userId": "de722b2a-fd8b-4d14-be3a-61103bc3ac1d"
+    },
+    "sentAt": "2026-11-21T05:00:59.919495Z"
+  },
+  {
+    "type": "presence.snapshot",
+    "eventId": "d76c2bba-ccb7-43a6-96a4-2c8ff987fbdb",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "members": [
+        {
+          "userId": "de722b2a-fd8b-4d14-be3a-61103bc3ac1d",
+          "name": "3D server probe"
+        }
+      ]
+    },
+    "sentAt": "2026-11-21T05:00:59.919538Z"
+  },
+  {
+    "type": "lock.granted",
+    "eventId": "bfa7d197-9ea0-475b-9ddc-e48600860960",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b",
+      "artworkId": "972f3f34-2c3a-48f5-8e31-79c48e50c6d8",
+      "lockToken": "<redacted>",
+      "expiresAt": "2026-11-21T05:01:19.920246+00:00"
+    },
+    "sentAt": "2026-11-21T05:00:59.920728Z",
+    "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b"
+  },
+  {
+    "type": "placement.committed",
+    "eventId": "a519beca-a74b-4f7f-b841-0bff233faebf",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b",
+      "artworkId": "972f3f34-2c3a-48f5-8e31-79c48e50c6d8",
+      "placement": {
+        "id": "1ab098a2-290a-4a50-9a93-7bb07bb8918b",
+        "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b",
+        "artworkId": "972f3f34-2c3a-48f5-8e31-79c48e50c6d8",
+        "mode": "floor",
+        "widthM": 1.0,
+        "heightM": 1.5,
+        "depthM": 0.8,
+        "rotationDeg": 0.0,
+        "version": 1,
+        "xM": 4.0,
+        "zM": 4.0
+      },
+      "layoutVersion": 3
+    },
+    "sentAt": "2026-11-21T05:00:59.923547Z",
+    "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b"
+  },
+  {
+    "type": "lock.changed",
+    "eventId": "c95d72e2-d950-4e38-a74b-64a10e5faf67",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b",
+      "artworkId": "972f3f34-2c3a-48f5-8e31-79c48e50c6d8",
+      "locked": false
+    },
+    "sentAt": "2026-11-21T05:00:59.924717Z",
+    "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b"
+  },
+  {
+    "type": "system.hello",
+    "eventId": "d2e3b0d0-7082-4ca8-a35b-6a09409f6fe3",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "protocolVersion": "v3.0",
+      "serverTime": "2026-11-21T05:00:59.934230+00:00",
+      "geometryVersion": 1,
+      "userId": "de722b2a-fd8b-4d14-be3a-61103bc3ac1d"
+    },
+    "sentAt": "2026-11-21T05:00:59.934253Z"
+  },
+  {
+    "type": "presence.snapshot",
+    "eventId": "11eab1d8-d3d5-471d-987d-2054ab4117e4",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "members": [
+        {
+          "userId": "de722b2a-fd8b-4d14-be3a-61103bc3ac1d",
+          "name": "3D server probe"
+        }
+      ]
+    },
+    "sentAt": "2026-11-21T05:00:59.934291Z"
+  },
+  {
+    "type": "lock.granted",
+    "eventId": "99e53257-5766-423d-a3e7-c42929356529",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b",
+      "artworkId": "32be63f4-5308-42b2-b3f8-f8b5987a2e6c",
+      "lockToken": "<redacted>",
+      "expiresAt": "2026-11-21T05:01:19.934832+00:00"
+    },
+    "sentAt": "2026-11-21T05:00:59.935202Z",
+    "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b"
+  },
+  {
+    "type": "placement.committed",
+    "eventId": "0f64e721-58ba-4cda-bead-6ad5f060ae14",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b",
+      "artworkId": "32be63f4-5308-42b2-b3f8-f8b5987a2e6c",
+      "placement": {
+        "id": "f9941b89-8b33-4d05-8e6d-df638111a65d",
+        "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b",
+        "artworkId": "32be63f4-5308-42b2-b3f8-f8b5987a2e6c",
+        "mode": "wall",
+        "widthM": 1.1,
+        "heightM": 0.9,
+        "depthM": 0.05,
+        "rotationDeg": 10.0,
+        "version": 2,
+        "wallId": "97071cfc-3104-41f4-9592-733353691d23-north",
+        "offsetM": 4.25,
+        "centerYM": 1.8,
+        "side": 1
+      },
+      "layoutVersion": 4
+    },
+    "sentAt": "2026-11-21T05:00:59.938247Z",
+    "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b"
+  },
+  {
+    "type": "lock.changed",
+    "eventId": "7713048c-9211-424c-92f6-ddaf80cb8b0a",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b",
+      "artworkId": "32be63f4-5308-42b2-b3f8-f8b5987a2e6c",
+      "locked": false
+    },
+    "sentAt": "2026-11-21T05:00:59.939396Z",
+    "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b"
+  },
+  {
+    "type": "system.hello",
+    "eventId": "fc451e96-fe6f-48aa-bd70-ab3c3fa164df",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "protocolVersion": "v3.0",
+      "serverTime": "2026-11-21T05:00:59.946598+00:00",
+      "geometryVersion": 1,
+      "userId": "de722b2a-fd8b-4d14-be3a-61103bc3ac1d"
+    },
+    "sentAt": "2026-11-21T05:00:59.946621Z"
+  },
+  {
+    "type": "presence.snapshot",
+    "eventId": "1ea19a63-3fe2-4900-97c4-2783e87b3fd2",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "members": [
+        {
+          "userId": "de722b2a-fd8b-4d14-be3a-61103bc3ac1d",
+          "name": "3D server probe"
+        }
+      ]
+    },
+    "sentAt": "2026-11-21T05:00:59.946657Z"
+  },
+  {
+    "type": "lock.granted",
+    "eventId": "9e48bf47-b172-45bf-8363-827c072c0ac7",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b",
+      "artworkId": "32be63f4-5308-42b2-b3f8-f8b5987a2e6c",
+      "lockToken": "<redacted>",
+      "expiresAt": "2026-11-21T05:01:19.947302+00:00"
+    },
+    "sentAt": "2026-11-21T05:00:59.947693Z",
+    "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b"
+  },
+  {
+    "type": "lock.changed",
+    "eventId": "955a9930-f648-4872-be6f-ab75ae1df08d",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b",
+      "artworkId": "32be63f4-5308-42b2-b3f8-f8b5987a2e6c",
+      "locked": false
+    },
+    "sentAt": "2026-11-21T05:00:59.961227Z",
+    "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b"
+  },
+  {
+    "type": "system.hello",
+    "eventId": "d43b407c-7081-44e6-9df4-0d7f9b08c27f",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "protocolVersion": "v3.0",
+      "serverTime": "2026-11-21T05:00:59.962482+00:00",
+      "geometryVersion": 1,
+      "userId": "de722b2a-fd8b-4d14-be3a-61103bc3ac1d"
+    },
+    "sentAt": "2026-11-21T05:00:59.962504Z"
+  },
+  {
+    "type": "presence.snapshot",
+    "eventId": "49def884-1f4d-4f92-873b-e60e5bac3981",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "members": [
+        {
+          "userId": "de722b2a-fd8b-4d14-be3a-61103bc3ac1d",
+          "name": "3D server probe"
+        }
+      ]
+    },
+    "sentAt": "2026-11-21T05:00:59.962541Z"
+  },
+  {
+    "type": "lock.granted",
+    "eventId": "b4bb4062-4c24-4d9d-8812-8ed390c57f9e",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b",
+      "artworkId": "972f3f34-2c3a-48f5-8e31-79c48e50c6d8",
+      "lockToken": "<redacted>",
+      "expiresAt": "2026-11-21T05:01:19.963063+00:00"
+    },
+    "sentAt": "2026-11-21T05:00:59.963455Z",
+    "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b"
+  },
+  {
+    "type": "placement.committed",
+    "eventId": "d2214a89-2eb2-4a7f-9ad0-3b594ec9ccdd",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b",
+      "artworkId": "972f3f34-2c3a-48f5-8e31-79c48e50c6d8",
+      "placement": {
+        "id": "1ab098a2-290a-4a50-9a93-7bb07bb8918b",
+        "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b",
+        "artworkId": "972f3f34-2c3a-48f5-8e31-79c48e50c6d8",
+        "mode": "floor",
+        "widthM": 1.2,
+        "heightM": 1.8,
+        "depthM": 1.0,
+        "rotationDeg": 35.0,
+        "version": 2,
+        "xM": 6.0,
+        "zM": 5.0
+      },
+      "layoutVersion": 5
+    },
+    "sentAt": "2026-11-21T05:00:59.966133Z",
+    "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b"
+  },
+  {
+    "type": "lock.changed",
+    "eventId": "9fc6592e-43a1-4ac0-94dd-6187d38fcf8e",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b",
+      "artworkId": "972f3f34-2c3a-48f5-8e31-79c48e50c6d8",
+      "locked": false
+    },
+    "sentAt": "2026-11-21T05:00:59.967310Z",
+    "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b"
+  },
+  {
+    "type": "system.hello",
+    "eventId": "0ba8d58e-4dcb-4330-b5d7-772b9e1b0cea",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "protocolVersion": "v3.0",
+      "serverTime": "2026-11-21T05:00:59.974163+00:00",
+      "geometryVersion": 1,
+      "userId": "de722b2a-fd8b-4d14-be3a-61103bc3ac1d"
+    },
+    "sentAt": "2026-11-21T05:00:59.974185Z"
+  },
+  {
+    "type": "presence.snapshot",
+    "eventId": "a66b7ae1-8a1c-498c-befd-d9163ae50445",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "members": [
+        {
+          "userId": "de722b2a-fd8b-4d14-be3a-61103bc3ac1d",
+          "name": "3D server probe"
+        }
+      ]
+    },
+    "sentAt": "2026-11-21T05:00:59.974220Z"
+  },
+  {
+    "type": "lock.granted",
+    "eventId": "200b0335-0c95-446e-8823-0014bc8920df",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b",
+      "artworkId": "972f3f34-2c3a-48f5-8e31-79c48e50c6d8",
+      "lockToken": "<redacted>",
+      "expiresAt": "2026-11-21T05:01:19.974727+00:00"
+    },
+    "sentAt": "2026-11-21T05:00:59.975100Z",
+    "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b"
+  },
+  {
+    "type": "lock.changed",
+    "eventId": "5f5bcc2c-d35c-4eb7-831d-117ab79ff396",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b",
+      "artworkId": "972f3f34-2c3a-48f5-8e31-79c48e50c6d8",
+      "locked": false
+    },
+    "sentAt": "2026-11-21T05:00:59.988574Z",
+    "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b"
+  },
+  {
+    "type": "system.hello",
+    "eventId": "3dc48a7d-8ec9-4496-b4e3-4077b613d290",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "protocolVersion": "v3.0",
+      "serverTime": "2026-11-21T05:00:59.992650+00:00",
+      "geometryVersion": 1,
+      "userId": "de722b2a-fd8b-4d14-be3a-61103bc3ac1d"
+    },
+    "sentAt": "2026-11-21T05:00:59.992672Z"
+  },
+  {
+    "type": "presence.snapshot",
+    "eventId": "54137641-4ced-4a01-b47a-b0adc3bb42d1",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "members": [
+        {
+          "userId": "de722b2a-fd8b-4d14-be3a-61103bc3ac1d",
+          "name": "3D server probe"
+        }
+      ]
+    },
+    "sentAt": "2026-11-21T05:00:59.992721Z"
+  },
+  {
+    "type": "lock.granted",
+    "eventId": "98ddfc6e-3fa7-4272-b069-e49bf6b8e40d",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "layoutId": "b7c35464-15ab-4572-8998-b43f448c5db4",
+      "artworkId": "32be63f4-5308-42b2-b3f8-f8b5987a2e6c",
+      "lockToken": "<redacted>",
+      "expiresAt": "2026-11-21T05:01:19.993316+00:00"
+    },
+    "sentAt": "2026-11-21T05:00:59.993791Z",
+    "layoutId": "b7c35464-15ab-4572-8998-b43f448c5db4"
+  },
+  {
+    "type": "placement.committed",
+    "eventId": "f7551a92-32da-4090-b8db-0c1179fd4017",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "layoutId": "b7c35464-15ab-4572-8998-b43f448c5db4",
+      "artworkId": "32be63f4-5308-42b2-b3f8-f8b5987a2e6c",
+      "placement": {
+        "id": "583c4df7-03e4-4539-952a-d5fb4c16d120",
+        "layoutId": "b7c35464-15ab-4572-8998-b43f448c5db4",
+        "artworkId": "32be63f4-5308-42b2-b3f8-f8b5987a2e6c",
+        "mode": "wall",
+        "widthM": 1.2,
+        "heightM": 0.8,
+        "depthM": 0.04,
+        "rotationDeg": -5.0,
+        "version": 2,
+        "wallId": "97071cfc-3104-41f4-9592-733353691d23-north",
+        "offsetM": 2.0,
+        "centerYM": 1.6,
+        "side": -1
+      },
+      "layoutVersion": 2
+    },
+    "sentAt": "2026-11-21T05:00:59.996424Z",
+    "layoutId": "b7c35464-15ab-4572-8998-b43f448c5db4"
+  },
+  {
+    "type": "lock.changed",
+    "eventId": "71e37650-8933-490c-a83e-64ec3b557012",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "layoutId": "b7c35464-15ab-4572-8998-b43f448c5db4",
+      "artworkId": "32be63f4-5308-42b2-b3f8-f8b5987a2e6c",
+      "locked": false
+    },
+    "sentAt": "2026-11-21T05:00:59.997565Z",
+    "layoutId": "b7c35464-15ab-4572-8998-b43f448c5db4"
+  },
+  {
+    "type": "system.hello",
+    "eventId": "29e14d4e-95ec-4e3c-90fa-d40dc2f6161c",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "protocolVersion": "v3.0",
+      "serverTime": "2026-11-21T05:01:00.001584+00:00",
+      "geometryVersion": 1,
+      "userId": "de722b2a-fd8b-4d14-be3a-61103bc3ac1d"
+    },
+    "sentAt": "2026-11-21T05:01:00.001607Z"
+  },
+  {
+    "type": "presence.snapshot",
+    "eventId": "49b1d533-4e6f-47a4-b583-9661547ce091",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "members": [
+        {
+          "userId": "de722b2a-fd8b-4d14-be3a-61103bc3ac1d",
+          "name": "3D server probe"
+        }
+      ]
+    },
+    "sentAt": "2026-11-21T05:01:00.001641Z"
+  },
+  {
+    "type": "lock.granted",
+    "eventId": "79faa498-1067-4cb1-b126-ad9e378a55bd",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "layoutId": "b7c35464-15ab-4572-8998-b43f448c5db4",
+      "artworkId": "972f3f34-2c3a-48f5-8e31-79c48e50c6d8",
+      "lockToken": "<redacted>",
+      "expiresAt": "2026-11-21T05:01:20.002162+00:00"
+    },
+    "sentAt": "2026-11-21T05:01:00.002531Z",
+    "layoutId": "b7c35464-15ab-4572-8998-b43f448c5db4"
+  },
+  {
+    "type": "placement.committed",
+    "eventId": "33a8e930-3332-4a00-b58b-ee1c829bd70c",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "layoutId": "b7c35464-15ab-4572-8998-b43f448c5db4",
+      "artworkId": "972f3f34-2c3a-48f5-8e31-79c48e50c6d8",
+      "placement": {
+        "id": "71bb4ca1-8be0-440f-b5c4-a6186232d7fa",
+        "layoutId": "b7c35464-15ab-4572-8998-b43f448c5db4",
+        "artworkId": "972f3f34-2c3a-48f5-8e31-79c48e50c6d8",
+        "mode": "floor",
+        "widthM": 1.0,
+        "heightM": 1.5,
+        "depthM": 0.8,
+        "rotationDeg": -30.0,
+        "version": 2,
+        "xM": 3.0,
+        "zM": 5.0
+      },
+      "layoutVersion": 3
+    },
+    "sentAt": "2026-11-21T05:01:00.005142Z",
+    "layoutId": "b7c35464-15ab-4572-8998-b43f448c5db4"
+  },
+  {
+    "type": "lock.changed",
+    "eventId": "7534870c-c209-4a3a-baec-e4e3b08efe46",
+    "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+    "payload": {
+      "layoutId": "b7c35464-15ab-4572-8998-b43f448c5db4",
+      "artworkId": "972f3f34-2c3a-48f5-8e31-79c48e50c6d8",
+      "locked": false
+    },
+    "sentAt": "2026-11-21T05:01:00.006277Z",
+    "layoutId": "b7c35464-15ab-4572-8998-b43f448c5db4"
+  }
+]

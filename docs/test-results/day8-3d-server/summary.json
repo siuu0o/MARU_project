@@ -1,0 +1,320 @@
+{
+  "status": "PASS",
+  "databasePath": "/var/folders/99/c8j4y_9x09jgm5fmgqywvms40000gn/T/maru-live-3d-zloxh_xs/day8-3d.db",
+  "apiUrl": "http://127.0.0.1:57022",
+  "sourceCommit": "3946fa6cf19b4e7080a908d4df27669c38d83a71",
+  "transportMocks": false,
+  "assetPreparation": "ready metadata seeded; no file bytes or S3",
+  "excluded": [
+    "3D UI",
+    "file upload",
+    "S3",
+    "GLB rendering",
+    "two-user collaboration"
+  ],
+  "httpExchanges": 48,
+  "wsEvents": 38,
+  "placementCount": 4,
+  "placementVersions": [
+    2
+  ],
+  "coldRestartAndLogin": true,
+  "integrity": "ok",
+  "foreignKeyViolations": 0,
+  "locksAfterRelease": 0,
+  "finalScenes": {
+    "62fcd23e-ae5f-41dc-a61c-881e745fa18b": {
+      "exhibition": {
+        "id": "97071cfc-3104-41f4-9592-733353691d23",
+        "ownerId": "de722b2a-fd8b-4d14-be3a-61103bc3ac1d",
+        "title": "3D server metadata smoke",
+        "description": "",
+        "visibility": "private",
+        "widthM": 12.0,
+        "depthM": 8.0,
+        "geometryVersion": 1,
+        "finalLayoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b",
+        "version": 1
+      },
+      "geometry": {
+        "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+        "geometryVersion": 1,
+        "widthM": 12.0,
+        "depthM": 8.0,
+        "walls": [
+          {
+            "id": "97071cfc-3104-41f4-9592-733353691d23-north",
+            "p1": {
+              "xM": 0.0,
+              "zM": 0.0
+            },
+            "p2": {
+              "xM": 12.0,
+              "zM": 0.0
+            },
+            "heightM": 3.0,
+            "thicknessM": 0.1,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "97071cfc-3104-41f4-9592-733353691d23-east",
+            "p1": {
+              "xM": 12.0,
+              "zM": 0.0
+            },
+            "p2": {
+              "xM": 12.0,
+              "zM": 8.0
+            },
+            "heightM": 3.0,
+            "thicknessM": 0.1,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "97071cfc-3104-41f4-9592-733353691d23-south",
+            "p1": {
+              "xM": 12.0,
+              "zM": 8.0
+            },
+            "p2": {
+              "xM": 0.0,
+              "zM": 8.0
+            },
+            "heightM": 3.0,
+            "thicknessM": 0.1,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "97071cfc-3104-41f4-9592-733353691d23-west",
+            "p1": {
+              "xM": 0.0,
+              "zM": 8.0
+            },
+            "p2": {
+              "xM": 0.0,
+              "zM": 0.0
+            },
+            "heightM": 3.0,
+            "thicknessM": 0.1,
+            "isBoundary": true,
+            "frontSign": 1
+          }
+        ],
+        "doors": [
+          {
+            "id": "97071cfc-3104-41f4-9592-733353691d23-entry",
+            "wallId": "97071cfc-3104-41f4-9592-733353691d23-south",
+            "offsetM": 1.0,
+            "widthM": 0.9,
+            "heightM": 2.1,
+            "role": "both"
+          }
+        ]
+      },
+      "layout": {
+        "id": "62fcd23e-ae5f-41dc-a61c-881e745fa18b",
+        "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+        "name": "A\uc548",
+        "version": 5
+      },
+      "artworks": [
+        {
+          "id": "32be63f4-5308-42b2-b3f8-f8b5987a2e6c",
+          "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+          "title": "painting",
+          "kind": "painting",
+          "assetId": "d4e3e29c-c628-45d2-87a9-fcaf0fc7658c",
+          "assetStatus": "ready"
+        },
+        {
+          "id": "972f3f34-2c3a-48f5-8e31-79c48e50c6d8",
+          "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+          "title": "sculpture",
+          "kind": "sculpture",
+          "assetId": "a40bc1f7-f380-44ff-967b-3af0bf42040f",
+          "assetStatus": "ready"
+        }
+      ],
+      "placements": [
+        {
+          "id": "f9941b89-8b33-4d05-8e6d-df638111a65d",
+          "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b",
+          "artworkId": "32be63f4-5308-42b2-b3f8-f8b5987a2e6c",
+          "mode": "wall",
+          "widthM": 1.1,
+          "heightM": 0.9,
+          "depthM": 0.05,
+          "rotationDeg": 10.0,
+          "version": 2,
+          "wallId": "97071cfc-3104-41f4-9592-733353691d23-north",
+          "offsetM": 4.25,
+          "centerYM": 1.8,
+          "side": 1
+        },
+        {
+          "id": "1ab098a2-290a-4a50-9a93-7bb07bb8918b",
+          "layoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b",
+          "artworkId": "972f3f34-2c3a-48f5-8e31-79c48e50c6d8",
+          "mode": "floor",
+          "widthM": 1.2,
+          "heightM": 1.8,
+          "depthM": 1.0,
+          "rotationDeg": 35.0,
+          "version": 2,
+          "xM": 6.0,
+          "zM": 5.0
+        }
+      ]
+    },
+    "b7c35464-15ab-4572-8998-b43f448c5db4": {
+      "exhibition": {
+        "id": "97071cfc-3104-41f4-9592-733353691d23",
+        "ownerId": "de722b2a-fd8b-4d14-be3a-61103bc3ac1d",
+        "title": "3D server metadata smoke",
+        "description": "",
+        "visibility": "private",
+        "widthM": 12.0,
+        "depthM": 8.0,
+        "geometryVersion": 1,
+        "finalLayoutId": "62fcd23e-ae5f-41dc-a61c-881e745fa18b",
+        "version": 1
+      },
+      "geometry": {
+        "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+        "geometryVersion": 1,
+        "widthM": 12.0,
+        "depthM": 8.0,
+        "walls": [
+          {
+            "id": "97071cfc-3104-41f4-9592-733353691d23-north",
+            "p1": {
+              "xM": 0.0,
+              "zM": 0.0
+            },
+            "p2": {
+              "xM": 12.0,
+              "zM": 0.0
+            },
+            "heightM": 3.0,
+            "thicknessM": 0.1,
+            "isBoundary": true,
+            "frontSign": 1
+          },
+          {
+            "id": "97071cfc-3104-41f4-9592-733353691d23-east",
+            "p1": {
+              "xM": 12.0,
+              "zM": 0.0
+            },
+            "p2": {
+              "xM": 12.0,
+              "zM": 8.0
+            },
+            "heightM": 3.0,
+            "thicknessM": 0.1,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "97071cfc-3104-41f4-9592-733353691d23-south",
+            "p1": {
+              "xM": 12.0,
+              "zM": 8.0
+            },
+            "p2": {
+              "xM": 0.0,
+              "zM": 8.0
+            },
+            "heightM": 3.0,
+            "thicknessM": 0.1,
+            "isBoundary": true,
+            "frontSign": -1
+          },
+          {
+            "id": "97071cfc-3104-41f4-9592-733353691d23-west",
+            "p1": {
+              "xM": 0.0,
+              "zM": 8.0
+            },
+            "p2": {
+              "xM": 0.0,
+              "zM": 0.0
+            },
+            "heightM": 3.0,
+            "thicknessM": 0.1,
+            "isBoundary": true,
+            "frontSign": 1
+          }
+        ],
+        "doors": [
+          {
+            "id": "97071cfc-3104-41f4-9592-733353691d23-entry",
+            "wallId": "97071cfc-3104-41f4-9592-733353691d23-south",
+            "offsetM": 1.0,
+            "widthM": 0.9,
+            "heightM": 2.1,
+            "role": "both"
+          }
+        ]
+      },
+      "layout": {
+        "id": "b7c35464-15ab-4572-8998-b43f448c5db4",
+        "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+        "name": "B",
+        "version": 3
+      },
+      "artworks": [
+        {
+          "id": "32be63f4-5308-42b2-b3f8-f8b5987a2e6c",
+          "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+          "title": "painting",
+          "kind": "painting",
+          "assetId": "d4e3e29c-c628-45d2-87a9-fcaf0fc7658c",
+          "assetStatus": "ready"
+        },
+        {
+          "id": "972f3f34-2c3a-48f5-8e31-79c48e50c6d8",
+          "exhibitionId": "97071cfc-3104-41f4-9592-733353691d23",
+          "title": "sculpture",
+          "kind": "sculpture",
+          "assetId": "a40bc1f7-f380-44ff-967b-3af0bf42040f",
+          "assetStatus": "ready"
+        }
+      ],
+      "placements": [
+        {
+          "id": "583c4df7-03e4-4539-952a-d5fb4c16d120",
+          "layoutId": "b7c35464-15ab-4572-8998-b43f448c5db4",
+          "artworkId": "32be63f4-5308-42b2-b3f8-f8b5987a2e6c",
+          "mode": "wall",
+          "widthM": 1.2,
+          "heightM": 0.8,
+          "depthM": 0.04,
+          "rotationDeg": -5.0,
+          "version": 2,
+          "wallId": "97071cfc-3104-41f4-9592-733353691d23-north",
+          "offsetM": 2.0,
+          "centerYM": 1.6,
+          "side": -1
+        },
+        {
+          "id": "71bb4ca1-8be0-440f-b5c4-a6186232d7fa",
+          "layoutId": "b7c35464-15ab-4572-8998-b43f448c5db4",
+          "artworkId": "972f3f34-2c3a-48f5-8e31-79c48e50c6d8",
+          "mode": "floor",
+          "widthM": 1.0,
+          "heightM": 1.5,
+          "depthM": 0.8,
+          "rotationDeg": -30.0,
+          "version": 2,
+          "xM": 3.0,
+          "zM": 5.0
+        }
+      ]
+    }
+  },
+  "serversStopped": true
+}
