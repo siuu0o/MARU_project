@@ -27,7 +27,7 @@ python scripts/check-browser-contracts.py
 ```
 
 - 코드 생성/계약 검사 Python에는 `PyYAML`, `jsonschema`가 필요합니다. 현재 Anaconda Python에서 검증했습니다. 생성 결과를 직접 편집하지 마세요.
-- 브라우저 테스트는 로컬 4178 포트와 설치된 Microsoft Edge를 사용합니다. `playwright.config.ts`에서 환경에 맞는 채널로 바꿀 수 있습니다. test-only fixture transport를 사용하며 운영 빌드에는 포함되지 않습니다.
+- 브라우저 테스트는 로컬4178 포트를 사용하며 기본 브라우저는 설치된 Microsoft Edge입니다. 환경변수 `MARU_BROWSER_CHANNEL=chrome`으로 Chrome을 선택할 수 있습니다(PowerShell: `$env:MARU_BROWSER_CHANNEL='chrome'`). `npm run test:e2e -- --grep '3D raycast'`로 즉시/지연 잠금과 준비 전 클릭 회귀 검사를 실행할 수 있습니다. test-only fixture transport를 사용하며 운영 빌드에는 포함되지 않습니다.
 - `test:e2e:auth`는 mock 없이 실제 B 앱·인증 검사·Alembic으로 마이그레이션한 임시 DB와 Vite를4180/4181 포트에서 실행합니다. B 의존성이 설치된 루트 `.venv`가 필요하며 다른 Python은 `PYTHON` 환경변수로 지정합니다. 실제 사용자 DB·S3는 사용하지 않습니다. 가입·로그인 전 CSRF 조회가 없고, 보호 요청에는 CSRF가 적용되는지 검사합니다.
 - 기준 ZIP 원본은 `../.team-reference/MARU_v3_team_contract/`에 보존했습니다. 다른 팀원과 연동할 때 `src/lib/api/generated/source-hashes.json`을 비교하세요.
 - 작업 범위·순서: [TEAM_A_PLAN.md](docs/TEAM_A_PLAN.md), 실제 결과·미완료: [TEAM_A_RESULTS.md](docs/TEAM_A_RESULTS.md), B 연동 체크: [TEAM_A_INTEGRATION.md](docs/TEAM_A_INTEGRATION.md).

@@ -1,0 +1,104 @@
+INFO:     Started server process [58936]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:49819 (Press CTRL+C to quit)
+{"timestamp":"2026-11-18T21:10:10+0900","level":"INFO","service":"api","event":"request_complete","requestId":"c3ee9cb7-4c95-4794-acc5-7ed325b4533c","statusCode":200}
+INFO:     127.0.0.1:49825 - "GET /api/healthz HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:11+0900","level":"INFO","service":"api","event":"request_complete","requestId":"097f4134-d364-4a9a-9d6f-7d0a91f5cc5e","statusCode":200}
+INFO:     127.0.0.1:49836 - "GET /api/healthz HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:11+0900","level":"INFO","service":"api","event":"request_complete","requestId":"d7fcbda9-27b3-4b0e-b67d-fc1c3605f697","statusCode":401}
+INFO:     127.0.0.1:49835 - "GET /api/auth/me HTTP/1.1" 401 Unauthorized
+{"timestamp":"2026-11-18T21:10:11+0900","level":"INFO","service":"api","event":"request_complete","requestId":"53eaca1b-f198-458c-bd9f-f9ae1d474698","statusCode":200}
+INFO:     127.0.0.1:49834 - "GET /api/exhibitions?scope=public HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:11+0900","level":"INFO","service":"api","event":"request_complete","requestId":"b09ddfa3-ad4c-441f-9c45-57d6cca0a99b","statusCode":201}
+INFO:     127.0.0.1:49837 - "POST /api/auth/register HTTP/1.1" 201 Created
+{"timestamp":"2026-11-18T21:10:11+0900","level":"INFO","service":"api","event":"request_complete","requestId":"a02b276c-b877-4dbb-9456-842ce7aa9a50","statusCode":200}
+INFO:     127.0.0.1:49838 - "POST /api/auth/login HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:11+0900","level":"INFO","service":"api","event":"request_complete","requestId":"d92ac4c3-0481-44db-b321-3f15cc949ed6","statusCode":200}
+INFO:     127.0.0.1:49843 - "GET /api/healthz HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:11+0900","level":"INFO","service":"api","event":"request_complete","requestId":"149ff902-0c67-4b0a-8947-48ffc7837c72","statusCode":200}
+INFO:     127.0.0.1:49841 - "GET /api/exhibitions?scope=public HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:11+0900","level":"INFO","service":"api","event":"request_complete","requestId":"12b3f12c-e60c-424b-8129-8c385d2e02ec","statusCode":200}
+INFO:     127.0.0.1:49842 - "GET /api/exhibitions?scope=mine HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:11+0900","level":"INFO","service":"api","event":"request_complete","requestId":"d5036397-ecf9-4ceb-9a89-1569010af7ac","statusCode":200}
+INFO:     127.0.0.1:49845 - "GET /api/auth/me HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:11+0900","level":"INFO","service":"api","event":"request_complete","requestId":"8f619944-6669-4e2f-a2b3-00696be38da7","statusCode":200}
+INFO:     127.0.0.1:49847 - "GET /api/auth/csrf HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:11+0900","level":"INFO","service":"api","event":"request_complete","requestId":"85d7b2b9-c49a-4e78-9846-44f36f301388","statusCode":201}
+INFO:     127.0.0.1:49849 - "POST /api/exhibitions HTTP/1.1" 201 Created
+{"timestamp":"2026-11-18T21:10:11+0900","level":"INFO","service":"api","event":"request_complete","requestId":"09eb9ab0-f137-4bf7-af53-fb3a4ea8c393","statusCode":200}
+INFO:     127.0.0.1:49851 - "GET /api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25 HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:11+0900","level":"INFO","service":"api","event":"request_complete","requestId":"4f20ce10-0f2d-4f89-8592-882236366208","statusCode":200}
+INFO:     127.0.0.1:49853 - "GET /api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/layouts HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:11+0900","level":"INFO","service":"api","event":"request_complete","requestId":"6dfc7c10-391a-4478-b04e-b10ff198fb55","statusCode":200}
+INFO:     127.0.0.1:49861 - "GET /api/healthz HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:11+0900","level":"INFO","service":"api","event":"request_complete","requestId":"cdd64758-46e9-4e0d-a144-f19877ea0e13","statusCode":200}
+INFO:     127.0.0.1:49860 - "GET /api/auth/me HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:11+0900","level":"INFO","service":"api","event":"request_complete","requestId":"dde0cc02-19df-40e9-a6f8-b06a0299af71","statusCode":200}
+INFO:     127.0.0.1:49862 - "GET /api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25 HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:11+0900","level":"INFO","service":"api","event":"request_complete","requestId":"081a7b0d-ca10-4a0c-8cc4-fb764a195e2e","statusCode":200}
+INFO:     127.0.0.1:49863 - "GET /api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/layouts HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:11+0900","level":"INFO","service":"api","event":"request_complete","requestId":"ea975ed8-0850-48d7-9278-dddf62a5c644","statusCode":200}
+INFO:     127.0.0.1:49864 - "GET /api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/members HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:11+0900","level":"INFO","service":"api","event":"request_complete","requestId":"b52f160c-9c29-4e2f-8a4f-d2f177074e5d","statusCode":200}
+INFO:     127.0.0.1:49866 - "GET /api/auth/csrf HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:11+0900","level":"INFO","service":"api","event":"request_complete","requestId":"e555a8ff-474c-4de3-b591-401f529f2859","statusCode":201}
+INFO:     127.0.0.1:49868 - "POST /api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/layouts HTTP/1.1" 201 Created
+{"timestamp":"2026-11-18T21:10:11+0900","level":"INFO","service":"api","event":"request_complete","requestId":"1146051c-b899-4e79-b16d-6d73ea5c4ad3","statusCode":200}
+INFO:     127.0.0.1:49873 - "GET /api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25 HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:11+0900","level":"INFO","service":"api","event":"request_complete","requestId":"c6c94661-6cb2-4a19-9c95-b42f01b50657","statusCode":200}
+INFO:     127.0.0.1:49874 - "GET /api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/members HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:11+0900","level":"INFO","service":"api","event":"request_complete","requestId":"6d41bfb1-4734-457c-bf5f-5f83d19d5c08","statusCode":200}
+INFO:     127.0.0.1:49872 - "GET /api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/layouts HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:11+0900","level":"INFO","service":"api","event":"request_complete","requestId":"adcdb028-3bdc-47e0-8a4a-01c818854d64","statusCode":200}
+INFO:     127.0.0.1:49876 - "PATCH /api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25 HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:12+0900","level":"INFO","service":"api","event":"request_complete","requestId":"a310610d-11ab-490e-8255-35911fdc0895","statusCode":200}
+INFO:     127.0.0.1:49880 - "GET /api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25 HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:12+0900","level":"INFO","service":"api","event":"request_complete","requestId":"7436fe9d-52c4-4aaa-93ab-6583f7a13d0a","statusCode":200}
+INFO:     127.0.0.1:49881 - "GET /api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/layouts HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:12+0900","level":"INFO","service":"api","event":"request_complete","requestId":"468b91e0-f46f-4d44-b4c2-e85b6f6971b8","statusCode":200}
+INFO:     127.0.0.1:49882 - "GET /api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/members HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:12+0900","level":"INFO","service":"api","event":"request_complete","requestId":"cca6ff2a-50be-4c26-956a-ffb6bd61b9a4","statusCode":200}
+INFO:     127.0.0.1:49884 - "GET /api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25 HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:12+0900","level":"INFO","service":"api","event":"request_complete","requestId":"759c216c-a111-4510-b672-946efc7262eb","statusCode":200}
+INFO:     127.0.0.1:49892 - "GET /api/healthz HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:12+0900","level":"INFO","service":"api","event":"request_complete","requestId":"40312903-0114-44b7-9b0a-895143044558","statusCode":200}
+INFO:     127.0.0.1:49891 - "GET /api/auth/me HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:12+0900","level":"INFO","service":"api","event":"request_complete","requestId":"6c9944bd-8319-4e3c-90af-c3ecf2534a34","statusCode":200}
+INFO:     127.0.0.1:49893 - "GET /api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25 HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:12+0900","level":"INFO","service":"api","event":"request_complete","requestId":"8bd0db4a-393f-4f6c-8e51-3e07207b7196","statusCode":200}
+INFO:     127.0.0.1:49895 - "GET /api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/members HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:12+0900","level":"INFO","service":"api","event":"request_complete","requestId":"7b1c874e-2758-42c8-b82c-8179e3ad5ea6","statusCode":200}
+INFO:     127.0.0.1:49894 - "GET /api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/layouts HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:12+0900","level":"INFO","service":"api","event":"request_complete","requestId":"0d0f2f8d-bb60-42d0-aa82-cc8567026a65","statusCode":200}
+INFO:     127.0.0.1:49903 - "GET /api/healthz HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:12+0900","level":"INFO","service":"api","event":"request_complete","requestId":"a904cdbd-34c1-460a-97d0-5ed8c3ed31e3","statusCode":200}
+INFO:     127.0.0.1:49902 - "GET /api/auth/me HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:12+0900","level":"INFO","service":"api","event":"request_complete","requestId":"a6234f4e-1465-445a-9ff3-f429d52d3ce1","statusCode":200}
+INFO:     127.0.0.1:49904 - "GET /api/exhibitions?scope=mine HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:12+0900","level":"INFO","service":"api","event":"request_complete","requestId":"7054ae02-e929-4814-88a9-4c184ba317af","statusCode":403}
+INFO:     127.0.0.1:49906 - "POST /api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/layouts HTTP/1.1" 403 Forbidden
+{"timestamp":"2026-11-18T21:10:12+0900","level":"INFO","service":"api","event":"request_complete","requestId":"629e1587-964d-4394-82ce-56e48dc5f891","statusCode":403}
+INFO:     127.0.0.1:49908 - "POST /api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/layouts HTTP/1.1" 403 Forbidden
+{"timestamp":"2026-11-18T21:10:12+0900","level":"INFO","service":"api","event":"request_complete","requestId":"6d5806dd-ae2c-430c-bb30-bb867fbd361d","statusCode":404}
+INFO:     127.0.0.1:49910 - "GET /api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25 HTTP/1.1" 404 Not Found
+{"timestamp":"2026-11-18T21:10:12+0900","level":"INFO","service":"api","event":"request_complete","requestId":"4bfc8e5e-3445-4da3-8915-4e426c27b2c2","statusCode":401}
+INFO:     127.0.0.1:49912 - "GET /api/exhibitions?scope=mine HTTP/1.1" 401 Unauthorized
+{"timestamp":"2026-11-18T21:10:12+0900","level":"INFO","service":"api","event":"request_complete","requestId":"f578f2bf-ea8f-4d21-ae18-858786bd25ee","statusCode":401}
+INFO:     127.0.0.1:49914 - "POST /api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/layouts HTTP/1.1" 401 Unauthorized
+{"timestamp":"2026-11-18T21:10:12+0900","level":"INFO","service":"api","event":"request_complete","requestId":"fd05c301-7b09-431e-b95b-287753f5e43b","statusCode":200}
+INFO:     127.0.0.1:49916 - "GET /api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/layouts HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:12+0900","level":"INFO","service":"api","event":"request_complete","requestId":"a4519182-e410-4cbc-aa82-6f8957878112","statusCode":200}
+INFO:     127.0.0.1:49922 - "GET /api/healthz HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:12+0900","level":"INFO","service":"api","event":"request_complete","requestId":"884e2629-f783-4614-a645-3060e4dbc6a3","statusCode":200}
+INFO:     127.0.0.1:49921 - "GET /api/auth/me HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:12+0900","level":"INFO","service":"api","event":"request_complete","requestId":"2491f21c-757f-4035-872b-39091622a3ab","statusCode":200}
+INFO:     127.0.0.1:49923 - "GET /api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25 HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:12+0900","level":"INFO","service":"api","event":"request_complete","requestId":"152b964c-6001-4242-a691-62cf30216d98","statusCode":200}
+INFO:     127.0.0.1:49925 - "GET /api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/members HTTP/1.1" 200 OK
+{"timestamp":"2026-11-18T21:10:12+0900","level":"INFO","service":"api","event":"request_complete","requestId":"a07c7759-45ff-409c-8397-e20f45946618","statusCode":200}
+INFO:     127.0.0.1:49924 - "GET /api/exhibitions/de7fc930-fc4b-464b-be0e-47e582217a25/layouts HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [58936]

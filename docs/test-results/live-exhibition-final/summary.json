@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "apiUrl": "http://127.0.0.1:49819",
+  "uiUrl": "http://127.0.0.1:49820",
+  "databasePath": "/var/folders/99/c8j4y_9x09jgm5fmgqywvms40000gn/T/maru-live-exhibition-qzk2zihc/maru.db",
+  "mockTransport": false,
+  "placementAndWebSocketTests": "EXCLUDED",
+  "browserSteps": 6,
+  "database": {
+    "exhibitionRow": [
+      "MARU 실제 서버 49feb639 저장됨",
+      "실제 FastAPI와 SQLite에 저장한 전시 설명",
+      14.0,
+      9.0,
+      2
+    ],
+    "layoutRows": [
+      [
+        "e463f763-5552-4566-aff4-fe1660eb04af",
+        "A안",
+        1
+      ],
+      [
+        "f7eec359-9322-4e24-9305-603161e6e06a",
+        "B 실서버 49feb639",
+        1
+      ]
+    ],
+    "journalMode": "wal",
+    "integrity": "ok",
+    "foreignKeyViolations": 0
+  },
+  "serversStopped": true
+}

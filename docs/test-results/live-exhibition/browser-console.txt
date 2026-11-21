@@ -1,0 +1,21 @@
+PASS: 실제 React에서 회원가입 및 로그인 스모크
+PASS: 세션 쿠키와 실제 전시 생성·조회 HTTP
+PASS: 실제 React 관리 화면에서 전시 조회 및 빈 시안 생성
+PASS: React에서 기본 정보 저장 후 실제 서버 재조회
+Error: expect(locator).toHaveValue(expected) failed
+
+Locator: getByLabel('전시 소개', { exact: true })
+Expected: "실제 FastAPI와 SQLite에 저장한 전시 설명"
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toHaveValue" getByLabel('전시 소개', { exact: true }) with timeout 5000ms
+  - waiting for getByLabel('전시 소개', { exact: true })
+
+    at captureRawStack (/private/tmp/maru-day8-integration/frontend/node_modules/playwright-core/lib/coreBundle.js:9551:17)
+    at callMatcherAsStep (/private/tmp/maru-day8-integration/frontend/node_modules/playwright/lib/matchers/expect.js:13342:57)
+    at Object.toHaveValue (/private/tmp/maru-day8-integration/frontend/node_modules/playwright/lib/matchers/expect.js:13334:23)
+    at /private/tmp/maru-live-exhibition-smoke/backend/tools/live_exhibition_browser.cjs:126:61
+    at async step (/private/tmp/maru-live-exhibition-smoke/backend/tools/live_exhibition_browser.cjs:27:3)
+    at async /private/tmp/maru-live-exhibition-smoke/backend/tools/live_exhibition_browser.cjs:123:3

@@ -1,0 +1,10 @@
+{
+  "status": "FAIL",
+  "apiUrl": "http://127.0.0.1:49726",
+  "uiUrl": "http://127.0.0.1:49727",
+  "databasePath": "/var/folders/99/c8j4y_9x09jgm5fmgqywvms40000gn/T/maru-live-exhibition-nky_lepa/maru.db",
+  "mockTransport": false,
+  "placementAndWebSocketTests": "EXCLUDED",
+  "error": "Command '['/private/tmp/maru-stage3-runtime/bin/node', '/private/tmp/maru-live-exhibition-smoke/backend/tools/live_exhibition_browser.cjs']' returned non-zero exit status 1.",
+  "serversStopped": true
+}
