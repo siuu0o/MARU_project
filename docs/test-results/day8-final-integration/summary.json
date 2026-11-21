@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "sourceCommit": "e3a12cb00684a6ec42ba62dd31b0c778ebe00a9e",
+  "frontendTree": "e8a79cacb52aca81dd9dc2061986eb26c7a1988b",
+  "backendTree": "25341549446aed777de001080f543f93b6f20bd5",
+  "aCollaboration": "c6ee300a31d719d297d0b97642778419586ea81f",
+  "inviteFix": "041a79dd61aea941b3e8852777cdeaddf8a2dced",
+  "node": "24.22.3",
+  "npm": "11.19.1",
+  "browser": "Mac Chrome headless",
+  "unitPassed": 14,
+  "e2e": {
+    "fixture": 10,
+    "auth": 3,
+    "2dServer": 2,
+    "3dServer": 4,
+    "ws2dServer": 3,
+    "totalPassed": 22,
+    "cross2d3d": "NOT RUN"
+  },
+  "backend": {
+    "passed": 134,
+    "xfailed": 2,
+    "warnings": 5,
+    "operationsWithSuccess": 47
+  },
+  "contract": {
+    "staticCheck": "PASS",
+    "domainTypes": 25,
+    "contractsAndFixturesMatchOriginalZipBytes": true
+  },
+  "evidence": {
+    "2dHttp": 21,
+    "3dHttp": 26,
+    "wsHttp": 16,
+    "wsFrames": 120,
+    "wsWrites": 10,
+    "rawDatabaseRows": 12
+  },
+  "storage": "3D file bytes use loopback storage double; real AWS/S3 NOT VERIFIED",
+  "originalDirtyFilesPreserved": 17,
+  "developMainUnchanged": true
+}

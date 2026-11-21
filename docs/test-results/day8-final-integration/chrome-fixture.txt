@@ -1,0 +1,28 @@
+
+> maru-react-typescript@1.0.0 test:e2e
+> playwright test --reporter=list
+
+[WebServer] (node:64100) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 10 tests using 1 worker
+
+(node:64102) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/v3/browser/editor.spec.ts:12:1 › preserve original static home and new React screen screenshots (4.4s)
+  ✓   2 tests/v3/browser/editor.spec.ts:24:1 › account login/signup uses passwords; create retains real dimensions; invite requires login (2.1s)
+  ✓   3 tests/v3/browser/editor.spec.ts:42:1 › mock rejects anonymous CSRF and protected writes without weakening token validation (515ms)
+  ✓   4 tests/v3/browser/editor.spec.ts:57:1 › 2D → 3D inspector → 2D shares one placement; A/B duplicate remains independent (4.4s)
+  ✓   5 tests/v3/browser/editor.spec.ts:81:1 › two contexts deny simultaneous lock; disconnect cancels draft and reloads server scene (2.9s)
+  ✓   6 tests/v3/browser/editor.spec.ts:98:1 › wall protection error preserves server and local form; unsupported P1 has no fake metrics (1.5s)
+  ✓   7 tests/v3/browser/editor.spec.ts:109:1 › 3D raycast adds GLB on floor and uploaded image on wall using expectedVersion zero (2.5s)
+  ✓   8 tests/v3/browser/editor.spec.ts:109:1 › 3D raycast adds GLB on floor and uploaded image on wall using expectedVersion zero (delayed lock grant) (4.0s)
+  ✓   9 tests/v3/browser/editor.spec.ts:133:1 › public state disables editing; invalid numeric draft does not crash renderer (926ms)
+  ✓  10 tests/v3/browser/placement-readiness.spec.ts:5:1 › 3D raycast waits for lock grant and draft before accepting a floor placement click (1.6s)
+
+  10 passed (26.0s)
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

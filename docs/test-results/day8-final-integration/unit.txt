@@ -1,0 +1,26 @@
+
+> maru-react-typescript@1.0.0 test
+> node --import ./tests/v3/register.mjs --test tests/v3/core.test.mjs
+
+✔ wall transform uses t × up, both sides and reversed endpoints; inverse click projects to meters (1.300667ms)
+✔ rotation bounds, doorway overlap, nonfinite and off-floor placements are rejected (0.279125ms)
+✔ REST sends server session, CSRF, lock token, expectedVersion and contract-only fields (12.084417ms)
+✔ post_api_auth_register reaches the server without a session, CSRF lookup or CSRF header (0.248083ms)
+✔ post_api_auth_login reaches the server without a session, CSRF lookup or CSRF header (0.445875ms)
+✔ an unauthenticated protected write stops at CSRF 401 and never sends its mutation (0.218584ms)
+✔ login/logout rotate CSRF cache; protected writes and logout require the current session token (0.761042ms)
+✔ public visit consent does not request session CSRF (0.121ms)
+✔ 409 retains structured code, wall references and request ID; malformed errors remain readable (0.133333ms)
+✔ presigned upload omits cookies and sends only signed headers, complete before catalog (0.706459ms)
+✔ WS must finish full resync before subscribe/acquire; same-origin WSS and v3 envelope (4.449667ms)
+✔ lock granted/denied, preview throttle, commit is REST only, release clears token (0.728167ms)
+✔ disconnect rejects pending edits, revokes leases and requires scene sync on reconnect (0.853042ms)
+✔ wrong protocol blocks edit; cross-layout previews and duplicate event IDs are ignored (0.251417ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 261.853209
