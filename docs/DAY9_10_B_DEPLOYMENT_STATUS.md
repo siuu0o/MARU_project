@@ -147,3 +147,30 @@ sudo bash -c 'set -a; . /etc/maru/maru.env; set +a; cd /opt/maru/backend; exec r
 중단 안내는 SSH exit → 콘솔 EC2 **중지(Stop)** → 상태 stopped 확인 → End Lab 순서다.
 **실제 중지/End Lab 완료 여부는 아직 확인하지 않았다.** 종료(Terminate)/버킷 삭제를 하지 않는다.
 보관된 EBS/S3 비용 및 재개 시 크레딧을 확인한다. 원본 미커밋 작업·develop/main은 보존한다.
+
+
+## 2026-11-24 재개 — EC2 내부 앱 연결 확인
+
+- 사용자 보고: Lab 재시작, 당시 남은 세션 약 3시간 56분. 정확한 재개 후 잔여 비용 미수집.
+- 기존 인스턴스가 running으로 표시됐으나 이전 Stop 실패/자동 Start 여부는 확인하지 않았다.
+  중복 인스턴스를 생성하지 않았다. 새 public IPv4는 `54.163.54.45`.
+- SSH timeout 후 기존 maru-sg의 SSH22 소스를 현재 My IP/32로 갱신했고 접속 성공.
+  80/443/8000/8080 규칙을 추가하지 않았다. ED25519 지문은 이전 서버와 정확히 일치.
+- `/var/lib/maru/maru.db`가 없음을 실제 ls 출력으로 확인하고, 저장된 환경 파일과
+  maru 계정으로 Alembic upgrade head 실행. 사용자 migration 로그에
+  `dd19c4f6d7d5 -> 949928de1d74`가 포함됐고, current 조회 후 완료 응답을 받았다.
+  current 전체 revision 출력은 미수집이다. 이후 실제 API DB health가 성공했다.
+- 준비한 maru-api systemd unit 설치, daemon-reload, enable --now 실행 완료.
+  사용자 상태 출력: active(running), enabled, application startup complete,
+  Uvicorn loopback 127.0.0.1:8000. 역할/환경 파일 및 DB/log 경로는 기존 템플릿을 사용.
+- `curl http://127.0.0.1:8000/api/healthz` -> 실제 `{"status":"ok","version":"3.0.0"}`.
+- infra/nginx/maru.conf 설치, sites-enabled/maru 링크 활성화, Ubuntu 기본 사이트의
+  enabled 링크만 해제. nginx -t successful 확인 후 reload 실행 완료.
+- `curl http://127.0.0.1:8080/api/healthz` -> 실제 동일 health JSON.
+- `curl --head http://127.0.0.1:8080/` -> HTTP200 / text/html / Content-Length385.
+  Nginx→React 파일과 Nginx→FastAPI→DB의 내부 연결 확인이다. 외부 TLS/인증/WSS 성공은 아니다.
+- 새 실제 AWS 환경 확인에 기존 전체 backend/E2E를 반복하지 않고 위 배포 점검만 수행했다.
+- Cloudflare 등 외부 터널에 관해 사용자는 ‘별도 안내를 받지 못했음’이라고 답변했다.
+  학교 허용 확인 완료로 기록하지 않는다. 계획서의 임시 HTTPS는 외부 서비스 경유임을 명시한다.
+  현재 외부 HTTPS·S3 CORS·실제 앱 파일 upload/complete/read·외부 두 기기 검증은 미완료다.
+- 다음은 공식 cloudflared 설치부터다. 아직 설치 결과나 tunnel 실행/주소를 받지 못했다.
