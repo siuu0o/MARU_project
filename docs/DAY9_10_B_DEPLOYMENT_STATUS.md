@@ -174,3 +174,20 @@ sudo bash -c 'set -a; . /etc/maru/maru.env; set +a; cd /opt/maru/backend; exec r
   학교 허용 확인 완료로 기록하지 않는다. 계획서의 임시 HTTPS는 외부 서비스 경유임을 명시한다.
   현재 외부 HTTPS·S3 CORS·실제 앱 파일 upload/complete/read·외부 두 기기 검증은 미완료다.
 - 다음은 공식 cloudflared 설치부터다. 아직 설치 결과나 tunnel 실행/주소를 받지 못했다.
+
+
+### AWS 내 HTTPS 대안 확인: CloudFront 목록 권한 거절
+
+사용자가 AWS만으로 HTTPS를 구성할 수 있는지 문의해 CloudFront 콘솔을 확인했다.
+사용자가 제공한 실제 오류 화면(2026-11-24):
+
+- 요청 역할: 현재 Learner Lab 콘솔의 assumed-role/voclabs (원문 계정/세션 정보는 생략).
+- 거절된 action: `cloudfront:ListDistributions`.
+- 오류: `is not authorized to perform: cloudfront:ListDistributions because no identity-based policy allows the cloudfront:ListDistributions action`.
+- 목록 로드 실패이므로 화면의 ‘배포(0)’를 실제 리소스 부재로 판정하지 않는다.
+- 배포 생성은 시도하지 않았다. CreateDistribution 권한·CloudFront 전체 사용 가능 여부는 미검증이다.
+- IAM 정책 생성/확장, 다른 역할을 이용한 우회, 보안 그룹 개방을 요구하지 않았다.
+- 사용자에게 cloudflared 설치를 진행하지 말라고 안내한 상태이며 설치·터널은 미확인이다.
+- 기존 EC2/S3/앱은 유지한다. AWS 내 다른 HTTPS 방식을 결정하기 전에 Learner Lab 안내의
+  허용 서비스·수업에서 지정한 HTTPS 방식을 확인한다. CloudFront 권한 거절을
+  ‘AWS에서 HTTPS가 불가능하다’는 결론으로 확대하지 않는다.
