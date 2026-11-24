@@ -191,3 +191,71 @@ sudo bash -c 'set -a; . /etc/maru/maru.env; set +a; cd /opt/maru/backend; exec r
 - 기존 EC2/S3/앱은 유지한다. AWS 내 다른 HTTPS 방식을 결정하기 전에 Learner Lab 안내의
   허용 서비스·수업에서 지정한 HTTPS 방식을 확인한다. CloudFront 권한 거절을
   ‘AWS에서 HTTPS가 불가능하다’는 결론으로 확대하지 않는다.
+
+
+## 2026-11-24 작업 종료 인수인계 — 최신 상태
+
+사용자가 사용량 부족으로 오늘 작업을 종료한다고 했다. 다음 내용은 도구의 직접 관찰과
+사용자 보고를 구분하며, EC2 중지/End Lab 완료는 아직 확인하지 않았다.
+
+### 추가로 확인한 실제 진행
+
+- CloudFront ListDistributions 거절 후 사용자가 다른 방식 진행을 선택했다.
+  EC2에 공식 cloudflared 설치, 사용자 버전 출력 `2026.11.2` 확인.
+- 사용자가 `cloudflared tunnel --url http://127.0.0.1:8080` 실행.
+  당시 주소 `https://formation-raise-intro-useful.trycloudflare.com`.
+- 도구에서 해당 HTTPS 주소를 인증서 검증을 켜고 직접 조회:
+  `/` HTTP200 HTML, `/api/healthz` HTTP200 및 status=ok/version=3.0.0.
+- 사용자가 S3 CORS를 위 origin 하나에 대해 PUT/GET/HEAD, content-type/range,
+  ExposeHeaders ETag, MaxAgeSeconds300으로 저장했다고 보고.
+  도구에서 S3 OPTIONS 사전 요청을 직접 보내 HTTP200 / 정확한 allow-origin /
+  allow-methods PUT,GET,HEAD / allow-header content-type 확인. 객체는 생성하지 않았다.
+- 사용자가 HTTPS 사이트에서 회원가입. 화면에 MARU 관리자·로그아웃·API 연결됨 표시 확인.
+  비밀번호·쿠키는 수집하거나 저장하지 않았다. 테스트 이메일 안내는
+  maru-owner-1124@example.com이었으나 실제 사용 이메일을 서버에서 조회하지 않았다.
+- 사용자 UI에서 `AWS 배포 확인` 전시 생성. 12x8m/private/A안 및
+  실시간 연결됨·참여자1명 표시를 스크린샷으로 확인.
+- 사용자 UI에서 PNG fixture로 작품 등록·편집 성공 보고. 실제 S3 앱 업로드 경로의
+  사용자 수용 결과다. HTTP 상태·S3 서명 URL·파일 바이트를 별도 수집한 검증은 아니다.
+- 저장 뒤 잠금/배치 움직임 이상 신고가 있었으나, 사용자가 같은 관리자 계정으로
+  A도 접속해 조작한 상황이었다고 정정했다. 이를 확정 프론트 버그로 분류하지 않는다.
+- 이후 사용자 본인이 별도 계정으로 가입하고 A의 초대를 수락해 전시에 진입했다고 보고.
+  최종 두 계정/외부 두 기기의 잠금 인계·preview/commit·재접속 결과는 아직 받지 못했다.
+- 관리자 드롭다운 관련 질문을 계획서/계약/코드와 대조했다. 현재 owner1명,
+  참여자 edit/view이며 관리자 양도 API는 없다. owner 자신의 select는 의도적으로 disabled.
+  A가 다른 참여자의 edit/view는 변경할 수 있다고 사용자 확인. 새 기능/계약은 추가하지 않았다.
+- 도구가 EC2 SQLite를 mode=ro로 조회했을 당시 `AWS 배포 확인`의 ownerName은
+  MARU 관리자, member MARU 관리자-B는 view였다. 이후 변경 가능하므로 재개 시 확인한다.
+
+### 별도 확인이 필요한 서버 관찰
+
+사용자 요청으로 EC2 journal을 읽기 전용 조회했을 때 2026-11-24 04:14:21 UTC에
+`backend/app/ws/hub.py:245`의 receive_json에서
+`starlette.websockets.WebSocketDisconnected: WebSocket is not connected. Need to call "accept" first.`
+traceback을 관찰했다. 로컬 동일 고정 의존성은 FastAPI0.162.0/Starlette1.10.0이며
+WebSocketDisconnected는 RuntimeError 계열, 기존 catch의 WebSocketDisconnect와 별개다.
+이 예외와 사용자 배치 현상의 인과는 **미확정**이며, 같은 계정 조작 정정 뒤 수정하지 않았다.
+재개 시 종료 상황 재현·finally 잠금 정리 영향·최소 회귀 필요 여부만 조사한다.
+확정 재현 전 광범위 수정하거나 A 코드·계약을 변경하지 않는다. 전체 테스트 재실행은 하지 않았다.
+
+### 아직 완료하지 않은 게이트
+
+- Secure/HttpOnly/SameSite 실제 응답·브라우저 속성의 별도 증거 수집
+- 새로고침/재로그인 후 배치 유지, 실제 PNG texture 재조회 및 GLB 앱 업로드·렌더링
+- 외부 서로 다른 두 기기의 분리된 계정으로 WSS 잠금 인계·preview/commit·재접속 (AT-20)
+- 실제 EC2 Stop/Start 뒤 서비스·DB·S3 재조회, 로그 민감정보 점검
+- 위 서버 종료 예외의 재현/영향 조사
+
+### 오늘 안전하게 중지 / 다음 재개
+
+1. cloudflared가 실행 중인 EC2 터미널에서 Control+C로 임시 터널 종료.
+2. SSH에서 exit. AWS 콘솔의 기존 maru-server를 Stop하고 stopped 확인 후 End Lab.
+   Terminate/볼륨·버킷 삭제는 하지 않는다. 실제 중지 완료는 사용자 확인 대기다.
+3. 다음에는 기존 Lab/EC2를 재사용. public IP와 SSH My IP/32, 크레딧 확인.
+4. maru-api/nginx 기동·health 확인. 코드/venv/환경 파일/마이그레이션을 처음부터 반복하지 않는다.
+5. 새 터널을 실행하면 URL이 바뀔 수 있다. 현재 URL 재사용을 보장하지 않는다.
+   실제 새 origin으로 CORS를 갱신하고 익명 TLS/API 확인 후 남은 게이트만 진행한다.
+
+최종 AWS 배포 소스는 여전히 ff91c95의 패키지이며, 이후 Git 커밋은 진행 문서다.
+서버 DB/권한/코드에 진단용 변경을 하지 않았고 인증정보도 읽어 내보내지 않았다.
+Day9~10 전체 완료나 Day11 착수로 표시하지 않는다.
