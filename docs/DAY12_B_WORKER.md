@@ -3,6 +3,10 @@
 검증일: 2026-11-26 (Asia/Seoul), 담당 B.
 기준: 계획서 §11.2/§12.2 및 AT-14/15.
 
+**최신 상태: 아래 로컬 준비 이후 실제 EC2 worker·SQLite·private S3 검증까지 통과했다.**
+상세 실측은 [Day 12 EC2 결과](test-results/day12-ec2/README.md)와 [원본 안전 요약](test-results/day12-ec2/summary.json)을 따른다.
+프론트 UI·외부 HTTPS/WSS·EC2 인스턴스 전원 재기동은 이번 검증 범위가 아니다.
+
 ## Git과 변경 범위
 
 - `feature/b-day12-worker`, worktree `/private/tmp/maru-day12-worker`.
@@ -58,7 +62,7 @@ Mac에는 `systemd-analyze`와 Linux `flock`이 없어 unit의 실제 기동은 
 설치·검증·시작 순서는 [AWS_RUNBOOK](AWS_RUNBOOK.md)의 Day 12 절에 있다.
 현재 EC2는 archive 배포이므로 `git pull`하지 않고 검증된 파일을 전달해야 한다.
 
-## 아직 남은 실제 환경 작업
+## 로컬 준비 당시 남았던 실제 환경 작업
 
 1. EC2 unit 검증/설치 및 단일 worker 프로세스 실행 확인.
 2. 실제 API의 비교 요청 → SQLite queue → worker → private S3 저장 → results URL JSON 읽기.
@@ -71,5 +75,7 @@ S3 부분 업로드 후 실패하면 DB 결과는 rollback되지만 일부 objec
 실제 실패 run prefix의 잔여 object 정리는 별도 확인 사항이며 이번에 AWS 삭제 작업은 하지 않았다.
 기존 AT-14의 조각 관람 목표 정의 한계도 그대로다. 이번에 계약/모델을 임의 확장하지 않았다.
 
-**Day 12 로컬 서버 준비/검사 통과이며, EC2 배포·AT-15 전체 완료는 아니다.**
-현재 단계에는 AWS 실행이 필요 없다. 실제 환경 검증 시에만 Learner Lab을 다시 시작한다.
+위 목록 1~4의 worker 서비스 설치·실제 queue/S3·서비스 재시작 복구·EC2 성능 측정은
+이후 실제 EC2에서 수행했다. 목록 5의 A UI 검증과 Day 9~10 미완료 항목은 별도다.
+EC2 인스턴스 자체를 껐다 켜는 시험과 서비스 재시작 시험도 구분한다.
+이번 검증 종료 시 API/nginx/worker 모두 active였으며 AWS 중지는 사용자에게 안내한다.
