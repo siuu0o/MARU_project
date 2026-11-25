@@ -121,6 +121,32 @@ def test_floorplan_analysis_returns_candidates_without_persisting(test_client, m
     assert geometry["geometryVersion"] == 1
     assert len(geometry["walls"]) == 4
 
+    # The user accepts one corrected internal suggestion and discards the rest.
+    candidate = next(c for c in result["wallCandidates"]
+                     if c["p1"]["zM"] == c["p2"]["zM"]
+                     and .5 < c["p1"]["zM"] < 7.5
+                     and abs(c["p2"]["xM"] - c["p1"]["xM"]) >= .5)
+    approved_id = str(uuid4())
+    approved_wall = {
+        "id": approved_id,
+        "p1": {**candidate["p1"], "zM": candidate["p1"]["zM"] + .1},
+        "p2": {**candidate["p2"], "zM": candidate["p2"]["zM"] + .1},
+        "heightM": 3, "thicknessM": .12, "isBoundary": False, "frontSign": 1,
+    }
+    approved = client.put(f"/api/exhibitions/{exhibition['id']}/geometry",
+                          headers={"X-CSRF-Token": csrf}, json={
+        "expectedVersion": 1, "widthM": 12, "depthM": 8,
+        "walls": [*geometry["walls"], approved_wall], "doors": geometry["doors"],
+    })
+    assert approved.status_code == 200, approved.text
+    stored = client.get(f"/api/exhibitions/{exhibition['id']}/geometry").json()
+    assert stored["geometryVersion"] == 2
+    assert len(stored["walls"]) == 5
+    assert next(w for w in stored["walls"] if w["id"] == approved_id) == approved_wall
+    assert client.post(f"/api/exhibitions/{exhibition['id']}/floorplans/analyze",
+                       headers={"X-CSRF-Token": csrf}, json=body).status_code == 200
+    assert client.get(f"/api/exhibitions/{exhibition['id']}/geometry").json() == stored
+
 
 def test_private_exhibition_is_not_disclosed(test_client):
     client, _ = test_client
