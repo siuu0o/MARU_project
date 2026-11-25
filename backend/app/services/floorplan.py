@@ -70,12 +70,22 @@ def detect_wall_candidates(
         raise ValueError("imageBoundsPx가 원본 이미지 범위를 벗어났습니다.")
     crop = image[y0:y0 + crop_h, x0:x0 + crop_w]
     blur = cv2.GaussianBlur(crop, (3, 3), 0)
-    edges = cv2.Canny(blur, 45, 140, apertureSize=3)
     minimum_axis = min(crop_w, crop_h)
     min_length = max(20, round(minimum_axis * 0.035))
     max_gap = max(6, round(minimum_axis * 0.018))
     line_threshold = max(18, round(minimum_axis * 0.025))
-    detected = cv2.HoughLinesP(edges, 1, np.pi / 180, line_threshold,
+    # Local thresholding keeps faint strokes under uneven illumination. Separate
+    # axis openings suppress lettering/noise before joining small stroke gaps.
+    binary = cv2.adaptiveThreshold(blur, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+                                   cv2.THRESH_BINARY_INV, 31, 7)
+    axis_kernel = max(3, min_length // 2)
+    horizontal_mask = cv2.morphologyEx(binary, cv2.MORPH_OPEN,
+                                     np.ones((1, axis_kernel), np.uint8))
+    vertical_mask = cv2.morphologyEx(binary, cv2.MORPH_OPEN,
+                                   np.ones((axis_kernel, 1), np.uint8))
+    strokes = cv2.morphologyEx(cv2.bitwise_or(horizontal_mask, vertical_mask),
+                              cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+    detected = cv2.HoughLinesP(strokes, 1, np.pi / 180, line_threshold,
                                minLineLength=min_length, maxLineGap=max_gap)
 
     horizontal: list[tuple[int, int, int]] = []
