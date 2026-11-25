@@ -80,6 +80,57 @@ curl --fail http://127.0.0.1:8000/api/healthz
 ```
 
 서비스 시작 전 환경 파일 값·DB 권한·실제 인스턴스 프로필을 확인한다.
+
+### Day 12: 별도 simulation worker 준비 및 검증
+
+`infra/systemd/maru-worker.service`는 기존 API와 같은 사용자·venv·환경 파일·DB를 사용한다.
+API 프로세스와 별개로 `app.simulation.worker`를 실행하며 작업을 직렬 처리한다.
+`flock`으로 서비스/수동 실행 간 중복 worker를 막는다. 같은 lockfile을 사용하지 않는
+직접 `python -m app.simulation.worker` 실행은 보호되지 않으므로 EC2에서는 사용하지 않는다.
+별도 API/worker 모두 같은 `/var/lib/maru/maru.db`를 가리키는지 확인한다.
+
+**다음 명령은 EC2에서 수행할 향후 절차다. 템플릿 추가나 로컬 테스트만으로 배포 완료가 아니다.**
+기존 서버는 Git checkout이 아닌 archive 배포이므로 `git pull`하지 않는다.
+검증된 브랜치의 backend/infra 파일을 별도로 전달하고, 기존 DB·환경 파일은 덮어쓰지 않는다.
+이번 Day 12 변경 자체는 worker 서비스 템플릿이며 계산 엔진/worker 제품 코드는 불변이다.
+
+```bash
+test -x /usr/bin/flock
+test -x /opt/maru/backend/.venv/bin/python
+sudo install -m 0644 /opt/maru/infra/systemd/maru-worker.service /etc/systemd/system/maru-worker.service
+sudo systemd-analyze verify /etc/systemd/system/maru-worker.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now maru-worker
+sudo systemctl status maru-worker --no-pager -l
+sudo journalctl -u maru-worker -n 30 --no-pager
+```
+
+검증 순서:
+
+1. worker 설치 전, 검증용 전시의 작품 구성이 같은 A/B 시안으로
+   `POST /api/simulations/compare`를 요청해 202/queued를 확인한다.
+   로그인 쿠키와 `X-CSRF-Token`을 사용하며 비밀번호/쿠키를 기록하지 않는다.
+2. worker 시작 후 상태를 polling해 completed/progress=1 또는 명시적 failed/errorCode를 확인한다.
+   작은 작업은 빨리 끝나므로 running이 polling 화면에 항상 보인다고 요구하지 않는다.
+3. `GET /api/simulations/{runId}/results`의 두 시안 ID·engineVersion·지표를 확인하고,
+   heatmapUrl/pathUrl의 private S3 presigned URL에서 실제 JSON이 읽히는지 확인한다.
+   URL 자체는 로그·공개 결과 문서에 남기지 않는다.
+4. 실패 시 DB 상태/오류 코드와 `worker.log`를 확인한다. S3 업로드 중 실패하면
+   DB 결과는 rollback되지만 이미 올라간 일부 object는 남을 수 있다.
+   실패 run의 `simulations/{runId}/` 잔여 object 정리는 실제 목록 확인 후 별도로 수행한다.
+5. 100명×2시안×10회 실측은 `PYTHONPATH=. .venv/bin/python tools/benchmark_simulation.py`
+   (작업 디렉터리 `/opt/maru/backend`)로 계산 엔진의 EC2 처리 시간을 기록한다.
+   이 benchmark는 실제 queue/S3 왕복 전체 시간과 다르므로 혼동하지 않는다.
+   사용한 SHA·EC2 종류·vCPU/메모리·반복 횟수·실패 수를 함께 기록한다.
+6. 재시작 후 서비스/DB를 다시 확인한다. 중단 복구 시험은 검증용 작업에만 수행한다.
+   worker 시작 시 남아 있는 running 작업은 WORKER_INTERRUPTED로 실패 처리되며 자동 재계산되지 않는다.
+   systemd Stop은 계산 중 작업을 종료할 수 있으므로 실제 사용자 작업 중에는 함부로 restart하지 않는다.
+
+`flock` exit 75는 같은 lockfile을 다른 프로세스가 점유한 경우다.
+그 경우 unit은 재시작을 반복하지 않는다. 먼저 기존 worker PID/서비스를 확인하고
+중복 worker를 정리한 뒤 서비스 시작 여부를 결정한다. lockfile을 삭제해 우회하지 않는다.
+
+실제 EC2 실행·S3 읽기·처리 시간·중지 후 재기동 확인 전에는 AT-14/15의 AWS 완료로 표시하지 않는다.
 코드 변경/재배포 시 기존 환경 파일을 템플릿으로 덮어쓰지 않는다.
 
 ## 5. Nginx 프록시(로컬 origin)
