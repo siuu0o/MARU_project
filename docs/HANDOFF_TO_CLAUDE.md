@@ -1,0 +1,434 @@
+# MARU 전체 개발 인수인계 — Claude용
+
+작성일: **2026-11-26 KST**. 전달자 B(백엔드·AWS), A는 프론트엔드 담당.
+범위: 초기 B 개발/계약 보완 → A+B Day 8 통합 → Day 9~10 배포 → Day 11 도면 분석 → Day 12 실제 EC2 worker 검증.
+이 문서는 과거 기록과 현재 상태를 구분한다. 과거 문서의 ‘미구현/미배포’ 문장을 현재 상태로 오해하지 말 것.
+
+## 1. 먼저 알아야 할 현재 상태
+
+- **최신 개발 기준:** `feature/b-day12-worker`.
+  이 인수인계 작성 직전 코드·결과 HEAD는 `8cd17b1628870e80ef10f9c0068cabd73bfe82c7`.
+  이 문서를 추가하는 후속 커밋은 문서만 바꾼다. 실제 최신 HEAD는 `git rev-parse HEAD`/원격으로 확인한다.
+- **현재 깨끗한 작업 디렉터리:** `/private/tmp/maru-day12-worker`.
+- **원본 프로젝트는 다른 구버전 브랜치이며 미커밋 수정이 있다.** 그곳을 최신 개발 코드로 실행/커밋하지 말 것.
+- Day 8 A+B 통합 완료 기준: `feature/b-day8-integration @ bb0f5041fe7fc86474910fed66a418ba86954357`.
+- B Day 12 worker의 **실제 EC2/SQLite/S3 검증은 통과**했다. t3.small 100명×2안×10회 엔진 계산 7.208초.
+- **프로젝트 전체 완료는 아니다.** A의 wall 드래그 표시 정합성, 실제 비교/도면 보정 UI,
+  Day 9~10 외부 두 기기 최종 수용 증거 등은 별도 미완료다.
+- EC2는 기존 archive 배포 + worker unit/검증 도구 추가 상태다.
+  **현재 Git 브랜치 전체가 EC2에 배포된 것은 아니다. Day 11 OpenCV 변경은 EC2 미배포다.**
+- 사용자에게 마지막으로 EC2 Stop → End Lab을 안내했으나, 그 뒤 실제 중지 완료 답변은 아직 없다.
+  마지막 도구 확인 시 API/nginx/worker는 모두 active였다. 임의로 중지/삭제하지 않았다.
+
+## 2. 읽을 파일 순서
+
+### 필수: 첫 시작에 읽기
+
+1. **이 파일** — 전체 현황/계속할 위치/금지 사항.
+2. `AGENTS.md`, `MARU_MASTER_PLAN_v3.md` — 담당 범위, 좌표 수식, 일정/AT 수용 기준.
+3. `contracts/openapi.yaml`, `contracts/domain.schema.json`, `contracts/ws.protocol.md` — 실제 wire 계약.
+4. `docs/DAY12_B_WORKER.md`, `docs/test-results/day12-ec2/README.md`, `summary.json` — 최신 실서버 증거.
+5. `docs/AWS_RUNBOOK.md` — 실제 설치 경로, 현재 단일 worker unit, 재시작/정지 절차.
+6. `docs/DAY11_B_FLOORPLAN.md`, `docs/test-results/AT-13.md` — 로컬 도면 분석 수정 및 미배포 범위.
+
+### 해당 작업을 이어갈 때 추가로 읽기
+
+| 목적 | 문서 |
+| --- | --- |
+| A+B Day 8 통합/기본 검사 | `docs/B_DAY8_INTEGRATION_RESULTS.md`, `docs/DAY8_FINAL_INTEGRATION_HANDOFF.md` |
+| Mac 재검증·배치 API | `docs/DAY8_MAC_RECHECK_AND_API_READINESS.md` |
+| 최초 실제 회원/전시 흐름 | `docs/LIVE_EXHIBITION_SMOKE_RESULTS.md` 및 `docs/test-results/live-exhibition-final/` |
+| B 3D 서버 검증 | `docs/DAY8_3D_SERVER_VERIFICATION.md` |
+| B 실제 다중 사용자 WS | `docs/DAY8_WS_COLLABORATION_RESULTS.md` 및 `docs/test-results/day8-ws-collaboration/` |
+| A 전체 구현 | `frontend/docs/TEAM_A_RESULTS.md`, `frontend/docs/TEAM_A_INTEGRATION.md` |
+| A 실제 2D/3D/협업 | `frontend/docs/TEAM_A_DAY8_2D_SERVER.md`, `TEAM_A_DAY8_3D_SERVER.md`, `TEAM_A_DAY8_WS_COLLABORATION.md` |
+| A 마지막 preview 수정/교차 협업 | `frontend/docs/test-results/day8-cross/REPORT.md` |
+| AWS 초기 생성 이력 | `docs/DAY9_10_B_DEPLOYMENT_STATUS.md` — **오래된 선두 상태보다 이 인수인계 및 최신 EC2 결과 우선** |
+| 기존 A*/로컬 성능/복구/출력 | `docs/test-results/AT-14.md`, `AT-15.md`, `AT-19.md`, `AT-18.md` |
+| 계약 합의 필요 항목 | `docs/ADR/ADR-0001-contract-gaps-proposal.md` |
+
+원본 프로젝트에만 있는 `docs/HANDOFF_TO_SOL.md`, `docs/B_CONTINUATION_REVIEW.md`는
+**2026-11-18 초기 기록**이다. 전체 B 기능·초기 계약 검토의 역사 참고용이며 현재 HEAD/배포 현황이 아니다.
+사용자 제공 `/Users/ialim/Downloads/TEAM_A_RESULTS.md`보다 최신 통합 브랜치의 A 문서/증거를 우선 대조한다.
+
+## 3. 공통 기준과 유지해야 할 결정
+
+확정 ZIP: `/Users/ialim/Desktop/3_2/CloudComputing/MARU/MARU_v3_team_contract.zip`.
+이번 문서 작성 시 현재 브랜치의 기획서/AGENTS/contracts/fixtures **12개 파일을 ZIP과 바이트 비교해 일치** 확인.
+
+- 우선순위: MASTER PLAN → OpenAPI → domain schema → WS protocol → 기존 UI 디자인 참고.
+- B: `backend/**`, `infra/**`, AWS/DB/OpenCV/simulation/관련 문서.
+- A: frontend UI/2D/3D/WS client. **B가 임의로 A 제품 코드를 수정하지 않는다.**
+- `contracts/**`, `fixtures/**`는 사람 2명 승인/전용 브랜치 합의 없이 수정하지 않는다.
+  생성 타입 `frontend/src/lib/api/generated/**`도 직접 수정 금지.
+- 2D/3D는 같은 SQLite `Artwork`/`Placement`, 같은 REST PUT을 사용한다. 별도 3D 배치/퍼센트 좌표 저장 금지.
+- wall은 wallId/offsetM/centerYM/side, floor는 xM/zM, 단위는 meter.
+- owner/edit/view, 공개 상태 편집 잠금, 모든 시안의 벽 참조 보호, TTL/expectedVersion은 서버에서도 검사.
+- 실제 도면 크기는 사용자가 입력한다. 이미지에서 물리 크기를 추측하지 않는다.
+- public S3/키 커밋/IAM 권한 우회 금지. Learner Lab 권한은 실제 성공·실패로 판단한다.
+- develop/main 병합, force push, reset/rebase/기존 브랜치 삭제/이력 재작성 금지.
+  기존 누적 이력을 보고 feature/b-* 또는 fix/b-*에서 일반 merge/의미 있는 커밋·정상 push.
+- 이미 구현·검증된 기능은 재개발하지 않는다. 무의미한 전체 테스트 반복 대신 변경 관련 검사를 선택한다.
+  테스트 통과와 AT 전체 통과, 로컬/실서버/실제 S3/UI 검증을 구분한다.
+- 사용자 사용량을 고려해 설명은 짧게, 수동 작업은 필요한 단계만. SSH로 할 수 있는 일은 직접 수행한다.
+  비밀번호/키/토큰을 채팅으로 요청하지 않는다.
+
+## 4. Git 구조 — 가장 먼저 확인할 것
+
+### 현재 누적 기준
+
+| 기준 | SHA / 의미 |
+| --- | --- |
+| Day 8 A+B 최종 | `bb0f5041fe7fc86474910fed66a418ba86954357` |
+| Day 9 배포 준비 | `5a3a26ea778d6a6528cc5785e6564caba81cbd55`, Day 8 위 설정/문서 |
+| Day 11 도면 분석 | `e8afd066917ced5b58ce0c37c2bc90a378da4bae`, Day 9 위 누적 |
+| Day 12 로컬 준비 | `330e65652da9820c62281dbaff196e621ee0a5ca`, Day 11 위 누적 |
+| Day 12 실제 EC2 증거 | `8cd17b1628870e80ef10f9c0068cabd73bfe82c7`, 최신 코드/증거 기준 |
+
+`feature/b-day12-worker`에는 앞선 Day 8/9/11이 이미 들어 있다. 같은 변경을 다시 merge/cherry-pick하지 않는다.
+Day 12 PR만 보고 싶으면 base를 `feature/b-day11-floorplan`으로 둔다.
+브랜치 이름이 Day 12라고 서버에 그 브랜치 전체가 배포됐다고 판단하지 않는다.
+이번 작성 전 fetch 완료, Day 12 로컬/원격 모두 `8cd17b1`로 일치했다.
+
+### 원본 worktree — 보존 필요
+
+경로 `/Users/ialim/Desktop/3_2/CloudComputing/MARU/MARU_project`.
+브랜치 `feature/b-ops-cloudwatch @ 86c84e9dec0c7eaacfb639ffd36d7d93c2e56acf`.
+
+기존 tracked 미커밋 12개:
+
+```text
+.gitignore
+backend/app/api/assets_artworks.py
+backend/app/api/exhibitions.py
+backend/app/api/floorplans.py
+backend/app/api/geometry_layout.py
+backend/app/api/invitations.py
+backend/app/api/visits.py
+backend/app/main.py
+backend/app/schemas.py
+backend/app/security.py
+backend/app/ws/hub.py
+backend/tests/test_api.py
+```
+
+기존 untracked 5개: `.DS_Store`, `docs/B-branch-manifest.json`, `docs/B-combined-operation-evidence.json`,
+`docs/B_CONTINUATION_REVIEW.md`, `docs/HANDOFF_TO_SOL.md`.
+별도로 **이 최신 인수인계 파일의 편의 복사본**을 원본 `docs/HANDOFF_TO_CLAUDE.md`에 추가한다.
+편의 복사본 외 기존 미커밋 내용은 보존한다. 최신 구현은 `/private/tmp/maru-day12-worker`에서 읽는다.
+
+local develop `21d84c3f2773f78f34ce108aaa63310a1021565a`,
+origin/develop `2182344ecb77edb31d91ea2e32f90022c4cde8dd`로 이력이 다르다.
+main/origin main은 `15f1c58c5f900bdd59865e0891ffed6f1ec8a119`.
+이 차이를 임의 reset/force로 정리하지 않는다.
+
+과거 `/private/tmp/maru-day8-integration` 등 다수 worktree는 디렉터리가 사라져 Git에서 prunable로 보인다.
+자동 prune/삭제하지 않는다. 현재 경로 존재 여부부터 확인한다. 원본 backend venv는 재사용 가능했다.
+
+### 초기 B 브랜치와 수정 통합
+
+초기 6개는 순서대로 누적: `feature/b-core-api cf7035d` → `feature/b-floorplan-analysis 8d31889`
+→ `feature/b-simulation 247802f` → `feature/b-guest-visits dadba87`
+→ `feature/b-observations-export f88b3d6` → `feature/b-ops-cloudwatch 86c84e9`.
+
+후속 `fix/b-rest-contract 9b40534` → `fix/b-ws-contract e46b624`에는 앞선 6개와 REST 수정이 포함됐다.
+통합은 `fix/b-ws-contract` → `fix/b-storage-verification f15a8f1`
+→ `fix/b-simulation-ticks d7c3a4d` → `fix/b-export-verification e346495` 순서로 이력을 보존했다.
+B 단독 통합 완료 SHA는 `e873999c01e69b25ae14875c4d20f6144706bcef`.
+
+### A+B 통합 이력 요약
+
+| 원래 작업 | 반영 내용 / 기록 기준 |
+| --- | --- |
+| A 기존 P0·Node24·auth | A 누적 프론트와 `fix/a-auth-csrf-flow 6c8547b` 반영. 가입/로그인 전 CSRF 조회 금지 문제 해결. 중복 구현 금지 |
+| `fix/a-3d-placement-readiness b241cc6` | 3D raycast 전 비동기 잠금/초안 준비 대기 테스트 수정 |
+| `feature/b-live-exhibition-smoke 2d94ec9` | 실제 회원/전시/시안 저장·재조회 도구와 증거. 제품 변경 없음 |
+| `feature/b-placement-api-readiness a4a46f0` | A/B 독립성과 B에만 참조된 벽 보호 회귀 보강, 이후 통합 `83a3e8d` |
+| `fix/a-day8-2d-server 2669646` | 실제 2D UI 2개·HTTP 21건. 일반 merge, 제품 변경 없음 |
+| `feature/b-3d-server-verification 6920c48` | wall/floor 실제 서버 데이터 검증. 통합 `7cd6819` |
+| `fix/a-day8-3d-server 2856c9c` | 실행 코드 `a65e2dd`, 실제 3D UI 4개·HTTP 26건, 로컬 저장소 대역 |
+| `feature/b-live-ws-collaboration 4a152be` | 두 사용자 B 서버 검증. 통합 `4cd66ca` |
+| `fix/a-day8-invite-route 041a79d` → `fix/a-day8-ws-collaboration c6ee300` | 실제 초대 URL `/invitations/accept?token=…` 및 2D↔2D 협업. 후자 하나만 일반 merge, 검증 checkout `e3a12cb` |
+| `feature/b-day8-final-verification 8a66927` | 기본 검사 증거 통합, 이후 기준 `d84757c` |
+| `fix/a-day8-cross-editor 72144b0` | 실행 코드 `d4c0ed2013c8135989fafa08199c5d9464100e60`. 마지막 preview 누락 수정·교차 E2E. 최종 일반 merge `bb0f5041` |
+
+기존 6개/하위 A 브랜치 재병합이나 cherry-pick은 하지 않았다.
+**`origin/feature/a-day10-integration @ 2aba086`은 현재 HEAD의 조상이 아니며 미병합이다.**
+이를 사용자 지시 없이 가져오지 않는다. A의 추가 wall 드래그 수정 브랜치는 아직 제공/확인되지 않았다.
+
+## 5. 전체 구현 현황
+
+| 영역 | 구현과 검증 / 현재 한계 |
+| --- | --- |
+| 기반 | FastAPI/Pydantic/SQLAlchemy/SQLite WAL/Alembic. REST 47 operation. 실제 EC2 API 기동 |
+| 인증 | Argon2 비밀번호, 세션 쿠키, 회원가입/로그인/me/logout, CSRF. A 로그인 전 CSRF 오류 수정 통합 |
+| 전시·권한 | owner/edit/view, 초대 1회/만료, 멤버 변경/삭제, 공개 잠금/finalLayout. **owner 양도 API는 없음** |
+| 공간·시안 | 외곽 4벽/door 기본값, geometry 버전, 시안 생성·복제·삭제·A/B 독립. 모든 시안의 wall 참조 보호 409 |
+| 파일·작품 | private S3 presign/complete/read, MIME·서명·크기 검사, GLB 외부 참조 거부, 작품 등록·제목 PATCH·미배치 DELETE |
+| 배치 | 같은 wall/floor Placement, 공간/문/작품 충돌, version CAS, 잠금 토큰. 실제 API 저장·새로고침 값 유지 확인 |
+| WS | presence/subscribe, 작품 잠금 acquire/renew/release, preview/commit, TTL·재연결·권한 회수. 단일 Uvicorn worker |
+| OpenCV | 후보 검출/병합/bbox 미터 투영. Day 11 adaptive threshold/morphology 보완. **로컬만, EC2 미배포** |
+| 시뮬레이션 | Python 독립 worker/DB queue, 4방향 A*, 0.5초 tick·혼잡/대기/체류/퇴장, 공통 seed 프로필·A/B 비교·진행/결과. 실제 EC2/S3 검증 완료 |
+| 게스트 | 명시적 동의 visitToken, public 확정 scene, 위치·열람 이벤트, 종료/철회. 기존 서버 검증, 배포 UI 전체 수용 아님 |
+| 분석·출력 | 관측/시뮬레이션 비교, 선택 시안 CSV/JSON. A/B 실제 배치 출력·finalLayout 불변 로컬 증거 |
+| 운영 | 보안 로그 allow-list, Runbook, migration·일관 백업/복구 로컬 검사, API/worker systemd. CloudWatch 실제 로그 수집은 미확인 |
+
+초기 계약 보완: 작품 PATCH/DELETE 누락, 명시적 null 거부, wall/floor 필드 분리/추가 필드 거부,
+문 크기·초대 1~7일·ID 길이·숫자 타입·목적별 MIME/8MiB 이미지·15MiB GLB,
+공통 ApiError 직렬화·보안 dependency, preview 전체 데이터/공간 검사 등을 수정했다.
+공통 계약 자체를 고친 것이 아니라 실제 구현과 생성 문서를 계약에 맞췄다.
+sim은 초기 SeedSequence/가상 혼잡 집계를 `default_rng(seed+r)`/실제 tick 점유로 보완했다.
+
+WS TTL=20초, 클라이언트 갱신=8초. preview는 DB 저장이 아니며 최종 저장은 REST PUT.
+A의 마지막 수정은 125ms trailing/coalesced preview 전송 및 release/reset 시 타이머 취소다.
+**빠른 변경의 마지막 preview를 버리던 과거 코드로 되돌리지 않는다.**
+
+## 6. 테스트 증거 — 반복하지 말고 우선 재사용
+
+| 실행 단계 | 실제 결과 / 구분 |
+| --- | --- |
+| Day 8 최종 전체 backend (`e3a12cb`) | **134 passed, 2 xfailed, 5 warnings**. 정상 HTTP 응답 47/47 operation 실행 |
+| 같은 기준 frontend | npm ci/typecheck/build 성공, unit **14 passed** |
+| 같은 기준 Mac Chrome | fixture 10 + auth 3 + 실제 2D 2 + 실제 3D 4 + 실제 2D↔2D WS 3 = **22 passed** |
+| Day 8 마지막 preview 통합 | A: 교차 1 + WS 회귀 3 통과. B Mac: 신규 교차 1 통과 및 typecheck/build만 실행 |
+| B 3D 실제 서버 | 계약 HTTP 48건, WS 38건. ready Asset **메타데이터** seed. 파일/S3/React 시험 아님 |
+| B 두 사용자 WS | 흐름 13개, HTTP 81건, 수신 WS 121건. 실제 6회 경합·TTL·권한·재연결·stale409. React/파일/S3 아님 |
+| Day 11 도면 분석 | 관련 **10 passed**, 계약/fixture 47 ops/25 types PASS. 최초 저대비 검출 실패 재현 후 수정 |
+| Day 12 로컬 | worker 관련 **7 passed**, 계약/fixture PASS. 실제 파일 SQLite/별도 Python 프로세스, S3 실패는 대역 |
+| Day 12 EC2 | 실제 계약 HTTP **71건**, PNG 실제 S3 업로드, WS 잠금/배치, 실제 worker/S3·결과 동일·복구 통과 |
+
+마지막 전체 pytest 결과는 Day 8 기록이다. Day 11/12 최신 HEAD에서 전체 테스트를 새로 돌렸다고 주장하지 않는다.
+새 테스트 개수를 과거 134개에 단순 합산해 전체 통과 수로 발표하지 않는다.
+47 operation 성공은 모든 입력/오류 조합을 완전히 검증했다는 의미가 아니다.
+
+기존 xfail 2건: `finish/revoke`의 필수 `{}` 누락/잘못된 본문 422가 고정 OpenAPI에 선언되지 않은 공백.
+서버 거부/ApiError는 검사하되 계약 문서 공백은 ADR로 남겼다. 새 skip/기대값 완화를 하지 않았다.
+login 429 정책, 관측/예측 히트맵 시간 단위, 조각을 감상 목표로 삼는 모델 정의도 별도 합의/검토 사항.
+
+## 7. Day 9~10 실제 AWS 배포
+
+### 리소스/경로
+
+- Learner Lab: us-east-1, 4시간 세션. 총 $50/사용 $0.40은 초기 사용자 보고값일 뿐 **현재 잔액 아님**.
+- EC2: `maru-server`, `i-0feb6a880d3e8c1e7`, Ubuntu 24.04 amd64, t3.small.
+  20GiB gp3, private IP `172.31.16.18`.
+- SG `maru-sg / sg-0382da90d9eefb2a2`: SSH22/관리자 현재 IP만 허용한 구성.
+  공개 8000/8080/SQLite 금지. SSH timeout이면 기존 My IP/32부터 재확인.
+- 기존 LabInstanceProfile/LabRole. 실제 STS 역할 및 S3 SDK read/write 성공 확인, 새 IAM 정책/키 생성 없음.
+- private S3 `maru-ialim-assets-20261121`, us-east-1.
+  생성 때 ACL disabled/BPA 전체/SSE-S3/versioning off 확인. CORS는 실제 프론트 origin 변경 시 재확인.
+- `/opt/maru/backend/.venv`, `/opt/maru/frontend/dist`, `/var/lib/maru/maru.db`, `/var/log/maru`.
+- `/etc/maru/maru.env`는 root 0600, 디렉터리 root 0700. 내용/키를 채팅이나 Git에 내보내지 않는다.
+  DB URL `sqlite:////var/lib/maru/maru.db`, cookie secure=true, 위 bucket/region, 로그 경로를 사용한다.
+- `maru-api.service`: maru 계정, Uvicorn127.0.0.1:8000/**workers=1**.
+  nginx127.0.0.1:8080에서 SPA/API/WS를 프록시. HTTPS edge 전제이므로 임의 public HTTP 인증에 쓰지 않는다.
+- Day 12 `maru-worker.service` 추가, 같은 환경/DB, flock 단일 실행, enable/start 및 Linux unit verify 통과.
+
+### archive 배포 사실
+
+최초 Git clone은 private repo 인증 요구로 중단했다. PAT 공유/레포 공개 전환은 하지 않았다.
+`ff91c95a979f71dd91d9a500cd85b3fa6a72a7ae`의 backend/contracts/fixtures/infra와
+Day 8 `bb0f5041` frontend build를 tar/scp로 `/opt/maru`에 배포했다.
+당시 tar SHA256 `0c8146bc54d661c51cd44c23007fc127f44f98603475171b164593cec86acf17`.
+EC2 `/opt/maru/deployment-manifest.json`에 파일 hash/원본 commit 기록이 있다.
+이후 unit/검증 도구 추가는 이 원본 manifest를 브랜치 전체 배포 기록으로 갱신한 것이 아니다.
+**EC2에서 git pull, 전체 디렉터리 덮어쓰기, 기존 env/DB 삭제를 하지 않는다.**
+
+### HTTPS와 실제 사용자 확인
+
+CloudFront 콘솔 `cloudfront:ListDistributions`가 identity-based policy 부재로 거절됐다.
+CreateDistribution 실패를 시험한 것은 아니며 모든 AWS HTTPS 방식이 불가능하다고 일반화하지 않는다.
+사용자가 Cloudflare 임시 터널 대안을 선택해 실제 웹 로그인/전시 생성/PNG 등록/편집을 확인했다.
+사용자는 외부 터널 관련 수업 안내를 받지 못했다고 했으며, 학교의 명시적 허가가 있었다고 기록하지 않는다.
+
+cloudflared 2026.11.2. 임시 주소는 재실행마다 변경된다. 최초 429는 재시도 후 연결됐고,
+ping_group_range/ICMP warning은 웹 터널 정상 연결과 별개였다.
+최근 사용자 URL은 `https://abc-shipments-saver-becoming.trycloudflare.com`이지만 **현재 유효성 보장 없음**.
+마지막 새 EC2 접속 시 cloudflared 프로세스가 없었고, 이번 Day 12에는 새 외부 터널을 만들지 않았다.
+자동 승인 검토가 제3자 외부 노출 이유로 터널 생성을 거절해, 안전한 loopback 검증으로 진행했다.
+우회 노출하거나 IAM/네트워크 정책을 확대하지 않는다.
+
+사용자 보고/스크린샷으로 기존 전시 `AWS 배포 확인`·A안·실제 PNG `AWS 이미지 테스트`,
+다른 계정 `MARU 관리자-B`의 초대 참여를 확인했다. 닉네임 ‘관리자’는 실제 owner 역할을 뜻하지 않는다.
+EC2 Stop/Start 후 API/nginx active와 DB 연결 및 기존 화면 재등장을 확인했지만,
+전체 AT-19 백업 복구나 AT-20 외부 두 기기 최종 증거를 모두 완료한 것은 아니다.
+
+### SSH 재개
+
+마지막 public IP **`54.164.141.162`** (Stop/Start 후 바뀔 수 있음).
+Mac key 경로 `/Users/ialim/Desktop/3_2/CloudComputing/MARU/Maru-key.pem` — Downloads가 아니다.
+키 내용은 읽지 않고 기존 키로 서명만 한다.
+기존 AWS 시스템 로그와 대조한 ED25519 공개 지문:
+`SHA256:7gc6Y+oaCQyrrOdNgjRo8+QTV645pGaFtXEFl+p/EKs`.
+IP 변경 시 같은 기존 호스트 키를 HostKeyAlias로 검증해 접속했다:
+
+```bash
+ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=yes \
+  -o HostKeyAlias=ec2-52-201-229-193.compute-1.amazonaws.com \
+  -i '/Users/ialim/Desktop/3_2/CloudComputing/MARU/Maru-key.pem' \
+  ubuntu@54.164.141.162
+```
+
+이는 같은 인스턴스라는 기존 근거에 따른 키 재사용이며 StrictHostKeyChecking을 끄는 방식이 아니다.
+호스트 키가 실제로 달라지면 무시하지 말고 콘솔과 다시 대조한다.
+사용자가 Lab/EC2를 켜고 현재 IP를 주면 SSH 가능한 배포·검증은 에이전트가 직접 수행할 수 있다.
+
+## 8. Day 11~12 결과
+
+### Day 11 — 로컬 도면 분석
+
+기존 Canny 전처리가 계획 §11.1과 달랐고 옅은 벽을 놓치는 사례를 재현했다.
+adaptive Gaussian threshold → 축별 morphology open → close → HoughLinesP로 최소 보완했다.
+기존 선 병합/bbox 투영/검토 경고/계약은 유지했다.
+
+공식 fixture의 내부 수평/수직 벽, 저대비/불균일 조명, bbox 원점 이동, 해상도 변경,
+빈 이미지/잘못된 영역, 사람이 1개 후보를 보정·승인한 geometry만 저장,
+재분석이 승인 geometry를 덮어쓰지 않음을 검사했다. 관련 10 passed.
+
+커밋: `b20380c` 구현, `c2e234f` 검사, `e8afd06` 문서.
+**실제 A 보정 UI·S3 도면/EC2 OpenCV 실행은 아직 별도 검증이며 현재 EC2에 이 수정은 없다.**
+
+### Day 12 — worker 준비와 실제 EC2 검증
+
+기존 엔진/worker는 재작성하지 않았다. service/flock 및 파일 SQLite/별도 프로세스 회귀를 추가했다.
+로컬 7 passed: 큐 1개 두 세션 경합 승자 1개, child process 결과 저장,
+running만 WORKER_INTERRUPTED 처리, S3 부분 실패 시 DB 결과 rollback, 2초 progress commit.
+Mac에는 systemd가 없어 초기에는 unit 기동을 완료 처리하지 않았다.
+
+사용자가 Lab/EC2를 켜고 IP를 제공한 뒤 직접 SSH로 남은 검증을 수행했다:
+
+- 실제 unit verify/enable/start, API/nginx/worker active.
+- 일관 SQLite 사전 백업 및 기존 domain 행 불변 대조.
+- 별도 비공개 테스트 전시, 실제 PNG presigned upload/complete/Artwork,
+  실제 WS 잠금·REST A/B 배치, 실제 비교 API → worker → SQLite 완료 → 실제 private S3 JSON 읽기.
+- 100명×2안×10회 seed=42, 시안 순서 반대로 다시 요청해 지표/히트맵/경로 JSON 전체 동일.
+  왕복(제출~결과 object 읽기) **11.395초 / 11.378초**.
+- 기존 공식 fixture 엔진 benchmark **7.208초**, 1회 정상/실패0. 입력이 왕복 검사와 다르므로
+  시간 차이를 순수 S3 지연으로 해석하지 않는다. 처리 시간 SLA가 아니다.
+- 다른 대기/실행 작업이 없는 상태에서 검증 run을 실제 running 중 stop/start.
+  failed:WORKER_INTERRUPTED 및 results409, 이후 새 소규모 run completed 확인.
+- flock 중복 시도 exit75. EC2 전원 중지/재기동 시험과 service 재시작 시험은 구분한다.
+- 사전 기존 행 모두 동일: 전시2/권한1/시안4/벽9/문2/작품1/asset1/placement1, DB integrity ok.
+- **HTTP 71건**을 고정 계약에 검증. 기존 전체 API/전체 브라우저 검사를 다시 돌린 것은 아니다.
+- GLB는 공식 benchmark에서 장애물 데이터로 사용했을 뿐 이번 실제 GLB 업로드/렌더링 검사는 아님.
+
+커밋: `c699a74` unit/Runbook, `308cddc` 로컬 회귀, `330e656` 로컬 결과,
+`56b44f2` 실제 검증 도구/summary, `8cd17b1` EC2 측정 문서. 모두 정상 push.
+재실행 도구 `backend/tools/verify_ec2_simulation.py`는 기존 Probe/계약 검사를 재사용한다.
+service stop/start·테스트 전시 추가가 있으므로 사용 환경에서 무심코 재실행하지 않는다.
+
+사전 백업은 EC2 `/var/lib/maru/day12-evidence/pre-worker-20261125T171359Z.db`에만 있다.
+테스트 전시/계정/실제 S3 결과는 남겨 두었다. 정리하려면 summary의 전용 ID/prefix를 대조하고,
+기존 사용자 데이터를 포함하지 않도록 한다. Git에는 DB/인증값/signed URL이 없다.
+
+## 9. 미해결 문제 — 확정 사실과 가설 구분
+
+### A. 작품 이동 후 새로고침하면 위치가 돌아간다는 사용자 보고
+
+처음에는 저장 성공 메시지도 안 나온다고 했다. 이전 대화에서 B 서버 저장 실패로 확정하지 못했다.
+Chrome Network로 실제 PUT/재조회 증거를 확보한 결과:
+
+```text
+exhibition 18584a9d-7f43-4ed2-bbb3-f8de4ad2c5e9
+layout d3c69604-a68f-43a4-ac43-759c2ab0cec6
+artwork 3ea1fa6c-7dc1-45ec-b383-de8a52b138f7
+PUT expectedVersion 11 → response placement.version 12, layoutVersion 13
+wallId 18584a9d-7f43-4ed2-bbb3-f8de4ad2c5e9-south
+offsetM 10.01, centerYM 1.602611762221362, side -1
+widthM 1.2, heightM .8, depthM .03, rotationDeg 0
+새로고침 후 GET placements: 위 버전/벽/좌표/치수 모두 동일
+```
+
+따라서 **이 요청의 서버 데이터는 유지됐다**. 모든 과거 증상의 원인이 확정됐다는 뜻은 아니다.
+이전 캔버스는 내부 벽 부근에 작품이 보였지만 재조회 후 남쪽 외곽 벽에 보였다.
+
+코드 후보: `frontend/src/features/editor2d/PlanCanvas.tsx`의 wall onDragMove는
+`place(point, p.wallId)`로 기존 벽에 투영한다. Konva는 노드를 자유롭게 드래그해 보일 수 있다.
+드래그 표시/벽 참조/투영 좌표의 정합성을 A가 재현해야 한다. onDragEnd 좌표 재적용/다른 벽 이동 UX 등은
+**확정 수정안이 아니며 A 담당**이다. B는 이 제품 코드를 바꾸지 않았다.
+`coordinates.ts`, `EditorWorkspace.tsx`의 place/commit/sync도 함께 확인한다.
+`NumberField`는 이미 `step="any"`다. 긴 소수값 때문에 step 위반이라는 가설은 근거가 없다.
+처음 ‘혼자 이리저리 움직임’은 A가 같은 계정으로 편집한 것이라고 사용자가 설명했다.
+재현 시 다른 탭/동일 계정/실제 다른 편집자의 preview도 구분한다.
+
+### B. 소유자 양도
+
+사용자가 ‘관리자를 B에게 넘기고 본인 권한 낮추기’를 기대했다.
+현재 계약의 member patch는 edit/view만 허용하고 owner는 1명 고정이다.
+UI의 자신의 owner 선택은 disabled다. 이름에 ‘관리자’가 있어도 owner가 아니다.
+**A 단독 결함으로 처리하지 않는다.** owner transfer API/원자적 권한 변경/양도 UI를 새로 원하면
+두 사람의 계약/ADR 합의 후 B+A가 구현해야 한다. 현재 미구현이며 임의 추가하지 않았다.
+
+### C. B WS 종료 예외
+
+실제 EC2 journal에서 다음을 관측했다:
+
+```text
+app/ws/hub.py:245 receive_json()
+starlette.websockets.WebSocketDisconnected:
+WebSocket is not connected. Need to call "accept" first.
+```
+
+환경 FastAPI0.162.0/Starlette1.10.0/Uvicorn0.54.0/websockets17.4.
+현재 catch는 `(WebSocketDisconnect, ValueError)`이며 `WebSocketDisconnected`는 다른 RuntimeError 계열이다.
+최소 재현/예외 정리 영향/회귀가 아직 없다. 드래그 표시와 인과관계도 미확인이다.
+필요하면 별도 `fix/b-*`에서 고친다. 모든 RuntimeError를 무조건 삼켜서 로그만 없애지 않는다.
+
+### D. 남은 실제 통합/운영 항목
+
+- A wall drag 수정/회귀 결과 수령, 실제 도면 보정·비교 UI 수용 검증.
+- Day 11 OpenCV 변경의 실제 EC2 배포/실제 S3 도면 분석은 별도.
+- 최신 외부 HTTPS Secure/HttpOnly/SameSite 증거, 실제 서로 다른 외부 기기 2대의 최종 AT-20.
+  BrowserContext 2개 테스트를 물리 기기 2대로 표현하지 않는다.
+- 실제 EC2 전원 재기동 후 worker enable/DB/S3 재확인, 실제 운영 백업 복구 수용 범위.
+  로컬 backup/restore 및 이번 서비스 재시작만으로 전체 AT-19 완료라 하지 않는다.
+- CloudWatch 실제 수집은 미확인. 기존 config만으로 성공 처리하지 않는다.
+- 계약 422 공백 2건, login429 정책, 관측/예측 heatmap 단위, 조각 감상 목표 정의는 ADR/모델 합의 사항.
+- 시뮬레이션은 모델이며 실제 군중 안전/예측 정확도 인증이 아니다.
+
+## 10. 실행 환경·명령 — 필요한 검사만
+
+Mac Python 재사용 경로:
+`/Users/ialim/Desktop/3_2/CloudComputing/MARU/MARU_project/backend/.venv/bin/python`.
+**venv 경로가 원본이라고 원본의 dirty backend를 실행하지 않는다.** clean worktree 루트에서:
+
+```bash
+PYTHONPATH=backend /Users/ialim/Desktop/3_2/CloudComputing/MARU/MARU_project/backend/.venv/bin/python -m pytest -q backend/tests/test_simulation_worker.py backend/tests/test_api.py::test_compare_api_queue_worker_and_result_polling
+PYTHONPATH=backend /Users/ialim/Desktop/3_2/CloudComputing/MARU/MARU_project/backend/.venv/bin/python -m pytest -q backend/tests/test_floorplan.py backend/tests/test_api.py::test_floorplan_analysis_returns_candidates_without_persisting
+/Users/ialim/Desktop/3_2/CloudComputing/MARU/MARU_project/backend/.venv/bin/python tools/check_contracts.py
+```
+
+위 명령은 재현용이며 인수인계 문서 작성 때문에 다시 돌리지 않았다.
+의존성은 `backend/requirements.txt`다. 오래된 문서의 requirements.lock 표기는 사용하지 않는다.
+Alembic head `949928de1d74`. 운영 DB가 이미 준비됐으면 초기 생성/마이그레이션을 처음부터 반복하지 않는다.
+로컬 DB는 별도 `/private/tmp` 경로와 `MARU_COOKIE_SECURE=false`를 사용하고 운영 DB와 분리한다.
+
+Node는 A가 고정한 **24.22.3 / npm11.19.1**, `frontend/package.json`/lock 기준.
+과거 `/private/tmp/maru-stage3-runtime/bin`은 없어졌을 수 있으므로 존재 확인 후 재사용한다.
+프론트 변경 때만 `npm ci`, `npm run typecheck`, `npm run build`, 관련 unit/E2E를 실행한다.
+Mac Chrome `MARU_BROWSER_CHANNEL=chrome`, `PYTHON`에 위 절대 Python 경로.
+
+- fixture E2E: `npm run test:e2e`.
+- auth / 실제 2D: 각각 `test:e2e:auth`, `test:e2e:2d:server`, 4180/4181 포트 공유하므로 동시 실행 금지.
+- 실제 3D: `test:e2e:3d:server`, 4190/4191. 실제 PNG/GLB 바이트지만 로컬 S3 대역.
+- 실제 WS: `test:e2e:ws:server`, 4210/4211. 최신에는 교차 케이스도 포함될 수 있어 파일을 먼저 확인.
+- 신규 교차 1개만: `test:e2e:integration` (기존 config의 grep cross-editor).
+- 일부 A checker는 `.team-reference/MARU_v3_team_contract/`를 요구한다.
+  원본 ZIP으로 임시 참조 경로만 준비하고 공유 계약/fixture를 수정하지 않는다.
+
+## 11. 다음 에이전트의 시작 절차
+
+1. 현재 최신 worktree/branch/HEAD/원격/미커밋 상태부터 확인한다. 원본 dirty checkout과 혼동하지 않는다.
+2. 이 문서와 기준 계약, 이어갈 기능의 최신 결과 문서를 읽는다.
+3. 사용자가 다음으로 원하는 범위를 확인하고, 이미 증거가 있는 항목은 재사용한다.
+   인수인계 요청만으로 Day 13 이후/A 담당 기능/공유 계약/리소스 삭제를 시작하지 않는다.
+4. A 드래그 문제가 다음 작업이면 위 PUT/GET 동일 증거와 코드 후보를 A에게 전달할 문서로 정리한다.
+   외부 Slack/email 메시지는 별도 명시적 지시 없이 보내지 않는다.
+5. B WS 종료 예외나 실제 배포 후속이면 전용 fix/feature 브랜치와 관련 최소 회귀로 진행한다.
+6. AWS가 필요할 때만 사용자에게 Lab/기존 EC2 시작과 새 public IP를 요청한다.
+   이후 SSH 가능 작업을 사용자가 매번 타이핑하게 하지 말고 직접 수행한다.
+   새 터널/외부 노출은 승인/정책을 확인하고 차단을 우회하지 않는다.
+7. 의미 있는 커밋/정상 push 후 정확한 SHA·실제 실행 검사·남은 제한을 짧게 보고한다.
+
+**사용자에게 전달할 사실:** B의 Day 12 실제 서버 검증은 끝났다.
+다만 A UI 정합성/외부 최종 수용/운영 후속을 포함한 MARU 전체가 다 완료된 것은 아니다.

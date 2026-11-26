@@ -1,5 +1,10 @@
 # Day 9~10 B 배포 진행 기록
 
+> **최신 인수인계(2026-11-26):** [HANDOFF_TO_CLAUDE.md](HANDOFF_TO_CLAUDE.md)를 먼저 읽는다.
+> 이 문서에는 초기 준비·중단 시점의 기록이 누적되어 있다. 현재는 실제 EC2 API/nginx/S3 배포와
+> Day 12 worker 설치·실측까지 진행됐다. 아래 과거의 ‘미배포/Day 11 미착수’는 최신 상태가 아니다.
+> [Day 12 실제 EC2 결과](test-results/day12-ec2/README.md)와 최신 인수인계의 미완료 항목을 함께 확인한다.
+
 기준: `feature/b-day8-integration` @ `bb0f5041fe7fc86474910fed66a418ba86954357`.
 작업: `feature/b-day9-deployment`, 별도 `/private/tmp/maru-day9-deployment` worktree.
 
