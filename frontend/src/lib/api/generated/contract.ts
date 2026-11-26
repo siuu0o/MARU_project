@@ -56,6 +56,7 @@ export interface Operations {
   get_api_exhibitions_id_layouts: { body: undefined; response: { "items": Array<Layout> } };
   post_api_exhibitions_id_layouts: { body: { "name": string; "empty": true }; response: Layout };
   post_api_layouts_id_duplicate: { body: { "name": string }; response: Layout };
+  patch_api_layouts_id: { body: { "name": string }; response: Layout };
   delete_api_layouts_id: { body: undefined; response: void };
   get_api_layouts_id_placements: { body: undefined; response: { "layoutVersion": number; "items": Array<Placement> } };
   put_api_layouts_id_placements_artworkid: { body: PlacementWrite; response: { "placement": Placement; "layoutVersion": number } };
@@ -223,6 +224,11 @@ export const endpoints = {
   "post_api_layouts_id_duplicate": {
     "method": "POST",
     "path": "/api/layouts/{id}/duplicate",
+    "requiresCsrf": true
+  },
+  "patch_api_layouts_id": {
+    "method": "PATCH",
+    "path": "/api/layouts/{id}",
     "requiresCsrf": true
   },
   "delete_api_layouts_id": {

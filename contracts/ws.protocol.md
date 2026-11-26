@@ -38,7 +38,7 @@
 | `placement.preview` | 클라→서버→해당 시안 | `layoutId,artworkId,placementDraft` | 최대 10Hz, 소유자만 허용, **DB에 쓰지 않음** |
 | `placement.committed` | 서버→해당 시안 | `layoutId,artworkId,placement,layoutVersion` | REST PUT/DELETE transaction 성공 **후** 발행 |
 | `geometry.committed` | 서버→전시 전체 | `geometryVersion` | 승인된 `PUT geometry` 이후 scene 재조회 지시 |
-| `layout.committed` | 서버→전시 전체 | `layoutId,layoutVersion,action` | 시안 생성/복제/삭제에 따른 UI 갱신 |
+| `layout.committed` | 서버→전시 전체 | `layoutId,layoutVersion,action` | 시안 생성/복제/삭제/이름 변경(`renamed`, ADR-0003)에 따른 UI 갱신 |
 | `server.error` | 서버→요청자 | `code,message,refEventId?` | WS 오류(저장되지 않음) |
 | `ping`, `pong` | 양방향 | `nonce` | 선택적 생존 확인, 30초 이상 유휴 시 서버 정리 |
 
