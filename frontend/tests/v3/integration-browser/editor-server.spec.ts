@@ -205,7 +205,8 @@ test('real API/DB: view permission, public edit lock, guest intro and no pre-con
     await expect(second.getByRole('button', { name: '시안 복제', exact: true })).toBeDisabled();
     expect((await write(second, `/api/exhibitions/${show.id}/layouts`, { name: '차단 대상', empty: true })).status()).toBe(403);
     await first.goto(`/exhibitions/${show.id}/manage`);
-    await expect(first.getByRole('combobox', { name: '최종 시안', exact: true })).toHaveValue(show.layoutId);
+    await first.getByRole('button', { name: '전시 정보 보기' }).click();
+    await expect(first.getByRole('dialog', { name: '전시 정보' }).getByRole('combobox', { name: '최종 시안', exact: true })).toHaveValue(show.layoutId);
     await expect(first.getByRole('button', { name: '확정 시안 공개' })).toBeEnabled();
     const published = first.waitForResponse(r => r.url().endsWith('/visibility') && r.request().method() === 'PATCH');
     await first.getByRole('button', { name: '확정 시안 공개' }).click(); expect((await published).status()).toBe(200);
@@ -239,4 +240,58 @@ test('real file validator rejects an image with invalid magic and preserves uplo
   expect((await complete).status()).toBe(422);
   await expect(page.getByRole('dialog').getByRole('alert')).toContainText('ASSET_VERIFICATION_FAILED');
   expect((await (await page.request.get(`/api/layouts/${show.layoutId}/scene`)).json()).artworks).toEqual([]);
+});
+
+test('real API/DB: floorplan candidates are reviewed before geometry PUT', async ({ page }) => {
+  const show = await exhibition(page);
+  await page.goto(`/exhibitions/${show.id}/editor`);
+  await expect(connected(page)).toBeVisible();
+  await page.getByRole('button', { name: '벽·문 편집' }).click();
+  await page.getByLabel('도면 이미지').setInputFiles(fixture('floorplan_orthogonal.png'));
+  await expect(page.getByLabel('영역 폭 (px)')).toHaveValue('1200');
+  const analyzed = page.waitForResponse(response => response.url().endsWith('/floorplans/analyze'));
+  await page.getByRole('button', { name: '도면 분석', exact: true }).click();
+  const response = await analyzed;
+  expect(response.status()).toBe(200);
+  const data = await response.json() as { wallCandidates: Array<{ p1: { xM: number; zM: number }; p2: { xM: number; zM: number } }> };
+  expect(data.wallCandidates.length).toBeGreaterThan(0);
+  const index = data.wallCandidates.findIndex(w => [w.p1, w.p2].every(p => p.xM > .2 && p.xM < 11.8 && p.zM > .2 && p.zM < 7.8));
+  expect(index).toBeGreaterThanOrEqual(0);
+  const reviewed = page.locator('.v3-floorplan-review fieldset');
+  await expect(reviewed).toHaveCount(data.wallCandidates.length);
+  for (let i = 0; i < data.wallCandidates.length; i++) if (i !== index) await reviewed.nth(i).getByRole('checkbox').uncheck();
+  const candidate = reviewed.nth(index), wall = data.wallCandidates[index];
+  const axis = wall.p1.xM === wall.p2.xM ? 'xM' : 'zM';
+  const shifted = Number((wall.p1[axis] + .1).toFixed(2));
+  await candidate.getByLabel(`p1 ${axis} (m)`).fill(String(shifted));
+  await candidate.getByLabel(`p2 ${axis} (m)`).fill(String(shifted));
+  await page.screenshot({ path: test.info().outputPath('floorplan-review.png'), fullPage: true });
+  expect((await (await page.request.get(`/api/exhibitions/${show.id}/geometry`)).json()).walls).toHaveLength(4);
+  await page.getByRole('button', { name: '선택한 후보를 편집 목록에 추가' }).click();
+  await expect(page.getByRole('dialog').getByText('내부 벽 5')).toBeVisible();
+  const saved = page.waitForResponse(response => response.url().endsWith('/geometry') && response.request().method() === 'PUT');
+  await page.getByRole('button', { name: '공통 공간 저장' }).click();
+  expect((await saved).status()).toBe(200);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  const geometry = await (await page.request.get(`/api/exhibitions/${show.id}/geometry`)).json();
+  expect(geometry.walls).toHaveLength(5);
+  expect(geometry.walls.find((w: { isBoundary: boolean }) => !w.isBoundary)).toMatchObject({ p1: { [axis]: shifted }, p2: { [axis]: shifted } });
+});
+
+test('real API/DB: A/B request stays queued until worker returns real results', async ({ page }) => {
+  const show = await exhibition(page);
+  const second = await write(page, `/api/exhibitions/${show.id}/layouts`, { name: 'B안', empty: true });
+  expect(second.status()).toBe(201);
+  await page.goto(`/exhibitions/${show.id}/simulation`);
+  await expect(page.getByRole('heading', { name: 'A/B 시안 비교 실행' })).toBeVisible();
+  await page.getByLabel('관람객 수').fill('2');
+  await page.getByLabel('반복 횟수').fill('1');
+  const requested = page.waitForResponse(response => response.url().endsWith('/simulations/compare') && response.request().method() === 'POST');
+  await page.getByRole('button', { name: 'A/B 비교 시작' }).click();
+  expect((await requested).status()).toBe(202);
+  await expect(page.getByRole('status').filter({ hasText: '대기 중' })).toBeVisible();
+  await expect(page.getByText('백엔드 시뮬레이션 worker가 실행되면 계산이 시작됩니다.')).toBeVisible();
+  await expect(page.locator('.v3-result-card')).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('status').filter({ hasText: '대기 중' })).toBeVisible();
 });

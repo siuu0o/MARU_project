@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Group, Layer, Line, Rect, Stage, Text } from 'react-konva';
 import type Konva from 'konva';
 import type { Artwork, PlacementDraft, PointXZ, Scene } from '../../lib/api/generated/contract';
-import { placementTransform, wallFrame } from './coordinates';
+import { placementTransform, wallFrame, wallHit } from './coordinates';
 
 export type EditorViewProps = {
   scene: Scene; selected: string; draft: PlacementDraft | null; previews: Record<string, PlacementDraft>;
@@ -33,11 +33,18 @@ export function PlanCanvas({ scene, selected, draft, previews, select, place, ch
           const w = p.mode === 'wall' ? geometry.walls.find(w => w.id === p.wallId)! : null;
           const angle = w ? Math.atan2(w.p2.zM - w.p1.zM, w.p2.xM - w.p1.xM) * 180 / Math.PI : -p.rotationDeg;
           const markerWidth = p.mode === 'wall' ? Math.abs(Math.cos(p.rotationDeg * Math.PI / 180)) * p.widthM + Math.abs(Math.sin(p.rotationDeg * Math.PI / 180)) * p.heightM : p.widthM;
-          return <Group key={id} x={t.x} y={t.z} draggable={active && !pan} onClick={event => { event.cancelBubble = true; if (!active) select(art); }} onDragMove={event => {
+          const drag = (event: Konva.KonvaEventObject<DragEvent>) => {
             if (!draft) return;
             const node = event.target, point = { xM: Math.round(node.x() * 100) / 100, zM: Math.round(node.y() * 100) / 100 };
-            if (p.mode === 'floor') change({ ...p, ...point }); else place(point, p.wallId);
-          }}>
+            if (p.mode === 'floor') { change({ ...p, ...point }); return; }
+            if (!w) return;
+            const offsetM = Math.round(Math.max(0, Math.min(wallFrame(w).length, wallHit(w, point).offsetM)) * 100) / 100;
+            const next: PlacementDraft = { ...p, offsetM };
+            const snapped = placementTransform(next, geometry);
+            node.position({ x: snapped.x, y: snapped.z });
+            if (offsetM !== p.offsetM) change(next);
+          };
+          return <Group key={id} x={t.x} y={t.z} draggable={active && !pan} onClick={event => { event.cancelBubble = true; if (!active) select(art); }} onDragMove={drag} onDragEnd={drag}>
             <Group rotation={angle}><Rect x={-markerWidth / 2} y={p.mode === 'wall' ? -.08 : -p.depthM / 2} width={markerWidth} height={p.mode === 'wall' ? .16 : p.depthM} fill={active ? '#d5aa79' : previews[id] ? '#8dbcc9' : '#c89d7c'} stroke={active ? '#71472f' : '#9e8574'} strokeWidth={.025} opacity={previews[id] ? .6 : 1} /></Group>
             <Text text={art.title} x={-.7} y={.2} width={1.5} fontSize={.19} fill="#514032" listening={false} />
           </Group>;
