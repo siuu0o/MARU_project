@@ -1,0 +1,129 @@
+{
+ "deployment": {
+  "deployedAtUtc": "2026-11-26T12:04:29+00:00",
+  "sourceCommit": "0813cf4dfe310b45c34be0022f9a978a9f1bc503",
+  "sourceBranch": "feature/b-day12-integration",
+  "method": "partial file update over archive deploy ff91c95; only listed files and frontend/dist replaced",
+  "releaseTgzSha256": "fe216dd50c16ee2d63b174b87fa47b532fcfeab226f1e88803f9b1d36fc16809",
+  "preDeployDbBackup": "/var/lib/maru/backups/pre-day12-integration-20261126T120221Z.db",
+  "rollbackDir": "/opt/maru/.rollback/20261126T120221Z",
+  "files": {
+   "backend/app/services/floorplan.py": "52948a3665262679204cd43a72024b387171c029f66e4a71cf39f0457d004226",
+   "backend/tests/test_api.py": "805f2844e3b2a3e1d7fb251205ca4184cda5605f180bcb39d30fed43b8e7d4f6",
+   "backend/tests/test_floorplan.py": "e8d15b8a29871e137f2be2149f2e6480872ff65bdf5ab3e8b3b609d5bf076e09",
+   "backend/tests/test_simulation_worker.py": "f2e5255b1e0e17fdd0a95360fb40b17d5095605200691381ef364657caf44db8",
+   "infra/systemd/maru-worker.service": "aac4cc66ffd9dcb720c4a34a0da3c6dec9f1e1abd45b3a1d5c37802cd9f1a3a4"
+  },
+  "previousManifest": "deployment-manifest.json (ff91c95 / frontend bb0f504), kept unchanged"
+ },
+ "floorplanAT13RealS3": {
+  "transport": "EC2 loopback HTTP; real private S3 HTTPS",
+  "checks": {
+   "realS3FloorplanUpload": true,
+   "analyzeDoesNotPersist": true,
+   "approvedGeometryStored": true,
+   "reanalyzeKeepsApprovedGeometry": true
+  },
+  "exhibitionId": "1686ea76-759a-442a-815e-d529592ccc02",
+  "analyzeSec": 0.235,
+  "candidateCount": 8,
+  "warnings": [
+   "자동 검출 결과는 후보입니다. 사용 전에 도면에서 위치와 길이를 확인하세요."
+  ],
+  "approvedInternalCandidate": {
+   "p1": {
+    "xM": 0.63,
+    "zM": 0.7999999999999999
+   },
+   "p2": {
+    "xM": 11.38,
+    "zM": 0.7999999999999999
+   },
+   "correctionM": 0.1
+  },
+  "httpExchanges": [
+   {
+    "method": "POST",
+    "path": "/api/auth/register",
+    "status": 201,
+    "contractValidated": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/auth/csrf",
+    "status": 200,
+    "contractValidated": true
+   },
+   {
+    "method": "POST",
+    "path": "/api/exhibitions",
+    "status": 201,
+    "contractValidated": true
+   },
+   {
+    "method": "POST",
+    "path": "/api/assets/uploads",
+    "status": 201,
+    "contractValidated": true
+   },
+   {
+    "method": "POST",
+    "path": "/api/assets/17531190-9338-4c91-890d-6a169441488d/complete",
+    "status": 200,
+    "contractValidated": true
+   },
+   {
+    "method": "POST",
+    "path": "/api/exhibitions/1686ea76-759a-442a-815e-d529592ccc02/floorplans/analyze",
+    "status": 200,
+    "contractValidated": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/exhibitions/1686ea76-759a-442a-815e-d529592ccc02/geometry",
+    "status": 200,
+    "contractValidated": true
+   },
+   {
+    "method": "PUT",
+    "path": "/api/exhibitions/1686ea76-759a-442a-815e-d529592ccc02/geometry",
+    "status": 200,
+    "contractValidated": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/exhibitions/1686ea76-759a-442a-815e-d529592ccc02/geometry",
+    "status": 200,
+    "contractValidated": true
+   },
+   {
+    "method": "POST",
+    "path": "/api/exhibitions/1686ea76-759a-442a-815e-d529592ccc02/floorplans/analyze",
+    "status": 200,
+    "contractValidated": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/exhibitions/1686ea76-759a-442a-815e-d529592ccc02/geometry",
+    "status": 200,
+    "contractValidated": true
+   }
+  ]
+ },
+ "preDeployRowCounts": {
+  "artworks": 2,
+  "assets": 2,
+  "doors": 3,
+  "exhibitions": 3,
+  "invitations": 3,
+  "layouts": 6,
+  "members": 1,
+  "placements": 3,
+  "simulation_results": 6,
+  "simulation_runs": 4,
+  "users": 3,
+  "walls": 13
+ },
+ "postDeployRowCountsBeforeVerification": "identical to preDeploy, quick_check ok",
+ "ec2PowerOnAutoStart": "instance uptime 3 min at first SSH; maru-api, nginx, maru-worker all active without manual start"
+}

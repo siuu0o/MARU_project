@@ -80,6 +80,12 @@ A의 loopback 객체 저장소(S3 대역, AWS 호출 없음), Vite, Mac Chrome h
 계약(`additionalProperties: number`)은 위반하지 않고 A UI는 4개 지표만 표시해 사용자 영향은 없다.
 정리 시 EC2 결과 hash 증거가 바뀌므로 별도 `fix/b-*`에서 회귀와 함께 처리한다.
 
+## EC2 배포 — 완료
+
+통합본 `0813cf4`을 EC2에 배포했다 (Day 11 OpenCV + 통합 프론트 dist). 실제 S3 도면 분석 AT-13 서버 흐름 통과,
+기존 데이터 불변, EC2 전원 재기동 후 서비스 자동 기동 확인. 상세: [day12-integration-ec2](test-results/day12-integration-ec2/README.md).
+
 ## 아직 아닌 것
 
-- EC2 재배포 (Day 11 OpenCV + 통합 프론트), 외부 HTTPS 두 기기(AT-20), 실제 S3 도면 분석, 실제 S3에서 비교 UI.
+- 외부 HTTPS(터널 사용 여부 결정 필요) → 브라우저 Secure 쿠키, 외부 두 기기 AT-20, EC2 위 실제 UI 조작.
+- 운영 백업 복구 전체 AT-19, CloudWatch 실제 수집.
