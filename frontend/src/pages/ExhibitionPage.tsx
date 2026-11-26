@@ -9,6 +9,41 @@ import { SimulationPanel } from './SimulationPanel';
 
 type Members = Operations['get_api_exhibitions_id_members']['response']['items'];
 
+export function ExhibitionManagementSheet({ id, close }: { id: string; close: () => void }) {
+  const { user } = useUi(), cache = useQueryClient();
+  const [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const exhibition = useQuery({ queryKey: ['exhibition', id], queryFn: () => api.call('get_api_exhibitions_id', { params: { id } }) });
+  const layouts = useQuery({ queryKey: ['layouts', id], queryFn: () => api.call('get_api_exhibitions_id_layouts', { params: { id } }) });
+  const members = useQuery({ queryKey: ['members', id], queryFn: () => api.call('get_api_exhibitions_id_members', { params: { id } }) });
+  const show = exhibition.data;
+  const owner = !!show && show.ownerId === user?.id;
+  const role = owner ? 'owner' : members.data?.items.find(member => member.userId === user?.id)?.role;
+  const editable = (role === 'owner' || role === 'edit') && show?.visibility === 'private';
+  const run = async (task: () => Promise<unknown>) => {
+    setBusy(true); setError('');
+    try {
+      await task();
+      await Promise.all([
+        cache.invalidateQueries({ queryKey: ['exhibition', id] }),
+        cache.invalidateQueries({ queryKey: ['layouts', id] }),
+        cache.invalidateQueries({ queryKey: ['members', id] }),
+        cache.invalidateQueries({ queryKey: ['exhibitions'] }),
+      ]);
+    } catch (err) { setError(errorMessage(err)); } finally { setBusy(false); }
+  };
+  const queries = [exhibition, layouts, members], failed = queries.find(query => query.isError);
+  return <Dialog title="전시 관리" variant="bottom-sheet" close={() => !busy && close()}>
+    {failed ? <QueryError error={failed.error} retry={() => { void Promise.all(queries.map(query => query.refetch())); }} />
+      : queries.some(query => query.isPending) || !show ? <p role="status">전시와 권한 불러오는 중…</p>
+      : <>
+        <p className="hint">{show.widthM} × {show.depthM} m · {show.visibility === 'public' ? '공개 · 편집 잠김' : '비공개'} · {role === 'owner' ? '관리자' : role === 'edit' ? '편집자' : '조회 전용'}</p>
+        {error && <p role="alert">{error}</p>}
+        <Management key={`${id}:${show.version}`} show={show} layouts={layouts.data?.items ?? []} members={members.data?.items ?? []} owner={owner} editable={editable} busy={busy} run={run} inlineInfo />
+        <div className="v3-actions"><Link className="button secondary" to={`/exhibitions/${encodeURIComponent(id)}/editor`}>2D 편집</Link><Link className="button secondary" to={`/exhibitions/${encodeURIComponent(id)}/3d`}>3D 편집</Link></div>
+      </>}
+  </Dialog>;
+}
+
 export function ExhibitionPage() {
   const { id = '', tab = 'manage' } = useParams(), { user, notify } = useUi(), cache = useQueryClient();
   const [search, setSearch] = useSearchParams();
@@ -48,22 +83,24 @@ export function ExhibitionPage() {
   </section>;
 }
 
-function Management({ show, layouts, members, owner, editable, busy, run }: { show: Exhibition; layouts: Layout[]; members: Members; owner: boolean; editable: boolean; busy: boolean; run: (task: () => Promise<unknown>) => Promise<void> }) {
+function Management({ show, layouts, members, owner, editable, busy, run, inlineInfo = false }: { show: Exhibition; layouts: Layout[]; members: Members; owner: boolean; editable: boolean; busy: boolean; inlineInfo?: boolean; run: (task: () => Promise<unknown>) => Promise<void> }) {
   const { notify } = useUi();
   const [invite, setInvite] = useState(''), [infoOpen, setInfoOpen] = useState(false);
   const metadata = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault(); const data = new FormData(event.currentTarget);
     void run(() => api.call('patch_api_exhibitions_id', { params: { id: show.id }, body: { expectedVersion: show.version, title: String(data.get('title')).trim(), description: String(data.get('description')) } }));
   };
+  const information = <form className="v3-form" onSubmit={metadata}><span className="manage-kicker">EXHIBITION OVERVIEW</span><h3>전시 기본 정보</h3><label>전시 이름<input name="title" defaultValue={show.title} disabled={!editable || busy} maxLength={120} required /></label><label>전시 소개<textarea name="description" defaultValue={show.description} disabled={!editable || busy} maxLength={400} rows={4} /></label><button className="button" disabled={!editable || busy}>기본 정보 저장</button>
+      <label>최종 시안<select value={show.finalLayoutId ?? ''} disabled={!owner || !editable || busy} onChange={event => void run(() => api.call('put_api_exhibitions_id_final_layout', { params: { id: show.id }, body: { expectedVersion: show.version, layoutId: event.target.value } }))}><option value="" disabled>확정할 시안 선택</option>{layouts.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
+      <button className="button secondary" type="button" disabled={!owner || busy || (show.visibility === 'private' && !show.finalLayoutId)} onClick={() => void run(() => api.call('patch_api_exhibitions_id_visibility', { params: { id: show.id }, body: { expectedVersion: show.version, visibility: show.visibility === 'public' ? 'private' : 'public' } }))}>{show.visibility === 'public' ? '비공개로 전환하고 편집' : '확정 시안 공개'}</button><p className="hint">공개 중에는 작품·벽·문·시안 편집을 잠급니다.</p>
+    </form>;
   return <div className="v3-manage-content">
-    <div className="v3-manage-toolbar"><button type="button" className="button secondary" disabled={busy} onClick={() => setInfoOpen(true)}>전시 정보 보기</button></div>
+    {inlineInfo && information}
+    {!inlineInfo && <div className="v3-manage-toolbar"><button type="button" className="button secondary" disabled={busy} onClick={() => setInfoOpen(true)}>전시 정보 보기</button></div>}
     <div className="panel v3-section v3-form"><span className="manage-kicker">MEMBERS & PERMISSIONS</span><h3>참여자 및 권한 관리</h3>{members.map(member => <div className="v3-member" key={member.userId}><b>{member.name}</b><select aria-label={`${member.name} 권한`} value={member.role} disabled={!owner || member.role === 'owner' || busy} onChange={event => void run(() => api.call('patch_api_exhibitions_id_members_memberid', { params: { id: show.id, memberId: member.userId }, body: { role: event.target.value as 'edit' | 'view' } }))}>{member.role === 'owner' && <option value="owner">관리자</option>}<option value="edit">편집</option><option value="view">조회</option></select>{member.role !== 'owner' && <button className="button danger" disabled={!owner || busy} onClick={() => { if (window.confirm(`${member.name} 님의 참여 권한을 제거할까요?`)) void run(() => api.call('delete_api_exhibitions_id_members_memberid', { params: { id: show.id, memberId: member.userId } })); }}>제거</button>}</div>)}
       <form className="v3-form" onSubmit={event => { event.preventDefault(); const role = String(new FormData(event.currentTarget).get('role')) as 'edit' | 'view'; void run(async () => { const result = await api.call('post_api_exhibitions_id_invitations', { params: { id: show.id }, body: { role, expiresInDays: 7 } }); setInvite(new URL(result.invitePath, window.location.origin).href); }); }}><label>초대 권한<select name="role" disabled={!owner || busy}><option value="edit">편집</option><option value="view">조회</option></select></label><button className="button" disabled={!owner || busy}>초대 링크 생성</button></form>
       {invite && <><label>1회용 초대 링크<input readOnly value={invite} onFocus={event => event.currentTarget.select()} /></label><button className="button secondary" onClick={() => void navigator.clipboard.writeText(invite).then(() => notify('초대 링크를 복사했습니다.')).catch(() => notify('링크를 선택해 직접 복사하세요.'))}>링크 복사</button><p className="hint">7일 이내 한 번만 수락할 수 있습니다. 링크를 가진 로그인 회원에게 권한을 부여합니다.</p></>}
     </div>
-    {infoOpen && <Dialog title="전시 정보" variant="bottom-sheet" close={() => !busy && setInfoOpen(false)}><form className="v3-form" onSubmit={metadata}><span className="manage-kicker">EXHIBITION OVERVIEW</span><h3>전시 기본 정보</h3><label>전시 이름<input name="title" defaultValue={show.title} disabled={!editable || busy} maxLength={120} required /></label><label>전시 소개<textarea name="description" defaultValue={show.description} disabled={!editable || busy} maxLength={400} rows={4} /></label><button className="button" disabled={!editable || busy}>기본 정보 저장</button>
-      <label>최종 시안<select value={show.finalLayoutId ?? ''} disabled={!owner || !editable || busy} onChange={event => void run(() => api.call('put_api_exhibitions_id_final_layout', { params: { id: show.id }, body: { expectedVersion: show.version, layoutId: event.target.value } }))}><option value="" disabled>확정할 시안 선택</option>{layouts.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
-      <button className="button secondary" type="button" disabled={!owner || busy || (show.visibility === 'private' && !show.finalLayoutId)} onClick={() => void run(() => api.call('patch_api_exhibitions_id_visibility', { params: { id: show.id }, body: { expectedVersion: show.version, visibility: show.visibility === 'public' ? 'private' : 'public' } }))}>{show.visibility === 'public' ? '비공개로 전환하고 편집' : '확정 시안 공개'}</button><p className="hint">공개 중에는 작품·벽·문·시안 편집을 잠급니다.</p>
-    </form></Dialog>}
+    {infoOpen && <Dialog title="전시 정보" variant="bottom-sheet" close={() => !busy && setInfoOpen(false)}>{information}</Dialog>}
   </div>;
 }

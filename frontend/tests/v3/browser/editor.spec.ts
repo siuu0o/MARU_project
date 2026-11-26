@@ -71,7 +71,12 @@ test('sidebar groups exhibition tools below My Exhibitions and keeps Exhibition 
   await expect(myExhibitions).toHaveAttribute('aria-expanded', 'false');
   await myExhibitions.click();
   await expect(unselectedTools.locator('.v3-sidebar-disabled')).toHaveCount(6);
-  await page.getByRole('link', { name: '전시 관리', exact: true }).click();
+  await page.getByRole('button', { name: '전시 관리', exact: true }).click();
+  const management = page.getByRole('dialog', { name: '전시 관리', exact: true });
+  await expect(page).toHaveURL('/mine');
+  await expect(management.getByRole('heading', { name: '전시 기본 정보' })).toBeVisible();
+  await expect(management.getByRole('heading', { name: '참여자 및 권한 관리' })).toBeVisible();
+  await management.getByRole('link', { name: '2D 편집', exact: true }).click();
   const tools = sidebar.getByRole('group', { name: '선택한 전시 기능' });
   await expect(tools.getByRole('link')).toHaveCount(6);
   await expect(tools.getByRole('link', { name: /전시 관리/ })).toHaveAttribute('href', '/exhibitions/ex-1/manage');
