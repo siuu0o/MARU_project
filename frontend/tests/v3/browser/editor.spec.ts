@@ -65,7 +65,8 @@ test('sidebar groups exhibition tools below My Exhibitions and keeps Exhibition 
   const myExhibitions = sidebar.getByRole('link', { name: /내 전시/ });
   const unselectedTools = sidebar.getByRole('group', { name: '선택한 전시 기능' });
   await expect(myExhibitions).toHaveAttribute('aria-expanded', 'true');
-  await expect(unselectedTools.locator('.v3-sidebar-disabled')).toHaveCount(5);
+  await expect(unselectedTools.getByRole('link')).toHaveCount(6);
+  await expect(unselectedTools.getByRole('link', { name: '✎ 전시 편집', exact: true })).toHaveAttribute('href', '/mine');
   await unselectedTools.getByRole('link', { name: '◫ 전시 관리', exact: true }).click();
   await expect(page).toHaveURL('/mine');
   await expect(page.getByRole('heading', { name: '내 전시 관리', exact: true })).toBeVisible();
@@ -73,7 +74,7 @@ test('sidebar groups exhibition tools below My Exhibitions and keeps Exhibition 
   await expect(unselectedTools).toHaveCount(0);
   await expect(myExhibitions).toHaveAttribute('aria-expanded', 'false');
   await myExhibitions.click();
-  await expect(unselectedTools.locator('.v3-sidebar-disabled')).toHaveCount(5);
+  await expect(unselectedTools.getByRole('link')).toHaveCount(6);
   await page.getByRole('button', { name: '전시 관리', exact: true }).click();
   const management = page.getByRole('dialog', { name: '전시 관리', exact: true });
   await expect(page).toHaveURL('/mine');
@@ -84,17 +85,42 @@ test('sidebar groups exhibition tools below My Exhibitions and keeps Exhibition 
   await expect(management).toHaveCount(0);
   const tools = sidebar.getByRole('group', { name: '선택한 전시 기능' });
   await expect(tools.getByRole('link')).toHaveCount(6);
-  await expect(tools.getByRole('link', { name: /전시 관리/ })).toHaveAttribute('href', '/mine');
+  await expect(tools.getByRole('link', { name: /전시 관리/ })).toHaveAttribute('href', '/mine?manage=ex-1');
   await expect(tools.getByRole('link', { name: /3D 전시 편집/ })).toHaveAttribute('href', '/exhibitions/ex-1/3d');
   await page.screenshot({ path: test.info().outputPath('sidebar-exhibition-menu.png'), fullPage: true });
   await tools.getByRole('link', { name: /시뮬레이션/ }).click();
   await expect(page).toHaveURL(/\/exhibitions\/ex-1\/simulation$/);
   await tools.getByRole('link', { name: /전시 관리/ }).click();
+  await expect(page).toHaveURL('/mine?manage=ex-1');
+  await expect(management).toBeVisible();
+  await management.getByRole('button', { name: '닫기', exact: true }).click();
   await expect(page).toHaveURL('/mine');
-  await expect(page.getByRole('button', { name: '전시 관리', exact: true })).toBeVisible();
   await sidebar.getByRole('link', { name: /전시 목록/ }).click();
   await expect(page).toHaveURL('/');
   await expect(sidebar.getByRole('group', { name: '선택한 전시 기능' })).toHaveCount(0);
+  await page.reload();
+  await sidebar.getByRole('link', { name: /내 전시/ }).click();
+  await expect(tools.getByRole('link', { name: /3D 전시 편집/ })).toHaveAttribute('href', '/exhibitions/ex-1/3d');
+  await tools.getByRole('link', { name: '✎ 전시 편집', exact: true }).click();
+  await expect(page).toHaveURL('/exhibitions/ex-1/editor');
+});
+
+test('recent exhibition navigation ignores another account and inaccessible saved IDs', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page, bob);
+  await page.goto('/mine');
+  await page.evaluate(() => {
+    localStorage.setItem('maru:last-edited-exhibition:user-1', 'ex-1');
+    localStorage.setItem('maru:last-edited-exhibition:user-2', 'inaccessible-exhibition');
+  });
+  await page.reload();
+  const sidebar = page.getByRole('navigation', { name: '전시 메뉴' });
+  await sidebar.getByRole('link', { name: /내 전시/ }).click();
+  const tools = sidebar.getByRole('group', { name: '선택한 전시 기능' });
+  await expect(tools.getByRole('link', { name: '✎ 전시 편집', exact: true })).toHaveAttribute('href', '/mine');
+  await expect(tools.getByRole('link', { name: /3D 전시 편집/ })).toHaveAttribute('href', '/mine');
+  await tools.getByRole('link', { name: '✎ 전시 편집', exact: true }).click();
+  await expect(page).toHaveURL('/mine');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('maru:last-edited-exhibition:user-2'))).toBeNull();
 });
 
 test('exhibition information opens from management as a bottom sheet and saves', async ({ page }) => {

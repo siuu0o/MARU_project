@@ -34,6 +34,8 @@ export function HomePage({ mine = false }: { mine?: boolean }) {
   const [create, setCreate] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState('');
   const [widthM, setWidth] = useState(12), [depthM, setDepth] = useState(8);
   const [managedId, setManagedId] = useState<string | null>(null);
+  const [search, setSearch] = useSearchParams();
+  const requestedManagement = search.get('manage');
   const publicShows = useQuery({ queryKey: ['exhibitions', 'public'], queryFn: () => api.call('get_api_exhibitions', { query: { scope: 'public' } }), enabled: !mine });
   const myShows = useQuery({ queryKey: ['exhibitions', 'mine'], queryFn: () => api.call('get_api_exhibitions', { query: { scope: 'mine' } }), enabled: !!user });
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -48,7 +50,7 @@ export function HomePage({ mine = false }: { mine?: boolean }) {
     <div className="v3-section"><h3>{show.title}</h3><p className="hint">{show.description || `${show.widthM} × ${show.depthM} m`}</p>{publicView ? <Link className="button" to={`/public/exhibitions/${encodeURIComponent(show.id)}`}>전시 소개 보기</Link> : <button className="button" type="button" onClick={() => setManagedId(show.id)}>전시 관리</button>}</div>
   </article>)}{items?.items.length === 0 && <p className="empty">{publicView ? '공개된 전시가 없습니다.' : '참여 중인 전시가 없습니다.'}</p>}</div>;
   return <section>
-    {managedId && user && <ExhibitionManagementSheet key={managedId} id={managedId} close={() => setManagedId(null)} />}
+    {(managedId || requestedManagement) && user && <ExhibitionManagementSheet key={managedId || requestedManagement} id={(managedId || requestedManagement)!} close={() => { setManagedId(null); setSearch(old => { const next = new URLSearchParams(old); next.delete('manage'); return next; }, { replace: true }); }} />}
     {!mine && <div className="hero home-welcome-hero"><div className="hero-image" /><div className="hero-content"><span className="home-eyebrow">A VIRTUAL ART GALLERY · MARU</span><h1>예술이 머무는, 모두의 공간</h1><h2 className="home-welcome-title">함께 만들고, 함께 감상하는 전시</h2><p>작품을 감상하거나 나만의 전시 공간을 설계할 수 있습니다.</p><div className="home-quick-actions"><a className="home-action primary" href="#public-shows">◉ 전시 둘러보기</a><button className="home-action" onClick={() => user ? setCreate(true) : login()}>＋ 새 전시 만들기</button></div></div></div>}
     {!mine && <><div className="section-head" id="public-shows"><h3>지금 관람할 수 있는 전시</h3></div>{publicShows.isError ? <QueryError error={publicShows.error} retry={() => void publicShows.refetch()} /> : publicShows.isPending ? <p>전시 불러오는 중…</p> : cards(publicShows.data, true)}</>}
     <div className="section-head"><h3>{mine ? '내 전시 관리' : '내가 참여 중인 전시'}</h3><button className="button" onClick={() => user ? setCreate(true) : login()}>＋ 새 전시 만들기</button></div>
