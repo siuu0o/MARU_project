@@ -47,8 +47,39 @@ A 브랜치의 같은 테스트도 동일한 단계를 사용하며, A의 Day 12
 통합 브랜치에 fast-forward로 반영 후 B Mac Chrome 재실행: typecheck 성공, `test:e2e:auth` **3 passed**,
 `test:e2e:cross-editor` **1 passed**.
 
+## B 단독 로컬 공동 검증 (통합 HEAD `949bd4d`)
+
+환경: 임시 SQLite + Alembic head, **변경 없는 API와 실제 `app.simulation.worker` 별도 프로세스가 같은 DB 사용**,
+A의 loopback 객체 저장소(S3 대역, AWS 호출 없음), Vite, Mac Chrome headless. 실제 UI 조작(Playwright 라이브러리).
+검증 스크립트는 저장소에 커밋하지 않았고 결과만 [day12-ab-local](test-results/day12-ab-local/)에 남겼다.
+
+### 1. 실제 worker 결과의 A 비교 UI 표시 — 통과
+
+- UI로 PNG 업로드 → 벽 배치 저장 → 시안 복제 후 다른 offset 저장 → 시뮬레이션 화면 기본값
+  (100명×2안×10회, seed 42)으로 `A/B 비교 시작` → compare **202**.
+- worker가 실제 A* 계산 → UI 상태 `완료`, 결과 카드 2개. UI 제출부터 완료 표시까지 **8.4초** (Mac, 소규모 1작품, 성능 기준 아님).
+- 카드의 평균 이동 거리·완료 관람객 값이 `GET /results` API 값과 일치. heatmap/path URL 4개 모두 200 + JSON.
+- 새로고침 후에도 runId로 같은 결과 표시. pageerror 0.
+
+### 2. 벽 드래그 표시/저장 정합성 — A 수정으로 해결 확인
+
+같은 스크립트로 작품을 벽 바깥 대각선(+90px, +90px)으로 드래그 → 저장 → 새로고침하고, 캔버스 안 마커 위치를 비교했다.
+
+| 프론트 | 드롭 직후 마커 (canvas px) | 새로고침 후 | 차이 | 저장값 |
+| --- | --- | --- | --- | --- |
+| 수정 전 `c9ed33b` | (287, 124.5) — 마우스 위치, 벽에서 이탈 | (287, 34.5) — 북쪽 벽 | **90px** | north, offset 5.02 |
+| 통합 `949bd4d` | (287, 34.5) — 벽에 snap | (287, 34.5) | **0px** | north, offset 5.02 |
+
+수정 전에는 화면에 마우스 위치가 표시되지만 서버에는 원래 벽 투영값이 저장돼, 새로고침하면 작품이 벽으로 "돌아가는" 것처럼 보였다.
+이는 사용자 보고 증상과 같은 원인이며 서버 저장은 두 경우 모두 정상이다. A의 `PlanCanvas` snap 수정 후 재현되지 않는다.
+(벽 간 이동 UX는 범위 밖이다. 다른 벽으로 옮기는 기능은 기존대로 inspector에서 수행.)
+
+### B 후순위 메모
+
+반복 집계가 모든 숫자 키에 mean/std를 적용해 결과 `metrics`에 `repeatId`(평균 4.5), `std_repeatId`, `std_std*` 같은 무의미한 키가 포함된다.
+계약(`additionalProperties: number`)은 위반하지 않고 A UI는 4개 지표만 표시해 사용자 영향은 없다.
+정리 시 EC2 결과 hash 증거가 바뀌므로 별도 `fix/b-*`에서 회귀와 함께 처리한다.
+
 ## 아직 아닌 것
 
-- worker를 켠 상태에서 실제 A* 완료 결과가 A 그래프에 표시되는 브라우저 확인 (A 검사는 queued까지만, 결과는 fixture).
-- 이전에 보고된 "안쪽 벽 → 새로고침 후 남쪽 벽" 드래그 증상을 A의 snap 수정으로 같은 조건에서 재현 확인.
-- EC2 재배포 (Day 11 OpenCV + 통합 프론트), 외부 HTTPS 두 기기(AT-20), 실제 S3 도면 분석.
+- EC2 재배포 (Day 11 OpenCV + 통합 프론트), 외부 HTTPS 두 기기(AT-20), 실제 S3 도면 분석, 실제 S3에서 비교 UI.
