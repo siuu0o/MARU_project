@@ -7,7 +7,7 @@ from typing import Callable
 
 import numpy as np
 
-ENGINE_VERSION = "maru-a-star-1.1.0"
+ENGINE_VERSION = "maru-a-star-1.2.0"
 TICK_SEC = 0.5
 CONGESTION_ALPHA = 2.0
 WALK_SPEED_MPS = (0.8, 1.6)
@@ -66,13 +66,19 @@ def build_grid(snapshot: dict, layout: dict, cell_size: float) -> tuple[np.ndarr
     for placement in layout["placements"]:
         if placement["mode"] != "floor":
             continue
-        angle = np.deg2rad(placement["rotationDeg"])
-        half_x = (abs(np.cos(angle)) * placement["widthM"] + abs(np.sin(angle)) * placement["depthM"]) / 2
-        half_z = (abs(np.sin(angle)) * placement["widthM"] + abs(np.cos(angle)) * placement["depthM"]) / 2
+        half_x, half_z = _floor_half_extents(placement)
         x, z = placement["xM"], placement["zM"]
         blocked |= ((np.abs(centers_x[None, :] - x) <= half_x)
                     & (np.abs(centers_z[:, None] - z) <= half_z))
     return blocked, cols, rows
+
+
+def _floor_half_extents(placement: dict) -> tuple[float, float]:
+    """Axis-aligned half extents of a rotated floor footprint (shared by blocking and viewing)."""
+    angle = np.deg2rad(placement["rotationDeg"])
+    half_x = (abs(np.cos(angle)) * placement["widthM"] + abs(np.sin(angle)) * placement["depthM"]) / 2
+    half_z = (abs(np.sin(angle)) * placement["widthM"] + abs(np.cos(angle)) * placement["depthM"]) / 2
+    return float(half_x), float(half_z)
 
 
 def _nearest_free(target: tuple[int, int], blocked: np.ndarray, max_radius: int | None = None) -> list[tuple[int, int]]:
@@ -112,11 +118,29 @@ def _artwork_targets(snapshot: dict, layout: dict, blocked: np.ndarray, cell_siz
     rows, cols = blocked.shape
     targets: dict[str, list[tuple[int, int]]] = {}
     for placement in layout["placements"]:
-        if placement["mode"] != "wall":
-            continue
         artwork = next((item for item in snapshot["artworks"] if item["id"] == placement["artworkId"]), None)
+        if not artwork:
+            continue
+        if placement["mode"] == "floor":
+            # Sculptures: free cells 0.7-1.2 m from the same footprint used as the obstacle,
+            # mirroring the wall artwork viewing band. Reachable from any side.
+            half_x, half_z = _floor_half_extents(placement)
+            goals = []
+            for row in range(rows):
+                z = (row + 0.5) * cell_size
+                for col in range(cols):
+                    if blocked[row, col]:
+                        continue
+                    x = (col + 0.5) * cell_size
+                    gap = hypot(max(abs(x - placement["xM"]) - half_x, 0.0),
+                                max(abs(z - placement["zM"]) - half_z, 0.0))
+                    if 0.7 <= gap <= 1.2:
+                        goals.append((row, col))
+            if goals:
+                targets[artwork["id"]] = sorted(goals)
+            continue
         wall = next((item for item in snapshot["geometry"]["walls"] if item["id"] == placement["wallId"]), None)
-        if not artwork or artwork["kind"] == "sculpture" or not wall:
+        if artwork["kind"] == "sculpture" or not wall:
             continue
         x1, z1, tx, tz = _wall_start_and_tangent(wall)
         # cross(tangent, up) gives the room-plane wall normal used by Placement.side.
@@ -276,21 +300,36 @@ def _simulate_repeat(snapshot: dict, layout: dict, params: dict, repeat_id: int,
                 continue
             if a["route"] and tick >= a["ready"]:
                 nxt = a["route"][0]
+                swapped = False
                 if occupancy[nxt] > 0:
-                    # Try a free detour; otherwise retain current cell and wait one tick.
-                    dynamic = blocked | (occupancy > 0); dynamic[a["cell"]] = False
-                    goals = exits if a["goal"] is None else targets[a["goal"]]
-                    detour = _astar(a["cell"], goals, dynamic, occupancy, cell_size)
-                    if len(detour) > 1:
-                        a["route"] = deque(detour[1:]); nxt = a["route"][0]
+                    # Head-on pair (e.g. entering vs exiting at a one-cell door): both want the
+                    # other's cell, so they exchange places. Capacity stays one per cell.
+                    other = next((b for b in agents if b is not a and b["cell"] == nxt
+                                  and b["state"] in {"WALKING", "EXITING"} and b["route"]
+                                  and b["route"][0] == a["cell"] and tick >= b["ready"]), None)
+                    if other is not None:
+                        for mover in (a, other):
+                            mover["cell"] = mover["route"].popleft(); mover["path"].append(mover["cell"])
+                            mover["distance"] += cell_size
+                            mover["movement"] += mover["step_ticks"] * TICK_SEC
+                            mover["ready"] = tick + mover["step_ticks"]
+                        swapped = changed = True
                     else:
-                        a["wait"] += TICK_SEC
-                        continue
-                occupancy[a["cell"]] -= 1; occupancy[nxt] += 1
-                a["cell"] = a["route"].popleft(); a["path"].append(a["cell"])
-                a["distance"] += cell_size
-                a["movement"] += a["step_ticks"] * TICK_SEC
-                a["ready"] = tick + a["step_ticks"]; changed = True
+                        # Try a free detour; otherwise retain current cell and wait one tick.
+                        dynamic = blocked | (occupancy > 0); dynamic[a["cell"]] = False
+                        goals = exits if a["goal"] is None else targets[a["goal"]]
+                        detour = _astar(a["cell"], goals, dynamic, occupancy, cell_size)
+                        if len(detour) > 1:
+                            a["route"] = deque(detour[1:]); nxt = a["route"][0]
+                        else:
+                            a["wait"] += TICK_SEC
+                            continue
+                if not swapped:
+                    occupancy[a["cell"]] -= 1; occupancy[nxt] += 1
+                    a["cell"] = a["route"].popleft(); a["path"].append(a["cell"])
+                    a["distance"] += cell_size
+                    a["movement"] += a["step_ticks"] * TICK_SEC
+                    a["ready"] = tick + a["step_ticks"]; changed = True
             if not a["route"]:
                 if a["state"] == "EXITING":
                     occupancy[a["cell"]] -= 1; a["state"] = "FINISHED"; finished += 1
