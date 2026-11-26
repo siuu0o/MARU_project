@@ -39,7 +39,7 @@ export function ExhibitionManagementSheet({ id, close }: { id: string; close: ()
         <p className="hint">{show.widthM} × {show.depthM} m · {show.visibility === 'public' ? '공개 · 편집 잠김' : '비공개'} · {role === 'owner' ? '관리자' : role === 'edit' ? '편집자' : '조회 전용'}</p>
         {error && <p role="alert">{error}</p>}
         <Management key={`${id}:${show.version}`} show={show} layouts={layouts.data?.items ?? []} members={members.data?.items ?? []} owner={owner} editable={editable} busy={busy} run={run} inlineInfo />
-        <div className="v3-actions"><Link className="button secondary" to={`/exhibitions/${encodeURIComponent(id)}/editor`}>2D 편집</Link><Link className="button secondary" to={`/exhibitions/${encodeURIComponent(id)}/3d`}>3D 편집</Link></div>
+        <div className="v3-actions"><Link className="button" to={`/exhibitions/${encodeURIComponent(id)}/editor`}>전시 편집</Link></div>
       </>}
   </Dialog>;
 }
@@ -68,7 +68,7 @@ export function ExhibitionPage() {
   if (!exhibition.data || layouts.isPending || members.isPending) return <p>전시와 권한 불러오는 중…</p>;
   const show = exhibition.data;
   return <section>
-    <div className="section-head"><div><h3>{show.title}</h3><p className="hint">{show.widthM} × {show.depthM} m · {show.visibility === 'public' ? '공개 · 편집 잠김' : '비공개'} · {role === 'owner' ? '관리자' : role === 'edit' ? '편집자' : '조회 전용'}</p></div><div className="v3-actions"><Link className="button secondary" to={`/exhibitions/${id}/manage?${search}`}>관리</Link><Link className="button secondary" to={`/exhibitions/${id}/editor?${search}`}>2D 편집</Link><Link className="button secondary" to={`/exhibitions/${id}/3d?${search}`}>3D 편집</Link></div></div>
+    <div className="section-head"><div><h3>{show.title}</h3><p className="hint">{show.widthM} × {show.depthM} m · {show.visibility === 'public' ? '공개 · 편집 잠김' : '비공개'} · {role === 'owner' ? '관리자' : role === 'edit' ? '편집자' : '조회 전용'}</p></div><div className="v3-actions"><Link className="button secondary" to="/mine">관리</Link><Link className="button secondary" to={`/exhibitions/${id}/editor?${search}`}>2D 편집</Link><Link className="button secondary" to={`/exhibitions/${id}/3d?${search}`}>3D 편집</Link></div></div>
     {layouts.isError && <QueryError error={layouts.error} retry={() => void layouts.refetch()} />}
     {members.isError && <QueryError error={members.error} retry={() => void members.refetch()} />}
     <div className="panel v3-layoutbar"><div className="v3-actions" role="group" aria-label="배치 시안">{layouts.data?.items.map(l => <button className={`button ${l.id === activeLayout?.id ? '' : 'secondary'}`} key={l.id} onClick={() => setLayoutId(l.id)}>{l.name}{show.finalLayoutId === l.id ? ' · 확정' : ''}</button>)}</div><div className="v3-actions"><button className="button light" disabled={!editable || busy} onClick={() => { setDuplicate(false); setNewLayout(true); }}>＋ 빈 시안</button><button className="button light" disabled={!editable || !activeLayout || busy} onClick={() => { setDuplicate(true); setNewLayout(true); }}>시안 복제</button><button className="button danger" disabled={!editable || !activeLayout || (layouts.data?.items.length ?? 0) <= 1 || busy} onClick={() => { if (activeLayout && window.confirm(`${activeLayout.name} 시안을 삭제할까요? 작품 원본은 유지됩니다.`)) void run(() => api.call('delete_api_layouts_id', { params: { id: activeLayout.id } })); }}>시안 삭제</button></div></div>

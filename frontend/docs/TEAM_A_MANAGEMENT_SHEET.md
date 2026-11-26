@@ -6,12 +6,19 @@
 
 - `/mine`의 기존 전시 카드에서 **전시 관리**를 누르면 목록 URL과 배경을 유지하고 해당 전시의 바텀시트를 연다. 홈의 내가 참여 중인 전시 카드에도 동일하게 적용한다.
 - 전시 크기·공개 상태·내 권한, 기본 정보 편집·저장, 최종 시안·공개 전환, 참여자 권한 변경·제거·초대 링크를 기존 관리 컴포넌트와 REST 호출로 제공한다. 기존 직접 관리 URL도 유지한다.
-- 조회 전용·관리자 권한 제한을 유지한다. 서버 오류는 시트 안에서 표시하고 저장 후 관련 쿼리와 목록을 갱신한다. 시트 하단에서 2D/3D 편집으로 이동할 수 있다.
+- 조회 전용·관리자 권한 제한을 유지한다. 서버 오류는 시트 안에서 표시하고 저장 후 관련 쿼리와 목록을 갱신한다. 시트 하단의 **전시 편집** 버튼에서 해당 전시의 2D 편집기로 이동한다.
+- **내 전시 → 전시 관리** 메뉴는 전시 선택 여부와 관계없이 `/mine`의 내 전시 목록을 연다. 개별 전시 관리 내용은 카드 버튼으로 여는 시트에서 제공한다. 편집 화면의 **관리** 버튼도 목록으로 돌아간다.
 - 기존 바텀시트 스타일·dialog를 재사용한다. 모바일에서 세로 스크롤이 가능하며 닫기/Escape 후 원래 카드 버튼으로 포커스가 돌아간다.
 
-변경 파일: `src/pages/HomePage.tsx`, `src/pages/ExhibitionPage.tsx`, `tests/v3/browser/editor.spec.ts`, `tests/v3/integration-browser/editor-server.spec.ts`, 이 문서. backend/contracts/fixtures/생성 타입은 변경하지 않았다. 기존 사용자 README 변경은 제외한다.
+변경 파일: `src/App.tsx`, `src/pages/HomePage.tsx`, `src/pages/ExhibitionPage.tsx`, `tests/v3/browser/editor.spec.ts`, `tests/v3/integration-browser/editor-server.spec.ts`, 이 문서. backend/contracts/fixtures/생성 타입은 변경하지 않았다. 기존 사용자 README 변경은 제외한다.
+
+## 사용자 흐름 정정 후 회귀
+
+동일 기능 브랜치에서 목록 메뉴와 전시 편집 버튼을 정정했다. `npm run test:e2e -- --grep 'sidebar groups|exhibition information'` **2 passed (9.9초)**. `npm run test:e2e:integration -- --grep 'exhibition card bottom sheet'` **1 passed (10.0초)**. 실제 서버 검사는 정보·권한 저장/조회 전용 확인에 더해 시트의 **전시 편집** → 해당 2D 편집기 연결 → **관리** → 목록 복귀를 확인한다. 아래 전체 검사 기록은 정정 전 동일 기능의 검증이며, 의존성·백엔드·단위 코드가 같아 기존 `npm ci`/pytest/단위 결과를 재사용한다.
 
 ## 검증
+
+흐름 정정 후 `npm run test:e2e:auth`도 **3 passed (12.4초)**이며, 최종 `npm run typecheck`와 `npm run build`도 성공했다 (기존 큰 chunk 경고 유지).
 
 Windows, Node 24.22.3/npm 11.19.1, Edge headless.
 

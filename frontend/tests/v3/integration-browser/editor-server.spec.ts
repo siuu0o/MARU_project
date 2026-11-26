@@ -90,6 +90,14 @@ test('real API: exhibition card bottom sheet saves information and member permis
     await expect(readonly.getByRole('combobox', { name: '시트 참여자 권한', exact: true })).toHaveValue('view');
     await expect(readonly.getByRole('combobox', { name: '시트 참여자 권한', exact: true })).toBeDisabled();
     await expect(readonly.getByRole('button', { name: '초대 링크 생성' })).toBeDisabled();
+    await trigger.click();
+    await sheet.getByRole('link', { name: '전시 편집', exact: true }).click();
+    await expect(page).toHaveURL(`/exhibitions/${show.id}/editor`);
+    await expect(sheet).toHaveCount(0);
+    await expect(connected(page)).toBeVisible();
+    await page.getByRole('link', { name: '관리', exact: true }).click();
+    await expect(page).toHaveURL('/mine');
+    await expect(sheet).toHaveCount(0);
   } finally { await context.close(); }
 });
 
