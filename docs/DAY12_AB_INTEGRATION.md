@@ -30,7 +30,7 @@ backend/contracts/fixtures/생성 타입은 merge로 변경되지 않았다 (A �
 | `npm run test:e2e:ws:server` (2D↔2D 협업 + 교차 preview) | 4 passed |
 | `npm run test:e2e:2d:server` | 2 passed |
 | `npm run test:e2e:3d:server` | 4 passed |
-| `npm run test:e2e:auth` | **1 passed, 2 failed** |
+| `npm run test:e2e:auth` | 1 passed, 2 failed → A 수정 `119c1aa` 반영 후 **3 passed** (아래) |
 | backend `pytest -q` 전체 | 149 passed, 2 xfailed (ADR-0001 기존 공백) |
 | `tools/check_contracts.py` | PASS: 47 operations, 25 domain types |
 
@@ -41,6 +41,11 @@ A의 Day 10 메뉴 개편으로 이 항목은 전시를 선택했을 때만 보�
 A 브랜치의 같은 테스트도 동일한 단계를 사용하며, A의 Day 12 보고서에는 auth 실행 기록이 없다.
 따라서 merge로 생긴 실패가 아니라 A UI 변경에 테스트가 따라가지 않은 것으로 판단한다
 (A 브랜치 단독으로 auth를 다시 돌려 확인하지는 않았다). 제품 동작 결함이 아닌 테스트 선택자 문제로 보이며 A 담당 수정이다.
+
+**해결:** A가 통합 브랜치에서 분기한 `fix/a-day12-auth-navigation @ 119c1aa`로 테스트 이동 경로를
+항상 보이는 `▣ 내 전시` 링크로 바꿨다 (테스트 1개 파일 + `frontend/docs/TEAM_A_DAY12_AUTH_FIX.md`, 제품/백엔드/계약 불변).
+통합 브랜치에 fast-forward로 반영 후 B Mac Chrome 재실행: typecheck 성공, `test:e2e:auth` **3 passed**,
+`test:e2e:cross-editor` **1 passed**.
 
 ## 아직 아닌 것
 
