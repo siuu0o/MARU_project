@@ -16,7 +16,7 @@ def test_live_route_inventory_is_bidirectional():
     expected = {(p, m) for p, ops in CONTRACT['paths'].items() for m in ops if m in METHODS}
     actual = {(p, m) for p, ops in raw_openapi()['paths'].items() for m in ops if m in METHODS}
     assert actual == expected, {'missing': expected-actual, 'extra': actual-expected}
-    assert len(actual) == 47
+    assert len(actual) == 48  # 47 v3 + PATCH /api/layouts/{id} (ADR-0003)
 
 
 OPERATIONS = [(p, m) for p, ops in CONTRACT['paths'].items() for m in ops if m in METHODS]

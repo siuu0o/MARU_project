@@ -118,6 +118,10 @@ class LayoutDuplicate(ContractModel):
     name: str = Field(min_length=1, max_length=40)
 
 
+class LayoutRename(ContractModel):
+    name: str = Field(min_length=1, max_length=40)
+
+
 class WallPlacementDraft(ContractModel):
     mode: Literal["wall"]
     widthM: float = Field(ge=0.05, le=15)

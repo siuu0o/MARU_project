@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Artwork, Door, EditLock, Exhibition, Layout, Member, Placement, User, UserSession, Wall
-from app.schemas import GeometryWrite, LayoutCreate, LayoutDuplicate, PlacementDelete, PlacementWrite
+from app.schemas import GeometryWrite, LayoutCreate, LayoutDuplicate, LayoutRename, PlacementDelete, PlacementWrite
 from app.security import current_user, csrf_session, hash_token
 from app.ws.hub import hub
 
@@ -229,6 +229,19 @@ async def duplicate_layout(layout_id: Annotated[str, ApiPath(alias="id", min_len
         db.add(Placement(id=str(uuid4()), layout_id=row.id, version=1, **values))
     db.commit(); db.refresh(row)
     await hub.layout_committed(exhibition.id, row.id, row.version, "duplicated")
+    return layout_dto(row)
+
+
+@router.patch("/api/layouts/{id}")
+async def rename_layout(layout_id: Annotated[str, ApiPath(alias="id", min_length=1)], body: LayoutRename, _: UserSession = Depends(csrf_session), user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """ADR-0003: rename only. Layout.version and placements stay unchanged."""
+    row, exhibition = get_layout_for_user(db, layout_id, user, edit=True)
+    name = body.name.strip()
+    if not name:
+        fail(422, "INVALID_LAYOUT", "시안 이름을 입력해 주세요.")
+    row.name = name
+    db.commit(); db.refresh(row)
+    await hub.layout_committed(exhibition.id, row.id, row.version, "renamed")
     return layout_dto(row)
 
 
