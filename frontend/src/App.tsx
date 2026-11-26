@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { api, ContractError, errorMessage } from './lib/api/client';
 import { AccountDialog, HomePage, InvitePage } from './pages/HomePage';
 import { ExhibitionPage } from './pages/ExhibitionPage';
+import { PublicExhibitionPage } from './pages/PublicExhibitionPage';
 import { UiContext } from './components/ui';
 import './styles.css';
 import './v3.css';
@@ -19,6 +20,8 @@ function Shell() {
   } });
   const health = useQuery({ queryKey: ['health'], queryFn: () => api.call('get_api_healthz'), refetchInterval: 30000 });
   const match = location.pathname.match(/^\/exhibitions\/([^/]+)/), base = match ? `/exhibitions/${match[1]}` : undefined;
+  const [subnavOpen, setSubnavOpen] = useState(Boolean(base));
+  useEffect(() => { if (base) setSubnavOpen(true); }, [base]);
   const logout = async () => {
     try { await api.call('post_api_auth_logout'); api.clearSession(); queryClient.clear(); navigate('/'); }
     catch (error) { setNotice(errorMessage(error)); }
@@ -27,14 +30,22 @@ function Shell() {
     <div className="app v3-app">
       <aside className="sidebar" aria-label="주 메뉴">
         <Link className="logo logo-button" to="/" aria-label="MARU 홈으로"><span className="maru-brand-lockup"><svg className="maru-roof" viewBox="0 0 112 58" aria-hidden="true"><path d="M6 46 C29 40 47 20 56 8 C67 25 83 39 106 45" fill="none" stroke="currentColor" strokeWidth="4.2" strokeLinecap="round" /></svg><span className="maru-brand-word">마루</span><span className="maru-brand-latin">M A R U</span></span></Link>
-        <strong className="v3-nav-caption">내 전시</strong>
-        {([['전시 관리', '/mine', '◫'], ['전시 편집', base ? `${base}/editor` : '/mine', '✎'], ['3D 전시 보기', base ? `${base}/3d` : '/mine', '⬡'], ['시뮬레이션', base ? `${base}/simulation` : '/mine', '♧'], ['결과 분석', base ? `${base}/analysis` : '/mine', '▥'], ['설치안 출력', base ? `${base}/export` : '/mine', '▤']] as const).map(([label, to, icon]) => <Link key={label} to={base && to.startsWith(base) ? to + location.search : to} className={`navbtn ${location.pathname === to ? 'active' : ''}`}><span className="ico">{icon}</span><span className="navtext">{label}</span></Link>)}
-        <Link className="navbtn" to="/"><span className="ico">◉</span><span className="navtext">전시 목록</span></Link>
+        <nav className="v3-sidebar-nav" aria-label="전시 메뉴">
+          <Link className={`navbtn ${location.pathname === '/' ? 'active' : ''}`} to="/" aria-current={location.pathname === '/' ? 'page' : undefined} onClick={() => setSubnavOpen(false)}><span className="ico">◉</span><span className="navtext">전시 목록</span></Link>
+          <Link className={`navbtn ${location.pathname === '/mine' || base ? 'active' : ''}`} to="/mine" aria-current={location.pathname === '/mine' ? 'page' : undefined} aria-expanded={subnavOpen} aria-controls={subnavOpen ? 'my-exhibition-subnav' : undefined} onClick={() => setSubnavOpen(open => !open)}><span className="ico">▣</span><span className="navtext">내 전시</span></Link>
+          {subnavOpen && <div id="my-exhibition-subnav" className="v3-sidebar-subnav" role="group" aria-label="선택한 전시 기능">
+            {([['전시 관리', 'manage', '◫'], ['전시 편집', 'editor', '✎'], ['3D 전시 편집', '3d', '⬡'], ['시뮬레이션', 'simulation', '♧'], ['결과 분석', 'analysis', '▥'], ['설치안 출력', 'export', '▤']] as const).map(([label, tab, icon]) => {
+              const to = base ? `${base}/${tab}` : undefined, active = location.pathname === to;
+              return to ? <Link key={tab} to={to + location.search} className={`navbtn ${active ? 'active' : ''}`} aria-current={active ? 'page' : undefined}><span className="ico">{icon}</span><span className="navtext">{label}</span></Link> : <span key={tab} className="navbtn v3-sidebar-disabled" aria-disabled="true"><span className="ico">{icon}</span><span className="navtext">{label}</span></span>;
+            })}
+            {!base && <p className="v3-sidebar-empty">내 전시에서 전시를 선택하면 편집 메뉴를 사용할 수 있습니다.</p>}
+          </div>}
+        </nav>
         <div className="nav-bottom hint">MARU · v3.0</div>
       </aside>
       <main className="main">
         <header className="topbar"><h2>전시 작업 공간</h2><div className="top-actions"><span className="muted tiny" role="status">{health.isSuccess ? '● API 연결됨' : health.isPending ? '연결 확인 중…' : 'API 연결 확인 필요'}</span>{user.data ? <><span>{user.data.name}</span><button className="button secondary" onClick={() => void logout()}>로그아웃</button></> : <button className="button" onClick={() => setAuthOpen(true)}>로그인</button>}</div></header>
-        {health.isError && <div className="notice" role="status">공통 v3 서버를 확인할 수 없습니다. 기존 workspace 서버는 v3 API를 제공하지 않습니다. <button className="button secondary" onClick={() => void health.refetch()}>다시 연결</button></div>}
+        {health.isError && <div className="notice" role="status">서버에 연결할 수 없습니다. 연결 상태를 확인하고 다시 시도하세요. <button className="button secondary" onClick={() => void health.refetch()}>다시 연결</button></div>}
         {user.isError && <div className="notice" role="alert">로그인 상태 확인 실패: {errorMessage(user.error)}</div>}
         {notice && <div className="notice v3-notice" role="alert">{notice}<button aria-label="알림 닫기" onClick={() => setNotice('')}>×</button></div>}
         <Routes>
@@ -42,6 +53,7 @@ function Shell() {
           <Route path="/mine" element={<HomePage mine />} />
           <Route path="/invite/:token" element={<InvitePage key={location.pathname + location.search} />} />
           <Route path="/invitations/accept" element={<InvitePage key={location.pathname + location.search} />} />
+          <Route path="/public/exhibitions/:id" element={<PublicExhibitionPage key={location.pathname} />} />
           <Route path="/exhibitions/:id/:tab?" element={user.isPending ? <p>계정 확인 중…</p> : user.data ? <ExhibitionPage /> : <div className="panel v3-section"><h3>로그인이 필요합니다.</h3><button className="button" onClick={() => setAuthOpen(true)}>로그인</button></div>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

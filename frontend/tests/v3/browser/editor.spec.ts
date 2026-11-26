@@ -32,7 +32,7 @@ test('account login/signup uses passwords; create retains real dimensions; invit
   expect(server.requests.filter(r => ['/api/auth/register', '/api/auth/login', '/api/auth/csrf'].includes(r.path)).map(r => [r.path, r.status])).toEqual([
     ['/api/auth/register', 201], ['/api/auth/login', 200], ['/api/auth/csrf', 200],
   ]); // CSRF is first needed for the authenticated invitation acceptance.
-  await page.getByRole('link', { name: '◫ 전시 관리', exact: true }).click(); await page.getByRole('button', { name: '＋ 새 전시 만들기' }).click();
+  await page.getByRole('link', { name: '▣ 내 전시', exact: true }).click(); await page.getByRole('button', { name: '＋ 새 전시 만들기' }).click();
   await page.getByLabel('전시 이름', { exact: true }).fill('새 전시'); await page.getByLabel('가로 (m)', { exact: true }).fill('15'); await page.getByLabel('깊이 (m)', { exact: true }).fill('9');
   await page.getByRole('button', { name: '전시 생성하고 편집하기' }).click();
   await expect(page).toHaveURL(/\/editor$/); expect(server.requests.find(r => r.path === '/api/exhibitions' && r.method === 'POST')?.body).toMatchObject({ widthM: 15, depthM: 9, title: '새 전시' });
@@ -52,6 +52,56 @@ test('mock rejects anonymous CSRF and protected writes without weakening token v
     return [csrf.status, anonymous.status, login.status, missing.status, invalid.status, valid.status];
   });
   expect(result).toEqual([401, 401, 200, 403, 403, 201]);
+});
+
+test('sidebar groups exhibition tools below My Exhibitions and keeps Exhibition List separate', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  await page.goto('/mine');
+  const sidebar = page.getByRole('navigation', { name: '전시 메뉴' });
+  await expect(sidebar.getByRole('link', { name: /전시 목록/ })).toBeVisible();
+  await expect(sidebar.getByRole('link', { name: /내 전시/ })).toHaveAttribute('href', '/mine');
+  await expect(sidebar.getByRole('group', { name: '선택한 전시 기능' })).toHaveCount(0);
+  await sidebar.getByRole('link', { name: /내 전시/ }).click();
+  const myExhibitions = sidebar.getByRole('link', { name: /내 전시/ });
+  const unselectedTools = sidebar.getByRole('group', { name: '선택한 전시 기능' });
+  await expect(myExhibitions).toHaveAttribute('aria-expanded', 'true');
+  await expect(unselectedTools.locator('.v3-sidebar-disabled')).toHaveCount(6);
+  await myExhibitions.click();
+  await expect(unselectedTools).toHaveCount(0);
+  await expect(myExhibitions).toHaveAttribute('aria-expanded', 'false');
+  await myExhibitions.click();
+  await expect(unselectedTools.locator('.v3-sidebar-disabled')).toHaveCount(6);
+  await page.getByRole('link', { name: '전시 관리', exact: true }).click();
+  const tools = sidebar.getByRole('group', { name: '선택한 전시 기능' });
+  await expect(tools.getByRole('link')).toHaveCount(6);
+  await expect(tools.getByRole('link', { name: /전시 관리/ })).toHaveAttribute('href', '/exhibitions/ex-1/manage');
+  await expect(tools.getByRole('link', { name: /3D 전시 편집/ })).toHaveAttribute('href', '/exhibitions/ex-1/3d');
+  await page.screenshot({ path: test.info().outputPath('sidebar-exhibition-menu.png'), fullPage: true });
+  await tools.getByRole('link', { name: /시뮬레이션/ }).click();
+  await expect(page).toHaveURL(/\/exhibitions\/ex-1\/simulation$/);
+  await sidebar.getByRole('link', { name: /전시 목록/ }).click();
+  await expect(page).toHaveURL('/');
+  await expect(sidebar.getByRole('group', { name: '선택한 전시 기능' })).toHaveCount(0);
+});
+
+test('exhibition information opens from management as a bottom sheet and saves', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  await page.goto('/exhibitions/ex-1/manage');
+  await expect(page.getByRole('dialog', { name: '전시 정보' })).toHaveCount(0);
+  await page.getByRole('button', { name: '전시 정보 보기' }).click();
+  const sheet = page.getByRole('dialog', { name: '전시 정보' });
+  await expect(sheet).toBeVisible();
+  await expect.poll(() => sheet.evaluate(element => Math.abs(element.getBoundingClientRect().bottom - window.innerHeight))).toBeLessThan(2);
+  await page.screenshot({ path: test.info().outputPath('exhibition-info-sheet.png') });
+  await sheet.getByLabel('전시 이름').fill('바텀시트 전시');
+  await sheet.getByRole('button', { name: '기본 정보 저장' }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: '바텀시트 전시' })).toBeVisible();
+  expect(server.scenes['lay-A'].exhibition.title).toBe('바텀시트 전시');
+  await page.getByRole('button', { name: '전시 정보 보기' }).click();
+  await expect(page.getByRole('dialog', { name: '전시 정보' }).getByLabel('전시 이름')).toHaveValue('바텀시트 전시');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: '전시 정보' })).toHaveCount(0);
 });
 
 test('2D → 3D inspector → 2D shares one placement; A/B duplicate remains independent', async ({ page }) => {
@@ -78,6 +128,73 @@ test('2D → 3D inspector → 2D shares one placement; A/B duplicate remains ind
   writeFileSync(new URL('contract-editor-traffic.json', resultDir), JSON.stringify(server.requests, null, 2));
 });
 
+test('2D wall drag stays on its wall and PUT matches the reloaded scene', async ({ page }) => {
+  const server = new FixtureServer();
+  const placement = server.scenes['lay-A'].placements.find(p => p.artworkId === 'art-1')!;
+  if (placement.mode !== 'wall') throw new Error('Expected wall fixture');
+  Object.assign(placement, { wallId: 'wall-south', offsetM: 2.2, side: -1, version: 11 });
+  await server.attach(page);
+  await page.goto('/exhibitions/ex-1/editor');
+  await expect(page.getByRole('status').filter({ hasText: '실시간 연결됨' })).toBeVisible();
+  await page.getByRole('button', { name: /테스트 벽면 회화/ }).click();
+  const canvas = page.locator('.v3-plan canvas').first();
+  const bounds = await canvas.boundingBox();
+  if (!bounds) throw new Error('2D canvas is missing');
+  const ppm = Math.min((bounds.width - 64) / 12, 490 / 8);
+  const at = (x: number, z: number) => ({ x: bounds.x + 32 + x * ppm, y: bounds.y + 32 + z * ppm });
+  const start = at(2.2, 8 - .072), offWall = at(10.01, 4);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(offWall.x, offWall.y, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.getByLabel('벽 시작에서 거리 (m)')).toHaveValue('10.01');
+  const colors = await canvas.evaluate((element, positions) => {
+    const surface = element as HTMLCanvasElement, context = surface.getContext('2d')!;
+    const sample = (x: number, z: number) => {
+      const px = (32 + x * positions.ppm) * surface.width / surface.clientWidth;
+      const py = (32 + z * positions.ppm) * surface.height / surface.clientHeight;
+      return [...context.getImageData(Math.round(px), Math.round(py), 1, 1).data].slice(0, 3);
+    };
+    return { attached: sample(10.01, 8 - .072), offWall: sample(10.01, 4) };
+  }, { ppm });
+  expect(colors.attached).toEqual([213, 170, 121]);
+  expect(colors.offWall).not.toEqual([213, 170, 121]);
+  await page.getByRole('button', { name: '배치 저장' }).click();
+  await expect.poll(() => server.scenes['lay-A'].placements.find(p => p.artworkId === 'art-1')?.version).toBe(12);
+  const write = server.requests.find(r => r.method === 'PUT' && r.path.endsWith('/placements/art-1'));
+  expect(write?.body).toMatchObject({ expectedVersion: 11, placement: { mode: 'wall', wallId: 'wall-south', offsetM: 10.01, side: -1 } });
+  await page.reload();
+  await page.getByRole('button', { name: /테스트 벽면 회화/ }).click();
+  await expect(page.getByLabel('벽 시작에서 거리 (m)')).toHaveValue('10.01');
+  const reloaded = server.requests.filter(r => r.method === 'GET' && r.path.endsWith('/scene')).at(-1)?.response as typeof server.scenes['lay-A'] | undefined;
+  expect(reloaded?.placements.find(p => p.artworkId === 'art-1')).toMatchObject({ mode: 'wall', wallId: 'wall-south', offsetM: 10.01, version: 12 });
+});
+
+test('simulation charts render only completed API metrics', async ({ page }) => {
+  const server = new FixtureServer();
+  const second = structuredClone(server.scenes['lay-A']);
+  second.layout = { ...second.layout, id: 'lay-B', name: 'B안' };
+  server.scenes['lay-B'] = second;
+  await server.attach(page);
+  let polls = 0;
+  await page.route('**/api/simulations/compare', route => route.fulfill({ status: 202, contentType: 'application/json', body: JSON.stringify({ runId: 'run-day12', status: 'queued' }) }));
+  await page.route('**/api/simulations/run-day12', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ runId: 'run-day12', status: ++polls > 1 ? 'completed' : 'queued', progress: polls > 1 ? 1 : 0 }) }));
+  await page.route('**/api/simulations/run-day12/results', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ runId: 'run-day12', engineVersion: 'test-engine', layouts: [
+    { layoutId: 'lay-A', metrics: { meanTravelDistanceM: 12.5, meanTravelTimeSec: 30, meanCongestionWaitSec: 2, completedVisitors: 5 }, heatmapUrl: 'data:application/json,{}', pathUrl: 'data:application/json,{}' },
+    { layoutId: 'lay-B', metrics: { meanTravelDistanceM: 10, meanTravelTimeSec: 28, meanCongestionWaitSec: 1, completedVisitors: 5 }, heatmapUrl: 'data:application/json,{}', pathUrl: 'data:application/json,{}' },
+  ] }) }));
+  await page.goto('/exhibitions/ex-1/simulation');
+  await expect(page.locator('.v3-result-card')).toHaveCount(0);
+  await page.getByRole('button', { name: 'A/B 비교 시작' }).click();
+  await expect(page.getByRole('status').filter({ hasText: '대기 중' })).toBeVisible();
+  await expect(page.locator('.v3-result-card')).toHaveCount(2);
+  await expect(page.locator('.v3-result-card').first()).toContainText('12.50 m');
+  await expect(page.locator('.v3-result-card').last()).toContainText('10.00 m');
+  await page.getByRole('link', { name: '▥ 결과 분석', exact: true }).click();
+  await expect(page.locator('.v3-result-card')).toHaveCount(2);
+  expect(new URL(page.url()).searchParams.get('run')).toBe('run-day12');
+});
+
 test('two contexts deny simultaneous lock; disconnect cancels draft and reloads server scene', async ({ browser }) => {
   const server = new FixtureServer(), a = await browser.newContext(), b = await browser.newContext();
   const first = await a.newPage(), second = await b.newPage();
@@ -95,14 +212,15 @@ test('two contexts deny simultaneous lock; disconnect cancels draft and reloads 
   } finally { await a.close(); await b.close(); }
 });
 
-test('wall protection error preserves server and local form; unsupported P1 has no fake metrics', async ({ page }) => {
+test('wall protection error preserves server and local form; simulation starts without fake metrics', async ({ page }) => {
   const server = new FixtureServer(); await server.attach(page); await page.goto('/exhibitions/ex-1/editor');
   await page.getByRole('button', { name: '벽·문 편집' }).click();
   await page.getByRole('dialog').getByLabel('높이 (m)', { exact: true }).first().fill('3.5'); await page.getByRole('button', { name: '공통 공간 저장' }).click();
   await expect(page.getByRole('dialog').getByRole('alert')).toContainText('WALL_HAS_PLACEMENTS'); expect(server.scenes['lay-A'].geometry.walls[0].heightM).toBe(3);
   await expect(page.getByRole('dialog').getByLabel('높이 (m)', { exact: true }).first()).toHaveValue('3.5');
   await page.getByRole('button', { name: '닫기', exact: true }).click(); await page.getByRole('link', { name: '♧ 시뮬레이션', exact: true }).click();
-  await expect(page.getByText('데모 계산 결과는 제공하지 않습니다.', { exact: false })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'A/B 시안 비교 실행' })).toBeVisible();
+  await expect(page.locator('.v3-result-card')).toHaveCount(0);
 });
 
 for (const lockGrantDelayMs of [0, 750]) {
