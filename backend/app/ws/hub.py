@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 
 from fastapi import WebSocket, WebSocketDisconnect, HTTPException
+from starlette.websockets import WebSocketDisconnected, WebSocketState
 from pydantic import TypeAdapter, ValidationError
 from sqlalchemy import delete, select
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
@@ -241,11 +242,16 @@ class WebSocketHub:
         await self.emit(client, "presence.snapshot", {"members": members})
         await self.broadcast(exhibition_id, "presence.join", {"userId": user_id, "name": name}, except_socket=socket)
         try:
-            while True:
+            # Stop once the server closed this socket (logout/revoke/public lock from another request).
+            while socket.application_state == WebSocketState.CONNECTED:
                 message = await socket.receive_json()
                 if isinstance(message, dict):
                     await self.dispatch(client, message)
         except (WebSocketDisconnect, ValueError):
+            pass
+        except WebSocketDisconnected:
+            # Server-side close landed between our state check and receive: normal end, not an error.
+            # Other RuntimeErrors still propagate.
             pass
         finally:
             self.clients.pop(socket, None)
