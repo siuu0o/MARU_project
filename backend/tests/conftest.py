@@ -35,3 +35,12 @@ def pytest_sessionfinish(session, exitstatus):
                  "successExercised": any(200 <= s < 300 for s in EVIDENCE.get((p,m), []))}
                 for p, ops in CONTRACT["paths"].items() for m in ops if m in METHODS]
         Path(report).write_text(json.dumps({"pytestExitStatus":exitstatus,"operations":rows},indent=2))
+
+
+@pytest.fixture(autouse=True)
+def _reset_login_rate_limit():
+    # The login limiter is process-wide (ADR-0004); isolate tests from each other's failures.
+    from app.rate_limit import login_limiter
+    login_limiter.reset()
+    yield
+    login_limiter.reset()
