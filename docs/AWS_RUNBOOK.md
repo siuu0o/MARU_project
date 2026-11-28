@@ -250,3 +250,38 @@ fresh `upgrade head`, 단일 migration head, WAL, CSRF hash column, 데이터 sn
 각 단계에서 필요한 사이트, 화면 메뉴 순서, 입력값, 성공 확인법, 오류별 확인 사항을 담당자가 제공한다.
 권한 거절 시 API·서비스·정확한 오류를 기록하고 IAM 확장/키 생성을 임의로 시도하지 않는다.
 실제 콘솔 화면과 권한이 확인되지 않은 현재 상태에서 메뉴나 서비스 사용 가능을 확정하지 않는다.
+
+## Day 13~15 EC2 세션 절차 (한 번의 Lab 세션에서 처리)
+
+준비 상태(2026-11-29): `feature/b-day13-integration` 기준. EC2 배포본(`0813cf4`) 대비 **requirements·migration·systemd·nginx 변경 없음**
+→ pip/Alembic 불필요, 코드 파일 교체와 `maru-api`+`maru-worker` 재시작만 필요(엔진이 바뀌어 worker도 재시작).
+검증 도구: `backend/tools/verify_recovery.py`(AT-19), `backend/tools/verify_cloudwatch.py`(M15), 기존 `verify_ec2_floorplan.py`.
+
+1. **접속**: 사용자가 Lab 시작·EC2 Start 후 public IP 전달. timeout이면 `maru-sg` SSH(22) 기존 규칙 소스를 현재 IP/32로 수정.
+   기존 HostKeyAlias로 호스트 키 검증(키 불일치 시 중단).
+2. **배포**(Day 12 통합 배포와 같은 방식):
+   - 서버 파일 해시와 대상 커밋 비교 → 바뀐 파일 목록 확정.
+   - `verify_recovery.py snapshot --db /var/lib/maru/maru.db --out /var/lib/maru/backups/pre-<tag>`(maru 계정) 으로 사전 백업.
+   - 큐에 queued/running 작업이 없는지 확인. Mac에서 tar 생성 시 `COPYFILE_DISABLE=1`로 `._*` 메타데이터 제외.
+   - 교체 전 파일을 `/opt/maru/.rollback/<TS>/`로 보관 → 교체 → `systemctl restart maru-api maru-worker` → health 200,
+     기존 row 수 불변, 서버 파일 해시 = 커밋 → `/opt/maru/deployment-manifest-<tag>.json` 기록.
+3. **CloudWatch(M15)**:
+   ```bash
+   cd /tmp && wget -q https://amazoncloudwatch-agent.s3.amazonaws.com/ubuntu/amd64/latest/amazon-cloudwatch-agent.deb
+   sudo dpkg -i amazon-cloudwatch-agent.deb   # 설치 버전 기록
+   sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -s \
+     -c file:/opt/maru/infra/cloudwatch/amazon-cloudwatch-agent.json
+   sudo tail -n 50 /opt/aws/amazon-cloudwatch-agent/logs/amazon-cloudwatch-agent.log   # AccessDenied 여부
+   # health 요청 몇 번으로 api.log 생성 후 수 분 대기
+   sudo bash -c 'set -a; . /etc/maru/maru.env; set +a; cd /opt/maru/backend; runuser -u maru --preserve-environment -- .venv/bin/python tools/verify_cloudwatch.py'
+   ```
+   `verified:false` + 오류 코드면 권한 부족으로 기록하고 IAM 확장은 하지 않는다. 그 경우 journalctl·`/var/log/maru/*.log`와 EC2 기본 지표만 실제 사용으로 보고.
+4. **AT-19 중지→재가동→복구**:
+   - `systemctl stop maru-worker maru-api` → `verify_recovery.py snapshot --out /var/lib/maru/at19` (manifest 경로 기록) → 서비스 다시 start 불필요.
+   - 사용자: 콘솔에서 EC2 **Stop → Start** (Terminate 금지). 새 IP 전달.
+   - 재접속 후 서비스 자동 기동 확인 → `verify_recovery.py verify --db /var/lib/maru/maru.db --manifest <경로> --s3`
+     (운영 DB = 스냅샷, 백업 복원본 = 스냅샷 + integrity ok + Alembic head, 참조 S3 객체 HEAD 전부 성공) → `pass:true`.
+   - API로 전시/권한/벽/시안 재조회와 private S3 read-url 1건 확인.
+5. **AT-20 재시험**: 터널을 켜고 S3 CORS origin을 새 주소로 교체. 맥북·갤럭시북에서 **서로 다른 계정**, owner가 edit 초대 → 수락 →
+   같은 작품 잠금/preview/저장 반영/동시 잡기. DB의 members/invitations 사용 기록과 세션으로 대조해 기록.
+6. **정리**: 터널 종료 → 사용자 EC2 Stop → End Lab. 결과 문서 커밋.
