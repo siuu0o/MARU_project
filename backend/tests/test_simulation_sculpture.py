@@ -84,3 +84,12 @@ def test_head_on_pair_at_single_cell_door_does_not_gridlock():
     params = {**PARAMS, "arrivalsPerHour": 600, "repetitions": 1}
     result = engine._simulate_repeat(snapshot, snapshot["layouts"][0], params, 0)
     assert result["metrics"]["completedVisitors"] == params["visitorCount"]
+
+
+def test_result_metric_keys_are_only_meaningful_aggregates():
+    metrics = run_comparison(room((10.0, 1.1), (3.0, 6.0)), PARAMS)["A"]["metrics"]
+    base = ["meanTravelDistanceM", "meanTravelTimeSec", "meanCongestionWaitSec", "completedVisitors",
+            "visitRate_p1", "meanStaySec_p1", "visitRate_s1", "meanStaySec_s1"]
+    spreads = ["stdTravelDistanceM", "stdTravelTimeSec", "stdCongestionWaitSec"]
+    assert set(metrics) == set(base) | {f"std_{k}" for k in base} | set(spreads)
+    assert not any(k.startswith("std_std") or "repeatId" in k for k in metrics)

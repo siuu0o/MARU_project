@@ -354,7 +354,7 @@ def _simulate_repeat(snapshot: dict, layout: dict, params: dict, repeat_id: int,
         "meanTravelDistanceM": float(np.mean(distances)), "stdTravelDistanceM": float(np.std(distances)),
         "meanTravelTimeSec": float(np.mean(travel_times)), "stdTravelTimeSec": float(np.std(travel_times)),
         "meanCongestionWaitSec": float(np.mean(wait_times)), "stdCongestionWaitSec": float(np.std(wait_times)),
-        "completedVisitors": float(finished), "repeatId": float(repeat_id),
+        "completedVisitors": float(finished),
     }
     for artwork_id in artwork_ids:
         metrics[f"visitRate_{artwork_id}"] = len(views[artwork_id]) / max(1, len(profiles))
@@ -387,7 +387,10 @@ def run_comparison(snapshot: dict, params: dict,
         for key in metric_keys:
             values = [result["metrics"][key] for result in repeat_results]
             metrics[key] = float(np.mean(values))
-            metrics[f"std_{key}"] = float(np.std(values))
+            # Spread across repetitions for each measured value. A per-repeat spread (std*) is
+            # already a dispersion, so its own repeat-to-repeat spread is not reported.
+            if not key.startswith("std"):
+                metrics[f"std_{key}"] = float(np.std(values))
         # Average heatmap counts across repetitions; retain decimals as expected values.
         heatmaps = [result["heatmap"] for result in repeat_results]
         avg_counts = np.mean([h["counts"] for h in heatmaps], axis=0).round(4).tolist()

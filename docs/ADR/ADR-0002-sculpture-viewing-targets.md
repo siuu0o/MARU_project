@@ -17,6 +17,10 @@
   REST/WS/domain 계약 불변. 결과 `metrics`에 조각별 `visitRate_*`, `meanStaySec_*` 키가 추가로 나타난다(계약상 숫자 map 허용).
 - 마이그레이션 및 호환성: DB 불변. `engineVersion`이 `maru-a-star-1.2.0`으로 바뀌므로 1.1.0 결과와 수치를 섞어 비교하지 않는다.
   Day 12 EC2 재현성 증거(1.1.0 artifact hash)는 이전 버전 기록으로 유지.
+- 같은 1.2.0(미배포 상태에서 추가, 2026-11-29): 결과 `metrics`에서 의미 없는 키 제거 —
+  반복 번호 평균 `repeatId`/`std_repeatId`, 반복 내 표준편차의 반복 간 표준편차 `std_std*`.
+  남는 키: 측정값 평균(`mean*`, `completedVisitors`, `visitRate_*`, `meanStaySec_*`), 각각의 반복 간 `std_*`,
+  반복 내 개인 편차의 평균 `std{TravelDistanceM,TravelTimeSec,CongestionWaitSec}`. 소비처 없음(A UI는 4개 키만 사용).
 - 보안/비용/AWS 영향: 없음. 로컬 공식 fixture 100×2×10 benchmark 2.735초(Mac, 1.1.0 기록 2.151초).
 - 변경 후 테스트: 조각 목표 셀/사방 접근, 조각만 다른 A/B 결과 차이, seed·시안 순서 결정성, 조각 footprint 미통과,
   출입구 교착 회귀. backend 전체 pytest 통과. 사용자 EC2 입력 재계산 시 A 28.12m / B 25.34m로 차이 확인.
