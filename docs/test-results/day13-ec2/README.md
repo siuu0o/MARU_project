@@ -54,3 +54,14 @@ SSH는 기존 HostKeyAlias 호스트 키 검증. 사용자가 SG SSH 소스를 �
 
 터널(`trycloudflare`)과 S3 CORS를 새 주소로 맞추고 외부 health 200까지 준비했으나, 서로 다른 두 기기·두 계정 테스트는
 회의 때 A와 함께 하기로 했다. 다음 세션에서 터널 주소가 바뀌므로 CORS도 다시 맞춘다.
+
+## 6. 로그인 429 (ADR-0004) — EC2 실제 터널 경유 확인
+
+- 배포: `rate_limit.py`, `api/auth.py`, `main.py`, `infra/nginx/maru.conf`(+테스트) 교체, `nginx -t` 통과 후 reload, `maru-api` 재시작.
+  롤백 `/opt/maru/.rollback/login429-20261128T173738Z/` (기존 nginx 사이트 설정 포함). DB 변경 없음.
+- Mac → Cloudflare 터널 → nginx → API, 존재하지 않는 `@example.com` 테스트 주소만 사용:
+  - 같은 계정 실패 6회: `401 ×5 → 429`. 응답 `RATE_LIMITED`, `retryAfterSec 899`, `Retry-After: 899` 헤더가 Cloudflare를 거쳐 전달.
+  - 같은 Mac IP에서 다른 계정들로 실패 누적 20회 후 새 계정: **429** (IP 제한).
+  - 같은 시각 EC2 loopback(헤더 없음 → 127.0.0.1)에서 새 계정: **401** → 터널 사용자와 다른 IP로 구분됨.
+    즉 nginx가 `Cf-Connecting-IP`를 전달해 실제 클라이언트 IP로 집계된다(변경 전에는 전원이 127.0.0.1).
+- 시험으로 쌓인 카운터는 `maru-api` 재시작으로 초기화(메모리 저장, ADR-0004의 수용 한계)하고 정상 401을 확인했다.

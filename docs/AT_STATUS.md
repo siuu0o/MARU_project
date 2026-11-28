@@ -26,6 +26,8 @@
 | 19 | 랩 중지→재가동→백업 복구 | ✅ 로컬 [AT-19](test-results/AT-19.md), `verify_recovery.py` | — | ✅ [Day 13](test-results/day13-ec2/README.md) Stop/Start 후 DB·복원본·S3 35개 일치 | — |
 | 20 | 외부 두 기기 HTTPS/WSS 협업 | ✅ | ✅ 로컬 2-context E2E | 미완: 11/26 시도는 다른 계정 초대 기록 없음 | **EC2 세션: 맥북+갤럭시북, 다른 계정 초대 후** |
 
+보안: **로그인 429** (ADR-0004) 구현·EC2 터널 경유 확인 — 계정 15분/5회, IP 15분/20회.
+
 추가 운영 항목(M15): **CloudWatch 실제 수집 확인** — `/maru/api`·`/maru/worker` 로그와 MARU/Host 지표 수신, LabRole 권한 거절 없음 ([Day 13](test-results/day13-ec2/README.md)).
 
 ## 다음 EC2 세션에서 닫을 것
