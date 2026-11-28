@@ -153,3 +153,33 @@ def export_summary(layout_id: Annotated[str, ApiPath(alias="id", min_length=1)],
     return {"layoutId": layout.id, "geometryVersion": exhibition.geometry_version,
             "layoutVersion": layout.version, "artworks": rows,
             "exportedAt": datetime.now(timezone.utc).isoformat()}
+
+
+@router.get("/api/layouts/{id}/report.pdf")
+def export_report(layout_id: Annotated[str, ApiPath(alias="id", min_length=1)],
+                  run_id: Annotated[str | None, Query(alias="runId", min_length=1)] = None,
+                  user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """ADR-0005: installation report PDF for the selected layout; finalLayout is untouched."""
+    from app.api.geometry_layout import geometry_dto, layout_dto
+    from app.services.report_pdf import build_layout_report
+    layout, exhibition, placements, arts = _export_data(layout_id, user, db)
+    simulation = None
+    if run_id:
+        run = db.get(SimulationRun, run_id)
+        if not run or run.exhibition_id != exhibition.id:
+            fail(404, "NOT_FOUND", "시뮬레이션을 찾을 수 없습니다.")
+        if run.status != "completed":
+            fail(409, "RESULTS_NOT_READY", "시뮬레이션이 완료되지 않았습니다.")
+        result = db.scalar(select(SimulationResult).where(SimulationResult.run_id == run.id,
+                                                          SimulationResult.layout_id == layout.id))
+        if not result:
+            fail(404, "NOT_FOUND", "선택한 시안의 시뮬레이션 결과가 없습니다.")
+        simulation = {"runId": run.id, "engineVersion": run.engine_version, "params": json.loads(run.params_json or "{}"),
+                      "metrics": json.loads(result.metrics_json), "heatmap": json.loads(result.heatmap_json or "null")}
+    rows = [{"no": i + 1, "title": arts[p.artwork_id].title if p.artwork_id in arts else None,
+             "kind": arts[p.artwork_id].kind if p.artwork_id in arts else None, "placement": placement_dto(p)}
+            for i, p in enumerate(placements)]
+    pdf = build_layout_report(exhibition_title=exhibition.title, layout=layout_dto(layout),
+                              geometry=geometry_dto(db, exhibition), rows=rows, simulation=simulation)
+    return Response(pdf, media_type="application/pdf",
+                    headers={"Content-Disposition": f'attachment; filename="maru-layout-{layout.id}.pdf"'})
