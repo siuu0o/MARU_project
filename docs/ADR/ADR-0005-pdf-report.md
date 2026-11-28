@@ -12,6 +12,7 @@
   - 한글: reportlab 내장 Adobe 한국어 CID 폰트 `HYSMyeongJo-Medium`(뷰어 제공, 서버 폰트 설치·임베딩 불필요).
 - 의존성 추가: `reportlab==4.2.5`, `pillow==13.0.0`(reportlab 필수 의존), `chardet==7.7.0` — `backend/requirements.txt`에 고정.
   EC2 배포 시 venv에 `pip install -r requirements.txt` 필요(이 ADR 승인 후).
+  reportlab 4.2.5는 Python 3.12에서 `ast.NameConstant` DeprecationWarning 1건을 낸다(동작 영향 없음). Python 3.14로 올릴 때 reportlab도 올린다.
 - 제외한 대안: 브라우저 인쇄(A 화면·레이아웃 의존), 수작업 PDF 작성(한글 처리 취약), matplotlib(더 큼).
 - 영향 파일/계약: `contracts/openapi.yaml`(48→49 ops), 생성 타입 재생성, `backend/app/services/report_pdf.py`,
   `backend/app/api/analysis_exports.py`, `backend/requirements.txt`, 테스트. domain schema·DB 불변.
