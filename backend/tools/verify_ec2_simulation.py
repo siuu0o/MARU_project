@@ -55,8 +55,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--manage-worker', action='store_true', required=True)
+    parser.add_argument('--source-commit', default='330e65652da9820c62281dbaff196e621ee0a5ca',
+                        help='deployed commit recorded in the report')
     args = parser.parse_args()
-    report = {'sourceCommit': '330e65652da9820c62281dbaff196e621ee0a5ca',
+    report = {'sourceCommit': args.source_commit,
               'verifierSha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
               'transport': 'EC2 loopback HTTP/WS; real private S3 HTTPS',
               'checks': {}, 'runs': [], 'machine': machine()}

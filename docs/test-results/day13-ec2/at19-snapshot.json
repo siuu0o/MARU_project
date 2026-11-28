@@ -1,0 +1,28 @@
+{
+ "createdAtUtc": "20261128T172753Z",
+ "backupSha256": "12e6cb51798bb341118a70bdc99d751ef3a68d5d9a23e7b7fbd2e55b73b01a8e",
+ "integrity": "ok",
+ "info": {
+  "sessions": 13,
+  "edit_locks": 0
+ },
+ "s3KeyCount": 35,
+ "s3KeysSha256": "adac8ced09ff353df80ba7587f81427ea16525c15e892c91e402d7486af26487",
+ "rows": {
+  "users": 6,
+  "exhibitions": 6,
+  "members": 1,
+  "invitations": 4,
+  "layouts": 11,
+  "walls": 27,
+  "doors": 6,
+  "assets": 7,
+  "artworks": 6,
+  "placements": 11,
+  "simulation_runs": 9,
+  "simulation_results": 14,
+  "visit_sessions": 0,
+  "visit_events": 0,
+  "alembic_version": 1
+ }
+}

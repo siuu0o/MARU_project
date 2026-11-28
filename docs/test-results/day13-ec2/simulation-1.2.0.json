@@ -1,0 +1,619 @@
+{
+  "sourceCommit": "0bd2b6f",
+  "verifierSha256": "50ef24b209d929ba2eba3ab4d880e27549a6481f1a4d879e5c5530a15aaf93b4",
+  "transport": "EC2 loopback HTTP/WS; real private S3 HTTPS",
+  "checks": {
+    "realPngUploadAndIndependentPlacements": true,
+    "seedAndLayoutOrderInvariantOnEc2": true,
+    "realPrivateS3ArtifactsReadable": true,
+    "realServiceRestartRecoversInterruptedJob": true,
+    "newJobSucceedsAfterRecovery": true
+  },
+  "runs": [
+    {
+      "runId": "22925566-c178-49c8-867c-61416ea55765",
+      "status": "completed",
+      "requestThroughArtifactReadSec": 11.41,
+      "params": {
+        "exhibitionId": "da66796f-af88-484c-84ab-4c9def349614",
+        "layoutIds": [
+          "d640f664-f8f7-4f8a-b752-ae42e00da895",
+          "57a5b370-78d0-4658-a625-571db7ff395b"
+        ],
+        "visitorCount": 100,
+        "repetitions": 10,
+        "minStaySec": 30,
+        "maxStaySec": 70,
+        "arrivalsPerHour": 60,
+        "seed": 42,
+        "cellSizeM": 0.5
+      },
+      "metrics": {
+        "57a5b370-78d0-4658-a625-571db7ff395b": {
+          "completedVisitors": 100.0,
+          "meanCongestionWaitSec": 0.183,
+          "meanStaySec_016c867c-1c89-46a2-b8b3-0a6ee3c3f5c6": 50.5675,
+          "meanTravelDistanceM": 25.051,
+          "meanTravelTimeSec": 31.714000000000006,
+          "stdCongestionWaitSec": 1.0426373387880608,
+          "stdTravelDistanceM": 1.212031086774045,
+          "stdTravelTimeSec": 11.22426870176941,
+          "std_completedVisitors": 0.0,
+          "std_meanCongestionWaitSec": 0.3849233689969992,
+          "std_meanStaySec_016c867c-1c89-46a2-b8b3-0a6ee3c3f5c6": 1.469061349978278,
+          "std_meanTravelDistanceM": 0.10435037134576938,
+          "std_meanTravelTimeSec": 0.8069597263804424,
+          "std_visitRate_016c867c-1c89-46a2-b8b3-0a6ee3c3f5c6": 0.0,
+          "visitRate_016c867c-1c89-46a2-b8b3-0a6ee3c3f5c6": 1.0
+        },
+        "d640f664-f8f7-4f8a-b752-ae42e00da895": {
+          "completedVisitors": 100.0,
+          "meanCongestionWaitSec": 0.191,
+          "meanStaySec_016c867c-1c89-46a2-b8b3-0a6ee3c3f5c6": 50.5675,
+          "meanTravelDistanceM": 29.111,
+          "meanTravelTimeSec": 36.841,
+          "stdCongestionWaitSec": 1.0842538766818237,
+          "stdTravelDistanceM": 1.2078977526104464,
+          "stdTravelTimeSec": 12.95798807888095,
+          "std_completedVisitors": 0.0,
+          "std_meanCongestionWaitSec": 0.3895240685759995,
+          "std_meanStaySec_016c867c-1c89-46a2-b8b3-0a6ee3c3f5c6": 1.469061349978278,
+          "std_meanTravelDistanceM": 0.12161003248087685,
+          "std_meanTravelTimeSec": 0.9590980137608455,
+          "std_visitRate_016c867c-1c89-46a2-b8b3-0a6ee3c3f5c6": 0.0,
+          "visitRate_016c867c-1c89-46a2-b8b3-0a6ee3c3f5c6": 1.0
+        }
+      },
+      "artifactSha256": "6d1d8c804db9050b10a2d3430727625014cae66b874de73598083f5f4e683504"
+    },
+    {
+      "runId": "108cea0f-a143-43ba-ae24-59c6b3226fe0",
+      "status": "completed",
+      "requestThroughArtifactReadSec": 10.867,
+      "params": {
+        "exhibitionId": "da66796f-af88-484c-84ab-4c9def349614",
+        "layoutIds": [
+          "57a5b370-78d0-4658-a625-571db7ff395b",
+          "d640f664-f8f7-4f8a-b752-ae42e00da895"
+        ],
+        "visitorCount": 100,
+        "repetitions": 10,
+        "minStaySec": 30,
+        "maxStaySec": 70,
+        "arrivalsPerHour": 60,
+        "seed": 42,
+        "cellSizeM": 0.5
+      },
+      "metrics": {
+        "57a5b370-78d0-4658-a625-571db7ff395b": {
+          "completedVisitors": 100.0,
+          "meanCongestionWaitSec": 0.183,
+          "meanStaySec_016c867c-1c89-46a2-b8b3-0a6ee3c3f5c6": 50.5675,
+          "meanTravelDistanceM": 25.051,
+          "meanTravelTimeSec": 31.714000000000006,
+          "stdCongestionWaitSec": 1.0426373387880608,
+          "stdTravelDistanceM": 1.212031086774045,
+          "stdTravelTimeSec": 11.22426870176941,
+          "std_completedVisitors": 0.0,
+          "std_meanCongestionWaitSec": 0.3849233689969992,
+          "std_meanStaySec_016c867c-1c89-46a2-b8b3-0a6ee3c3f5c6": 1.469061349978278,
+          "std_meanTravelDistanceM": 0.10435037134576938,
+          "std_meanTravelTimeSec": 0.8069597263804424,
+          "std_visitRate_016c867c-1c89-46a2-b8b3-0a6ee3c3f5c6": 0.0,
+          "visitRate_016c867c-1c89-46a2-b8b3-0a6ee3c3f5c6": 1.0
+        },
+        "d640f664-f8f7-4f8a-b752-ae42e00da895": {
+          "completedVisitors": 100.0,
+          "meanCongestionWaitSec": 0.191,
+          "meanStaySec_016c867c-1c89-46a2-b8b3-0a6ee3c3f5c6": 50.5675,
+          "meanTravelDistanceM": 29.111,
+          "meanTravelTimeSec": 36.841,
+          "stdCongestionWaitSec": 1.0842538766818237,
+          "stdTravelDistanceM": 1.2078977526104464,
+          "stdTravelTimeSec": 12.95798807888095,
+          "std_completedVisitors": 0.0,
+          "std_meanCongestionWaitSec": 0.3895240685759995,
+          "std_meanStaySec_016c867c-1c89-46a2-b8b3-0a6ee3c3f5c6": 1.469061349978278,
+          "std_meanTravelDistanceM": 0.12161003248087685,
+          "std_meanTravelTimeSec": 0.9590980137608455,
+          "std_visitRate_016c867c-1c89-46a2-b8b3-0a6ee3c3f5c6": 0.0,
+          "visitRate_016c867c-1c89-46a2-b8b3-0a6ee3c3f5c6": 1.0
+        }
+      },
+      "artifactSha256": "6d1d8c804db9050b10a2d3430727625014cae66b874de73598083f5f4e683504"
+    }
+  ],
+  "machine": {
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "logicalCpuCount": 2,
+    "memoryKiB": 1951704,
+    "instanceType": "t3.small"
+  },
+  "exhibitionId": "da66796f-af88-484c-84ab-4c9def349614",
+  "interruptedRunId": "a19a1bc2-875e-4554-9069-13eb3a670c1f",
+  "retryRunId": "808ec128-33ab-4672-9565-87455df55109",
+  "engineBenchmark": {
+    "engineVersion": "maru-a-star-1.2.0",
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "params": {
+      "visitorCount": 100,
+      "repetitions": 10,
+      "minStaySec": 30,
+      "maxStaySec": 70,
+      "arrivalsPerHour": 60,
+      "seed": 42,
+      "cellSizeM": 0.5
+    },
+    "elapsedSec": 8.286,
+    "layouts": {
+      "lay-A": {
+        "completedVisitors": 100.0,
+        "std_completedVisitors": 0.0,
+        "meanCongestionWaitSec": 0.026500000000000003,
+        "std_meanCongestionWaitSec": 0.05000249993750313,
+        "meanStaySec_art-1": 50.4085,
+        "std_meanStaySec_art-1": 1.2815733494420045,
+        "meanStaySec_art-2": 50.4085,
+        "std_meanStaySec_art-2": 1.2815733494420045,
+        "meanTravelDistanceM": 21.031,
+        "std_meanTravelDistanceM": 0.11970380110923785,
+        "meanTravelTimeSec": 26.448,
+        "std_meanTravelTimeSec": 0.6946049236796416,
+        "stdCongestionWaitSec": 0.2282953614186761,
+        "stdTravelDistanceM": 1.208095364939496,
+        "stdTravelTimeSec": 9.421000673772511,
+        "visitRate_art-1": 1.0,
+        "std_visitRate_art-1": 0.0,
+        "visitRate_art-2": 1.0,
+        "std_visitRate_art-2": 0.0
+      },
+      "lay-B": {
+        "completedVisitors": 100.0,
+        "std_completedVisitors": 0.0,
+        "meanCongestionWaitSec": 0.223,
+        "std_meanCongestionWaitSec": 0.21075103795711184,
+        "meanStaySec_art-1": 50.4085,
+        "std_meanStaySec_art-1": 1.2815733494420045,
+        "meanStaySec_art-2": 50.4085,
+        "std_meanStaySec_art-2": 1.2815733494420045,
+        "meanTravelDistanceM": 22.494999999999997,
+        "std_meanTravelDistanceM": 0.1600781059358216,
+        "meanTravelTimeSec": 28.266000000000002,
+        "std_meanTravelTimeSec": 0.6915952573579432,
+        "stdCongestionWaitSec": 1.5316381848123257,
+        "stdTravelDistanceM": 1.4538311815785305,
+        "stdTravelTimeSec": 10.024740855983811,
+        "visitRate_art-1": 1.0,
+        "std_visitRate_art-1": 0.0,
+        "visitRate_art-2": 1.0,
+        "std_visitRate_art-2": 0.0
+      }
+    }
+  },
+  "maxVerifierRssKiB": 50368,
+  "httpOperations": [
+    {
+      "method": "POST",
+      "path": "/api/auth/register",
+      "status": 201,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/exhibitions",
+      "status": 201,
+      "contractValidated": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/assets/uploads",
+      "status": 201,
+      "contractValidated": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/assets/2763bfa7-6582-4af5-a447-fd0f05072cdb/complete",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/exhibitions/da66796f-af88-484c-84ab-4c9def349614/artworks",
+      "status": 201,
+      "contractValidated": true
+    },
+    {
+      "method": "PUT",
+      "path": "/api/layouts/d640f664-f8f7-4f8a-b752-ae42e00da895/placements/016c867c-1c89-46a2-b8b3-0a6ee3c3f5c6",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/layouts/d640f664-f8f7-4f8a-b752-ae42e00da895/scene",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/layouts/d640f664-f8f7-4f8a-b752-ae42e00da895/duplicate",
+      "status": 201,
+      "contractValidated": true
+    },
+    {
+      "method": "PUT",
+      "path": "/api/layouts/57a5b370-78d0-4658-a625-571db7ff395b/placements/016c867c-1c89-46a2-b8b3-0a6ee3c3f5c6",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/layouts/57a5b370-78d0-4658-a625-571db7ff395b/scene",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/simulations/compare",
+      "status": 202,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/22925566-c178-49c8-867c-61416ea55765",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/22925566-c178-49c8-867c-61416ea55765",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/22925566-c178-49c8-867c-61416ea55765",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/22925566-c178-49c8-867c-61416ea55765",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/22925566-c178-49c8-867c-61416ea55765",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/22925566-c178-49c8-867c-61416ea55765",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/22925566-c178-49c8-867c-61416ea55765",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/22925566-c178-49c8-867c-61416ea55765",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/22925566-c178-49c8-867c-61416ea55765",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/22925566-c178-49c8-867c-61416ea55765",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/22925566-c178-49c8-867c-61416ea55765",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/22925566-c178-49c8-867c-61416ea55765",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/22925566-c178-49c8-867c-61416ea55765",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/22925566-c178-49c8-867c-61416ea55765",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/22925566-c178-49c8-867c-61416ea55765",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/22925566-c178-49c8-867c-61416ea55765",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/22925566-c178-49c8-867c-61416ea55765",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/22925566-c178-49c8-867c-61416ea55765",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/22925566-c178-49c8-867c-61416ea55765",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/22925566-c178-49c8-867c-61416ea55765",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/22925566-c178-49c8-867c-61416ea55765",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/22925566-c178-49c8-867c-61416ea55765",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/22925566-c178-49c8-867c-61416ea55765",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/22925566-c178-49c8-867c-61416ea55765/results",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/simulations/compare",
+      "status": 202,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/108cea0f-a143-43ba-ae24-59c6b3226fe0",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/108cea0f-a143-43ba-ae24-59c6b3226fe0",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/108cea0f-a143-43ba-ae24-59c6b3226fe0",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/108cea0f-a143-43ba-ae24-59c6b3226fe0",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/108cea0f-a143-43ba-ae24-59c6b3226fe0",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/108cea0f-a143-43ba-ae24-59c6b3226fe0",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/108cea0f-a143-43ba-ae24-59c6b3226fe0",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/108cea0f-a143-43ba-ae24-59c6b3226fe0",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/108cea0f-a143-43ba-ae24-59c6b3226fe0",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/108cea0f-a143-43ba-ae24-59c6b3226fe0",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/108cea0f-a143-43ba-ae24-59c6b3226fe0",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/108cea0f-a143-43ba-ae24-59c6b3226fe0",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/108cea0f-a143-43ba-ae24-59c6b3226fe0",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/108cea0f-a143-43ba-ae24-59c6b3226fe0",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/108cea0f-a143-43ba-ae24-59c6b3226fe0",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/108cea0f-a143-43ba-ae24-59c6b3226fe0",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/108cea0f-a143-43ba-ae24-59c6b3226fe0",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/108cea0f-a143-43ba-ae24-59c6b3226fe0",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/108cea0f-a143-43ba-ae24-59c6b3226fe0",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/108cea0f-a143-43ba-ae24-59c6b3226fe0",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/108cea0f-a143-43ba-ae24-59c6b3226fe0",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/108cea0f-a143-43ba-ae24-59c6b3226fe0",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/108cea0f-a143-43ba-ae24-59c6b3226fe0/results",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/simulations/compare",
+      "status": 202,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/a19a1bc2-875e-4554-9069-13eb3a670c1f",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/a19a1bc2-875e-4554-9069-13eb3a670c1f",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/a19a1bc2-875e-4554-9069-13eb3a670c1f",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/a19a1bc2-875e-4554-9069-13eb3a670c1f/results",
+      "status": 409,
+      "contractValidated": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/simulations/compare",
+      "status": 202,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/808ec128-33ab-4672-9565-87455df55109",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/808ec128-33ab-4672-9565-87455df55109",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/808ec128-33ab-4672-9565-87455df55109",
+      "status": 200,
+      "contractValidated": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulations/808ec128-33ab-4672-9565-87455df55109",
+      "status": 200,
+      "contractValidated": true
+    }
+  ],
+  "status": "passed"
+}
