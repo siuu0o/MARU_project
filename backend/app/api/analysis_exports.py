@@ -1,6 +1,8 @@
 import csv
 import io
+import json
 from datetime import datetime, timezone
+from statistics import median
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path as ApiPath, Query, Response
@@ -12,6 +14,7 @@ from app.database import get_db
 from app.models import Artwork, Exhibition, Layout, Placement, SimulationResult, SimulationRun, VisitEvent, VisitSession
 from app.security import current_user
 from app.models import User
+from app.simulation.engine import TICK_SEC
 
 router = APIRouter(tags=["Analysis", "Export"])
 
@@ -52,15 +55,55 @@ def compare_observations(exhibition_id: Annotated[str, ApiPath(alias="id", min_l
             start = active.pop(key, None)
             if start is not None and event.t_sec >= start:
                 views.setdefault(event.artwork_id, []).append(event.t_sec - start)
-    simulated = __import__("json").loads(simulation.metrics_json)
-    heat = __import__("json").loads(simulation.heatmap_json)
+    simulated = json.loads(simulation.metrics_json)
+    heat = json.loads(simulation.heatmap_json)
+    observed_counts = _observed_heatmap(positions, heat["rows"], heat["cols"], heat["cellSizeM"])
+    # Raw counts use different units (simulation: 0.5 s ticks for visitorCount agents, averaged
+    # over repeats; observed: position samples summed over all sessions). Keep raw values and add
+    # unit-aligned views: per-cell share (sums to 1) and per-visitor dwell seconds.
+    interval = _sample_interval_sec(positions)
+    visitor_count = json.loads(run.params_json or "{}").get("visitorCount")
     return {"layoutId": layout.id, "sessionCount": len(visits),
             "observed": {"positionEventCount": len(positions), "artworkViewCount": sum(len(v) for v in views.values()),
                          "meanViewDurationSecByArtwork": {art_id: sum(vals) / len(vals) for art_id, vals in views.items()},
                          "heatmap": {"rows": heat["rows"], "cols": heat["cols"], "cellSizeM": heat["cellSizeM"],
-                                     "counts": _observed_heatmap(positions, heat["rows"], heat["cols"], heat["cellSizeM"])}},
-            "simulated": {"metrics": simulated, "heatmap": heat},
+                                     "counts": observed_counts},
+                         "positionSampleIntervalSec": interval,
+                         "heatmapShare": _share(observed_counts),
+                         "heatmapDwellSecPerVisitor": ([round(c * interval / len(visits), 4) for c in observed_counts]
+                                                       if interval and visits else None),
+                         "heatmapUnits": OBSERVED_UNITS},
+            "simulated": {"metrics": simulated, "heatmap": heat,
+                          "tickSec": TICK_SEC, "visitorCount": visitor_count,
+                          "heatmapShare": _share(heat["counts"]),
+                          "heatmapDwellSecPerVisitor": ([round(c * TICK_SEC / visitor_count, 4) for c in heat["counts"]]
+                                                        if visitor_count else None),
+                          "heatmapUnits": SIMULATED_UNITS},
             "limitations": "온라인 동의 관람 표본과 에이전트 시뮬레이션은 서로 다른 모집단입니다. 1~9개 세션 결과는 탐색용이며 통계적으로 일반화할 수 없습니다."}
+
+
+OBSERVED_UNITS = {"counts": "위치 기록 수(전체 세션 합). 시뮬레이션 counts와 직접 비교 금지.",
+                  "heatmapShare": "칸별 비율(합계 1). 분포 비교용.",
+                  "heatmapDwellSecPerVisitor": "세션 1개당 칸별 체류 초 = counts × 위치 기록 간격 중앙값 ÷ 세션 수."}
+SIMULATED_UNITS = {"counts": "0.5초 tick 점유 합(반복 평균, visitorCount명 기준). 관측 counts와 직접 비교 금지.",
+                   "heatmapShare": "칸별 비율(합계 1). 분포 비교용.",
+                   "heatmapDwellSecPerVisitor": "에이전트 1명당 칸별 체류 초 = counts × tickSec ÷ visitorCount."}
+
+
+def _share(counts):
+    total = sum(counts)
+    return [round(c / total, 6) for c in counts] if total > 0 else [0.0] * len(counts)
+
+
+def _sample_interval_sec(positions):
+    """Median gap between consecutive position samples of the same session (None if unknown)."""
+    gaps, last = [], {}
+    for event in positions:
+        previous = last.get(event.session_id)
+        if previous is not None and event.t_sec > previous:
+            gaps.append(event.t_sec - previous)
+        last[event.session_id] = event.t_sec
+    return float(median(gaps)) if gaps else None
 
 
 def _observed_heatmap(events, rows, cols, cell_size):
