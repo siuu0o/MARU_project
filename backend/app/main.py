@@ -126,18 +126,18 @@ async def request_id_middleware(request: Request, call_next):
     return response
 
 
-def error_response(request: Request, code: str, message: str, status: int, details=None):
+def error_response(request: Request, code: str, message: str, status: int, details=None, headers=None):
     body = {"error": {"code": code, "message": message, "details": details or {}}}
     body["requestId"] = getattr(request.state, "request_id", str(uuid4()))
-    return JSONResponse(body, status_code=status)
+    return JSONResponse(body, status_code=status, headers=headers)
 
 
 @app.exception_handler(StarletteHTTPException)
 async def http_error_handler(request: Request, exc: StarletteHTTPException):
     detail = exc.detail
     if isinstance(detail, dict):
-        return error_response(request, detail.get("code", "REQUEST_FAILED"), detail.get("message", "요청을 처리하지 못했습니다."), exc.status_code, detail.get("details"))
-    return error_response(request, "REQUEST_FAILED", str(detail), exc.status_code)
+        return error_response(request, detail.get("code", "REQUEST_FAILED"), detail.get("message", "요청을 처리하지 못했습니다."), exc.status_code, detail.get("details"), exc.headers)
+    return error_response(request, "REQUEST_FAILED", str(detail), exc.status_code, headers=exc.headers)
 
 
 @app.exception_handler(RequestValidationError)

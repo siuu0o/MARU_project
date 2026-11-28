@@ -1,3 +1,4 @@
+from math import ceil
 from uuid import uuid4
 import secrets
 
@@ -7,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import User, UserSession
+from app.rate_limit import login_limiter
 from app.schemas import LoginBody, RegisterBody
 from app.security import current_user, csrf_session, hash_token, issue_session, optional_session, password_hasher, verify_password
 
@@ -43,10 +45,21 @@ def register(body: RegisterBody, response: Response, db: Session = Depends(get_d
 
 
 @router.post("/login")
-def login(body: LoginBody, response: Response, db: Session = Depends(get_db)):
-    user = db.scalar(select(User).where(User.email == body.email.lower()))
+def login(body: LoginBody, request: Request, response: Response, db: Session = Depends(get_db)):
+    account = body.email.strip().lower()
+    client_ip = request.client.host if request.client else "unknown"
+    # Checked before password verification: blocked attempts cost no Argon2 work (ADR-0004).
+    wait = login_limiter.retry_after(account, client_ip)
+    if wait:
+        raise HTTPException(status_code=429, headers={"Retry-After": str(wait)}, detail={
+            "code": "RATE_LIMITED", "message": f"로그인 시도가 너무 많습니다. {ceil(wait / 60)}분 후 다시 시도해 주세요.",
+            "details": {"retryAfterSec": wait}})
+    user = db.scalar(select(User).where(User.email == account))
     if not user or not verify_password(body.password, user.password_hash):
+        # Unknown emails count too, so the response never reveals whether an account exists.
+        login_limiter.record_failure(account, client_ip)
         raise HTTPException(status_code=401, detail={"code": "INVALID_CREDENTIALS", "message": "이메일 또는 비밀번호가 올바르지 않습니다."})
+    login_limiter.record_success(account)
     issue_session(db, user, response)
     return {"user": user_dto(user)}
 
