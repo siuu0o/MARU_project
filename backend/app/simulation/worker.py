@@ -27,9 +27,35 @@ def _claim(db):
     return run.id if changed.rowcount == 1 else None
 
 
+def _cleanup_objects(run_id: str, keys: list[str] | None = None) -> None:
+    """Best effort: remove this run's S3 artifacts after a failure. Never raises; logs codes only.
+
+    keys=None removes everything under simulations/{run_id}/ (used for interrupted runs whose
+    uploaded keys were not tracked by a live process).
+    """
+    settings = get_settings()
+    if not settings.s3_bucket or keys == []:
+        return
+    try:
+        s3 = _s3()
+        if keys is None:
+            listed = s3.list_objects_v2(Bucket=settings.s3_bucket, Prefix=f"simulations/{run_id}/")
+            keys = [item["Key"] for item in listed.get("Contents", [])]
+        for key in keys:
+            s3.delete_object(Bucket=settings.s3_bucket, Key=key)
+        if keys:
+            log.info("simulation_artifacts_cleaned", extra={"service": "worker", "event": "simulation_artifacts_cleaned",
+                                                            "runId": run_id})
+    except Exception as exc:  # cleanup must not mask the original failure handling
+        code = getattr(exc, "response", {}).get("Error", {}).get("Code", type(exc).__name__)
+        log.warning("simulation_artifact_cleanup_failed", extra={"service": "worker",
+                    "event": "simulation_artifact_cleanup_failed", "runId": run_id, "errorCode": code})
+
+
 def _save_artifacts(run_id: str, result: dict) -> None:
     settings = get_settings()
     db = SessionLocal()
+    uploaded: list[str] = []
     try:
         run = db.get(SimulationRun, run_id)
         for layout_id, value in result.items():
@@ -41,13 +67,20 @@ def _save_artifacts(run_id: str, result: dict) -> None:
                 base = f"simulations/{run_id}/{layout_id}"
                 heat_key, path_key = f"{base}/heatmap.json", f"{base}/paths.json"
                 s3.put_object(Bucket=settings.s3_bucket, Key=heat_key, Body=heat_json.encode(), ContentType="application/json")
+                uploaded.append(heat_key)
                 s3.put_object(Bucket=settings.s3_bucket, Key=path_key, Body=path_json.encode(), ContentType="application/json")
+                uploaded.append(path_key)
             db.add(SimulationResult(id=str(uuid4()), run_id=run_id, layout_id=layout_id,
                                     metrics_json=json.dumps(value["metrics"], separators=(",", ":"), sort_keys=True),
                                     heatmap_json=heat_json, path_json=path_json,
                                     heatmap_s3_key=heat_key, path_s3_key=path_key))
         run.status, run.progress, run.finished_at = "completed", 1.0, datetime.now(timezone.utc)
         db.commit()
+    except Exception:
+        db.rollback()
+        # DB results roll back; also remove the objects this attempt already uploaded.
+        _cleanup_objects(run_id, uploaded)
+        raise
     finally:
         db.close()
 
@@ -97,12 +130,15 @@ def recover_interrupted(db=None):
     own = db is None
     db = db or SessionLocal()
     try:
+        interrupted = list(db.scalars(select(SimulationRun.id).where(SimulationRun.status == "running")))
         db.execute(update(SimulationRun).where(SimulationRun.status == "running")
                    .values(status="failed", error_code="WORKER_INTERRUPTED", finished_at=datetime.now(timezone.utc)))
         db.commit()
     finally:
         if own:
             db.close()
+    for run_id in interrupted:
+        _cleanup_objects(run_id)
 
 
 def run_forever(poll_seconds: float = 1.0):

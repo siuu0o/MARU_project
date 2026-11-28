@@ -173,3 +173,62 @@ def test_progress_commits_are_throttled_and_completion_waits_for_artifacts(queue
     with factory() as db:
         assert db.get(SimulationRun, 'run').status == 'completed'
         assert db.get(SimulationRun, 'run').progress == 1
+
+
+class RecordingS3:
+    """Records puts/deletes; optional failure on the Nth put or on every delete."""
+    def __init__(self, fail_on_put=None, deny_delete=False, existing=()):
+        self.puts, self.deletes, self.listed = [], [], []
+        self.fail_on_put, self.deny_delete, self.existing = fail_on_put, deny_delete, list(existing)
+
+    def put_object(self, **kwargs):
+        self.puts.append(kwargs['Key'])
+        if len(self.puts) == self.fail_on_put:
+            raise OSError('S3 unavailable')
+
+    def delete_object(self, Bucket, Key):
+        if self.deny_delete:
+            from botocore.exceptions import ClientError
+            raise ClientError({'Error': {'Code': 'AccessDenied'}}, 'DeleteObject')
+        self.deletes.append(Key)
+
+    def list_objects_v2(self, Bucket, Prefix):
+        self.listed.append(Prefix)
+        return {'Contents': [{'Key': k} for k in self.existing if k.startswith(Prefix)]}
+
+
+def test_failed_upload_removes_only_objects_this_attempt_uploaded(queue, monkeypatch):
+    factory, _ = queue
+    enqueue(factory, status='running')
+    s3 = RecordingS3(fail_on_put=3)
+    monkeypatch.setattr(worker, 'get_settings', lambda: SimpleNamespace(s3_bucket='private-test'))
+    monkeypatch.setattr(worker, '_s3', lambda: s3)
+    worker.execute_run('run')
+    assert s3.deletes == ['simulations/run/A/heatmap.json', 'simulations/run/A/paths.json']
+    with factory() as db:
+        assert db.get(SimulationRun, 'run').error_code == 'SIMULATION_FAILED'
+        assert db.scalars(select(SimulationResult)).all() == []
+
+
+def test_cleanup_denied_still_marks_run_failed(queue, monkeypatch, caplog):
+    factory, _ = queue
+    enqueue(factory, status='running')
+    monkeypatch.setattr(worker, 'get_settings', lambda: SimpleNamespace(s3_bucket='private-test'))
+    s3 = RecordingS3(fail_on_put=3, deny_delete=True)
+    monkeypatch.setattr(worker, '_s3', lambda: s3)
+    worker.execute_run('run')
+    with factory() as db:
+        assert db.get(SimulationRun, 'run').status == 'failed'
+    assert any(getattr(r, 'errorCode', None) == 'AccessDenied' for r in caplog.records)
+
+
+def test_interrupted_runs_have_their_prefix_cleaned_on_recovery(queue, monkeypatch):
+    factory, _ = queue
+    enqueue(factory, 'running', 'running'); enqueue(factory, 'done', 'completed')
+    s3 = RecordingS3(existing=['simulations/running/A/heatmap.json', 'simulations/done/A/heatmap.json'])
+    monkeypatch.setattr(worker, 'get_settings', lambda: SimpleNamespace(s3_bucket='private-test'))
+    monkeypatch.setattr(worker, '_s3', lambda: s3)
+    worker.recover_interrupted()
+    assert s3.listed == ['simulations/running/'] and s3.deletes == ['simulations/running/A/heatmap.json']
+    with factory() as db:
+        assert db.get(SimulationRun, 'running').error_code == 'WORKER_INTERRUPTED'
