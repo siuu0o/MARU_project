@@ -19,6 +19,9 @@ function ActiveVisit({ session, done }: { session: VisitSession; done: (next: Vi
   const [fatal, setFatal] = useState(false), [busy, setBusy] = useState(false), [paused, setPaused] = useState(false);
   const [error, setError] = useState(''), [artwork, setArtwork] = useState<Artwork | null>(null);
   const recorder = useRef<VisitRecorder | null>(null);
+  const refreshAt = useRef(0);
+  const refreshScene = useCallback(() => { if (Date.now() - refreshAt.current < 30000) return; refreshAt.current = Date.now(); void scene.refetch(); }, [scene.refetch]);
+  const viewedArtwork = artwork ? scene.data?.artworks.find(item => item.id === artwork.id) ?? artwork : null;
   const ready = !!scene.data && scene.isFetchedAfterMount && !scene.isError;
   useEffect(() => {
     if (!ready || !scene.data) return;
@@ -58,9 +61,9 @@ function ActiveVisit({ session, done }: { session: VisitSession; done: (next: Vi
     {error && <div className="notice" role="alert"><p>{error}</p>{paused && !fatal && <button className="button secondary" onClick={() => { setPaused(false); recorder.current?.start(); setError(''); }}>관람 계속</button>} <Link className="button secondary" to="/">기록을 중지하고 목록으로</Link></div>}
     {fatal && <p className="notice" role="alert">관람 세션을 사용할 수 없어 이동과 기록을 중지했습니다. 동의 철회 또는 퇴장을 진행해 주세요.</p>}
     {!scene.isFetchedAfterMount && !scene.isError ? <p role="status">동의한 공개 확정 시안 불러오는 중…</p> : ready && scene.data && <Suspense fallback={<p role="status">3D 관람 화면 준비 중…</p>}>
-      <VisitorViewer scene={scene.data} paused={busy || paused || fatal || !!artwork} onPosition={onPosition} onArtwork={openArtwork} />
+      <VisitorViewer scene={scene.data} paused={busy || paused || fatal || !!artwork} onPosition={onPosition} onArtwork={openArtwork} onRefreshScene={refreshScene} />
     </Suspense>}
-    {artwork && <Dialog title="작품 정보" close={closeArtwork}><h3>{artwork.title}</h3><p>{artwork.kind === 'sculpture' ? '입체 작품' : artwork.kind === 'photo' ? '사진' : '회화'}</p><p className="hint">이 상세 창을 연 시간만 작품 관람 시간으로 기록합니다.</p><button className="button" onClick={closeArtwork}>작품 정보 닫기</button></Dialog>}
+    {viewedArtwork && <Dialog title="작품 정보" close={closeArtwork}><h3>{viewedArtwork.title}</h3><p>{viewedArtwork.kind === 'video' ? '영상 작품' : viewedArtwork.kind === 'sculpture' ? '입체 작품' : viewedArtwork.kind === 'photo' ? '사진' : '회화'}</p>{viewedArtwork.kind === 'video' && viewedArtwork.assetUrl && <video className="v3-artwork-video" src={viewedArtwork.assetUrl} crossOrigin="anonymous" controls playsInline preload="metadata" onError={refreshScene} />}<p className="hint">이 상세 창을 연 시간만 작품 관람 시간으로 기록합니다.</p><button className="button" onClick={closeArtwork}>작품 정보 닫기</button></Dialog>}
   </section>;
 }
 

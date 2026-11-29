@@ -8,6 +8,7 @@ import { EditorWorkspace } from '../features/editor2d/EditorWorkspace';
 import { SimulationPanel } from './SimulationPanel';
 import { ExportPanel } from './ExportPanel';
 import { LayoutRename } from './LayoutRename';
+import { ChatPanel } from '../features/chat/ChatPanel';
 
 type Members = Operations['get_api_exhibitions_id_members']['response']['items'];
 
@@ -79,11 +80,13 @@ export function ExhibitionPage() {
     {tab === 'manage' && <Management key={`${id}:${show.version}`} show={show} layouts={layouts.data?.items ?? []} members={members.data?.items ?? []} owner={owner} editable={editable} busy={busy} run={run} />}
     {(tab === 'editor' || tab === '3d') && activeLayout && <EditorWorkspace key={`${id}:${activeLayout.id}`} exhibitionId={id} layoutId={activeLayout.id} editable={editable} view3d={tab === '3d'} refresh={refresh} />}
     {(tab === 'simulation' || tab === 'analysis') && <SimulationPanel exhibitionId={id} layouts={layouts.data?.items ?? []} editable={editable} runId={runId} setRunId={setRunId} mode={tab} />}
-    {tab === 'export' && <ExportPanel layouts={layouts.data?.items ?? []} layoutId={activeLayout?.id ?? ''} selectLayout={setLayoutId} finalLayoutId={show.finalLayoutId} />}
+    {tab === 'export' && <ExportPanel layouts={layouts.data?.items ?? []} layoutId={activeLayout?.id ?? ''} selectLayout={setLayoutId} finalLayoutId={show.finalLayoutId} runId={runId} />}
     {newLayout && <Dialog title={duplicate ? '시안 복제' : '빈 시안 만들기'} close={() => !busy && setNewLayout(false)}><form className="v3-form" onSubmit={event => {
       event.preventDefault(); const name = String(new FormData(event.currentTarget).get('name')).trim();
       void run(async () => { const result = duplicate && activeLayout ? await api.call('post_api_layouts_id_duplicate', { params: { id: activeLayout.id }, body: { name } }) : await api.call('post_api_exhibitions_id_layouts', { params: { id }, body: { name, empty: true } }); setLayoutId(result.id); setNewLayout(false); });
     }}><label>시안 이름<input name="name" maxLength={40} required /></label><p className="hint">벽과 문은 모든 시안이 공유합니다. {duplicate ? '작품 배치만 독립된 사본으로 복제합니다.' : '작품 배치가 없는 빈 시안을 만듭니다.'}</p><button className="button" disabled={busy}>만들기</button></form></Dialog>}
+    {activeLayout && role && <ChatPanel key={id} exhibitionId={id} layoutId={activeLayout.id} visibility={show.visibility} />}
+    <details className="v3-unavailable"><summary>추가 기능 제공 범위</summary><p>작품 소유권 이양, 회원 탈퇴·비밀번호 재설정, 전체 군중 재생과 조각 공중 배치는 현재 미제공입니다.</p></details>
   </section>;
 }
 

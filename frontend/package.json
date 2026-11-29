@@ -23,7 +23,8 @@
     "test:e2e:integration": "playwright test --config playwright.integration.config.ts",
     "test:e2e:deployed": "playwright test --config playwright.deployed.config.ts",
     "generate:contracts": "python scripts/generate-contracts.py",
-    "test:e2e:p1": "playwright test --config playwright.p1.config.ts"
+    "test:e2e:p1": "playwright test --config playwright.p1.config.ts",
+    "test:e2e:p2": "playwright test --config playwright.p2.config.ts"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",

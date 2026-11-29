@@ -7,6 +7,8 @@ import { Painting, RenderBoundary, Sculpture, WallMesh } from '../editor3d/Edito
 import { placementTransform } from '../editor2d/coordinates';
 import { advancePosture, colliders, EYE_HEIGHT, RUN_SPEED, slide, spawn, WALK_SPEED } from './movement';
 import { TouchControls, type TouchInput } from './TouchControls';
+import { VideoArtwork } from '../editor3d/VideoArtwork';
+import { fromLighting, SceneLighting } from '../editor3d/Lighting';
 
 function Walk({ scene, paused, position, touch }: { scene: Scene; paused: boolean; position: (point: PointXZ) => void; touch: MutableRefObject<TouchInput> }) {
   const { camera, gl, invalidate } = useThree(), keys = useRef(new Set<string>());
@@ -60,8 +62,8 @@ function Walk({ scene, paused, position, touch }: { scene: Scene; paused: boolea
   return null;
 }
 
-export default function VisitorViewer({ scene, paused, onPosition, onArtwork }: {
-  scene: Scene; paused: boolean; onPosition: (point: PointXZ) => void; onArtwork: (artwork: Artwork) => void;
+export default function VisitorViewer({ scene, paused, onPosition, onArtwork, onRefreshScene }: {
+  scene: Scene; paused: boolean; onPosition: (point: PointXZ) => void; onArtwork: (artwork: Artwork) => void; onRefreshScene: () => void;
 }) {
   const [locked, setLocked] = useState(false), [lockError, setLockError] = useState('');
   const [touchMode, setTouchMode] = useState(false), [touchActive, setTouchActive] = useState(false);
@@ -87,7 +89,7 @@ export default function VisitorViewer({ scene, paused, onPosition, onArtwork }: 
     <div ref={host} className="v3-visitor-canvas" aria-label="공개 전시 1인칭 관람 화면">
       <RenderBoundary fallback={<p className="notice" role="alert">3D 화면을 불러오지 못했습니다. 퇴장 또는 동의 철회를 이용해 주세요.</p>}>
         <Canvas camera={{ fov: 65, near: .05, far: 200 }} dpr={[1, 1.5]} frameloop={(locked || touchActive) && !paused ? 'always' : 'demand'}>
-          <color attach="background" args={['#f2ede6']} /><ambientLight intensity={1.4} /><directionalLight position={[4, 12, 3]} intensity={2} />
+          <color attach="background" args={['#f2ede6']} /><SceneLighting settings={fromLighting(scene.lighting)} />
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[geometry.widthM / 2, -.015, geometry.depthM / 2]}>
             <planeGeometry args={[geometry.widthM, geometry.depthM]} /><meshStandardMaterial color="#e5d4bb" side={DoubleSide} />
           </mesh>
@@ -98,7 +100,7 @@ export default function VisitorViewer({ scene, paused, onPosition, onArtwork }: 
             const fallback = <mesh><boxGeometry args={[placement.widthM, placement.heightM, placement.depthM]} /><meshStandardMaterial color="#b99573" /></mesh>;
             return <group key={placement.id} position={[t.x, t.y, t.z]} rotation={[0, t.yaw, 0]} onClick={event => { event.stopPropagation(); if (!paused) showArtwork(art); }}>
               <group rotation={[0, 0, t.roll]}><RenderBoundary key={art.assetUrl} fallback={fallback}>
-                <Suspense fallback={fallback}>{art.assetUrl ? art.kind === 'sculpture' ? <Sculpture url={art.assetUrl} placement={placement} /> : <Painting url={art.assetUrl} placement={placement} /> : fallback}</Suspense>
+                <Suspense fallback={fallback}>{art.assetUrl ? art.kind === 'video' ? <VideoArtwork url={art.assetUrl} placement={placement} paused={paused} refresh={onRefreshScene} /> : art.kind === 'sculpture' ? <Sculpture url={art.assetUrl} placement={placement} /> : <Painting url={art.assetUrl} placement={placement} /> : fallback}</Suspense>
               </RenderBoundary></group>
             </group>;
           })}

@@ -20,7 +20,7 @@ def start_store():
         def cors(self):
             self.send_header('Access-Control-Allow-Origin', f"http://127.0.0.1:{int(os.getenv('MARU_TEST_FRONTEND_PORT', '4180'))}")
             self.send_header('Access-Control-Allow-Methods', 'PUT,GET,HEAD,OPTIONS')
-            self.send_header('Access-Control-Allow-Headers', 'content-type')
+            self.send_header('Access-Control-Allow-Headers', 'content-type,range')
 
         def do_OPTIONS(self):
             self.send_response(204)
@@ -46,14 +46,28 @@ def start_store():
             data, mime = obj
             requested_range = self.headers.get('Range')
             if requested_range:
-                start, end = requested_range.removeprefix('bytes=').split('-')
-                start, end = int(start), min(int(end), len(data) - 1)
+                try:
+                    if not requested_range.startswith('bytes='):
+                        raise ValueError('Unsupported range unit')
+                    first, last = requested_range[6:].split('-')
+                    start = int(first) if first else max(0, len(data) - int(last))
+                    end = min(int(last), len(data) - 1) if first and last else len(data) - 1
+                    if start < 0 or start > end or (not first and int(last) <= 0):
+                        raise ValueError('Unsatisfiable range')
+                except ValueError:
+                    self.send_response(416)
+                    self.cors()
+                    self.send_header('Content-Range', f'bytes */{len(data)}')
+                    self.send_header('Content-Length', '0')
+                    self.end_headers()
+                    return
                 self.send_response(206)
                 self.send_header('Content-Range', f'bytes {start}-{end}/{len(data)}')
                 data = data[start:end + 1]
             else:
                 self.send_response(200)
             self.cors()
+            self.send_header('Accept-Ranges', 'bytes')
             self.send_header('Content-Type', mime)
             self.send_header('Content-Length', str(len(data)))
             self.send_header('ETag', '"local-test-only"')

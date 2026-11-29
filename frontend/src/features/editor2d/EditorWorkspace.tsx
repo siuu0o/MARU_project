@@ -5,7 +5,7 @@ import type { Artwork, Layout, Placement, PlacementDraft, PointXZ, Scene } from 
 import { Dialog, NumberField, QueryError, useUi } from '../../components/ui';
 import { CollaborationClient } from '../collaboration/client';
 import { GeometryEditor } from './GeometryEditor';
-import { ArtworkActions } from './ArtworkActions';
+import { ArtworkActions, ArtworkReviewStatus } from './ArtworkActions';
 import { PlanCanvas } from './PlanCanvas';
 import { validatePlacement, wallFrame, wallHit } from './coordinates';
 
@@ -17,7 +17,7 @@ export function toDraft(p: Placement): PlacementDraft {
 }
 
 export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refresh }: { exhibitionId: string; layoutId: string; editable: boolean; view3d: boolean; refresh: () => Promise<void> }) {
-  const cache = useQueryClient(), { notify } = useUi();
+  const cache = useQueryClient(), { notify, user } = useUi();
   const key = ['scene', layoutId];
   const scene = useQuery({ queryKey: key, queryFn: () => api.call('get_api_layouts_id_scene', { params: { id: layoutId } }), refetchOnWindowFocus: false, refetchInterval: editable ? false : 10000 });
   const [selected, setSelected] = useState(''), [draft, setDraft] = useState<PlacementDraft | null>(null);
@@ -63,7 +63,7 @@ export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refr
       interrupted: () => { selection.current++; selectedRef.current = ''; setSelected(''); setDraft(null); setPreviews({}); setLocks({}); },
       event: event => {
         const p = event.payload;
-        if (event.type === 'presence.snapshot') setPeers(p.members as typeof peers);
+        if (event.type === 'presence.snapshot') setPeers([...new Map((p.members as typeof peers).map(member => [member.userId, member])).values()]);
         if (event.type === 'presence.join') setPeers(old => [...old.filter(x => x.userId !== p.userId), { userId: String(p.userId), name: String(p.name ?? '참여자') }]);
         if (event.type === 'presence.leave') setPeers(old => old.filter(x => x.userId !== p.userId));
         if (event.type === 'lock.changed') {
@@ -139,11 +139,11 @@ export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refr
   return <>
     <div className="v3-editor-status" role="status">{status}{editable && <> · 참여자 {peers.length}명 {peers.map(p => p.name).join(', ')}</>}<div className="v3-actions">{editable && !ready && <button className="button secondary" onClick={() => { client.current?.stop(); client.current?.start(); }}>실시간 다시 연결</button>}<button className="button secondary" disabled={!editable || busy} onClick={() => { cancel(); setGeometryOpen(true); }}>벽·문 편집</button></div></div>
     <div className="workspace v3-workspace">
-      <aside className="panel v3-section"><h3>작품 카탈로그</h3><p className="hint">작품 선택 → 벽 또는 바닥 클릭 → 속성 조절 → 저장</p><button className="button" disabled={!editable || busy} onClick={() => { cancel(); setUpload(true); }}>＋ 작품 등록</button><div className="v3-catalog">{data.artworks.map(art => <div className="v3-catalog-item" role="group" aria-label={`${art.title} 카탈로그 항목`} key={art.id}><button className={`v3-art ${selected === art.id ? 'selected' : ''}`} disabled={busy || !editable || !ready} onClick={() => void select(art)}><b>{art.title}</b><small>{art.kind === 'sculpture' ? 'GLB 조각' : art.kind === 'photo' ? '사진' : '회화'} · {data.placements.some(p => p.artworkId === art.id) ? '배치됨' : '미배치'} {locks[art.id] ? '🔒' : ''}</small></button><ArtworkActions artwork={art} disabled={busy || !editable || !ready} changed={async deleted => {
+      <aside className="panel v3-section"><h3>작품 카탈로그</h3><p className="hint">작품 선택 → 벽 또는 바닥 클릭 → 속성 조절 → 저장</p><button className="button" disabled={!editable || busy} onClick={() => { cancel(); setUpload(true); }}>＋ 작품 등록</button><div className="v3-catalog">{data.artworks.map(art => <div className="v3-catalog-item" role="group" aria-label={`${art.title} 카탈로그 항목`} key={art.id}><button className={`v3-art ${selected === art.id ? 'selected' : ''}`} disabled={busy || !editable || !ready} onClick={() => void select(art)}><b>{art.title}</b><small>{art.kind === 'video' ? 'MP4 영상' : art.kind === 'sculpture' ? 'GLB 조각' : art.kind === 'photo' ? '사진' : '회화'} · {data.placements.some(p => p.artworkId === art.id) ? '배치됨' : '미배치'} {locks[art.id] ? '🔒' : ''}</small><ArtworkReviewStatus artwork={art} /></button><ArtworkActions artwork={art} canReview={data.exhibition.ownerId === user?.id} disabled={busy || !editable || !ready} changed={async deleted => {
         if (deleted && selectedRef.current === art.id) cancel();
         await Promise.all([cache.invalidateQueries({ queryKey: ['scene'] }), cache.invalidateQueries({ queryKey: ['observation-artworks', exhibitionId] }), sync()]);
       }} /></div>)}{!data.artworks.length && <p className="empty">등록된 작품이 없습니다.</p>}</div></aside>
-      <div className="panel v3-canvas-panel"><div className="workhead"><b>{view3d ? '3D 전시 편집' : '2D 평면도'}</b><span className="hint">{data.geometry.widthM} × {data.geometry.depthM} m · 시안 {data.layout.name}</span></div>{view3d ? <Suspense fallback={<p className="empty">3D 편집기 불러오는 중…</p>}><Editor3D change={change} scene={data} selected={selected} draft={draft} previews={previews} place={place} select={art => void select(art)} /></Suspense> : <PlanCanvas scene={data} selected={selected} draft={draft} previews={previews} place={place} select={art => void select(art)} change={change} />}</div>
+      <div className="panel v3-canvas-panel"><div className="workhead"><b>{view3d ? '3D 전시 편집' : '2D 평면도'}</b><span className="hint">{data.geometry.widthM} × {data.geometry.depthM} m · 시안 {data.layout.name}</span></div>{view3d ? <Suspense fallback={<p className="empty">3D 편집기 불러오는 중…</p>}><Editor3D editable={editable} change={change} scene={data} selected={selected} draft={draft} previews={previews} place={place} select={art => void select(art)} /></Suspense> : <PlanCanvas scene={data} selected={selected} draft={draft} previews={previews} place={place} select={art => void select(art)} change={change} />}</div>
       <aside className="panel v3-section"><h3>작품 속성</h3>{draft ? <form className="v3-form" onSubmit={event => { event.preventDefault(); void commit(); }}><b>{data.artworks.find(a => a.id === selected)?.title}</b><p className="hint">{version ? `배치 버전 ${version}` : '새 배치'} · 저장 전 초안</p><fieldset disabled={busy || !editable || !ready}>
         {draft.mode === 'wall' ? <><label>연결 벽<select value={draft.wallId} onChange={e => change({ ...draft, wallId: e.target.value })}>{data.geometry.walls.map((w, i) => <option value={w.id} key={w.id}>벽 {i + 1} {w.isBoundary ? '(외곽)' : '(내부)'}</option>)}</select></label><NumberField label="벽 시작에서 거리 (m)" value={draft.offsetM} min={0} change={v => change({ ...draft, offsetM: v })} /><NumberField label="작품 중심 높이 (m)" value={draft.centerYM} min={.05} max={6} change={v => change({ ...draft, centerYM: v })} /><label>부착 면<select value={draft.side} onChange={e => change({ ...draft, side: Number(e.target.value) as -1 | 1 })}><option value={1}>정면 (+1)</option><option value={-1}>뒷면 (-1)</option></select></label></> : <><NumberField label="가로 위치 x (m)" value={draft.xM} min={0} max={data.geometry.widthM} change={v => change({ ...draft, xM: v })} /><NumberField label="깊이 위치 z (m)" value={draft.zM} min={0} max={data.geometry.depthM} change={v => change({ ...draft, zM: v })} /></>}
         <NumberField label="작품 폭 (m)" value={draft.widthM} min={.05} max={15} change={v => change({ ...draft, widthM: v })} /><NumberField label="작품 높이 (m)" value={draft.heightM} min={.05} max={8} change={v => change({ ...draft, heightM: v })} /><NumberField label="작품 깊이 (m)" value={draft.depthM} min={.01} max={8} change={v => change({ ...draft, depthM: v })} /><NumberField label="회전 (°)" value={draft.rotationDeg} min={-360} max={360} change={v => change({ ...draft, rotationDeg: v })} />
@@ -157,13 +157,14 @@ export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refr
 
 function UploadArtwork({ exhibitionId, close, uploaded }: { exhibitionId: string; close: () => void; uploaded: () => Promise<void> }) {
   const [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const [kind, setKind] = useState<Artwork['kind']>('painting');
   return <Dialog title="작품 등록" close={() => !busy && close()}><form className="v3-form" onSubmit={event => {
     event.preventDefault(); const form = new FormData(event.currentTarget), file = form.get('file') as File;
     const kind = String(form.get('kind')) as Artwork['kind']; setError('');
-    if ((kind === 'sculpture') !== /\.glb$/i.test(file.name)) { setError('조각은 GLB, 회화·사진은 PNG/JPEG를 선택하세요.'); return; }
+    if (kind === 'sculpture' ? !/\.glb$/i.test(file.name) : kind === 'video' ? !/\.mp4$/i.test(file.name) : !/\.(png|jpe?g)$/i.test(file.name)) { setError('조각은 GLB, 영상은 MP4, 회화·사진은 PNG/JPEG를 선택하세요.'); return; }
     // Windows may provide an empty MIME for .glb; normalize from the supported extension.
-    const normalized = !file.type && /\.glb$/i.test(file.name) ? new File([file], file.name, { type: 'model/gltf-binary' }) : file;
+    const normalized = !file.type && /\.(glb|mp4)$/i.test(file.name) ? new File([file], file.name, { type: kind === 'video' ? 'video/mp4' : 'model/gltf-binary' }) : file;
     setBusy(true);
     void (async () => { const assetId = await api.upload(normalized, exhibitionId); await api.call('post_api_exhibitions_id_artworks', { params: { id: exhibitionId }, body: { title: String(form.get('title')).trim(), kind, assetId } }); await uploaded(); close(); })().catch(err => setError(errorMessage(err))).finally(() => setBusy(false));
-  }}><label>작품명<input name="title" required maxLength={120} /></label><label>작품 종류<select name="kind"><option value="painting">회화</option><option value="photo">사진</option><option value="sculpture">GLB 조각</option></select></label><label>작품 파일<input name="file" type="file" accept="image/png,image/jpeg,.glb" required /></label><p className="hint">PNG/JPEG 최대 8MB · GLB 최대 15MB. 서버 파일 검증이 끝난 뒤 등록합니다.</p>{error && <p role="alert">{error}</p>}<button className="button" disabled={busy}>{busy ? '업로드·검증 중…' : '업로드하고 등록'}</button></form></Dialog>;
+  }}><label>작품명<input name="title" required maxLength={120} /></label><label>작품 종류<select name="kind" value={kind} onChange={event => setKind(event.target.value as Artwork['kind'])}><option value="painting">회화</option><option value="photo">사진</option><option value="sculpture">GLB 조각</option><option value="video">MP4 영상</option></select></label><label>작품 파일<input name="file" type="file" accept={kind === 'video' ? 'video/mp4,.mp4' : kind === 'sculpture' ? '.glb' : 'image/png,image/jpeg'} required /></label><p className="hint">PNG/JPEG 최대 8MiB · GLB 최대 15MiB · MP4 최대 30MiB. 서버 파일 검증이 끝난 뒤 등록합니다.</p>{error && <p role="alert">{error}</p>}<button className="button" disabled={busy}>{busy ? '업로드·검증 중…' : '업로드하고 등록'}</button></form></Dialog>;
 }

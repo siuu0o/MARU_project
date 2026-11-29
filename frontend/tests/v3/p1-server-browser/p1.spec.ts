@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { readFile } from 'node:fs/promises';
+import { r3fState } from '../browser/r3f-state';
 
 async function write(page: Page, path: string, data: object, method = 'POST') {
   const csrf = (await (await page.request.get('/api/auth/csrf')).json()).csrfToken;
@@ -42,23 +43,14 @@ async function enter(page: Page, id: string) {
   await page.getByRole('button', { name: '동의하고 3D 관람 시작' }).click();
   const response = await started; expect(response.status()).toBe(201);
   await expect(page.locator('.v3-visitor-canvas canvas')).toBeVisible();
+  await expect.poll(async () => (await r3fState(page, '.v3-visitor-canvas canvas'))?.position[1]).toBe(1.65);
   return await response.json() as { sessionId: string; visitToken: string };
 }
 async function eye(page: Page): Promise<number[]> {
-  return page.evaluate(async () => {
-    const url = performance.getEntriesByType('resource').find(e => e.name.includes('/@react-three_fiber.js'))?.name;
-    if (!url) return [];
-    const { _roots } = await import(/* @vite-ignore */ url);
-    return _roots.get(document.querySelector('.v3-visitor-canvas canvas'))?.store.getState().camera.position.toArray() ?? [];
-  });
+  return (await r3fState(page, '.v3-visitor-canvas canvas'))?.position ?? [];
 }
 async function renderMode(page: Page) {
-  return page.evaluate(async () => {
-    const url = performance.getEntriesByType('resource').find(e => e.name.includes('/@react-three_fiber.js'))?.name;
-    if (!url) return null;
-    const { _roots } = await import(/* @vite-ignore */ url);
-    return _roots.get(document.querySelector('.v3-visitor-canvas canvas'))?.store.getState().frameloop;
-  });
+  return (await r3fState(page, '.v3-visitor-canvas canvas'))?.frameloop;
 }
 
 test('AT16/17: refusal makes no visit; anonymous WASD, explicit views, finish and revoke use visitor bearer only', async ({ page, browser }) => {
@@ -269,12 +261,7 @@ test('P2: editor management preserves draft, sidebar opens list, selected B prin
   await page.locator('.v3-lighting summary').click();
   const light = page.getByRole('slider', { name: '주광 밝기', exact: true });
   await light.focus(); await light.press('End'); await expect(light).toHaveValue('5');
-  const intensity = () => page.evaluate(async () => {
-    const url = performance.getEntriesByType('resource').find(e => e.name.includes('/@react-three_fiber.js'))!.name;
-    const { _roots } = await import(/* @vite-ignore */ url);
-    const scene = _roots.get(document.querySelector('.v3-three canvas')).store.getState().scene;
-    let value = 0; scene.traverse((object: any) => { if (object.isDirectionalLight) value = object.intensity; }); return value;
-  });
+  const intensity = async () => (await r3fState(page, '.v3-three canvas'))?.directional[0];
   await expect.poll(intensity).toBe(5);
   await page.getByRole('button', { name: '기본 조명 복원' }).click();
   await expect.poll(intensity).toBe(2);
@@ -287,11 +274,15 @@ test('P2: actual touch movement and look stop on cancellation and retain consent
   const guest = await context.newPage();
   try {
     await enter(guest, show.id);
+    await guest.bringToFront();
+    await expect.poll(() => guest.evaluate(() => document.visibilityState)).toBe('visible');
     await guest.getByRole('button', { name: '터치 조작 켜기' }).click();
     const forward = guest.getByRole('button', { name: '앞으로 이동', exact: true });
     await forward.scrollIntoViewIfNeeded(); const box = (await forward.boundingBox())!;
     const cdp = await context.newCDPSession(guest), before = await eye(guest);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2, id: 1 }] });
+    await expect(forward).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => renderMode(guest)).toBe('always');
     await expect.poll(async () => { const next = await eye(guest); return Math.hypot(next[0] - before[0], next[2] - before[2]); }).toBeGreaterThan(.1);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
     await expect.poll(() => renderMode(guest)).toBe('demand');
@@ -300,10 +291,7 @@ test('P2: actual touch movement and look stop on cancellation and retain consent
     expect(await eye(guest)).toEqual(stopped);
     const look = guest.getByRole('group', { name: '드래그로 시점 회전' }); await look.scrollIntoViewIfNeeded();
     const area = (await look.boundingBox())!, point = { x: area.x + 30, y: area.y + area.height / 2, id: 2 };
-    const rotation = () => guest.evaluate(async () => {
-      const url = performance.getEntriesByType('resource').find(e => e.name.includes('/@react-three_fiber.js'))!.name;
-      const { _roots } = await import(/* @vite-ignore */ url); return _roots.get(document.querySelector('.v3-visitor-canvas canvas')).store.getState().camera.quaternion.toArray();
-    });
+    const rotation = async () => (await r3fState(guest, '.v3-visitor-canvas canvas'))?.quaternion;
     const direction = await rotation();
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point, x: point.x + 40, y: point.y + 15 }] });

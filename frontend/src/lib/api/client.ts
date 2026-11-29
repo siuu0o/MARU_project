@@ -6,7 +6,7 @@ export class ContractError extends Error {
   }
 }
 export const errorMessage = (error: unknown): string => error instanceof ContractError
-  ? `${error.message} (${error.code}${error.requestId ? ` · ${error.requestId}` : ''})`
+  ? `${error.message}${error.code === 'ARTWORK_NOT_APPROVED' ? ' 작품 카탈로그에서 최종 시안의 대기·반려 작품을 확인하고 전시 소유자에게 승인을 요청해 주세요.' : error.code === 'ARTWORK_REJECTED' ? ' 반려 사유를 확인하고 전시 소유자에게 재심사를 요청해 주세요.' : ''} (${error.code}${error.requestId ? ` · ${error.requestId}` : ''})`
   : error instanceof Error ? error.message : '요청을 처리하지 못했습니다.';
 
 type Options<K extends keyof Operations> = {
@@ -57,7 +57,7 @@ export class MaruApi {
     }
     if (key === 'post_api_auth_register' || key === 'post_api_auth_login' || key === 'post_api_auth_logout') this.clearSession();
     if (response.status === 204) return undefined as Operations[K]['response'];
-    if (key === 'get_api_layouts_id_export_csv') return await response.blob() as Operations[K]['response'];
+    if (key === 'get_api_layouts_id_export_csv' || key === 'get_api_layouts_id_report_pdf') return await response.blob() as Operations[K]['response'];
     return await response.json() as Operations[K]['response'];
   }
 
@@ -79,11 +79,11 @@ export class MaruApi {
 }
 
 export function validateUpload(file: Pick<File, 'type' | 'size' | 'name'>, purpose: UploadInit['purpose']): void {
-  const model = file.type === 'model/gltf-binary';
+  const model = file.type === 'model/gltf-binary', video = file.type === 'video/mp4';
   const allowed = purpose === 'floorplan' ? ['image/png', 'image/jpeg', 'image/webp']
-    : purpose === 'artwork' ? ['image/png', 'image/jpeg', 'model/gltf-binary'] : ['image/png', 'image/jpeg'];
-  if (!allowed.includes(file.type) || (model && !/\.glb$/i.test(file.name))) throw new Error('지원하지 않는 파일 형식입니다.');
-  if (file.size <= 0 || file.size > (model ? 15 : 8) * 1024 * 1024) throw new Error(model ? 'GLB는 15MB 이하만 가능합니다.' : '이미지는 8MB 이하만 가능합니다.');
+    : purpose === 'artwork' ? ['image/png', 'image/jpeg', 'model/gltf-binary', 'video/mp4'] : ['image/png', 'image/jpeg'];
+  if (!allowed.includes(file.type) || (model && !/\.glb$/i.test(file.name)) || (video && !/\.mp4$/i.test(file.name))) throw new Error('지원하지 않는 파일 형식입니다.');
+  if (file.size <= 0 || file.size > (video ? 30 : model ? 15 : 8) * 1024 * 1024) throw new Error(video ? 'MP4는 30MiB 이하만 가능합니다.' : model ? 'GLB는 15MB 이하만 가능합니다.' : '이미지는 8MB 이하만 가능합니다.');
 }
 
 export const api = new MaruApi();

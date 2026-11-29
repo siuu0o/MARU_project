@@ -1,14 +1,49 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MaruApi } from '../../src/lib/api/client.ts';
+import { MaruApi, validateUpload } from '../../src/lib/api/client.ts';
 import { advancePosture, colliders, canStand, RUN_SPEED, slide, spawn, WALK_SPEED } from '../../src/features/visitor/movement.ts';
 import { heatmap, paths } from '../../src/features/analysis/artifacts.ts';
 import { VisitRecorder } from '../../src/features/visitor/session.ts';
 import { combineThreeWay } from '../../src/features/analysis/threeWay.ts';
+import { mergeMessages } from '../../src/features/chat/messages.ts';
+import { defaults, fromLighting, toLighting } from '../../src/features/editor3d/lightingValues.ts';
 
 const fixture = JSON.parse(readFileSync(new URL('../../../fixtures/scene.json', import.meta.url), 'utf8'));
 const json = value => new Response(JSON.stringify(value), { headers: { 'Content-Type': 'application/json' } });
+
+test('chat seq deduplication preserves global gaps, ordering and exhibition boundaries', () => {
+  const message = (seq, exhibitionId = 'one') => ({ id: `m${seq}`, seq, exhibitionId, body: 'text', userId: 'u', userName: 'member', createdAt: '2026-11-29T00:00:00Z' });
+  const result = mergeMessages([message(10)], [message(30), message(10), message(20, 'other')], 'one');
+  assert.deepEqual(result.map(item => item.seq), [10, 30]);
+  const many = Array.from({ length: 1100 }, (_, index) => message(index + 1));
+  const capped = mergeMessages([], many, 'one'); assert.equal(capped.length, 1000); assert.equal(capped[0].seq, 101);
+});
+
+test('server PDF is a member Blob download and unfinished runs preserve their error code', async () => {
+  const calls = [], client = new MaruApi(async (url, options) => { calls.push({ url, options }); return new Response('%PDF-1.7 sample', { headers: { 'Content-Type': 'application/pdf' } }); });
+  const blob = await client.call('get_api_layouts_id_report_pdf', { params: { id: 'B/id' }, query: { runId: 'run/42' } });
+  assert.ok(blob instanceof Blob); assert.match(await blob.text(), /^%PDF/);
+  assert.equal(calls[0].url, '/api/layouts/B%2Fid/report.pdf?runId=run%2F42'); assert.equal(calls[0].options.credentials, 'include');
+  assert.equal(calls[0].options.headers.has('X-CSRF-Token'), false);
+  const pending = new MaruApi(async () => new Response(JSON.stringify({ error: { code: 'RESULTS_NOT_READY', message: 'pending' } }), { status: 409, headers: { 'Content-Type': 'application/json' } }));
+  await assert.rejects(pending.call('get_api_layouts_id_report_pdf', { params: { id: 'B' } }), error => error.code === 'RESULTS_NOT_READY');
+});
+
+test('MP4 is artwork-only and respects 30MiB MIME/extension limits', () => {
+  const video = { name: 'clip.mp4', type: 'video/mp4', size: 30 * 1024 * 1024 };
+  assert.equal(validateUpload(video, 'artwork'), undefined);
+  assert.throws(() => validateUpload({ ...video, size: video.size + 1 }, 'artwork'), /30MiB/);
+  assert.throws(() => validateUpload({ ...video, name: 'clip.mov' }, 'artwork'), /형식/);
+  assert.throws(() => validateUpload(video, 'poster'), /형식/);
+  assert.throws(() => validateUpload(video, 'floorplan'), /형식/);
+});
+
+test('lighting editor values map to the approved scene fields without losing meters or color', () => {
+  const values = { ambient: .4, intensity: 4.3, color: '#aabbcc', x: -8, y: .5, z: 20 };
+  assert.deepEqual(fromLighting(toLighting(values)), values); assert.deepEqual(fromLighting(), defaults);
+  assert.deepEqual(toLighting(values).directional, { color: '#aabbcc', intensity: 4.3, xM: -8, yM: .5, zM: 20 });
+});
 
 test('visitor jump lands at normal eye height and crouch/run keep placement coordinates separate', () => {
   assert.equal(WALK_SPEED, 1.2); assert.equal(RUN_SPEED, 2.4);

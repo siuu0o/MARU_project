@@ -7,7 +7,8 @@ import type { Artwork, Geometry, PlacementDraft, Wall } from '../../lib/api/gene
 import { api } from '../../lib/api/client';
 import { placementTransform, validatePlacement, wallFrame, wallHit } from '../editor2d/coordinates';
 import type { EditorViewProps } from '../editor2d/PlanCanvas';
-import { LightingControls, SceneLighting, useLighting } from './Lighting';
+import { LightingControls, SceneLighting, useSavedLighting } from './Lighting';
+import { VideoArtwork } from './VideoArtwork';
 
 export class RenderBoundary extends Component<{ children: ReactNode; fallback: ReactNode; onError?: () => void }, { failed: boolean }> {
   state = { failed: false };
@@ -16,9 +17,9 @@ export class RenderBoundary extends Component<{ children: ReactNode; fallback: R
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-export default function Editor3D({ scene, selected, draft, previews, select, place, change }: EditorViewProps & { change: (draft: PlacementDraft) => void }) {
+export default function Editor3D({ scene, selected, draft, previews, select, place, change, editable }: EditorViewProps & { change: (draft: PlacementDraft) => void; editable: boolean }) {
   const { geometry } = scene;
-  const [lighting, setLighting] = useLighting();
+  const lighting = useSavedLighting(scene.layout.id, scene.lighting);
   const isNewPlacement = !scene.placements.some(placement => placement.artworkId === selected);
   const [cameraMode, setCameraMode] = useState(true), [tool, setTool] = useState<'move' | 'rotate'>('move');
   const dragging = useRef<{ start: Vector3; plane: Plane; draft: PlacementDraft; clientX: number; clientY: number; rotate: boolean } | null>(null);
@@ -84,7 +85,7 @@ export default function Editor3D({ scene, selected, draft, previews, select, pla
   };
   return <div className="v3-three"><RenderBoundary fallback={<div className="notice">WebGL 또는 3D 파일을 불러오지 못했습니다. 2D 편집을 사용하거나 화면을 다시 여세요.</div>}>
     <Canvas onPointerDownCapture={() => { suppressDragClick.current = false; }} onCreated={({ camera }) => { camera.lookAt(geometry.widthM / 2, 0, geometry.depthM / 2); camera.updateMatrixWorld(); }} onPointerMissed={() => { if (!suppressDragClick.current) setCameraMode(true); }} camera={{ position: [geometry.widthM * .8, Math.max(geometry.widthM, geometry.depthM), geometry.depthM * 1.7], fov: 48 }} dpr={[1, 1.5]} gl={{ antialias: true }}>
-      <color attach="background" args={['#f2ede6']} /><SceneLighting settings={lighting} />
+      <color attach="background" args={['#f2ede6']} /><SceneLighting settings={lighting.settings} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[geometry.widthM / 2, -.015, geometry.depthM / 2]} onClick={event => { event.stopPropagation(); if (suppressDragClick.current) return; if (!cameraMode && isNewPlacement && draft?.mode === 'floor') place({ xM: event.point.x, zM: event.point.z }); setHover(null); setCameraMode(true); }} onPointerMove={event => { if (!dragging.current && !cameraMode && isNewPlacement && draft?.mode === 'floor') setHover({ artworkId: selected, placement: { ...draft, xM: event.point.x, zM: event.point.z } }); }} onPointerOut={() => setHover(null)}><planeGeometry args={[geometry.widthM, geometry.depthM]} /><meshStandardMaterial color="#e5d4bb" side={DoubleSide} /></mesh>
       {geometry.walls.map(w => <WallMesh key={w.id} wall={w} geometry={geometry} click={event => clickWall(event, w)} hover={event => {
         if (dragging.current || cameraMode || !isNewPlacement || draft?.mode !== 'wall') return;
@@ -102,7 +103,7 @@ export default function Editor3D({ scene, selected, draft, previews, select, pla
         </group>;
       })}
       <OrbitControls makeDefault enabled={cameraMode} target={[geometry.widthM / 2, 0, geometry.depthM / 2]} minDistance={1} maxDistance={100} />
-    </Canvas><LightingControls settings={lighting} change={setLighting} />
+    </Canvas><LightingControls state={lighting} editable={editable} />
   </RenderBoundary>{draft && <div className="v3-three-tools"><button type="button" className={`button ${!cameraMode && tool === 'move' ? '' : 'secondary'}`} aria-pressed={!cameraMode && tool === 'move'} onClick={() => { setTool('move'); setCameraMode(false); }}>작품 이동</button><button type="button" className={`button ${!cameraMode && tool === 'rotate' ? '' : 'secondary'}`} aria-pressed={!cameraMode && tool === 'rotate'} onClick={() => { setTool('rotate'); setCameraMode(false); }}>작품 회전</button><button type="button" className={`button ${cameraMode ? '' : 'secondary'}`} aria-pressed={cameraMode} onClick={() => setCameraMode(true)}>전시장 조작</button></div>}<div className="v3-three-help">{cameraMode ? '전시장 조작: 마우스로 회전·휠 확대·오른쪽 드래그 이동' : '작품 편집: 작품을 드래그해 이동 · 작품 회전 또는 Shift+드래그로 회전 · 벽/바닥 클릭 시 카메라 조작 복귀'} · 우측 배치 저장으로 확정{Object.keys(previews).length > 0 && <div>다른 참여자의 미저장 미리보기</div>}{Object.entries(assetStates).filter(([, message]) => message).map(([id, message]) => <div key={id}>{scene.artworks.find(a => a.id === id)?.title}: {message}</div>)}</div></div>;
 }
 
@@ -121,10 +122,12 @@ export function WallMesh({ wall, geometry, click, hover, leave }: { wall: Wall; 
 
 function ArtworkMesh({ artwork, placement: p, report }: { artwork: Artwork; placement: PlacementDraft; report: (id: string, message: string) => void }) {
   const asset = useQuery({ queryKey: ['asset-url', artwork.assetId], queryFn: () => api.call('get_api_assets_assetid_read_url', { params: { assetId: artwork.assetId } }), staleTime: 0, refetchInterval: query => Math.max(1000, ((query.state.data?.expiresInSec ?? 600) - 30) * 1000) });
+  const refreshAt = useRef(0);
+  const refreshVideo = useCallback(() => { if (Date.now() - refreshAt.current < 30000) return; refreshAt.current = Date.now(); void asset.refetch(); }, [asset.refetch]);
   const fallback = <mesh><boxGeometry args={[p.widthM, p.heightM, p.depthM]} /><meshStandardMaterial color="#b99573" /></mesh>;
   useEffect(() => { report(artwork.id, asset.isError ? '파일 URL 조회 실패' : asset.data ? '' : '파일 불러오는 중…'); }, [artwork.id, asset.isError, asset.data, report]);
   if (!asset.data) return fallback;
-  return <RenderBoundary key={asset.data.url} onError={() => report(artwork.id, '파일 로드 실패 · URL 재발급 대기')} fallback={fallback}><Suspense fallback={fallback}>{artwork.kind === 'sculpture' ? <Sculpture url={asset.data.url} placement={p} /> : <Painting url={asset.data.url} placement={p} />}</Suspense></RenderBoundary>;
+  return <RenderBoundary key={asset.data.url} onError={() => report(artwork.id, '파일 로드 실패 · URL 재발급 대기')} fallback={fallback}><Suspense fallback={fallback}>{artwork.kind === 'video' ? <VideoArtwork url={asset.data.url} placement={p} refresh={refreshVideo} /> : artwork.kind === 'sculpture' ? <Sculpture url={asset.data.url} placement={p} /> : <Painting url={asset.data.url} placement={p} />}</Suspense></RenderBoundary>;
 }
 
 export function Painting({ url, placement }: { url: string; placement: PlacementDraft }) {
