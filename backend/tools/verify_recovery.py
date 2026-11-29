@@ -21,6 +21,7 @@ import shutil
 import sqlite3
 import sys
 import tempfile
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -131,7 +132,9 @@ def verify(args) -> dict:
         state = describe(str(restored))
         report["restored"] = compare("restoredBackup", state, manifest)
         head = expected_head()
-        version_rows = sqlite3.connect(restored).execute("select version_num from alembic_version").fetchall()
+        # Close explicitly: Windows cannot delete the temp directory while the file is open.
+        with closing(sqlite3.connect(restored)) as conn:
+            version_rows = conn.execute("select version_num from alembic_version").fetchall()
         report["restored"]["alembic"] = {"expectedHead": head, "atHead": [r[0] for r in version_rows] == [head] if head else None}
     if args.s3:
         report["s3"] = head_objects(live["s3Keys"])
