@@ -11,7 +11,7 @@ import { LayoutRename } from './LayoutRename';
 
 type Members = Operations['get_api_exhibitions_id_members']['response']['items'];
 
-export function ExhibitionManagementSheet({ id, close }: { id: string; close: () => void }) {
+export function ExhibitionManagementSheet({ id, close, title = '전시 관리' }: { id: string; close: () => void; title?: string }) {
   const { user } = useUi(), cache = useQueryClient();
   const [busy, setBusy] = useState(false), [error, setError] = useState('');
   const exhibition = useQuery({ queryKey: ['exhibition', id], queryFn: () => api.call('get_api_exhibitions_id', { params: { id } }) });
@@ -34,14 +34,14 @@ export function ExhibitionManagementSheet({ id, close }: { id: string; close: ()
     } catch (err) { setError(errorMessage(err)); } finally { setBusy(false); }
   };
   const queries = [exhibition, layouts, members], failed = queries.find(query => query.isError);
-  return <Dialog title="전시 관리" variant="bottom-sheet" close={() => !busy && close()}>
+  return <Dialog title={title} variant="bottom-sheet" close={() => !busy && close()}>
     {failed ? <QueryError error={failed.error} retry={() => { void Promise.all(queries.map(query => query.refetch())); }} />
       : queries.some(query => query.isPending) || !show ? <p role="status">전시와 권한 불러오는 중…</p>
       : <>
         <p className="hint">{show.widthM} × {show.depthM} m · {show.visibility === 'public' ? '공개 · 편집 잠김' : '비공개'} · {role === 'owner' ? '관리자' : role === 'edit' ? '편집자' : '조회 전용'}</p>
         {error && <p role="alert">{error}</p>}
         <Management key={`${id}:${show.version}`} show={show} layouts={layouts.data?.items ?? []} members={members.data?.items ?? []} owner={owner} editable={editable} busy={busy} run={run} inlineInfo />
-        <div className="v3-actions"><Link className="button" to={`/exhibitions/${encodeURIComponent(id)}/editor`}>전시 편집</Link></div>
+        <div className="v3-actions"><Link className="button" onClick={close} to={`/exhibitions/${encodeURIComponent(id)}/editor`}>전시 편집</Link></div>
       </>}
   </Dialog>;
 }
@@ -55,6 +55,7 @@ export function ExhibitionPage() {
   const runId = search.get('run') ?? '';
   const setRunId = (run: string) => setSearch(old => { const next = new URLSearchParams(old); next.set('run', run); return next; });
   const [duplicate, setDuplicate] = useState(false);
+  const [managedId, setManagedId] = useState('');
   const exhibition = useQuery({ queryKey: ['exhibition', id], queryFn: () => api.call('get_api_exhibitions_id', { params: { id } }) });
   const layouts = useQuery({ queryKey: ['layouts', id], queryFn: () => api.call('get_api_exhibitions_id_layouts', { params: { id } }) });
   const members = useQuery({ queryKey: ['members', id], queryFn: () => api.call('get_api_exhibitions_id_members', { params: { id } }) });
@@ -70,7 +71,8 @@ export function ExhibitionPage() {
   if (!exhibition.data || layouts.isPending || members.isPending) return <p>전시와 권한 불러오는 중…</p>;
   const show = exhibition.data;
   return <section>
-    <div className="section-head"><div><h3>{show.title}</h3><p className="hint">{show.widthM} × {show.depthM} m · {show.visibility === 'public' ? '공개 · 편집 잠김' : '비공개'} · {role === 'owner' ? '관리자' : role === 'edit' ? '편집자' : '조회 전용'}</p></div><div className="v3-actions"><Link className="button secondary" to="/mine">관리</Link><Link className="button secondary" to={`/exhibitions/${id}/editor?${search}`}>2D 편집</Link><Link className="button secondary" to={`/exhibitions/${id}/3d?${search}`}>3D 편집</Link></div></div>
+    <div className="section-head"><div><h3>{show.title}</h3><p className="hint">{show.widthM} × {show.depthM} m · {show.visibility === 'public' ? '공개 · 편집 잠김' : '비공개'} · {role === 'owner' ? '관리자' : role === 'edit' ? '편집자' : '조회 전용'}</p></div><div className="v3-actions"><button className="button secondary" onClick={() => setManagedId(id)}>관리</button><Link className="button secondary" to={`/exhibitions/${id}/editor?${search}`}>2D 편집</Link><Link className="button secondary" to={`/exhibitions/${id}/3d?${search}`}>3D 편집</Link></div></div>
+    {managedId === id && <ExhibitionManagementSheet id={id} title="전시 정보" close={() => setManagedId('')} />}
     {layouts.isError && <QueryError error={layouts.error} retry={() => void layouts.refetch()} />}
     {members.isError && <QueryError error={members.error} retry={() => void members.refetch()} />}
     <div className="panel v3-layoutbar"><div className="v3-actions" role="group" aria-label="배치 시안">{layouts.data?.items.map(l => <button className={`button ${l.id === activeLayout?.id ? '' : 'secondary'}`} key={l.id} onClick={() => setLayoutId(l.id)}>{l.name}{show.finalLayoutId === l.id ? ' · 확정' : ''}</button>)}</div><div className="v3-actions"><button className="button light" disabled={!editable || busy} onClick={() => { setDuplicate(false); setNewLayout(true); }}>＋ 빈 시안</button><button className="button light" disabled={!editable || !activeLayout || busy} onClick={() => { setDuplicate(true); setNewLayout(true); }}>시안 복제</button>{activeLayout && <LayoutRename layout={activeLayout} editable={editable && !busy} updated={refresh} />}<button className="button danger" disabled={!editable || !activeLayout || (layouts.data?.items.length ?? 0) <= 1 || busy} onClick={() => { if (activeLayout && window.confirm(`${activeLayout.name} 시안을 삭제할까요? 작품 원본은 유지됩니다.`)) void run(() => api.call('delete_api_layouts_id', { params: { id: activeLayout.id } })); }}>시안 삭제</button></div></div>

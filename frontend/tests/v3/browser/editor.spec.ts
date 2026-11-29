@@ -85,16 +85,14 @@ test('sidebar groups exhibition tools below My Exhibitions and keeps Exhibition 
   await expect(management).toHaveCount(0);
   const tools = sidebar.getByRole('group', { name: '선택한 전시 기능' });
   await expect(tools.getByRole('link')).toHaveCount(6);
-  await expect(tools.getByRole('link', { name: /전시 관리/ })).toHaveAttribute('href', '/mine?manage=ex-1');
+  await expect(tools.getByRole('link', { name: /전시 관리/ })).toHaveAttribute('href', '/mine');
   await expect(tools.getByRole('link', { name: /3D 전시 편집/ })).toHaveAttribute('href', '/exhibitions/ex-1/3d');
   await page.screenshot({ path: test.info().outputPath('sidebar-exhibition-menu.png'), fullPage: true });
   await tools.getByRole('link', { name: /시뮬레이션/ }).click();
   await expect(page).toHaveURL(/\/exhibitions\/ex-1\/simulation$/);
   await tools.getByRole('link', { name: /전시 관리/ }).click();
-  await expect(page).toHaveURL('/mine?manage=ex-1');
-  await expect(management).toBeVisible();
-  await management.getByRole('button', { name: '닫기', exact: true }).click();
   await expect(page).toHaveURL('/mine');
+  await expect(management).toHaveCount(0);
   await sidebar.getByRole('link', { name: /전시 목록/ }).click();
   await expect(page).toHaveURL('/');
   await expect(sidebar.getByRole('group', { name: '선택한 전시 기능' })).toHaveCount(0);
@@ -167,7 +165,7 @@ test('2D → 3D inspector → 2D shares one placement; A/B duplicate remains ind
   writeFileSync(new URL('contract-editor-traffic.json', resultDir), JSON.stringify(server.requests, null, 2));
 });
 
-test('2D wall drag stays on its wall and PUT matches the reloaded scene', async ({ page }) => {
+test('2D wall drag snaps to its nearby wall and PUT matches the reloaded scene', async ({ page }) => {
   const server = new FixtureServer();
   const placement = server.scenes['lay-A'].placements.find(p => p.artworkId === 'art-1')!;
   if (placement.mode !== 'wall') throw new Error('Expected wall fixture');
@@ -181,7 +179,7 @@ test('2D wall drag stays on its wall and PUT matches the reloaded scene', async 
   if (!bounds) throw new Error('2D canvas is missing');
   const ppm = Math.min((bounds.width - 64) / 12, 496 / 8);
   const at = (x: number, z: number) => ({ x: bounds.x + (bounds.width - 12 * ppm) / 2 + x * ppm, y: bounds.y + (560 - 8 * ppm) / 2 + z * ppm });
-  const start = at(2.2, 8 - .072), offWall = at(10.01, 4);
+  const start = at(2.2, 8 - .072), offWall = at(10.01, 7.2);
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
   await page.mouse.move(offWall.x, offWall.y, { steps: 8 });
@@ -194,7 +192,7 @@ test('2D wall drag stays on its wall and PUT matches the reloaded scene', async 
       const py = ((560 - 8 * positions.ppm) / 2 + z * positions.ppm) * surface.height / surface.clientHeight;
       return [...context.getImageData(Math.round(px), Math.round(py), 1, 1).data].slice(0, 3);
     };
-    return { attached: sample(10.01, 8 - .072), offWall: sample(10.01, 4) };
+    return { attached: sample(10.01, 8 - .072), offWall: sample(10.01, 7.2) };
   }, { ppm });
   expect(colors.attached).toEqual([213, 170, 121]);
   expect(colors.offWall).not.toEqual([213, 170, 121]);

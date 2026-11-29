@@ -96,7 +96,12 @@ test('real API: exhibition card bottom sheet saves information and member permis
     await expect(page).toHaveURL(`/exhibitions/${show.id}/editor`);
     await expect(sheet).toHaveCount(0);
     await expect(connected(page)).toBeVisible();
-    await page.getByRole('link', { name: '관리', exact: true }).click();
+    await page.getByRole('button', { name: '관리', exact: true }).click();
+    const info = page.getByRole('dialog', { name: '전시 정보', exact: true });
+    await expect(info).toBeVisible();
+    await expect(page).toHaveURL(`/exhibitions/${show.id}/editor`);
+    await info.getByRole('button', { name: '닫기', exact: true }).click();
+    await page.getByRole('navigation', { name: '전시 메뉴' }).getByRole('link', { name: '◫ 전시 관리', exact: true }).click();
     await expect(page).toHaveURL('/mine');
     await expect(sheet).toHaveCount(0);
     await page.setViewportSize({ width: 1440, height: 1000 });
@@ -194,8 +199,7 @@ test('real API/DB/WS: invitation, two users lock/preview/commit, stale version a
     const show = await exhibition(first);
     await first.goto(`/exhibitions/${show.id}/editor`); await expect(connected(first)).toBeVisible();
     await upload(first, 'painting', '공동 회화');
-    await first.getByRole('link', { name: '관리', exact: true }).click();
-    await first.getByRole('button', { name: '전시 관리', exact: true }).click();
+    await first.getByRole('button', { name: '관리', exact: true }).click();
     await first.getByRole('button', { name: '초대 링크 생성' }).click();
     const invitation = await first.getByLabel('1회용 초대 링크').inputValue();
     await account(second, '공동 편집자'); await second.goto(invitation);
@@ -234,8 +238,7 @@ test('real API/DB/WS: invitation, two users lock/preview/commit, stale version a
     await expect(first.getByLabel('벽 시작에서 거리 (m)')).toHaveValue('3.5');
     await first.getByRole('button', { name: '취소', exact: true }).click();
     await select(second, '공동 회화', '벽 시작에서 거리 (m)');
-    await first.getByRole('link', { name: '관리', exact: true }).click();
-    await first.getByRole('button', { name: '전시 관리', exact: true }).click();
+    await first.getByRole('button', { name: '관리', exact: true }).click();
     await first.getByRole('combobox', { name: '공동 편집자 권한', exact: true }).selectOption('view');
     await expect(second.getByLabel('벽 시작에서 거리 (m)')).toHaveCount(0);
     await expect(second.getByRole('button', { name: '＋ 작품 등록' })).toBeDisabled();
@@ -279,7 +282,7 @@ test('real API/DB: view permission, public edit lock, guest intro and no pre-con
     expect((await anonymous.request.get(`/api/public/exhibitions/${show.id}`)).status()).toBe(404);
     expect((await second.request.get(`/api/layouts/${show.layoutId}/scene`)).status()).toBe(404);
     const invite = await (await write(first, `/api/exhibitions/${show.id}/invitations`, { role: 'view', expiresInDays: 7 })).json();
-    await second.goto(new URL(invite.invitePath, 'http://127.0.0.1:4180').href);
+    await second.goto(new URL(invite.invitePath, first.url()).href);
     await second.getByRole('button', { name: '초대 수락', exact: true }).click();
     await expect(second).toHaveURL(/\/manage$/);
     await second.getByRole('link', { name: '2D 편집', exact: true }).click();
