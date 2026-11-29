@@ -12,7 +12,7 @@ export default defineConfig({
   outputDir: 'docs/test-results/day10-artifacts',
   webServer: servers.map(server => ({
     ...server,
-    env: { PYTHONUTF8: '1', PYTHONDONTWRITEBYTECODE: '1', AWS_EC2_METADATA_DISABLED: 'true',
-      MARU_TEST_STORAGE: 'local', MARU_API_PROXY_TARGET: 'http://127.0.0.1:4181' },
+    env: { ...server.env, PYTHONUTF8: '1', PYTHONDONTWRITEBYTECODE: '1', AWS_EC2_METADATA_DISABLED: 'true',
+      MARU_TEST_STORAGE: 'local', MARU_API_PROXY_TARGET: `http://127.0.0.1:${Number(process.env.MARU_TEST_API_PORT || 4181)}` },
   })),
 });

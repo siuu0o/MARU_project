@@ -4,6 +4,16 @@ import { wallFrame } from '../editor2d/coordinates';
 export const PLAYER_RADIUS = .25;
 export const EYE_HEIGHT = 1.65;
 export const WALK_SPEED = 1.2;
+export const RUN_SPEED = 2.4;
+export type Posture = { offset: number; velocity: number };
+export function advancePosture(state: Posture, elapsed: number, jump: boolean, crouch: boolean) {
+  const dt = Math.min(.05, Math.max(0, elapsed));
+  let velocity = jump && state.offset === 0 && !crouch ? 2.2 : state.velocity;
+  let offset = state.offset;
+  if (offset > 0 || velocity > 0) { offset = Math.max(0, offset + velocity * dt - 4.9 * dt * dt); velocity -= 9.8 * dt; }
+  if (offset === 0) velocity = 0;
+  return { offset, velocity, eyeHeight: (crouch && offset === 0 ? 1.1 : EYE_HEIGHT) + offset };
+}
 type Box = { x: number; z: number; halfX: number; halfZ: number; angle: number };
 export function colliders(scene: Scene): Box[] {
   const boxes: Box[] = [];

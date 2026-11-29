@@ -2,12 +2,34 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MaruApi } from '../../src/lib/api/client.ts';
-import { colliders, canStand, slide, spawn } from '../../src/features/visitor/movement.ts';
+import { advancePosture, colliders, canStand, RUN_SPEED, slide, spawn, WALK_SPEED } from '../../src/features/visitor/movement.ts';
 import { heatmap, paths } from '../../src/features/analysis/artifacts.ts';
 import { VisitRecorder } from '../../src/features/visitor/session.ts';
+import { combineThreeWay } from '../../src/features/analysis/threeWay.ts';
 
 const fixture = JSON.parse(readFileSync(new URL('../../../fixtures/scene.json', import.meta.url), 'utf8'));
 const json = value => new Response(JSON.stringify(value), { headers: { 'Content-Type': 'application/json' } });
+
+test('visitor jump lands at normal eye height and crouch/run keep placement coordinates separate', () => {
+  assert.equal(WALK_SPEED, 1.2); assert.equal(RUN_SPEED, 2.4);
+  let state = advancePosture({ offset: 0, velocity: 0 }, 1 / 60, true, false), peak = state.eyeHeight;
+  for (let frame = 0; frame < 90; frame++) { state = advancePosture(state, 1 / 60, false, false); peak = Math.max(peak, state.eyeHeight); }
+  assert.ok(peak > 1.85 && peak < 1.95); assert.equal(state.offset, 0); assert.equal(state.velocity, 0); assert.equal(state.eyeHeight, 1.65);
+  assert.equal(advancePosture(state, .016, true, true).eyeHeight, 1.1);
+  assert.equal(advancePosture(state, .016, false, false).eyeHeight, 1.65);
+});
+
+test('three-way comparison rejects different engines, changed metrics and missing layout results', () => {
+  const layout = id => ({ layoutId: id, metrics: { meanTravelDistanceM: 12, completedVisitors: 3 }, heatmapUrl: 'local', pathUrl: 'local' });
+  const runs = [['A', 'B'], ['A', 'C'], ['B', 'C']].map((ids, index) => ({ runId: String(index), engineVersion: '1.2.0', layouts: ids.map(layout) }));
+  assert.deepEqual(combineThreeWay(runs, ['A', 'B', 'C']).layouts.map(layout => layout.layoutId), ['A', 'B', 'C']);
+  const differentEngine = structuredClone(runs); differentEngine[2].engineVersion = '1.1.0';
+  assert.throws(() => combineThreeWay(differentEngine, ['A', 'B', 'C']), /엔진/);
+  const drift = structuredClone(runs); drift[1].layouts[0].metrics.meanTravelDistanceM = 13;
+  assert.throws(() => combineThreeWay(drift, ['A', 'B', 'C']), /결과가 다릅니다/);
+  const missing = structuredClone(runs); missing[1].layouts.pop();
+  assert.throws(() => combineThreeWay(missing, ['A', 'B', 'C']), /두 번/);
+});
 test('guest APIs omit member cookies and CSRF; visitor bearer never reaches member APIs', async () => {
   const calls = [], api = new MaruApi(async (path, options) => { calls.push({ path, options }); return json({}); });
   await api.call('post_api_visits_start', { body: { exhibitionId: 'ex-1', consent: { accepted: true, version: 'v1' } } });

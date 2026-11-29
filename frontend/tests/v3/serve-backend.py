@@ -34,7 +34,7 @@ with TemporaryDirectory(prefix='maru-auth-regression-') as temporary:
     try:
         if os.getenv('MARU_TEST_WORKER') == '1':
             worker = subprocess.Popen([sys.executable, '-m', 'app.simulation.worker'], cwd=BACKEND, env=os.environ.copy())
-        uvicorn.run('app.main:app', host='127.0.0.1', port=4181, workers=1)
+        uvicorn.run('app.main:app', host='127.0.0.1', port=int(os.getenv('MARU_TEST_API_PORT', '4181')), workers=1)
     finally:
         if worker:
             worker.terminate()
