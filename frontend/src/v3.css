@@ -17,3 +17,4 @@
 @media(max-width:700px){.v3-visit-screen{padding:10px}.v3-visit-header .v3-actions{width:100%}.v3-visit-header .button{font-size:12px;padding:10px}.v3-visitor-canvas{min-height:280px}.v3-observations .v3-fields{grid-template-columns:1fr}}
 .v3-analysis>section{grid-column:1/-1}
 .v3-artwork-metrics{margin-top:24px}.v3-table-scroll{overflow-x:auto}.v3-artwork-metrics table{width:100%;border-collapse:collapse;font-size:12px}.v3-artwork-metrics td,.v3-artwork-metrics th{padding:10px;text-align:left;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.v3-visit-header>div:first-child{min-width:0;max-width:100%}.v3-visit-header h2,.v3-public-intro h1{overflow-wrap:anywhere}

@@ -5,7 +5,7 @@ import { MaruApi, ContractError, validateUpload } from '../../src/lib/api/client
 import { canvasToMeters, placementTransform, validatePlacement, wallFrame, wallHit } from '../../src/features/editor2d/coordinates.ts';
 import { CollaborationClient } from '../../src/features/collaboration/client.ts';
 
-const fixture = JSON.parse(readFileSync(new URL('../../../.team-reference/MARU_v3_team_contract/fixtures/scene.json', import.meta.url), 'utf8'));
+const fixture = JSON.parse(readFileSync(new URL('../../../fixtures/scene.json', import.meta.url), 'utf8'));
 const { geometry } = fixture;
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
 

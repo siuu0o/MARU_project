@@ -41,3 +41,6 @@ docs/test-results/deployed-artifacts/
 *.njsproj
 *.sln
 *.sw?
+
+docs/test-results/p1-report/
+docs/test-results/p1-artifacts/

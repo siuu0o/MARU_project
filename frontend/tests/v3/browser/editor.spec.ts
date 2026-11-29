@@ -275,7 +275,7 @@ test(`3D raycast adds GLB on floor and uploaded image on wall using expectedVers
   await page.getByRole('button', { name: '배치 저장' }).click(); await expect.poll(() => server.scenes['lay-A'].placements.length).toBe(1);
   expect(server.scenes['lay-A'].placements[0]).toMatchObject({ mode: 'floor', version: 1 });
   await page.getByRole('button', { name: '＋ 작품 등록' }).click(); await page.getByLabel('작품명').fill('업로드 회화');
-  await page.getByLabel('작품 파일').setInputFiles(fileURLToPath(new URL('../../../../.team-reference/MARU_v3_team_contract/fixtures/artwork_sample.png', import.meta.url)));
+  await page.getByLabel('작품 파일').setInputFiles(fileURLToPath(new URL('../../../../fixtures/artwork_sample.png', import.meta.url)));
   await page.getByRole('button', { name: '업로드하고 등록' }).click(); await expect(page.getByRole('dialog')).toHaveCount(0);
   await selectPlacementDraft(page, /업로드 회화/, '벽 시작에서 거리 (m)', 6);
   await clickFixtureWorld(page, 4, 1.5, .06);

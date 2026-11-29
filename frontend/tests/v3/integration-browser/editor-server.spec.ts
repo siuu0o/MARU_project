@@ -303,9 +303,10 @@ test('real API/DB: view permission, public edit lock, guest intro and no pre-con
     await expect(anonymous.getByText('공개 소개 설명')).toBeVisible();
     await anonymous.getByRole('button', { name: '관람 동의 안내' }).click();
     await expect(anonymous.getByRole('checkbox')).not.toBeChecked();
+    await expect(anonymous.getByRole('button', { name: '동의하고 3D 관람 시작', exact: true })).toBeDisabled();
     await anonymous.getByRole('checkbox').check();
-    await expect(anonymous.getByRole('button', { name: '3D 관람 준비 중', exact: true })).toBeDisabled();
-    await anonymous.getByRole('button', { name: '소개로 돌아가기' }).click();
+    await expect(anonymous.getByRole('button', { name: '동의하고 3D 관람 시작', exact: true })).toBeEnabled();
+    await anonymous.getByRole('button', { name: '동의하지 않고 돌아가기' }).click();
     await anonymous.getByRole('button', { name: '관람 동의 안내' }).click();
     await expect(anonymous.getByRole('checkbox')).not.toBeChecked();
     expect(paths.some(p => p.includes('/scene') || p.startsWith('/api/visits') || p.startsWith('/ws/') || p.includes('/members') || p.includes('/layouts'))).toBe(false);

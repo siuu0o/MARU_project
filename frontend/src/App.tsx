@@ -5,7 +5,7 @@ import { api, ContractError, errorMessage } from './lib/api/client';
 import { AccountDialog, HomePage, InvitePage } from './pages/HomePage';
 import { ExhibitionPage } from './pages/ExhibitionPage';
 import { PublicExhibitionPage } from './pages/PublicExhibitionPage';
-import { UiContext } from './components/ui';
+import { PageErrorBoundary, UiContext } from './components/ui';
 import './styles.css';
 import './v3.css';
 
@@ -68,7 +68,7 @@ function Shell() {
         {health.isError && <div className="notice" role="status">서버에 연결할 수 없습니다. 연결 상태를 확인하고 다시 시도하세요. <button className="button secondary" onClick={() => void health.refetch()}>다시 연결</button></div>}
         {user.isError && <div className="notice" role="alert">로그인 상태 확인 실패: {errorMessage(user.error)}</div>}
         {notice && <div className="notice v3-notice" role="alert">{notice}<button aria-label="알림 닫기" onClick={() => setNotice('')}>×</button></div>}
-        <Routes>
+        <PageErrorBoundary resetKey={location.pathname}><Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/mine" element={<HomePage mine />} />
           <Route path="/invite/:token" element={<InvitePage key={location.pathname + location.search} />} />
@@ -76,7 +76,7 @@ function Shell() {
           <Route path="/public/exhibitions/:id" element={<PublicExhibitionPage key={location.pathname} />} />
           <Route path="/exhibitions/:id/:tab?" element={user.isPending ? <p>계정 확인 중…</p> : user.data ? <ExhibitionPage /> : <div className="panel v3-section"><h3>로그인이 필요합니다.</h3><button className="button" onClick={() => setAuthOpen(true)}>로그인</button></div>} />
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        </Routes></PageErrorBoundary>
       </main>
     </div>
     {authOpen && <AccountDialog close={() => setAuthOpen(false)} />}

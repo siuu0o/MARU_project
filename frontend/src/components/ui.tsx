@@ -1,9 +1,21 @@
-import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
+import { Component, createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
 import type { User } from '../lib/api/generated/contract';
 import { errorMessage } from '../lib/api/client';
 
 export const UiContext = createContext<{ user: User | null; notify: (message: string) => void; login: () => void }>({ user: null, notify: () => {}, login: () => {} });
 export const useUi = () => useContext(UiContext);
+
+export class PageErrorBoundary extends Component<{ children: ReactNode; resetKey: string }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidUpdate(previous: Readonly<{ children: ReactNode; resetKey: string }>) {
+    if (this.state.failed && previous.resetKey !== this.props.resetKey) this.setState({ failed: false });
+  }
+  render() {
+    if (this.state.failed) return <section className="panel v3-section" role="alert"><h3>화면을 표시하지 못했습니다.</h3><p>다시 열어 주세요. 저장하지 않은 편집 내용은 서버에 반영되지 않습니다.</p><button className="button" onClick={() => this.setState({ failed: false })}>화면 다시 열기</button></section>;
+    return this.props.children;
+  }
+}
 
 export function Dialog({ title, close, children, variant = 'modal' }: { title: string; close: () => void; children: ReactNode; variant?: 'modal' | 'bottom-sheet' }) {
   const ref = useRef<HTMLDialogElement>(null);

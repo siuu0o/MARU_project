@@ -3,7 +3,7 @@ import type { Page, WebSocketRoute } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import type { Scene, PlacementDraft, User } from '../../../src/lib/api/generated/contract';
 
-const root = new URL('../../../../.team-reference/MARU_v3_team_contract/', import.meta.url);
+const root = new URL('../../../../', import.meta.url);
 export const fixture = JSON.parse(readFileSync(new URL('fixtures/scene.json', root), 'utf8')) as Scene;
 export const alice = { id: 'user-1', name: 'Alice', email: 'alice@example.test' };
 export const bob = { id: 'user-2', name: 'Bob', email: 'bob@example.test' };
