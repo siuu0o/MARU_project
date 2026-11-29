@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, ContractError, errorMessage } from '../../lib/api/client';
 import type { ChatMessage } from '../../lib/api/generated/contract';
-import { CollaborationClient } from '../collaboration/client';
+import { useExhibitionCollaboration } from '../collaboration/ExhibitionCollaboration';
 import { mergeMessages } from './messages';
 
 export function ChatPanel({ exhibitionId, layoutId, visibility }: { exhibitionId: string; layoutId: string; visibility: 'public' | 'private' }) {
   const cache = useQueryClient();
+  const collaboration = useExhibitionCollaboration();
   const [messages, setMessages] = useState<ChatMessage[]>([]), [body, setBody] = useState('');
   const [connected, setConnected] = useState(false), [busy, setBusy] = useState(false), [more, setMore] = useState(false), [error, setError] = useState('');
   const cursor = useRef(0), synchronize = useRef<() => Promise<void>>(async () => {});
@@ -38,7 +39,7 @@ export function ChatPanel({ exhibitionId, layoutId, visibility }: { exhibitionId
     };
     synchronize.current = sync;
     const refreshScene = async () => { await Promise.all([sync(), cache.invalidateQueries({ queryKey: ['scene', layoutId] }), cache.invalidateQueries({ queryKey: ['lighting', layoutId] })]); };
-    const channel = visibility === 'private' ? new CollaborationClient(exhibitionId, layoutId, {
+    const unsubscribe = collaboration?.subscribe({
       sync: refreshScene, interrupted: () => {}, status: (_, ready) => { if (live) setConnected(ready); }, accessChanged,
       event: event => {
         if (!live) return;
@@ -46,15 +47,14 @@ export function ChatPanel({ exhibitionId, layoutId, visibility }: { exhibitionId
         if (event.type === 'artwork.reviewed') { void cache.invalidateQueries({ queryKey: ['scene'] }); void cache.invalidateQueries({ queryKey: ['observation-artworks', exhibitionId] }); }
         if (event.type === 'lighting.committed') { void cache.invalidateQueries({ queryKey: ['lighting', layoutId] }); void cache.invalidateQueries({ queryKey: ['scene', layoutId] }); }
       },
-    }) : null;
-    channel?.start();
+    });
     void sync().catch(() => {});
     // The existing server rejects public editor WS; REST chat still permits all members.
     const interval = setInterval(() => { void sync().catch(() => {}); }, visibility === 'public' ? 5000 : 15000);
-    return () => { live = false; channel?.stop(); clearInterval(interval); setConnected(false); };
+    return () => { live = false; unsubscribe?.(); clearInterval(interval); setConnected(false); };
     // A layout change reconnects subscriptions without discarding the REST cursor or messages.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [exhibitionId, layoutId, visibility, cache]);
+  }, [exhibitionId, layoutId, visibility, cache, collaboration]);
   const send = async () => {
     const text = body.trim(); if (!text || busy) return;
     setBusy(true); setError('');

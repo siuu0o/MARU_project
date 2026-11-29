@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { readFile } from 'node:fs/promises';
-import { r3fState } from '../browser/r3f-state';
+import { visitorReady } from '../browser/visitor-ready';
 const tokens = new WeakMap<Page, string>();
 const watched = new WeakSet<Page>();
 export async function account(page: Page, name: string) {
@@ -41,8 +41,7 @@ export async function enter(page: Page, id: string) {
   await page.goto(`/public/exhibitions/${id}`); await page.getByRole('button', { name: '관람 동의 안내' }).click();
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: '동의하고 3D 관람 시작' }).click();
-  await expect(page.locator('.v3-visitor-canvas canvas')).toBeVisible();
-  await expect.poll(async () => (await r3fState(page, '.v3-visitor-canvas canvas'))?.position[1]).toBe(1.65);
+  await visitorReady(page);
 }
 export async function wallArtwork(page: Page, show: { id: string }) {
   await page.goto(`/exhibitions/${show.id}/editor`);

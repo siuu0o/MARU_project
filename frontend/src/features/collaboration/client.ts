@@ -3,7 +3,7 @@ import type { PlacementDraft } from '../../lib/api/generated/contract';
 type Envelope = { type: string; eventId: string; exhibitionId: string; layoutId?: string; payload: Record<string, unknown>; sentAt: string };
 type Lease = { token: string; expires: number };
 type Pending = { resolve: (token: string) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout>; eventId: string };
-type Callbacks = {
+export type CollaborationCallbacks = {
   sync: () => Promise<void>;
   event: (event: Envelope) => void;
   interrupted: () => void;
@@ -29,7 +29,7 @@ export class CollaborationClient {
   private readonly previewIntervalMs = 125;
   private previewPending = new Map<string, { draft: PlacementDraft; timer: ReturnType<typeof setTimeout> }>();
   private seen = new Map<string, number>();
-  constructor(private exhibitionId: string, private layoutId: string, private callbacks: Callbacks,
+  constructor(private exhibitionId: string, private layoutId: string, private callbacks: CollaborationCallbacks,
     private factory = (url: string) => new WebSocket(url), private origin = window.location.origin) {}
 
   start(): void { this.stopped = false; this.connect(); }

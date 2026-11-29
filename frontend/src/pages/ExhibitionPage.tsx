@@ -9,6 +9,7 @@ import { SimulationPanel } from './SimulationPanel';
 import { ExportPanel } from './ExportPanel';
 import { LayoutRename } from './LayoutRename';
 import { ChatPanel } from '../features/chat/ChatPanel';
+import { ExhibitionCollaboration } from '../features/collaboration/ExhibitionCollaboration';
 
 type Members = Operations['get_api_exhibitions_id_members']['response']['items'];
 
@@ -71,7 +72,7 @@ export function ExhibitionPage() {
   if (exhibition.isError) return <QueryError error={exhibition.error} retry={() => void exhibition.refetch()} />;
   if (!exhibition.data || layouts.isPending || members.isPending) return <p>전시와 권한 불러오는 중…</p>;
   const show = exhibition.data;
-  return <section>
+  return <ExhibitionCollaboration key={id} exhibitionId={id} layoutId={activeLayout?.id ?? ''} enabled={!!activeLayout && !!role && show.visibility === 'private'}><section>
     <div className="section-head"><div><h3>{show.title}</h3><p className="hint">{show.widthM} × {show.depthM} m · {show.visibility === 'public' ? '공개 · 편집 잠김' : '비공개'} · {role === 'owner' ? '관리자' : role === 'edit' ? '편집자' : '조회 전용'}</p></div><div className="v3-actions"><button className="button secondary" onClick={() => setManagedId(id)}>관리</button><Link className="button secondary" to={`/exhibitions/${id}/editor?${search}`}>2D 편집</Link><Link className="button secondary" to={`/exhibitions/${id}/3d?${search}`}>3D 편집</Link></div></div>
     {managedId === id && <ExhibitionManagementSheet id={id} title="전시 정보" close={() => setManagedId('')} />}
     {layouts.isError && <QueryError error={layouts.error} retry={() => void layouts.refetch()} />}
@@ -87,7 +88,7 @@ export function ExhibitionPage() {
     }}><label>시안 이름<input name="name" maxLength={40} required /></label><p className="hint">벽과 문은 모든 시안이 공유합니다. {duplicate ? '작품 배치만 독립된 사본으로 복제합니다.' : '작품 배치가 없는 빈 시안을 만듭니다.'}</p><button className="button" disabled={busy}>만들기</button></form></Dialog>}
     {activeLayout && role && <ChatPanel key={id} exhibitionId={id} layoutId={activeLayout.id} visibility={show.visibility} />}
     <details className="v3-unavailable"><summary>추가 기능 제공 범위</summary><p>작품 소유권 이양, 회원 탈퇴·비밀번호 재설정, 전체 군중 재생과 조각 공중 배치는 현재 미제공입니다.</p></details>
-  </section>;
+  </section></ExhibitionCollaboration>;
 }
 
 function Management({ show, layouts, members, owner, editable, busy, run, inlineInfo = false }: { show: Exhibition; layouts: Layout[]; members: Members; owner: boolean; editable: boolean; busy: boolean; inlineInfo?: boolean; run: (task: () => Promise<unknown>) => Promise<void> }) {

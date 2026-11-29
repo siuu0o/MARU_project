@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { readFile } from 'node:fs/promises';
 import { r3fState } from '../browser/r3f-state';
+import { visitorReady } from '../browser/visitor-ready';
 
 async function write(page: Page, path: string, data: object, method = 'POST') {
   const csrf = (await (await page.request.get('/api/auth/csrf')).json()).csrfToken;
@@ -42,8 +43,7 @@ async function enter(page: Page, id: string) {
   const started = page.waitForResponse(r => new URL(r.url()).pathname === '/api/visits/start');
   await page.getByRole('button', { name: '동의하고 3D 관람 시작' }).click();
   const response = await started; expect(response.status()).toBe(201);
-  await expect(page.locator('.v3-visitor-canvas canvas')).toBeVisible();
-  await expect.poll(async () => (await r3fState(page, '.v3-visitor-canvas canvas'))?.position[1]).toBe(1.65);
+  await visitorReady(page);
   return await response.json() as { sessionId: string; visitToken: string };
 }
 async function eye(page: Page): Promise<number[]> {
@@ -69,6 +69,8 @@ test('AT16/17: refusal makes no visit; anonymous WASD, explicit views, finish an
     const visit = await enter(guest, show.id);
     await expect.poll(async () => (await eye(guest))[1]).toBe(1.65);
     await expect.poll(() => renderMode(guest)).toBe('demand');
+    // Capture a stationary baseline before moving: the recorder samples once a second.
+    await expect.poll(() => requests.flatMap(r => r.body?.events ?? []).filter(event => event.type === 'position').length).toBeGreaterThan(0);
     const before = await eye(guest);
     await guest.bringToFront();
     await guest.getByRole('button', { name: '마우스 시점 시작' }).click();
@@ -81,6 +83,7 @@ test('AT16/17: refusal makes no visit; anonymous WASD, explicit views, finish an
     await guest.keyboard.up('ControlLeft'); await expect.poll(async () => (await eye(guest))[1]).toBe(1.65);
     await guest.keyboard.down('ShiftLeft'); await guest.keyboard.down('KeyW');
     await expect.poll(async () => { const p = await eye(guest); return Math.hypot(p[0] - before[0], p[2] - before[2]); }).toBeGreaterThan(.12);
+    await expect.poll(() => new Set(requests.flatMap(r => r.body?.events ?? []).filter(event => event.type === 'position').map(event => `${event.xM}:${event.zM}`)).size).toBeGreaterThan(1);
     await guest.keyboard.up('KeyW'); await guest.keyboard.up('ShiftLeft'); await guest.keyboard.press('Escape');
     await expect.poll(() => renderMode(guest)).toBe('demand');
     await guest.getByRole('combobox', { name: '관람 작품 선택' }).selectOption({ label: '관람 회화' });

@@ -13,6 +13,6 @@ export async function r3fState(page: Page, selector: string) {
       const video = object.material?.map?.isVideoTexture && object.material.map.image;
       if (video) videos.push({ ready: video.readyState, time: video.currentTime, width: video.videoWidth });
     });
-    return { position: state.camera.position.toArray() as number[], quaternion: state.camera.quaternion.toArray() as number[], frameloop: state.frameloop as string, directional, videos };
+    return { position: state.camera.position.toArray() as number[], quaternion: state.camera.quaternion.toArray() as number[], frameloop: state.frameloop as string, size: { width: state.size.width as number, height: state.size.height as number }, directional, videos };
   }, selector);
 }

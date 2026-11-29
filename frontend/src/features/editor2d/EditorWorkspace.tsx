@@ -4,6 +4,7 @@ import { api, ContractError, errorMessage } from '../../lib/api/client';
 import type { Artwork, Layout, Placement, PlacementDraft, PointXZ, Scene } from '../../lib/api/generated/contract';
 import { Dialog, NumberField, QueryError, useUi } from '../../components/ui';
 import { CollaborationClient } from '../collaboration/client';
+import { useExhibitionCollaboration } from '../collaboration/ExhibitionCollaboration';
 import { GeometryEditor } from './GeometryEditor';
 import { ArtworkActions, ArtworkReviewStatus } from './ArtworkActions';
 import { PlanCanvas } from './PlanCanvas';
@@ -18,6 +19,7 @@ export function toDraft(p: Placement): PlacementDraft {
 
 export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refresh }: { exhibitionId: string; layoutId: string; editable: boolean; view3d: boolean; refresh: () => Promise<void> }) {
   const cache = useQueryClient(), { notify, user } = useUi();
+  const collaboration = useExhibitionCollaboration();
   const key = ['scene', layoutId];
   const scene = useQuery({ queryKey: key, queryFn: () => api.call('get_api_layouts_id_scene', { params: { id: layoutId } }), refetchOnWindowFocus: false, refetchInterval: editable ? false : 10000 });
   const [selected, setSelected] = useState(''), [draft, setDraft] = useState<PlacementDraft | null>(null);
@@ -45,11 +47,13 @@ export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refr
     await refresh();
   };
   useEffect(() => {
-    if (!editable) {
+    if (!editable || !collaboration) {
       setReady(false); setStatus('조회 전용 · 편집 잠김'); setPeers([]);
       return;
     }
-    const c = new CollaborationClient(exhibitionId, layoutId, {
+    const c = collaboration.client;
+    client.current = c;
+    const unsubscribe = collaboration.subscribe({
       sync,
       status: (message, connected) => { setStatus(message); setReady(connected); },
       accessChanged: () => {
@@ -81,11 +85,10 @@ export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refr
         if (event.type === 'server.error') notify(String(p.message ?? p.code));
       },
     });
-    client.current = c; c.start();
-    return () => { selection.current++; c.stop(); client.current = null; };
-    // Each workspace owns one channel. A layout/permission change releases all leases.
+    return () => { selection.current++; if (selectedRef.current) c.release(selectedRef.current); unsubscribe(); client.current = null; };
+    // The page owns the channel; leaving the editor releases only its artwork lease.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [exhibitionId, layoutId, editable]);
+  }, [exhibitionId, layoutId, editable, collaboration]);
 
   const select = async (artwork: Artwork) => {
     if (saving.current) return;

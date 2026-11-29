@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { PointerLockControls } from '@react-three/drei';
 import { DoubleSide, Vector3 } from 'three';
@@ -10,17 +10,17 @@ import { TouchControls, type TouchInput } from './TouchControls';
 import { VideoArtwork } from '../editor3d/VideoArtwork';
 import { fromLighting, SceneLighting } from '../editor3d/Lighting';
 
-function Walk({ scene, paused, position, touch }: { scene: Scene; paused: boolean; position: (point: PointXZ) => void; touch: MutableRefObject<TouchInput> }) {
+function Walk({ scene, paused, position, touch, ready }: { scene: Scene; paused: boolean; position: (point: PointXZ) => void; touch: MutableRefObject<TouchInput>; ready: () => void }) {
   const { camera, gl, invalidate } = useThree(), keys = useRef(new Set<string>());
   const posture = useRef({ offset: 0, velocity: 0 }), jump = useRef(false);
   const boxes = useMemo(() => colliders(scene), [scene]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const start = spawn(scene); camera.position.set(start.xM, EYE_HEIGHT, start.zM);
     camera.lookAt(scene.geometry.widthM / 2, EYE_HEIGHT, scene.geometry.depthM / 2); position(start);
     // Public geometry is immutable. URL refreshes must not teleport the player.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scene.layout.id]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const down = (event: KeyboardEvent) => {
       if (paused || document.pointerLockElement !== gl.domElement || !['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight', 'Space'].includes(event.code)) return;
       event.preventDefault(); keys.current.add(event.code);
@@ -31,9 +31,10 @@ function Walk({ scene, paused, position, touch }: { scene: Scene; paused: boolea
     const pointerChange = () => { if (document.pointerLockElement !== gl.domElement) clear(); };
     document.addEventListener('keydown', down); document.addEventListener('keyup', up);
     document.addEventListener('pointerlockchange', pointerChange); window.addEventListener('blur', clear);
+    ready(); invalidate();
     return () => { document.removeEventListener('keydown', down); document.removeEventListener('keyup', up);
       document.removeEventListener('pointerlockchange', pointerChange); window.removeEventListener('blur', clear); keys.current.clear(); };
-  }, [gl, paused, camera, invalidate]);
+  }, [gl, paused, camera, invalidate, ready]);
   useEffect(() => { if (paused && document.pointerLockElement === gl.domElement) document.exitPointerLock(); }, [paused, gl]);
   const forward = useMemo(() => new Vector3(), []), right = useMemo(() => new Vector3(), []), up = useMemo(() => new Vector3(0, 1, 0), []);
   useFrame((_, elapsed) => {
@@ -66,6 +67,8 @@ export default function VisitorViewer({ scene, paused, onPosition, onArtwork, on
   scene: Scene; paused: boolean; onPosition: (point: PointXZ) => void; onArtwork: (artwork: Artwork) => void; onRefreshScene: () => void;
 }) {
   const [locked, setLocked] = useState(false), [lockError, setLockError] = useState('');
+  const [ready, setReady] = useState(false);
+  const prepared = useCallback(() => setReady(true), []);
   const [touchMode, setTouchMode] = useState(false), [touchActive, setTouchActive] = useState(false);
   const touch = useRef<TouchInput>({ x: 0, z: 0, lookX: 0, lookY: 0 });
   const host = useRef<HTMLDivElement>(null);
@@ -105,13 +108,14 @@ export default function VisitorViewer({ scene, paused, onPosition, onArtwork, on
             </group>;
           })}
           <PointerLockControls makeDefault selector="#visitor-look" enabled={!paused} onLock={() => { setLocked(true); setLockError(''); }} onUnlock={() => setLocked(false)} />
-          <Walk scene={scene} paused={paused} position={onPosition} touch={touch} />
+          <Walk scene={scene} paused={paused} position={onPosition} touch={touch} ready={prepared} />
         </Canvas>
       </RenderBoundary>
       {locked && <div className="v3-crosshair" aria-hidden="true">＋</div>}
     </div>
-    <div className="v3-visitor-controls"><button id="visitor-look" type="button" className="button" disabled={paused}>마우스 시점 시작</button>
-      <button className="button secondary" disabled={paused} aria-pressed={touchMode} onClick={() => { document.exitPointerLock?.(); setTouchMode(value => !value); }}>터치 조작 {touchMode ? '끄기' : '켜기'}</button>
+    {!ready && <p role="status">관람 위치와 조작 준비 중…</p>}
+    <div className="v3-visitor-controls"><button id="visitor-look" type="button" className="button" disabled={paused || !ready}>마우스 시점 시작</button>
+      <button className="button secondary" disabled={paused || !ready} aria-pressed={touchMode} onClick={() => { document.exitPointerLock?.(); setTouchMode(value => !value); }}>터치 조작 {touchMode ? '끄기' : '켜기'}</button>
       <span className="hint">WASD·방향키 이동 · Shift 달리기 · Space 점프 · Ctrl 낮추기 · ESC 마우스 해제 · 작품 클릭으로 상세 열기</span>
       <label>작품 선택<select aria-label="관람 작품 선택" defaultValue="" disabled={paused} onChange={event => {
         const artwork = scene.artworks.find(art => art.id === event.target.value); if (artwork) showArtwork(artwork); event.target.value = '';

@@ -142,6 +142,9 @@ export async function team(browser: Browser, bView: '2D 편집' | '3D 편집' = 
     await expect(connected(a)).toBeVisible(); await expect(connected(b)).toBeVisible();
     for (const probe of [pa, pb]) {
       await expect.poll(() => probe.frames.some(f => f.direction === 'sent' && f.type === 'layout.subscribe' && f.payload.layoutId === show.layoutId)).toBe(true);
+      // Chat must share the editor transport: one live page sends one subscription.
+      expect(probe.frames.filter(f => f.direction === 'sent' && f.type === 'layout.subscribe')).toHaveLength(1);
+      expect(probe.frames.filter(f => f.type === 'system.hello')).toHaveLength(1);
       await expect(probe.page.getByRole('status').filter({ hasText: '참여자 2명' })).toBeVisible();
     }
     return { a, b, pa, pb, aContext, bContext, aId, bId, show, artwork };
