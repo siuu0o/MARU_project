@@ -945,6 +945,139 @@ paths:
           content:
             application/json:
               schema: *id001
+  /api/exhibitions/{id}/chat/messages:
+    get:
+      tags:
+      - Chat
+      summary: 전시 채팅 이력 (ADR-0006)
+      operationId: get_api_exhibitions_id_chat_messages
+      description: 'ADR-0006: 전시 참여자(owner/edit/view)만. afterSeq보다 큰 seq를 오름차순으로 limit개. 재연결 시 마지막 seq로 누락 복구.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: resource ID
+      - name: afterSeq
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+        description: 이 seq 이후 메시지만
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+        description: 최대 개수(기본 50)
+      security:
+      - maruSession: []
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: ./domain.schema.json#/$defs/ChatMessage
+                  hasMore:
+                    type: boolean
+                required:
+                - items
+                - hasMore
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema: *id001
+        '403':
+          description: 권한 없음
+          content:
+            application/json:
+              schema: *id001
+        '404':
+          description: 없음/타 전시
+          content:
+            application/json:
+              schema: *id001
+        '422':
+          description: 요청 검증 실패
+          content:
+            application/json:
+              schema: *id001
+    post:
+      tags:
+      - Chat
+      summary: 전시 채팅 메시지 보내기 (ADR-0006)
+      operationId: post_api_exhibitions_id_chat_messages
+      description: 'ADR-0006: 발신자는 세션으로 서버가 결정. 저장 후 WS chat.message를 전시 전체에 방송.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: resource ID
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+        description: GET /api/auth/csrf로 발급된 토큰
+      security:
+      - maruSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                body:
+                  type: string
+                  minLength: 1
+                  maxLength: 1000
+              required:
+              - body
+      responses:
+        '201':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: ./domain.schema.json#/$defs/ChatMessage
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema: *id001
+        '403':
+          description: 권한 없음
+          content:
+            application/json:
+              schema: *id001
+        '404':
+          description: 없음/타 전시
+          content:
+            application/json:
+              schema: *id001
+        '422':
+          description: 요청 검증 실패
+          content:
+            application/json:
+              schema: *id001
   /api/invitations/accept:
     post:
       tags:
@@ -1587,6 +1720,7 @@ paths:
                   - painting
                   - photo
                   - sculpture
+                  - video
                 assetId:
                   type: string
               required:
@@ -1770,6 +1904,88 @@ paths:
               schema: *id001
         '422':
           description: 좌표/파일/요청 검증 실패
+          content:
+            application/json:
+              schema: *id001
+  /api/exhibitions/{id}/artworks/{artworkId}/review:
+    post:
+      tags:
+      - Artworks
+      summary: 작품 승인·반려 (ADR-0006)
+      operationId: post_api_exhibitions_id_artworks_artworkid_review
+      description: 'ADR-0006: 전시 소유자만. rejected는 note 필수. 공개 중 409. 결과를 WS artwork.reviewed로 방송.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: resource ID
+      - name: artworkId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: 작품 ID
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+        description: GET /api/auth/csrf로 발급된 토큰
+      security:
+      - maruSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                decision:
+                  enum:
+                  - approved
+                  - rejected
+                note:
+                  anyOf:
+                  - type: string
+                    minLength: 1
+                    maxLength: 300
+                  - type: 'null'
+              required:
+              - decision
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: ./domain.schema.json#/$defs/Artwork
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema: *id001
+        '403':
+          description: 권한 없음
+          content:
+            application/json:
+              schema: *id001
+        '404':
+          description: 없음/타 전시
+          content:
+            application/json:
+              schema: *id001
+        '409':
+          description: 버전/공개/상태 충돌
+          content:
+            application/json:
+              schema: *id001
+        '422':
+          description: 요청 검증 실패
           content:
             application/json:
               schema: *id001
@@ -2111,6 +2327,115 @@ paths:
               schema: *id001
         '422':
           description: 좌표/파일/요청 검증 실패
+          content:
+            application/json:
+              schema: *id001
+  /api/layouts/{id}/lighting:
+    get:
+      tags:
+      - Layouts
+      summary: 시안 조명 (ADR-0006)
+      operationId: get_api_layouts_id_lighting
+      description: 'ADR-0006: 저장 전이면 기본값과 version 0.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: resource ID
+      security:
+      - maruSession: []
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: ./domain.schema.json#/$defs/LayoutLighting
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema: *id001
+        '403':
+          description: 권한 없음
+          content:
+            application/json:
+              schema: *id001
+        '404':
+          description: 없음/타 전시
+          content:
+            application/json:
+              schema: *id001
+    put:
+      tags:
+      - Layouts
+      summary: 시안 조명 저장 (ADR-0006)
+      operationId: put_api_layouts_id_lighting
+      description: 'ADR-0006: owner/edit, 공개 중 409, expectedVersion CAS. 성공 후 WS lighting.committed.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: resource ID
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+        description: GET /api/auth/csrf로 발급된 토큰
+      security:
+      - maruSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                expectedVersion:
+                  type: integer
+                  minimum: 0
+                lighting:
+                  $ref: ./domain.schema.json#/$defs/Lighting
+              required:
+              - expectedVersion
+              - lighting
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: ./domain.schema.json#/$defs/LayoutLighting
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema: *id001
+        '403':
+          description: 권한 없음
+          content:
+            application/json:
+              schema: *id001
+        '404':
+          description: 없음/타 전시
+          content:
+            application/json:
+              schema: *id001
+        '409':
+          description: 버전/공개/상태 충돌
+          content:
+            application/json:
+              schema: *id001
+        '422':
+          description: 요청 검증 실패
           content:
             application/json:
               schema: *id001

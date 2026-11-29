@@ -1,8 +1,8 @@
 # ADR-0005: 설치안 PDF 보고서 (P2)
 
 - 날짜: 2026-11-29
-- 제안자/팀원 승인(A/B): B 제안·구현. **A 승인 대기 — 2026-11-29 회의 안건.** 승인 전에는 `feature/b-day13-integration`에 병합하지 않는다.
-- 상태: Proposed
+- 제안자/팀원 승인(A/B): B 제안·구현. A가 P2 요청서(`frontend/docs/P2_B_CONTRACT_REQUEST.md`)에서 서버 PDF 통합을 요청, 사용자(B)가 2026-11-29 회의에서 범위 결정.
+- 상태: Accepted
 - 배경: 계획서 §1.2 P2 "PDF 자동 보고서". 기존 M14 출력은 CSV/JSON뿐이라 설치 담당자·발표용으로 바로 볼 문서가 없다.
 - 결정안:
   - `GET /api/layouts/{id}/report.pdf` (회원 세션, 기존 export와 같은 view 권한), 선택 쿼리 `runId`.

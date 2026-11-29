@@ -160,7 +160,8 @@
           "enum": [
             "painting",
             "photo",
-            "sculpture"
+            "sculpture",
+            "video"
           ]
         },
         "assetId": {
@@ -177,6 +178,25 @@
             "pending",
             "ready",
             "failed"
+          ]
+        },
+        "reviewStatus": {
+          "enum": [
+            "pending",
+            "approved",
+            "rejected"
+          ]
+        },
+        "reviewNote": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            {
+              "type": "null"
+            }
           ]
         }
       }
@@ -707,6 +727,9 @@
         "issuedAt": {
           "type": "string",
           "format": "date-time"
+        },
+        "lighting": {
+          "$ref": "#/$defs/Lighting"
         }
       }
     },
@@ -849,13 +872,14 @@
             "image/png",
             "image/jpeg",
             "image/webp",
-            "model/gltf-binary"
+            "model/gltf-binary",
+            "video/mp4"
           ]
         },
         "sizeBytes": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 15728640
+          "maximum": 31457280
         }
       }
     },
@@ -1021,6 +1045,129 @@
         "email": {
           "type": "string",
           "format": "email"
+        }
+      }
+    },
+    "ChatMessage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "seq",
+        "exhibitionId",
+        "userId",
+        "userName",
+        "body",
+        "createdAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "exhibitionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "Lighting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ambientIntensity",
+        "directional"
+      ],
+      "properties": {
+        "ambientIntensity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "directional": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "color",
+            "intensity",
+            "xM",
+            "yM",
+            "zM"
+          ],
+          "properties": {
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "intensity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "xM": {
+              "type": "number",
+              "minimum": -20,
+              "maximum": 20
+            },
+            "yM": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 20
+            },
+            "zM": {
+              "type": "number",
+              "minimum": -20,
+              "maximum": 20
+            }
+          }
+        }
+      }
+    },
+    "LayoutLighting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "layoutId",
+        "version",
+        "lighting"
+      ],
+      "properties": {
+        "layoutId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lighting": {
+          "$ref": "#/$defs/Lighting"
         }
       }
     }

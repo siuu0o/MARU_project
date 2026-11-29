@@ -3,7 +3,7 @@
 export type PointXZ = { "xM": number; "zM": number };
 export type Wall = { "id": string; "p1": PointXZ; "p2": PointXZ; "heightM": number; "thicknessM": number; "isBoundary": boolean; "frontSign": -1 | 1 };
 export type Door = { "id": string; "wallId": string; "offsetM": number; "widthM": number; "heightM": number; "role": "entrance" | "exit" | "both" };
-export type Artwork = { "id": string; "exhibitionId": string; "title": string; "kind": "painting" | "photo" | "sculpture"; "assetId": string; "assetUrl"?: string; "assetStatus"?: "pending" | "ready" | "failed" };
+export type Artwork = { "id": string; "exhibitionId": string; "title": string; "kind": "painting" | "photo" | "sculpture" | "video"; "assetId": string; "assetUrl"?: string; "assetStatus"?: "pending" | "ready" | "failed"; "reviewStatus"?: "pending" | "approved" | "rejected"; "reviewNote"?: (string | null) };
 export type Layout = { "id": string; "exhibitionId": string; "name": string; "version": number };
 export type Exhibition = { "id": string; "ownerId": string; "title": string; "description"?: string; "visibility": "private" | "public"; "widthM": number; "depthM": number; "geometryVersion": number; "finalLayoutId": (string | null); "posterUrl"?: string; "version": number };
 export type Geometry = { "exhibitionId": string; "geometryVersion": number; "widthM": number; "depthM": number; "walls": Array<Wall>; "doors": Array<Door> };
@@ -15,16 +15,19 @@ export type FloorPlacementDraft = { "widthM": number; "heightM": number; "depthM
 export type PlacementDraft = (WallPlacementDraft | FloorPlacementDraft);
 export type PlacementWrite = { "expectedVersion": number; "placement": PlacementDraft };
 export type GeometryWrite = { "expectedVersion": number; "widthM": number; "depthM": number; "walls": Array<Wall>; "doors": Array<Door> };
-export type Scene = { "exhibition": Exhibition; "geometry": Geometry; "layout": Layout; "artworks": Array<Artwork>; "placements": Array<Placement>; "issuedAt"?: string };
+export type Scene = { "exhibition": Exhibition; "geometry": Geometry; "layout": Layout; "artworks": Array<Artwork>; "placements": Array<Placement>; "issuedAt"?: string; "lighting"?: Lighting };
 export type SimulationCompareRequest = { "exhibitionId": string; "layoutIds": Array<string>; "visitorCount": number; "repetitions": number; "minStaySec": number; "maxStaySec": number; "arrivalsPerHour": number; "seed": number; "cellSizeM"?: 0.5 | 1.0 };
 export type ApiError = { "error": { "code": string; "message": string; "details": { [key: string]: unknown } }; "requestId": string };
-export type UploadInit = { "exhibitionId": string; "purpose": "floorplan" | "artwork" | "poster"; "filename": string; "mimeType": "image/png" | "image/jpeg" | "image/webp" | "model/gltf-binary"; "sizeBytes": number };
+export type UploadInit = { "exhibitionId": string; "purpose": "floorplan" | "artwork" | "poster"; "filename": string; "mimeType": "image/png" | "image/jpeg" | "image/webp" | "model/gltf-binary" | "video/mp4"; "sizeBytes": number };
 export type UploadTicket = { "assetId": string; "uploadUrl": string; "objectKey": string; "expiresInSec": number; "requiredHeaders": { [key: string]: string } };
 export type VisitStart = { "exhibitionId": string; "consent": { "accepted": true; "version": string } };
 export type VisitEvent = { "tSec": number; "xM": number; "zM": number; "type": "position" | "view_start" | "view_end"; "artworkId"?: string };
 export type VisitEvents = { "events": Array<VisitEvent> };
 export type InvitationCreate = { "role": "edit" | "view"; "expiresInDays"?: number };
 export type User = { "id": string; "name": string; "email": string };
+export type ChatMessage = { "id": string; "seq": number; "exhibitionId": string; "userId": string; "userName": string; "body": string; "createdAt": string };
+export type Lighting = { "ambientIntensity": number; "directional": { "color": string; "intensity": number; "xM": number; "yM": number; "zM": number } };
+export type LayoutLighting = { "layoutId": string; "version": number; "lighting": Lighting };
 export interface Operations {
   get_api_healthz: { body: undefined; response: { "status": "ok"; "version": string } };
   get_api_auth_csrf: { body: undefined; response: { "csrfToken": string } };
@@ -42,6 +45,8 @@ export interface Operations {
   patch_api_exhibitions_id_members_memberid: { body: { "role": "edit" | "view" }; response: { "memberId": string; "role": string } };
   delete_api_exhibitions_id_members_memberid: { body: undefined; response: void };
   post_api_exhibitions_id_invitations: { body: InvitationCreate; response: { "invitationId": string; "inviteToken": string; "invitePath": string; "expiresAt": string } };
+  get_api_exhibitions_id_chat_messages: { body: undefined; response: { "items": Array<ChatMessage>; "hasMore": boolean } };
+  post_api_exhibitions_id_chat_messages: { body: { "body": string }; response: ChatMessage };
   post_api_invitations_accept: { body: { "inviteToken": string }; response: { "exhibitionId": string; "role": "edit" | "view" } };
   get_api_exhibitions_id_geometry: { body: undefined; response: Geometry };
   put_api_exhibitions_id_geometry: { body: GeometryWrite; response: Geometry };
@@ -50,14 +55,17 @@ export interface Operations {
   post_api_assets_assetid_complete: { body: { "sizeBytes": number }; response: { "assetId": string; "status": "ready" | "failed" } };
   get_api_assets_assetid_read_url: { body: undefined; response: { "url": string; "expiresInSec": number } };
   get_api_exhibitions_id_artworks: { body: undefined; response: { "items": Array<Artwork> } };
-  post_api_exhibitions_id_artworks: { body: { "title": string; "kind": "painting" | "photo" | "sculpture"; "assetId": string }; response: Artwork };
+  post_api_exhibitions_id_artworks: { body: { "title": string; "kind": "painting" | "photo" | "sculpture" | "video"; "assetId": string }; response: Artwork };
   patch_api_exhibitions_id_artworks_artworkid: { body: { "title": string }; response: Artwork };
   delete_api_exhibitions_id_artworks_artworkid: { body: undefined; response: void };
+  post_api_exhibitions_id_artworks_artworkid_review: { body: { "decision": "approved" | "rejected"; "note"?: (string | null) }; response: Artwork };
   get_api_exhibitions_id_layouts: { body: undefined; response: { "items": Array<Layout> } };
   post_api_exhibitions_id_layouts: { body: { "name": string; "empty": true }; response: Layout };
   post_api_layouts_id_duplicate: { body: { "name": string }; response: Layout };
   patch_api_layouts_id: { body: { "name": string }; response: Layout };
   delete_api_layouts_id: { body: undefined; response: void };
+  get_api_layouts_id_lighting: { body: undefined; response: LayoutLighting };
+  put_api_layouts_id_lighting: { body: { "expectedVersion": number; "lighting": Lighting }; response: LayoutLighting };
   get_api_layouts_id_placements: { body: undefined; response: { "layoutVersion": number; "items": Array<Placement> } };
   put_api_layouts_id_placements_artworkid: { body: PlacementWrite; response: { "placement": Placement; "layoutVersion": number } };
   delete_api_layouts_id_placements_artworkid: { body: { "expectedVersion": number }; response: { "deleted": true; "layoutVersion": number } };
@@ -157,6 +165,16 @@ export const endpoints = {
     "path": "/api/exhibitions/{id}/invitations",
     "requiresCsrf": true
   },
+  "get_api_exhibitions_id_chat_messages": {
+    "method": "GET",
+    "path": "/api/exhibitions/{id}/chat/messages",
+    "requiresCsrf": false
+  },
+  "post_api_exhibitions_id_chat_messages": {
+    "method": "POST",
+    "path": "/api/exhibitions/{id}/chat/messages",
+    "requiresCsrf": true
+  },
   "post_api_invitations_accept": {
     "method": "POST",
     "path": "/api/invitations/accept",
@@ -212,6 +230,11 @@ export const endpoints = {
     "path": "/api/exhibitions/{id}/artworks/{artworkId}",
     "requiresCsrf": true
   },
+  "post_api_exhibitions_id_artworks_artworkid_review": {
+    "method": "POST",
+    "path": "/api/exhibitions/{id}/artworks/{artworkId}/review",
+    "requiresCsrf": true
+  },
   "get_api_exhibitions_id_layouts": {
     "method": "GET",
     "path": "/api/exhibitions/{id}/layouts",
@@ -235,6 +258,16 @@ export const endpoints = {
   "delete_api_layouts_id": {
     "method": "DELETE",
     "path": "/api/layouts/{id}",
+    "requiresCsrf": true
+  },
+  "get_api_layouts_id_lighting": {
+    "method": "GET",
+    "path": "/api/layouts/{id}/lighting",
+    "requiresCsrf": false
+  },
+  "put_api_layouts_id_lighting": {
+    "method": "PUT",
+    "path": "/api/layouts/{id}/lighting",
     "requiresCsrf": true
   },
   "get_api_layouts_id_placements": {
