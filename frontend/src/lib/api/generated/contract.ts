@@ -73,6 +73,7 @@ export interface Operations {
   post_api_visits_sessionid_revoke: { body: Record<string, never>; response: { "deleted": true } };
   get_api_exhibitions_id_observations_compare: { body: undefined; response: { "layoutId": string; "sessionCount": number; "observed": { [key: string]: unknown }; "simulated": { [key: string]: unknown }; "limitations": string } };
   get_api_layouts_id_export_csv: { body: undefined; response: Blob };
+  get_api_layouts_id_report_pdf: { body: undefined; response: Blob };
   get_api_layouts_id_summary_json: { body: undefined; response: { "layoutId": string; "geometryVersion": number; "layoutVersion": number; "artworks": Array<{ [key: string]: unknown }>; "exportedAt": string } };
 }
 export const endpoints = {
@@ -309,6 +310,11 @@ export const endpoints = {
   "get_api_layouts_id_export_csv": {
     "method": "GET",
     "path": "/api/layouts/{id}/export.csv",
+    "requiresCsrf": false
+  },
+  "get_api_layouts_id_report_pdf": {
+    "method": "GET",
+    "path": "/api/layouts/{id}/report.pdf",
     "requiresCsrf": false
   },
   "get_api_layouts_id_summary_json": {

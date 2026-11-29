@@ -3074,6 +3074,63 @@ paths:
           content:
             application/json:
               schema: *id001
+  /api/layouts/{id}/report.pdf:
+    get:
+      tags:
+      - Export
+      summary: 선택 시안 설치안 PDF 보고서
+      operationId: get_api_layouts_id_report_pdf
+      description: 'ADR-0005: 선택 시안의 평면도·배치 표(CSV와 같은 값)와, runId를 주면 그 시뮬레이션의 해당 시안 결과를 담은 PDF. finalLayout을 바꾸지 않는다.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: resource ID
+      - name: runId
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+        description: 같은 전시의 completed 시뮬레이션 ID(선택)
+      security:
+      - maruSession: []
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema: *id001
+        '403':
+          description: 권한 없음
+          content:
+            application/json:
+              schema: *id001
+        '404':
+          description: 없음/타 전시
+          content:
+            application/json:
+              schema: *id001
+        '409':
+          description: 시뮬레이션 미완료
+          content:
+            application/json:
+              schema: *id001
+        '422':
+          description: 요청 검증 실패
+          content:
+            application/json:
+              schema: *id001
   /api/layouts/{id}/summary.json:
     get:
       tags:

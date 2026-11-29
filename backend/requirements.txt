@@ -9,6 +9,7 @@ boto3==1.44.4
 botocore==1.44.4
 certifi==2026.10.23
 cffi==2.1.1
+chardet==7.7.0
 click==8.5.0
 dnspython==2.9.2
 email-validator==2.4.0
@@ -28,6 +29,7 @@ numpy==2.5.5
 opencv-python-headless==4.14.0.94
 opentelemetry-api==1.45.2
 packaging==26.3
+pillow==13.0.0
 pluggy==1.7.0
 pycparser==3.12
 pydantic==2.14.2
@@ -39,6 +41,7 @@ python-dotenv==1.2.4
 python-multipart==0.0.34
 PyYAML==6.0.3
 referencing==0.37.0
+reportlab==4.2.5
 rpds-py==2026.9.1
 s3transfer==0.19.3
 six==1.17.0
