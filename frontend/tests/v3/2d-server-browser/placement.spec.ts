@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Artwork, Scene, Placement, PlacementDraft } from '../../../src/lib/api/generated/contract';
+import { placementTransform } from '../../../src/features/editor2d/coordinates';
 
 type Exchange = { method: string; path: string; status: number; body: unknown; response: unknown };
 type SavedWrite = { artworkId: string; body: { expectedVersion: number; placement: PlacementDraft }; lockMatched: boolean; csrfPresent: boolean; grantBeforeRequest: boolean };
@@ -173,6 +174,66 @@ test('2D wall: actual canvas placement, acquire-before-PUT, reload and independe
   await select(page, artwork, '벽 시작에서 거리 (m)');
   await page.screenshot({ path: test.info().outputPath('wall-actual-server.png'), fullPage: true });
   evidence('wall', exchanges, observed.writes, observed.errors);
+});
+
+test('2D wall drag: nearest other wall, transformed canvas, doorway guard and versioned persistence', async ({ page }) => {
+  const exchanges: Exchange[] = [], observed = observe(page), show = await prepare(page, exchanges), artwork = show.artworks[0];
+  await page.goto(`/exhibitions/${show.id}/editor`); await select(page, artwork, '벽 시작에서 거리 (m)');
+  const initial = await scene(page, show.layoutId, exchanges);
+  const east = initial.geometry.walls.find(wall => wall.id.endsWith('-east'))!, south = initial.geometry.walls.find(wall => wall.id.endsWith('-south'))!;
+  const draft = { mode: 'wall' as const, wallId: initial.geometry.walls[0].id, offsetM: 6, side: 1 as const, centerYM: 1.55, widthM: 1.2, heightM: .8, depthM: .03, rotationDeg: 0 };
+  const screen = (xM: number, zM: number) => page.evaluate(({ xM, zM }) => {
+    const stage = (window as any).Konva.stages.find((stage: any) => stage.container().closest('.v3-plan'));
+    const point = stage.getLayers()[0].getChildren()[0].getAbsoluteTransform().point({ x: xM, y: zM });
+    const box = stage.container().getBoundingClientRect();
+    return { x: box.x + point.x, y: box.y + point.y };
+  }, { xM, zM });
+  const drag = async (from: { x: number; z: number }, to: { x: number; z: number }) => {
+    const start = await screen(from.x, from.z), end = await screen(to.x, to.z);
+    await page.mouse.move(start.x, start.y); await page.mouse.down();
+    await page.mouse.move(end.x, end.y, { steps: 20 }); await page.mouse.up();
+  };
+  const northPoint = placementTransform(draft, initial.geometry);
+  await drag(northPoint, { x: 11.9, z: 3.25 });
+  await expect(page.getByRole('combobox', { name: '연결 벽', exact: true })).toHaveValue(east.id);
+  await expect(page.getByLabel('벽 시작에서 거리 (m)')).toHaveValue('3.25');
+  await expect(page.getByLabel('부착 면')).toHaveValue(String(east.frontSign));
+  expect(observed.writes).toHaveLength(0);
+  expect((await scene(page, show.layoutId, exchanges)).placements).toEqual([]);
+  await save(page, exchanges);
+  expect(observed.writes[0].body).toMatchObject({ expectedVersion: 0, placement: { wallId: east.id, offsetM: 3.25 } });
+  const first = (await scene(page, show.layoutId, exchanges)).placements[0];
+  await select(page, artwork, '벽 시작에서 거리 (m)');
+  await page.getByRole('button', { name: '축소', exact: true }).click();
+  await page.getByRole('button', { name: '화면 이동 꺼짐' }).click();
+  const pan = await screen(3, 3);
+  await page.mouse.move(pan.x, pan.y); await page.mouse.down();
+  await page.mouse.move(pan.x + 30, pan.y + 20, { steps: 8 }); await page.mouse.up();
+  await page.getByRole('button', { name: '화면 이동 켜짐' }).click();
+  // Grab off-center: changing walls must not introduce a pointer/marker jump.
+  const firstPoint = placementTransform(first, initial.geometry);
+  await drag({ x: firstPoint.x, z: firstPoint.z + .2 }, { x: 10.55, z: 8.1 });
+  await expect(page.getByRole('combobox', { name: '연결 벽', exact: true })).toHaveValue(south.id);
+  // Native mouse coordinates have pixel precision; at 75% zoom one pixel spans several cm.
+  await expect.poll(async () => Number(await page.getByLabel('벽 시작에서 거리 (m)').inputValue())).toBeCloseTo(1.45, 1);
+  const doorwayOffset = Number(await page.getByLabel('벽 시작에서 거리 (m)').inputValue());
+  await expect(page.getByRole('alert').filter({ hasText: '출입구' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '배치 저장', exact: true })).toBeDisabled();
+  expect(observed.writes).toHaveLength(1);
+  const invalidPoint = placementTransform({ ...draft, wallId: south.id, offsetM: doorwayOffset, side: south.frontSign }, initial.geometry);
+  await drag(invalidPoint, { x: 4, z: 7.9 });
+  await expect.poll(async () => Number(await page.getByLabel('벽 시작에서 거리 (m)').inputValue())).toBeCloseTo(8, 1);
+  const savedOffset = Number(await page.getByLabel('벽 시작에서 거리 (m)').inputValue());
+  await expect(page.getByRole('button', { name: '배치 저장', exact: true })).toBeEnabled();
+  await save(page, exchanges);
+  expect(observed.writes[1].body).toMatchObject({ expectedVersion: 1, placement: { wallId: south.id, offsetM: savedOffset, centerYM: 1.55, rotationDeg: 0 } });
+  const saved = (await scene(page, show.layoutId, exchanges)).placements[0];
+  expect(saved).toMatchObject({ ...observed.writes[1].body.placement, version: 2 });
+  await page.reload(); await select(page, artwork, '벽 시작에서 거리 (m)');
+  await expect(page.getByRole('combobox', { name: '연결 벽', exact: true })).toHaveValue(south.id);
+  await expect(page.getByLabel('벽 시작에서 거리 (m)')).toHaveValue(String(savedOffset));
+  await page.screenshot({ path: test.info().outputPath('wall-drag-snap.png'), fullPage: true });
+  evidence('wall-drag-snap', exchanges, observed.writes, observed.errors);
 });
 
 test('2D floor: actual canvas placement and drag, versioned save and reload', async ({ page }) => {

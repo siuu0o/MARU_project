@@ -1,5 +1,7 @@
 # 팀원 A · Day11~15 구현·프론트 검증 결과
 
+> 후속 요청서 대조: [미완료 선택 항목인 벽 간 드래그 추가 및 검증](TEAM_A_DAY13_15_REQUEST_FOLLOWUP.md). 아래는 기존 Day11~15 필수 기능 검증 기록이다.
+
 기준일: 2026-11-29 KST. 최종 전달 브랜치: **`feature/a-day11-15-completion`**.
 기준 소스는 최신 B Day13 통합 `86ae771`을 포함한 A 편집기 `40763d5`다. 별도 worktree `.worktrees/a-editor-controls`에서 작업했고, 원본 폴더의 README와 미커밋 초안은 보존했다. 전체 출시/실제 AWS 수용 완료 판정은 아래 남은 항목과 구분한다.
 
