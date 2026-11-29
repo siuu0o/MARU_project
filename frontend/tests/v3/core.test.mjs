@@ -2,10 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MaruApi, ContractError, validateUpload } from '../../src/lib/api/client.ts';
-import { canvasToMeters, placementTransform, validatePlacement, wallFrame, wallHit } from '../../src/features/editor2d/coordinates.ts';
+import { canvasToMeters, placementTransform, snapWallPlacement, validatePlacement, wallFrame, wallHit } from '../../src/features/editor2d/coordinates.ts';
 import { CollaborationClient } from '../../src/features/collaboration/client.ts';
 
-const fixture = JSON.parse(readFileSync(new URL('../../../.team-reference/MARU_v3_team_contract/fixtures/scene.json', import.meta.url), 'utf8'));
+const fixture = JSON.parse(readFileSync(new URL('../../../fixtures/scene.json', import.meta.url), 'utf8'));
 const { geometry } = fixture;
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
 
@@ -31,6 +31,30 @@ test('rotation bounds, doorway overlap, nonfinite and off-floor placements are r
   assert.match(validatePlacement({ ...fixture.placements[0], centerYM: NaN }, geometry), /숫자/);
   assert.match(validatePlacement({ ...fixture.placements[0], offsetM: .5, rotationDeg: 45 }, geometry), /경계/);
   assert.throws(() => wallFrame({ ...geometry.walls[0], p2: { xM: 1, zM: 1 } }), /수평/);
+});
+
+test('wall drag snaps to finite boundary/internal segments in meters and preserves artwork properties', () => {
+  const original = { ...fixture.placements[0], rotationDeg: 15, centerYM: 1.8 };
+  const east = snapWallPlacement(original, { xM: 11.94, zM: 3.126 }, geometry);
+  assert.deepEqual(east, { ...original, wallId: 'wall-east', offsetM: 3.13, side: geometry.walls.find(w => w.id === 'wall-east').frontSign });
+  const internal = snapWallPlacement(east, { xM: 6.1, zM: 3.72 }, geometry);
+  assert.equal(internal.wallId, 'wall-inner');
+  assert.equal(internal.offsetM, 2.22);
+  // A short internal wall's infinite extension must not win against the actual outer segment.
+  assert.equal(snapWallPlacement(original, { xM: 6, zM: .1 }, geometry).wallId, 'wall-north');
+  const reversed = { ...geometry, walls: [{ ...geometry.walls[0], p1: { xM: 12, zM: 0 }, p2: { xM: 0, zM: 0 } }] };
+  assert.equal(snapWallPlacement(original, { xM: 8.75, zM: .1 }, reversed).offsetM, 3.25);
+  const tie = snapWallPlacement({ ...original, wallId: 'wall-west', side: 1 }, { xM: .2, zM: .2 }, geometry);
+  assert.equal(tie.wallId, 'wall-west'); assert.equal(tie.side, 1);
+});
+
+test('wall snapping keeps invalid corners and doorway overlaps subject to placement validation', () => {
+  const doorway = snapWallPlacement(fixture.placements[0], { xM: 6, zM: 7.99 }, geometry);
+  assert.equal(doorway.wallId, 'wall-south');
+  assert.match(validatePlacement(doorway, geometry), /출입구/);
+  const corner = snapWallPlacement(fixture.placements[0], { xM: -1, zM: -1 }, geometry);
+  assert.equal(corner.offsetM, 0);
+  assert.match(validatePlacement(corner, geometry), /경계/);
 });
 
 test('REST sends server session, CSRF, lock token, expectedVersion and contract-only fields', async () => {

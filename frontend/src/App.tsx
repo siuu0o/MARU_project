@@ -5,7 +5,7 @@ import { api, ContractError, errorMessage } from './lib/api/client';
 import { AccountDialog, HomePage, InvitePage } from './pages/HomePage';
 import { ExhibitionPage } from './pages/ExhibitionPage';
 import { PublicExhibitionPage } from './pages/PublicExhibitionPage';
-import { UiContext } from './components/ui';
+import { PageErrorBoundary, UiContext } from './components/ui';
 import './styles.css';
 import './v3.css';
 
@@ -20,6 +20,25 @@ function Shell() {
   } });
   const health = useQuery({ queryKey: ['health'], queryFn: () => api.call('get_api_healthz'), refetchInterval: 30000 });
   const match = location.pathname.match(/^\/exhibitions\/([^/]+)/), base = match ? `/exhibitions/${match[1]}` : undefined;
+  const myShows = useQuery({ queryKey: ['exhibitions', 'mine'], queryFn: () => api.call('get_api_exhibitions', { query: { scope: 'mine' } }), enabled: !!user.data });
+  const [recent, setRecent] = useState<{ userId: string; id: string } | null>(null);
+  const editing = /^\/exhibitions\/([^/]+)\/(editor|3d)$/.exec(location.pathname);
+  const editingId = editing ? decodeURIComponent(editing[1]) : undefined;
+  useEffect(() => {
+    if (!user.data || !myShows.data) return;
+    const userId = user.data.id;
+    const key = `maru:last-edited-exhibition:${userId}`;
+    let id: string | null = recent?.userId === userId ? recent.id : null;
+    try { id = localStorage.getItem(key) ?? id; } catch { /* Navigation still works without storage. */ }
+    if (editingId && myShows.data.items.some(show => show.id === editingId)) id = editingId;
+    if (!myShows.data.items.some(show => show.id === id)) id = null;
+    setRecent(previous => previous?.userId === userId && previous.id === id ? previous : id ? { userId, id } : null);
+    try { if (id) localStorage.setItem(key, id); else localStorage.removeItem(key); } catch { /* Storage is only a navigation preference. */ }
+  }, [user.data, myShows.data, editingId, recent?.id, recent?.userId]);
+  const recentId = recent && recent.userId === user.data?.id && myShows.data?.items.some(show => show.id === recent.id) ? recent.id : undefined;
+  const currentId = match && myShows.data?.items.some(show => show.id === decodeURIComponent(match[1])) ? decodeURIComponent(match[1]) : undefined;
+  const targetId = recentId ?? currentId;
+  const recentBase = targetId ? `/exhibitions/${encodeURIComponent(targetId)}` : undefined;
   const [subnavOpen, setSubnavOpen] = useState(Boolean(base));
   useEffect(() => { if (base) setSubnavOpen(true); }, [base]);
   const logout = async () => {
@@ -35,10 +54,11 @@ function Shell() {
           <Link className={`navbtn ${location.pathname === '/mine' || base ? 'active' : ''}`} to="/mine" aria-current={location.pathname === '/mine' ? 'page' : undefined} aria-expanded={subnavOpen} aria-controls={subnavOpen ? 'my-exhibition-subnav' : undefined} onClick={() => setSubnavOpen(open => !open)}><span className="ico">▣</span><span className="navtext">내 전시</span></Link>
           {subnavOpen && <div id="my-exhibition-subnav" className="v3-sidebar-subnav" role="group" aria-label="선택한 전시 기능">
             {([['전시 관리', 'manage', '◫'], ['전시 편집', 'editor', '✎'], ['3D 전시 편집', '3d', '⬡'], ['시뮬레이션', 'simulation', '♧'], ['결과 분석', 'analysis', '▥'], ['설치안 출력', 'export', '▤']] as const).map(([label, tab, icon]) => {
-              const to = base ? `${base}/${tab}` : undefined, active = location.pathname === to;
-              return to ? <Link key={tab} to={to + location.search} className={`navbtn ${active ? 'active' : ''}`} aria-current={active ? 'page' : undefined}><span className="ico">{icon}</span><span className="navtext">{label}</span></Link> : <span key={tab} className="navbtn v3-sidebar-disabled" aria-disabled="true"><span className="ico">{icon}</span><span className="navtext">{label}</span></span>;
+              const to = tab === 'manage' ? '/mine' : recentBase ? `${recentBase}/${tab}${base === recentBase ? location.search : ''}` : '/mine';
+              const active = tab === 'manage' ? location.pathname === '/mine' : location.pathname === `${recentBase}/${tab}`;
+              return <Link key={tab} to={to} aria-label={`${icon} ${label}`} className={`navbtn ${active ? 'active' : ''}`} aria-current={active ? 'page' : undefined}><span className="ico">{icon}</span><span className="navtext">{label}</span></Link>;
             })}
-            {!base && <p className="v3-sidebar-empty">내 전시에서 전시를 선택하면 편집 메뉴를 사용할 수 있습니다.</p>}
+            {!recentId && <p className="v3-sidebar-empty">최근 편집한 전시가 없습니다. 내 전시에서 전시를 선택해 편집하세요.</p>}
           </div>}
         </nav>
         <div className="nav-bottom hint">MARU · v3.0</div>
@@ -48,7 +68,7 @@ function Shell() {
         {health.isError && <div className="notice" role="status">서버에 연결할 수 없습니다. 연결 상태를 확인하고 다시 시도하세요. <button className="button secondary" onClick={() => void health.refetch()}>다시 연결</button></div>}
         {user.isError && <div className="notice" role="alert">로그인 상태 확인 실패: {errorMessage(user.error)}</div>}
         {notice && <div className="notice v3-notice" role="alert">{notice}<button aria-label="알림 닫기" onClick={() => setNotice('')}>×</button></div>}
-        <Routes>
+        <PageErrorBoundary resetKey={location.pathname}><Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/mine" element={<HomePage mine />} />
           <Route path="/invite/:token" element={<InvitePage key={location.pathname + location.search} />} />
@@ -56,7 +76,7 @@ function Shell() {
           <Route path="/public/exhibitions/:id" element={<PublicExhibitionPage key={location.pathname} />} />
           <Route path="/exhibitions/:id/:tab?" element={user.isPending ? <p>계정 확인 중…</p> : user.data ? <ExhibitionPage /> : <div className="panel v3-section"><h3>로그인이 필요합니다.</h3><button className="button" onClick={() => setAuthOpen(true)}>로그인</button></div>} />
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        </Routes></PageErrorBoundary>
       </main>
     </div>
     {authOpen && <AccountDialog close={() => setAuthOpen(false)} />}

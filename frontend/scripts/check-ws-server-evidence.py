@@ -8,13 +8,13 @@ import yaml
 from jsonschema import Draft202012Validator, FormatChecker
 
 FRONTEND = Path(__file__).resolve().parents[1]
-PACKAGE = FRONTEND.parent / '.team-reference/MARU_v3_team_contract'
+PACKAGE = FRONTEND.parent
 API = yaml.safe_load((PACKAGE / 'contracts/openapi.yaml').read_text(encoding='utf-8'))
 DOMAIN = json.loads((PACKAGE / 'contracts/domain.schema.json').read_text(encoding='utf-8'))
 captures = sorted((FRONTEND / 'docs/test-results/day8-ws-artifacts').glob('*/*-evidence.json'))
 cross = '--cross-editor' in sys.argv
 captures = [path for path in captures if (path.name == 'cross-editor-evidence.json') == cross]
-assert len(captures) == (1 if cross else 3), 'Run test:e2e:integration or the three existing WS regression tests first'
+assert len(captures) == (1 if cross else 3), 'Run test:e2e:cross-editor or test:e2e:ws:server first'
 target = FRONTEND / 'docs/test-results' / ('day8-cross' if cross else 'day8-ws')
 
 

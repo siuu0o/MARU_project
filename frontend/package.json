@@ -13,7 +13,7 @@
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
-    "test": "node --import ./tests/v3/register.mjs --test tests/v3/core.test.mjs",
+    "test": "node --import ./tests/v3/register.mjs --test tests/v3/core.test.mjs tests/v3/p1.test.mjs",
     "test:e2e": "playwright test",
     "test:e2e:auth": "playwright test --config playwright.auth.config.ts",
     "test:e2e:ws:server": "playwright test --config playwright.ws-server.config.ts",
@@ -22,7 +22,8 @@
     "test:e2e:2d:server": "playwright test --config playwright.2d-server.config.ts",
     "test:e2e:integration": "playwright test --config playwright.integration.config.ts",
     "test:e2e:deployed": "playwright test --config playwright.deployed.config.ts",
-    "generate:contracts": "python scripts/generate-contracts.py"
+    "generate:contracts": "python scripts/generate-contracts.py",
+    "test:e2e:p1": "playwright test --config playwright.p1.config.ts"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",

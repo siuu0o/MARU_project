@@ -6,6 +6,7 @@ Never use this unsigned endpoint outside the disposable integration suite.
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread, Lock
 from urllib.parse import urlsplit, unquote
+import os
 
 
 def start_store():
@@ -17,7 +18,7 @@ def start_store():
             pass  # Presigned query strings must not be logged.
 
         def cors(self):
-            self.send_header('Access-Control-Allow-Origin', 'http://127.0.0.1:4180')
+            self.send_header('Access-Control-Allow-Origin', f"http://127.0.0.1:{int(os.getenv('MARU_TEST_FRONTEND_PORT', '4180'))}")
             self.send_header('Access-Control-Allow-Methods', 'PUT,GET,HEAD,OPTIONS')
             self.send_header('Access-Control-Allow-Headers', 'content-type')
 

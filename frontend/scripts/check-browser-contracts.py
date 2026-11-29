@@ -1,4 +1,4 @@
-"""Validate captured browser requests/responses against the original OpenAPI + Schema."""
+"""Validate captured browser requests/responses against the repository OpenAPI + Schema."""
 from pathlib import Path
 import json
 import re
@@ -6,7 +6,7 @@ import yaml
 from jsonschema import Draft202012Validator
 
 FRONTEND = Path(__file__).resolve().parents[1]
-package = FRONTEND.parent / '.team-reference/MARU_v3_team_contract'
+package = FRONTEND.parent
 api = yaml.safe_load((package / 'contracts/openapi.yaml').read_text(encoding='utf-8'))
 domain = json.loads((package / 'contracts/domain.schema.json').read_text(encoding='utf-8'))
 
@@ -34,4 +34,4 @@ for capture in captures:
         if response:
             validate(response, request['response'])
         count += 1
-print(f'PASS: {count} captured REST exchanges validated against unchanged v3 contract ({len(captures)} scenarios)')
+print(f'PASS: {count} captured REST exchanges validated against repository contracts ({len(captures)} scenarios)')

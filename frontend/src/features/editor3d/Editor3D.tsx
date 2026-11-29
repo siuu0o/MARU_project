@@ -1,22 +1,69 @@
-import { Component, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Canvas, type ThreeEvent } from '@react-three/fiber';
 import { OrbitControls, useGLTF, useTexture } from '@react-three/drei';
 import { useQuery } from '@tanstack/react-query';
-import { Box3, DoubleSide, SRGBColorSpace, Vector3 } from 'three';
+import { Box3, DoubleSide, Plane, SRGBColorSpace, Vector3 } from 'three';
 import type { Artwork, Geometry, PlacementDraft, Wall } from '../../lib/api/generated/contract';
 import { api } from '../../lib/api/client';
 import { placementTransform, validatePlacement, wallFrame, wallHit } from '../editor2d/coordinates';
 import type { EditorViewProps } from '../editor2d/PlanCanvas';
+import { LightingControls, SceneLighting, useLighting } from './Lighting';
 
-class RenderBoundary extends Component<{ children: ReactNode; fallback: ReactNode; onError?: () => void }, { failed: boolean }> {
+export class RenderBoundary extends Component<{ children: ReactNode; fallback: ReactNode; onError?: () => void }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
   componentDidCatch() { this.props.onError?.(); }
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-export default function Editor3D({ scene, selected, draft, previews, select, place }: EditorViewProps) {
+export default function Editor3D({ scene, selected, draft, previews, select, place, change }: EditorViewProps & { change: (draft: PlacementDraft) => void }) {
   const { geometry } = scene;
+  const [lighting, setLighting] = useLighting();
+  const isNewPlacement = !scene.placements.some(placement => placement.artworkId === selected);
+  const [cameraMode, setCameraMode] = useState(true), [tool, setTool] = useState<'move' | 'rotate'>('move');
+  const dragging = useRef<{ start: Vector3; plane: Plane; draft: PlacementDraft; clientX: number; clientY: number; rotate: boolean } | null>(null);
+  const suppressDragClick = useRef(false);
+  useEffect(() => { setCameraMode(!selected || !draft); dragging.current = null; }, [selected, !!draft]);
+  const beginDrag = (event: ThreeEvent<PointerEvent>, id: string) => {
+    if (event.button !== 0) return;
+    event.stopPropagation();
+    if (id !== selected || !draft) return;
+    const transform = placementTransform(draft, geometry);
+    const wall = draft.mode === 'wall' ? geometry.walls.find(w => w.id === draft.wallId) : undefined;
+    const frame = wall ? wallFrame(wall) : null;
+    const normal = frame ? new Vector3(frame.nx, 0, frame.nz) : new Vector3(0, 1, 0);
+    const plane = new Plane().setFromNormalAndCoplanarPoint(normal, new Vector3(transform.x, transform.y, transform.z));
+    const start = event.ray.intersectPlane(plane, new Vector3());
+    if (!start) return;
+    dragging.current = { start, plane, draft, clientX: event.clientX, clientY: event.clientY, rotate: tool === 'rotate' || event.shiftKey };
+    setCameraMode(false); setHover(null);
+    (event.target as Element).setPointerCapture(event.pointerId);
+  };
+  const moveDrag = (event: ThreeEvent<PointerEvent>) => {
+    const drag = dragging.current;
+    if (!drag) return;
+    event.stopPropagation();
+    if (Math.hypot(event.clientX - drag.clientX, event.clientY - drag.clientY) > 3) suppressDragClick.current = true;
+    const initial = drag.draft;
+    if (drag.rotate) {
+      const angle = initial.rotationDeg + (event.clientX - drag.clientX) * .5;
+      const rotationDeg = ((angle + 180) % 360 + 360) % 360 - 180;
+      change({ ...initial, rotationDeg: Math.round(rotationDeg * 100) / 100 }); return;
+    }
+    const point = event.ray.intersectPlane(drag.plane, new Vector3());
+    if (!point) return;
+    const delta = point.sub(drag.start), round = (value: number) => Math.round(value * 100) / 100;
+    if (initial.mode === 'floor') change({ ...initial, xM: round(initial.xM + delta.x), zM: round(initial.zM + delta.z) });
+    else {
+      const frame = wallFrame(geometry.walls.find(w => w.id === initial.wallId)!);
+      change({ ...initial, offsetM: round(initial.offsetM + delta.x * frame.tx + delta.z * frame.tz), centerYM: round(initial.centerYM + delta.y) });
+    }
+  };
+  const endDrag = (event: ThreeEvent<PointerEvent>) => {
+    if (!dragging.current) return;
+    event.stopPropagation(); dragging.current = null; setHover(null);
+    (event.target as Element).releasePointerCapture(event.pointerId);
+  };
   const [hover, setHover] = useState<{ artworkId: string; placement: PlacementDraft } | null>(null);
   const [assetStates, setAssetStates] = useState<Record<string, string>>({});
   const reportAsset = useCallback((id: string, message: string) => setAssetStates(old => old[id] === message ? old : { ...old, [id]: message }), []);
@@ -28,17 +75,19 @@ export default function Editor3D({ scene, selected, draft, previews, select, pla
   const hoverTransform = candidate ? placementTransform(candidate, geometry) : null;
   const clickWall = (event: ThreeEvent<MouseEvent>, wall: Wall) => {
     event.stopPropagation();
-    if (draft?.mode !== 'wall') return;
+    if (suppressDragClick.current) return;
+    setCameraMode(true);
+    if (cameraMode || !isNewPlacement || draft?.mode !== 'wall') return;
     const f = wallFrame(wall), dot = (event.point.x - wall.p1.xM) * f.nx + (event.point.z - wall.p1.zM) * f.nz;
     place({ xM: event.point.x, zM: event.point.z }, wall.id, event.point.y, dot >= 0 ? 1 : -1);
     setHover(null);
   };
   return <div className="v3-three"><RenderBoundary fallback={<div className="notice">WebGL 또는 3D 파일을 불러오지 못했습니다. 2D 편집을 사용하거나 화면을 다시 여세요.</div>}>
-    <Canvas camera={{ position: [geometry.widthM * .8, Math.max(geometry.widthM, geometry.depthM), geometry.depthM * 1.7], fov: 48 }} dpr={[1, 1.5]} gl={{ antialias: true }}>
-      <color attach="background" args={['#f2ede6']} /><ambientLight intensity={1.4} /><directionalLight position={[4, 12, 3]} intensity={2} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[geometry.widthM / 2, -.015, geometry.depthM / 2]} onClick={event => { event.stopPropagation(); if (draft?.mode === 'floor') place({ xM: event.point.x, zM: event.point.z }); setHover(null); }} onPointerMove={event => { if (draft?.mode === 'floor') setHover({ artworkId: selected, placement: { ...draft, xM: event.point.x, zM: event.point.z } }); }} onPointerOut={() => setHover(null)}><planeGeometry args={[geometry.widthM, geometry.depthM]} /><meshStandardMaterial color="#e5d4bb" side={DoubleSide} /></mesh>
+    <Canvas onPointerDownCapture={() => { suppressDragClick.current = false; }} onCreated={({ camera }) => { camera.lookAt(geometry.widthM / 2, 0, geometry.depthM / 2); camera.updateMatrixWorld(); }} onPointerMissed={() => { if (!suppressDragClick.current) setCameraMode(true); }} camera={{ position: [geometry.widthM * .8, Math.max(geometry.widthM, geometry.depthM), geometry.depthM * 1.7], fov: 48 }} dpr={[1, 1.5]} gl={{ antialias: true }}>
+      <color attach="background" args={['#f2ede6']} /><SceneLighting settings={lighting} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[geometry.widthM / 2, -.015, geometry.depthM / 2]} onClick={event => { event.stopPropagation(); if (suppressDragClick.current) return; if (!cameraMode && isNewPlacement && draft?.mode === 'floor') place({ xM: event.point.x, zM: event.point.z }); setHover(null); setCameraMode(true); }} onPointerMove={event => { if (!dragging.current && !cameraMode && isNewPlacement && draft?.mode === 'floor') setHover({ artworkId: selected, placement: { ...draft, xM: event.point.x, zM: event.point.z } }); }} onPointerOut={() => setHover(null)}><planeGeometry args={[geometry.widthM, geometry.depthM]} /><meshStandardMaterial color="#e5d4bb" side={DoubleSide} /></mesh>
       {geometry.walls.map(w => <WallMesh key={w.id} wall={w} geometry={geometry} click={event => clickWall(event, w)} hover={event => {
-        if (draft?.mode !== 'wall') return;
+        if (dragging.current || cameraMode || !isNewPlacement || draft?.mode !== 'wall') return;
         event.stopPropagation(); const f = wallFrame(w), dot = (event.point.x - w.p1.xM) * f.nx + (event.point.z - w.p1.zM) * f.nz;
         setHover({ artworkId: selected, placement: { ...draft, wallId: w.id, side: dot >= 0 ? 1 : -1, ...wallHit(w, { xM: event.point.x, zM: event.point.z }, event.point.y) } });
       }} leave={() => setHover(null)} />)}
@@ -46,18 +95,18 @@ export default function Editor3D({ scene, selected, draft, previews, select, pla
       {[...items].map(([id, p]) => {
         const art = scene.artworks.find(a => a.id === id); if (!art) return null;
         const t = placementTransform(p, geometry), invalid = selected === id && !!validatePlacement(p, geometry);
-        return <group key={id} position={[t.x, t.y, t.z]} rotation={[0, t.yaw, 0]} onClick={event => { event.stopPropagation(); if (id !== selected) select(art); }}>
+        return <group key={id} position={[t.x, t.y, t.z]} rotation={[0, t.yaw, 0]} onPointerDown={event => beginDrag(event, id)} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={() => { dragging.current = null; }} onClick={event => { event.stopPropagation(); if (suppressDragClick.current) return; if (id !== selected) select(art); else setCameraMode(false); }}>
           <group rotation={[0, 0, t.roll]}><ArtworkMesh artwork={art} placement={p} report={reportAsset} />
             {id === selected && <mesh><boxGeometry args={[p.widthM + .045, p.heightM + .045, p.depthM + .045]} /><meshBasicMaterial color={invalid ? '#e25650' : '#57a886'} wireframe /></mesh>}
           </group>
         </group>;
       })}
-      <OrbitControls makeDefault target={[geometry.widthM / 2, 0, geometry.depthM / 2]} minDistance={1} maxDistance={100} />
-    </Canvas>
-  </RenderBoundary><div className="v3-three-help">마우스로 회전·확대·이동 · 카탈로그 선택 후 벽/바닥 클릭 · 우측에서 높이·회전·크기 조절 후 저장{Object.keys(previews).length > 0 && <div>다른 참여자의 미저장 미리보기</div>}{Object.entries(assetStates).filter(([, message]) => message).map(([id, message]) => <div key={id}>{scene.artworks.find(a => a.id === id)?.title}: {message}</div>)}</div></div>;
+      <OrbitControls makeDefault enabled={cameraMode} target={[geometry.widthM / 2, 0, geometry.depthM / 2]} minDistance={1} maxDistance={100} />
+    </Canvas><LightingControls settings={lighting} change={setLighting} />
+  </RenderBoundary>{draft && <div className="v3-three-tools"><button type="button" className={`button ${!cameraMode && tool === 'move' ? '' : 'secondary'}`} aria-pressed={!cameraMode && tool === 'move'} onClick={() => { setTool('move'); setCameraMode(false); }}>작품 이동</button><button type="button" className={`button ${!cameraMode && tool === 'rotate' ? '' : 'secondary'}`} aria-pressed={!cameraMode && tool === 'rotate'} onClick={() => { setTool('rotate'); setCameraMode(false); }}>작품 회전</button><button type="button" className={`button ${cameraMode ? '' : 'secondary'}`} aria-pressed={cameraMode} onClick={() => setCameraMode(true)}>전시장 조작</button></div>}<div className="v3-three-help">{cameraMode ? '전시장 조작: 마우스로 회전·휠 확대·오른쪽 드래그 이동' : '작품 편집: 작품을 드래그해 이동 · 작품 회전 또는 Shift+드래그로 회전 · 벽/바닥 클릭 시 카메라 조작 복귀'} · 우측 배치 저장으로 확정{Object.keys(previews).length > 0 && <div>다른 참여자의 미저장 미리보기</div>}{Object.entries(assetStates).filter(([, message]) => message).map(([id, message]) => <div key={id}>{scene.artworks.find(a => a.id === id)?.title}: {message}</div>)}</div></div>;
 }
 
-function WallMesh({ wall, geometry, click, hover, leave }: { wall: Wall; geometry: Geometry; click: (event: ThreeEvent<MouseEvent>) => void; hover: (event: ThreeEvent<PointerEvent>) => void; leave: () => void }) {
+export function WallMesh({ wall, geometry, click, hover, leave }: { wall: Wall; geometry: Geometry; click: (event: ThreeEvent<MouseEvent>) => void; hover: (event: ThreeEvent<PointerEvent>) => void; leave: () => void }) {
   const f = wallFrame(wall), doors = geometry.doors.filter(d => d.wallId === wall.id).sort((a, b) => a.offsetM - b.offsetM);
   const segments: Array<{ from: number; to: number; bottom: number; top: number }> = [];
   let start = 0;
@@ -78,12 +127,12 @@ function ArtworkMesh({ artwork, placement: p, report }: { artwork: Artwork; plac
   return <RenderBoundary key={asset.data.url} onError={() => report(artwork.id, '파일 로드 실패 · URL 재발급 대기')} fallback={fallback}><Suspense fallback={fallback}>{artwork.kind === 'sculpture' ? <Sculpture url={asset.data.url} placement={p} /> : <Painting url={asset.data.url} placement={p} />}</Suspense></RenderBoundary>;
 }
 
-function Painting({ url, placement }: { url: string; placement: PlacementDraft }) {
+export function Painting({ url, placement }: { url: string; placement: PlacementDraft }) {
   const texture = useTexture(url, loaded => { loaded.colorSpace = SRGBColorSpace; });
   return <mesh><boxGeometry args={[placement.widthM, placement.heightM, placement.depthM]} /><meshStandardMaterial map={texture} /></mesh>;
 }
 
-function Sculpture({ url, placement: p }: { url: string; placement: PlacementDraft }) {
+export function Sculpture({ url, placement: p }: { url: string; placement: PlacementDraft }) {
   const gltf = useGLTF(url);
   const { object, size, center, minY } = useMemo(() => {
     const object = gltf.scene.clone(true), bounds = new Box3().setFromObject(object);

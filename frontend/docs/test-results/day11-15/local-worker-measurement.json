@@ -1,0 +1,11 @@
+{
+  "visitorCount": 100,
+  "layouts": 2,
+  "repetitions": 10,
+  "seed": 42,
+  "durationSec": 11.055,
+  "engineVersion": "maru-a-star-1.2.0",
+  "deterministicRepeat": true,
+  "environment": "Windows local, not EC2",
+  "measurement": "UI wall clock: simulation page open through completed result cards; not isolated engine CPU time"
+}

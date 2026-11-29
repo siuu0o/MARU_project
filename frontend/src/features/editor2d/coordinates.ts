@@ -12,6 +12,24 @@ export function wallHit(wall: Wall, point: PointXZ, yM = 1.55) {
   return { offsetM: (point.xM - wall.p1.xM) * f.tx + (point.zM - wall.p1.zM) * f.tz, centerYM: yM };
 }
 
+/** Project a dragged wall artwork onto the nearest finite wall segment. */
+export function snapWallPlacement(placement: Extract<PlacementDraft, { mode: 'wall' }>, point: PointXZ, geometry: Geometry) {
+  let nearest = placement, distance = Infinity;
+  // Keep the current wall/side on an equal-distance corner or crossing.
+  const walls = [...geometry.walls].sort((a, b) => Number(b.id === placement.wallId) - Number(a.id === placement.wallId));
+  for (const wall of walls) {
+    const frame = wallFrame(wall);
+    const projected = Math.max(0, Math.min(frame.length, wallHit(wall, point).offsetM));
+    const nextDistance = Math.hypot(point.xM - wall.p1.xM - projected * frame.tx, point.zM - wall.p1.zM - projected * frame.tz);
+    if (nextDistance >= distance - 1e-9) continue;
+    distance = nextDistance;
+    nearest = { ...placement, wallId: wall.id, offsetM: Math.round(projected * 100) / 100,
+      side: wall.id === placement.wallId ? placement.side : wall.frontSign };
+  }
+  // Boundary/doorway validation remains visible in the inspector and on the server.
+  return nearest;
+}
+
 export function placementTransform(placement: PlacementDraft, geometry: Geometry) {
   if (placement.mode === 'floor') return { x: placement.xM, y: placement.heightM / 2, z: placement.zM, yaw: placement.rotationDeg * Math.PI / 180, roll: 0 };
   const wall = geometry.walls.find(w => w.id === placement.wallId);

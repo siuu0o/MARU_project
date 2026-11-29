@@ -65,23 +65,60 @@ test('sidebar groups exhibition tools below My Exhibitions and keeps Exhibition 
   const myExhibitions = sidebar.getByRole('link', { name: /내 전시/ });
   const unselectedTools = sidebar.getByRole('group', { name: '선택한 전시 기능' });
   await expect(myExhibitions).toHaveAttribute('aria-expanded', 'true');
-  await expect(unselectedTools.locator('.v3-sidebar-disabled')).toHaveCount(6);
+  await expect(unselectedTools.getByRole('link')).toHaveCount(6);
+  await expect(unselectedTools.getByRole('link', { name: '✎ 전시 편집', exact: true })).toHaveAttribute('href', '/mine');
+  await unselectedTools.getByRole('link', { name: '◫ 전시 관리', exact: true }).click();
+  await expect(page).toHaveURL('/mine');
+  await expect(page.getByRole('heading', { name: '내 전시 관리', exact: true })).toBeVisible();
   await myExhibitions.click();
   await expect(unselectedTools).toHaveCount(0);
   await expect(myExhibitions).toHaveAttribute('aria-expanded', 'false');
   await myExhibitions.click();
-  await expect(unselectedTools.locator('.v3-sidebar-disabled')).toHaveCount(6);
-  await page.getByRole('link', { name: '전시 관리', exact: true }).click();
+  await expect(unselectedTools.getByRole('link')).toHaveCount(6);
+  await page.getByRole('button', { name: '전시 관리', exact: true }).click();
+  const management = page.getByRole('dialog', { name: '전시 관리', exact: true });
+  await expect(page).toHaveURL('/mine');
+  await expect(management.getByRole('heading', { name: '전시 기본 정보' })).toBeVisible();
+  await expect(management.getByRole('heading', { name: '참여자 및 권한 관리' })).toBeVisible();
+  await management.getByRole('link', { name: '전시 편집', exact: true }).click();
+  await expect(page).toHaveURL('/exhibitions/ex-1/editor');
+  await expect(management).toHaveCount(0);
   const tools = sidebar.getByRole('group', { name: '선택한 전시 기능' });
   await expect(tools.getByRole('link')).toHaveCount(6);
-  await expect(tools.getByRole('link', { name: /전시 관리/ })).toHaveAttribute('href', '/exhibitions/ex-1/manage');
+  await expect(tools.getByRole('link', { name: /전시 관리/ })).toHaveAttribute('href', '/mine');
   await expect(tools.getByRole('link', { name: /3D 전시 편집/ })).toHaveAttribute('href', '/exhibitions/ex-1/3d');
   await page.screenshot({ path: test.info().outputPath('sidebar-exhibition-menu.png'), fullPage: true });
   await tools.getByRole('link', { name: /시뮬레이션/ }).click();
   await expect(page).toHaveURL(/\/exhibitions\/ex-1\/simulation$/);
+  await tools.getByRole('link', { name: /전시 관리/ }).click();
+  await expect(page).toHaveURL('/mine');
+  await expect(management).toHaveCount(0);
   await sidebar.getByRole('link', { name: /전시 목록/ }).click();
   await expect(page).toHaveURL('/');
   await expect(sidebar.getByRole('group', { name: '선택한 전시 기능' })).toHaveCount(0);
+  await page.reload();
+  await sidebar.getByRole('link', { name: /내 전시/ }).click();
+  await expect(tools.getByRole('link', { name: /3D 전시 편집/ })).toHaveAttribute('href', '/exhibitions/ex-1/3d');
+  await tools.getByRole('link', { name: '✎ 전시 편집', exact: true }).click();
+  await expect(page).toHaveURL('/exhibitions/ex-1/editor');
+});
+
+test('recent exhibition navigation ignores another account and inaccessible saved IDs', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page, bob);
+  await page.goto('/mine');
+  await page.evaluate(() => {
+    localStorage.setItem('maru:last-edited-exhibition:user-1', 'ex-1');
+    localStorage.setItem('maru:last-edited-exhibition:user-2', 'inaccessible-exhibition');
+  });
+  await page.reload();
+  const sidebar = page.getByRole('navigation', { name: '전시 메뉴' });
+  await sidebar.getByRole('link', { name: /내 전시/ }).click();
+  const tools = sidebar.getByRole('group', { name: '선택한 전시 기능' });
+  await expect(tools.getByRole('link', { name: '✎ 전시 편집', exact: true })).toHaveAttribute('href', '/mine');
+  await expect(tools.getByRole('link', { name: /3D 전시 편집/ })).toHaveAttribute('href', '/mine');
+  await tools.getByRole('link', { name: '✎ 전시 편집', exact: true }).click();
+  await expect(page).toHaveURL('/mine');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('maru:last-edited-exhibition:user-2'))).toBeNull();
 });
 
 test('exhibition information opens from management as a bottom sheet and saves', async ({ page }) => {
@@ -128,7 +165,7 @@ test('2D → 3D inspector → 2D shares one placement; A/B duplicate remains ind
   writeFileSync(new URL('contract-editor-traffic.json', resultDir), JSON.stringify(server.requests, null, 2));
 });
 
-test('2D wall drag stays on its wall and PUT matches the reloaded scene', async ({ page }) => {
+test('2D wall drag snaps to its nearby wall and PUT matches the reloaded scene', async ({ page }) => {
   const server = new FixtureServer();
   const placement = server.scenes['lay-A'].placements.find(p => p.artworkId === 'art-1')!;
   if (placement.mode !== 'wall') throw new Error('Expected wall fixture');
@@ -140,9 +177,9 @@ test('2D wall drag stays on its wall and PUT matches the reloaded scene', async 
   const canvas = page.locator('.v3-plan canvas').first();
   const bounds = await canvas.boundingBox();
   if (!bounds) throw new Error('2D canvas is missing');
-  const ppm = Math.min((bounds.width - 64) / 12, 490 / 8);
-  const at = (x: number, z: number) => ({ x: bounds.x + 32 + x * ppm, y: bounds.y + 32 + z * ppm });
-  const start = at(2.2, 8 - .072), offWall = at(10.01, 4);
+  const ppm = Math.min((bounds.width - 64) / 12, 496 / 8);
+  const at = (x: number, z: number) => ({ x: bounds.x + (bounds.width - 12 * ppm) / 2 + x * ppm, y: bounds.y + (560 - 8 * ppm) / 2 + z * ppm });
+  const start = at(2.2, 8 - .072), offWall = at(10.01, 7.2);
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
   await page.mouse.move(offWall.x, offWall.y, { steps: 8 });
@@ -151,11 +188,11 @@ test('2D wall drag stays on its wall and PUT matches the reloaded scene', async 
   const colors = await canvas.evaluate((element, positions) => {
     const surface = element as HTMLCanvasElement, context = surface.getContext('2d')!;
     const sample = (x: number, z: number) => {
-      const px = (32 + x * positions.ppm) * surface.width / surface.clientWidth;
-      const py = (32 + z * positions.ppm) * surface.height / surface.clientHeight;
+      const px = ((surface.clientWidth - 12 * positions.ppm) / 2 + x * positions.ppm) * surface.width / surface.clientWidth;
+      const py = ((560 - 8 * positions.ppm) / 2 + z * positions.ppm) * surface.height / surface.clientHeight;
       return [...context.getImageData(Math.round(px), Math.round(py), 1, 1).data].slice(0, 3);
     };
-    return { attached: sample(10.01, 8 - .072), offWall: sample(10.01, 4) };
+    return { attached: sample(10.01, 8 - .072), offWall: sample(10.01, 7.2) };
   }, { ppm });
   expect(colors.attached).toEqual([213, 170, 121]);
   expect(colors.offWall).not.toEqual([213, 170, 121]);
@@ -236,7 +273,7 @@ test(`3D raycast adds GLB on floor and uploaded image on wall using expectedVers
   await page.getByRole('button', { name: '배치 저장' }).click(); await expect.poll(() => server.scenes['lay-A'].placements.length).toBe(1);
   expect(server.scenes['lay-A'].placements[0]).toMatchObject({ mode: 'floor', version: 1 });
   await page.getByRole('button', { name: '＋ 작품 등록' }).click(); await page.getByLabel('작품명').fill('업로드 회화');
-  await page.getByLabel('작품 파일').setInputFiles(fileURLToPath(new URL('../../../../.team-reference/MARU_v3_team_contract/fixtures/artwork_sample.png', import.meta.url)));
+  await page.getByLabel('작품 파일').setInputFiles(fileURLToPath(new URL('../../../../fixtures/artwork_sample.png', import.meta.url)));
   await page.getByRole('button', { name: '업로드하고 등록' }).click(); await expect(page.getByRole('dialog')).toHaveCount(0);
   await selectPlacementDraft(page, /업로드 회화/, '벽 시작에서 거리 (m)', 6);
   await clickFixtureWorld(page, 4, 1.5, .06);

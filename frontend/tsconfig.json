@@ -27,6 +27,7 @@
     "tests/v3/3d-server-browser/**/*.ts",
     "tests/v3/2d-server-browser/**/*.ts",
     "tests/v3/integration-browser/**/*.ts",
-    "tests/v3/deployed-browser/**/*.ts"
+    "tests/v3/deployed-browser/**/*.ts",
+    "tests/v3/p1-server-browser/**/*.ts"
   ]
 }
