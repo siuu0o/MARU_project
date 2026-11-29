@@ -56,10 +56,12 @@ def create_exhibition(body: ExhibitionCreate, _: UserSession = Depends(csrf_sess
     db.add(row)
     db.add(Layout(id=layout_id, exhibition_id=exhibition_id, name="A안", version=1))
     # The four boundary walls and default two-way opening are created atomically with the exhibition.
+    # Walls run clockwise, so the base normal n=(-tz, tx) of every wall already points into the room;
+    # frontSign * n must face the room (as in fixtures/scene.json), hence +1 for all four.
     walls = [
         Wall(id=f"{exhibition_id}-north", exhibition_id=exhibition_id, x1_m=0, z1_m=0, x2_m=body.widthM, z2_m=0, is_boundary=True, front_sign=1),
-        Wall(id=f"{exhibition_id}-east", exhibition_id=exhibition_id, x1_m=body.widthM, z1_m=0, x2_m=body.widthM, z2_m=body.depthM, is_boundary=True, front_sign=-1),
-        Wall(id=f"{exhibition_id}-south", exhibition_id=exhibition_id, x1_m=body.widthM, z1_m=body.depthM, x2_m=0, z2_m=body.depthM, is_boundary=True, front_sign=-1),
+        Wall(id=f"{exhibition_id}-east", exhibition_id=exhibition_id, x1_m=body.widthM, z1_m=0, x2_m=body.widthM, z2_m=body.depthM, is_boundary=True, front_sign=1),
+        Wall(id=f"{exhibition_id}-south", exhibition_id=exhibition_id, x1_m=body.widthM, z1_m=body.depthM, x2_m=0, z2_m=body.depthM, is_boundary=True, front_sign=1),
         Wall(id=f"{exhibition_id}-west", exhibition_id=exhibition_id, x1_m=0, z1_m=body.depthM, x2_m=0, z2_m=0, is_boundary=True, front_sign=1),
     ]
     db.add_all(walls)
