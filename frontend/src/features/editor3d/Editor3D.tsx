@@ -8,7 +8,7 @@ import { api } from '../../lib/api/client';
 import { placementTransform, validatePlacement, wallFrame, wallHit } from '../editor2d/coordinates';
 import type { EditorViewProps } from '../editor2d/PlanCanvas';
 
-class RenderBoundary extends Component<{ children: ReactNode; fallback: ReactNode; onError?: () => void }, { failed: boolean }> {
+export class RenderBoundary extends Component<{ children: ReactNode; fallback: ReactNode; onError?: () => void }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
   componentDidCatch() { this.props.onError?.(); }
@@ -104,7 +104,7 @@ export default function Editor3D({ scene, selected, draft, previews, select, pla
   </RenderBoundary>{draft && <div className="v3-three-tools"><button type="button" className={`button ${!cameraMode && tool === 'move' ? '' : 'secondary'}`} aria-pressed={!cameraMode && tool === 'move'} onClick={() => { setTool('move'); setCameraMode(false); }}>작품 이동</button><button type="button" className={`button ${!cameraMode && tool === 'rotate' ? '' : 'secondary'}`} aria-pressed={!cameraMode && tool === 'rotate'} onClick={() => { setTool('rotate'); setCameraMode(false); }}>작품 회전</button><button type="button" className={`button ${cameraMode ? '' : 'secondary'}`} aria-pressed={cameraMode} onClick={() => setCameraMode(true)}>전시장 조작</button></div>}<div className="v3-three-help">{cameraMode ? '전시장 조작: 마우스로 회전·휠 확대·오른쪽 드래그 이동' : '작품 편집: 작품을 드래그해 이동 · 작품 회전 또는 Shift+드래그로 회전 · 벽/바닥 클릭 시 카메라 조작 복귀'} · 우측 배치 저장으로 확정{Object.keys(previews).length > 0 && <div>다른 참여자의 미저장 미리보기</div>}{Object.entries(assetStates).filter(([, message]) => message).map(([id, message]) => <div key={id}>{scene.artworks.find(a => a.id === id)?.title}: {message}</div>)}</div></div>;
 }
 
-function WallMesh({ wall, geometry, click, hover, leave }: { wall: Wall; geometry: Geometry; click: (event: ThreeEvent<MouseEvent>) => void; hover: (event: ThreeEvent<PointerEvent>) => void; leave: () => void }) {
+export function WallMesh({ wall, geometry, click, hover, leave }: { wall: Wall; geometry: Geometry; click: (event: ThreeEvent<MouseEvent>) => void; hover: (event: ThreeEvent<PointerEvent>) => void; leave: () => void }) {
   const f = wallFrame(wall), doors = geometry.doors.filter(d => d.wallId === wall.id).sort((a, b) => a.offsetM - b.offsetM);
   const segments: Array<{ from: number; to: number; bottom: number; top: number }> = [];
   let start = 0;
@@ -125,12 +125,12 @@ function ArtworkMesh({ artwork, placement: p, report }: { artwork: Artwork; plac
   return <RenderBoundary key={asset.data.url} onError={() => report(artwork.id, '파일 로드 실패 · URL 재발급 대기')} fallback={fallback}><Suspense fallback={fallback}>{artwork.kind === 'sculpture' ? <Sculpture url={asset.data.url} placement={p} /> : <Painting url={asset.data.url} placement={p} />}</Suspense></RenderBoundary>;
 }
 
-function Painting({ url, placement }: { url: string; placement: PlacementDraft }) {
+export function Painting({ url, placement }: { url: string; placement: PlacementDraft }) {
   const texture = useTexture(url, loaded => { loaded.colorSpace = SRGBColorSpace; });
   return <mesh><boxGeometry args={[placement.widthM, placement.heightM, placement.depthM]} /><meshStandardMaterial map={texture} /></mesh>;
 }
 
-function Sculpture({ url, placement: p }: { url: string; placement: PlacementDraft }) {
+export function Sculpture({ url, placement: p }: { url: string; placement: PlacementDraft }) {
   const gltf = useGLTF(url);
   const { object, size, center, minY } = useMemo(() => {
     const object = gltf.scene.clone(true), bounds = new Box3().setFromObject(object);

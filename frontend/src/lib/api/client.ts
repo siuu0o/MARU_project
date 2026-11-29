@@ -15,6 +15,8 @@ type Options<K extends keyof Operations> = {
   body?: Operations[K]['body'];
   lockToken?: string;
   signal?: AbortSignal;
+  visitToken?: string;
+  keepalive?: boolean;
 };
 
 export class MaruApi {
@@ -28,6 +30,10 @@ export class MaruApi {
     if (path.includes('{')) throw new Error('필수 API 경로 인자가 없습니다.');
     if (options.query) path += `?${new URLSearchParams(options.query)}`;
     const headers = new Headers();
+    const visitor = key.startsWith('post_api_visits_') || key.startsWith('get_api_visits_');
+    if (options.visitToken && !visitor) throw new Error('방문 토큰은 관람 API에서만 사용할 수 있습니다.');
+    if (visitor && key !== 'post_api_visits_start' && !options.visitToken) throw new Error('동의한 방문 세션이 필요합니다.');
+    if (options.visitToken) headers.set('Authorization', `Bearer ${options.visitToken}`);
     if (options.body !== undefined) headers.set('Content-Type', 'application/json');
     if (options.lockToken) headers.set('X-Edit-Lock', options.lockToken);
     // Only authenticated operations declaring this header in OpenAPI need CSRF.
@@ -37,9 +43,10 @@ export class MaruApi {
       headers.set('X-CSRF-Token', this.csrf);
     }
     const response = await this.transport(path, {
-      method: endpoint.method, credentials: 'include', headers,
+      method: endpoint.method, credentials: visitor ? 'omit' : 'include', headers,
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
       signal: options.signal ?? AbortSignal.timeout(15000),
+      keepalive: options.keepalive,
     });
     if (!response.ok) {
       const data = await response.json().catch(() => null) as { error?: { code?: string; message?: string; details?: unknown }; requestId?: string } | null;
