@@ -178,6 +178,10 @@ class SimulationResult(Base):
     path_json: Mapped[str] = mapped_column(Text)
     heatmap_s3_key: Mapped[str | None] = mapped_column(String(500), nullable=True)
     path_s3_key: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    # ADR-0007 replay: metadata always; body in S3 (key) or, without S3, inline JSON.
+    replay_meta_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    replay_s3_key: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    replay_json: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
 class VisitSession(Base):

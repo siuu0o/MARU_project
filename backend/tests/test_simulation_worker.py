@@ -139,7 +139,7 @@ def test_private_artifact_writes_and_atomic_completion(queue, monkeypatch, fail_
             assert rows == []  # Partial A results must not be committed.
         else:
             assert run.status == 'completed' and run.progress == 1
-            assert len(rows) == 2 and len(writes) == 4
+            assert len(rows) == 2 and len(writes) == 6   # heatmap, paths, replay (ADR-0007) per layout
             assert {r.heatmap_s3_key for r in rows} == {
                 'simulations/run/A/heatmap.json', 'simulations/run/B/heatmap.json'}
             assert {r.path_s3_key for r in rows} == {
@@ -157,7 +157,7 @@ def test_progress_commits_are_throttled_and_completion_waits_for_artifacts(queue
     observed = []
     monkeypatch.setattr(worker.time, 'monotonic', lambda: clock[0])
 
-    def calculate(snapshot, params, progress):
+    def calculate(snapshot, params, progress, **_options):
         for stamp, done in [(0, 1), (1, 2), (2.1, 3), (2.2, 4)]:
             clock[0] = stamp
             progress('A', done, 4)

@@ -12,7 +12,7 @@ class SafeJsonFormatter(logging.Formatter):
         payload = {"timestamp": self.formatTime(record, "%Y-%m-%dT%H:%M:%S%z"),
                    "level": record.levelname, "service": getattr(record, "service", "api"),
                    "event": getattr(record, "event", "application_event")}
-        for field in ("requestId", "runId", "errorCode", "statusCode"):
+        for field in ("requestId", "runId", "errorCode", "statusCode", "sizeBytes"):
             value = getattr(record, field, None)
             if value is not None:
                 payload[field] = value

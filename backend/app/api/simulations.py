@@ -113,6 +113,16 @@ def results(run_id: Annotated[str, ApiPath(alias="runId", min_length=1)], user: 
             path = json.dumps(json.loads(row.path_json), separators=(",", ":")).encode()
             heat_url = "data:application/json;base64," + base64.b64encode(heat).decode()
             path_url = "data:application/json;base64," + base64.b64encode(path).decode()
+        replay = None   # ADR-0007: runs recorded before replay support stay null
+        if row.replay_meta_json and (row.replay_s3_key or row.replay_json):
+            if s3 and row.replay_s3_key:
+                replay_url = s3.generate_presigned_url("get_object", Params={"Bucket": bucket, "Key": row.replay_s3_key}, ExpiresIn=3600)
+            elif row.replay_json:
+                replay_url = "data:application/json;base64," + base64.b64encode(row.replay_json.encode()).decode()
+            else:
+                replay_url = None
+            if replay_url:
+                replay = {"url": replay_url, **json.loads(row.replay_meta_json)}
         layouts.append({"layoutId": row.layout_id, "metrics": json.loads(row.metrics_json),
-                        "heatmapUrl": heat_url, "pathUrl": path_url})
+                        "heatmapUrl": heat_url, "pathUrl": path_url, "replay": replay})
     return {"runId": run.id, "engineVersion": run.engine_version, "layouts": layouts}

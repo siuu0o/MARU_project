@@ -7,10 +7,11 @@ from typing import Callable
 
 import numpy as np
 
-ENGINE_VERSION = "maru-a-star-1.2.0"
+ENGINE_VERSION = "maru-a-star-1.3.0"
 TICK_SEC = 0.5
 CONGESTION_ALPHA = 2.0
 WALK_SPEED_MPS = (0.8, 1.6)
+REPLAY_FRAME_TICKS = 2   # ADR-0007: one replay frame per 1.0 s of simulated time
 
 
 def _cell(point_x: float, point_z: float, cell_size: float, cols: int, rows: int) -> tuple[int, int]:
@@ -165,6 +166,34 @@ def _artwork_targets(snapshot: dict, layout: dict, blocked: np.ndarray, cell_siz
     return targets
 
 
+_GOAL_DISTANCE_CACHE: dict[tuple, list[list[int]]] = {}
+
+
+def _goal_distance(goals: tuple, rows: int, cols: int) -> list[list[int]]:
+    """Exact Manhattan distance from every cell to its nearest goal (two-pass L1 transform), cached."""
+    key = (goals, rows, cols)
+    cached = _GOAL_DISTANCE_CACHE.get(key)
+    if cached is not None:
+        return cached
+    far = rows + cols + 1
+    d = [[far] * cols for _ in range(rows)]
+    for r, c in goals:
+        if 0 <= r < rows and 0 <= c < cols:
+            d[r][c] = 0
+    for r in range(rows):
+        for c in range(cols):
+            if r and d[r - 1][c] + 1 < d[r][c]: d[r][c] = d[r - 1][c] + 1
+            if c and d[r][c - 1] + 1 < d[r][c]: d[r][c] = d[r][c - 1] + 1
+    for r in range(rows - 1, -1, -1):
+        for c in range(cols - 1, -1, -1):
+            if r < rows - 1 and d[r + 1][c] + 1 < d[r][c]: d[r][c] = d[r + 1][c] + 1
+            if c < cols - 1 and d[r][c + 1] + 1 < d[r][c]: d[r][c] = d[r][c + 1] + 1
+    if len(_GOAL_DISTANCE_CACHE) > 512:
+        _GOAL_DISTANCE_CACHE.clear()
+    _GOAL_DISTANCE_CACHE[key] = d
+    return d
+
+
 def _astar(start: tuple[int, int], goals: list[tuple[int, int]], blocked: np.ndarray,
            occupancy: np.ndarray, cell_size: float) -> list[tuple[int, int]]:
     goal_set = set(goals)
@@ -173,8 +202,11 @@ def _astar(start: tuple[int, int], goals: list[tuple[int, int]], blocked: np.nda
     if start in goal_set:
         return [start]
     rows, cols = blocked.shape
+    distance = _goal_distance(tuple(goals), rows, cols)
+
     def heuristic(cell):
-        return min(abs(cell[0]-g[0]) + abs(cell[1]-g[1]) for g in goals) * cell_size
+        # Same value as min Manhattan distance to any goal × cell_size, looked up instead of rescanned.
+        return distance[cell[0]][cell[1]] * cell_size
     frontier = [(heuristic(start), 0.0, start)]
     previous: dict[tuple[int, int], tuple[int, int] | None] = {start: None}
     cost = {start: 0.0}
@@ -220,9 +252,41 @@ def _make_profiles(params: dict, artwork_ids: list[str], repeat_id: int) -> list
     return profiles
 
 
+def _wait_cycle(agent: dict, agents: list[dict], tick: int, max_len: int | None = None) -> list[dict] | None:
+    """Walkers that each want the next one's cell and lead back to `agent` (a closed ring), or None.
+
+    Every member must be ready to move this tick. Rotating the ring keeps one visitor per cell.
+    """
+    by_cell = {b["cell"]: b for b in agents if b["cell"] is not None and b["state"] not in ("WAITING", "FINISHED")}
+    chain, seen, current = [agent], {agent["id"]}, agent
+    while max_len is None or len(chain) <= max_len:
+        holder = by_cell.get(current["route"][0])
+        if (holder is None or holder["state"] not in ("WALKING", "EXITING") or not holder["route"]
+                or tick < holder["ready"]):
+            return None
+        if holder is agent:
+            return chain if len(chain) >= 2 else None
+        if holder["id"] in seen:
+            return None   # ring that does not include this agent; its own members will resolve it
+        chain.append(holder); seen.add(holder["id"]); current = holder
+    return None
+
+
+def _replay_positions(agents: list[dict], tick: int, cell_size: float) -> list[list]:
+    """ADR-0007: visitors inside the room at this tick as [agentId, xM, zM, state] (cell centres, meters)."""
+    out = []
+    for a in agents:
+        if a["state"] in ("WAITING", "FINISHED") or a["cell"] is None:
+            continue
+        state = 1 if a["state"] == "VIEWING" else (2 if a.get("waited_tick") == tick else 0)
+        row, col = a["cell"]
+        out.append([a["id"], round((col + 0.5) * cell_size, 2), round((row + 0.5) * cell_size, 2), state])
+    return out
+
+
 def _simulate_repeat(snapshot: dict, layout: dict, params: dict, repeat_id: int,
                      report_progress: Callable[[int], None] | None = None,
-                     profiles: list[dict] | None = None) -> dict:
+                     profiles: list[dict] | None = None, record_replay: bool = False) -> dict:
     """Advance agents on a shared 0.5s clock; occupancy is never historical traffic."""
     cell_size = params["cellSizeM"]
     blocked, cols, rows = build_grid(snapshot, layout, cell_size)
@@ -246,6 +310,8 @@ def _simulate_repeat(snapshot: dict, layout: dict, params: dict, repeat_id: int,
                        "distance": 0.0, "movement": 0.0, "wait": 0.0, "path": []})
     views = {art_id: [] for art_id in artwork_ids}
     tick, finished, stalled = 0, 0, 0
+    frames = [] if record_replay else None
+    next_frame_tick = 0
     # Detect gridlock explicitly rather than fabricate completed visitors or loop forever.
     stall_limit = ceil((params["maxStaySec"] + rows * cols * cell_size / WALK_SPEED_MPS[0] + 30) / TICK_SEC)
     while finished < len(agents):
@@ -304,17 +370,8 @@ def _simulate_repeat(snapshot: dict, layout: dict, params: dict, repeat_id: int,
                 if occupancy[nxt] > 0:
                     # Head-on pair (e.g. entering vs exiting at a one-cell door): both want the
                     # other's cell, so they exchange places. Capacity stays one per cell.
-                    other = next((b for b in agents if b is not a and b["cell"] == nxt
-                                  and b["state"] in {"WALKING", "EXITING"} and b["route"]
-                                  and b["route"][0] == a["cell"] and tick >= b["ready"]), None)
-                    if other is not None:
-                        for mover in (a, other):
-                            mover["cell"] = mover["route"].popleft(); mover["path"].append(mover["cell"])
-                            mover["distance"] += cell_size
-                            mover["movement"] += mover["step_ticks"] * TICK_SEC
-                            mover["ready"] = tick + mover["step_ticks"]
-                        swapped = changed = True
-                    else:
+                    cycle = _wait_cycle(a, agents, tick, max_len=2)   # head-on pair first (1.2.0 behaviour)
+                    if cycle is None:
                         # Try a free detour; otherwise retain current cell and wait one tick.
                         dynamic = blocked | (occupancy > 0); dynamic[a["cell"]] = False
                         goals = exits if a["goal"] is None else targets[a["goal"]]
@@ -322,8 +379,20 @@ def _simulate_repeat(snapshot: dict, layout: dict, params: dict, repeat_id: int,
                         if len(detour) > 1:
                             a["route"] = deque(detour[1:]); nxt = a["route"][0]
                         else:
-                            a["wait"] += TICK_SEC
-                            continue
+                            # 1.3.0: a closed ring of walkers (e.g. entering vs exiting crowd at a one-cell
+                            # door) would otherwise gridlock; rotate it one cell, capacity stays one per cell.
+                            cycle = _wait_cycle(a, agents, tick)
+                            if cycle is None:
+                                a["wait"] += TICK_SEC
+                                a["waited_tick"] = tick   # replay state 2; observation only
+                                continue
+                    if cycle is not None:
+                        for mover in cycle:
+                            mover["cell"] = mover["route"].popleft(); mover["path"].append(mover["cell"])
+                            mover["distance"] += cell_size
+                            mover["movement"] += mover["step_ticks"] * TICK_SEC
+                            mover["ready"] = tick + mover["step_ticks"]
+                        swapped = changed = True
                 if not swapped:
                     occupancy[a["cell"]] -= 1; occupancy[nxt] += 1
                     a["cell"] = a["route"].popleft(); a["path"].append(a["cell"])
@@ -346,6 +415,13 @@ def _simulate_repeat(snapshot: dict, layout: dict, params: dict, repeat_id: int,
         stalled = 0 if changed else stalled + 1
         if stalled > stall_limit:
             raise ValueError("CONGESTION_DEADLOCK")
+        if frames is not None:
+            # The clock may jump while the room is empty; keep 1 s frames contiguous with empty ones.
+            while next_frame_tick < tick:
+                frames.append({"t": round(next_frame_tick * TICK_SEC, 3), "p": []}); next_frame_tick += REPLAY_FRAME_TICKS
+            if next_frame_tick == tick:
+                frames.append({"t": round(tick * TICK_SEC, 3), "p": _replay_positions(agents, tick, cell_size)})
+                next_frame_tick += REPLAY_FRAME_TICKS
         tick += 1
     distances = [a["distance"] for a in agents]
     travel_times = [a["movement"] for a in agents]
@@ -363,11 +439,20 @@ def _simulate_repeat(snapshot: dict, layout: dict, params: dict, repeat_id: int,
                "counts": heat.reshape(-1).astype(int).tolist()}
     sample_paths = [{"agentId": a["id"], "arrivalSec": round(a["profile"]["arrival"], 3),
                      "cells": [[int(r), int(c)] for r, c in a["path"]]} for a in agents[:3]]
-    return {"metrics": metrics, "heatmap": heatmap, "paths": {"repeatId": repeat_id, "samplePaths": sample_paths}}
+    result = {"metrics": metrics, "heatmap": heatmap, "paths": {"repeatId": repeat_id, "samplePaths": sample_paths}}
+    if frames is not None and (not frames or frames[-1]["p"]):
+        # Everyone has left by now: close the replay with an empty room on the next 1 s step.
+        frames.append({"t": round(next_frame_tick * TICK_SEC, 3), "p": []})
+    if frames is not None:
+        result["replay"] = {"version": 1, "layoutId": layout["layoutId"], "repetition": repeat_id,
+                            "tickSec": REPLAY_FRAME_TICKS * TICK_SEC, "agentCount": len(agents),
+                            "durationSec": frames[-1]["t"] if frames else 0.0, "frames": frames}
+    return result
 
 
 def run_comparison(snapshot: dict, params: dict,
-                   report_progress: Callable[[str, int, int], None] | None = None) -> dict[str, dict]:
+                   report_progress: Callable[[str, int, int], None] | None = None,
+                   record_replay: bool = False) -> dict[str, dict]:
     """Compute two layouts from one immutable input snapshot with identical profiles."""
     layout_results: dict[str, dict] = {}
     layouts = sorted(snapshot["layouts"], key=lambda item: item["layoutId"])
@@ -381,7 +466,8 @@ def run_comparison(snapshot: dict, params: dict,
                 if report_progress:
                     report_progress(layout["layoutId"], (layout_index * params["repetitions"] + repeat_id) * params["visitorCount"] + done,
                                     params["repetitions"] * params["visitorCount"] * len(layouts))
-            repeat_results.append(_simulate_repeat(snapshot, layout, params, repeat_id, progress, profiles_by_repeat[repeat_id]))
+            repeat_results.append(_simulate_repeat(snapshot, layout, params, repeat_id, progress, profiles_by_repeat[repeat_id],
+                                                   record_replay=record_replay and repeat_id == 0))
         metric_keys = sorted(repeat_results[0]["metrics"])
         metrics = {}
         for key in metric_keys:
@@ -397,4 +483,6 @@ def run_comparison(snapshot: dict, params: dict,
         heatmap = {**heatmaps[0], "counts": avg_counts}
         path_artifact = {"repeatPaths": [result["paths"] for result in repeat_results]}
         layout_results[layout["layoutId"]] = {"metrics": metrics, "heatmap": heatmap, "paths": path_artifact}
+        if "replay" in repeat_results[0]:
+            layout_results[layout["layoutId"]]["replay"] = repeat_results[0]["replay"]
     return layout_results

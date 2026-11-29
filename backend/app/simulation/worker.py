@@ -15,6 +15,7 @@ from app.models import SimulationResult, SimulationRun
 from app.simulation.engine import run_comparison
 
 log = logging.getLogger("maru.worker")
+REPLAY_WARN_BYTES = 3 * 1024 * 1024   # ADR-0007 size budget per layout replay
 
 
 def _claim(db):
@@ -61,7 +62,15 @@ def _save_artifacts(run_id: str, result: dict) -> None:
         for layout_id, value in result.items():
             heat_json = json.dumps(value["heatmap"], separators=(",", ":"), sort_keys=True)
             path_json = json.dumps(value["paths"], separators=(",", ":"), sort_keys=True)
-            heat_key = path_key = None
+            heat_key = path_key = replay_key = replay_body = replay_meta = None
+            if value.get("replay"):
+                replay = value["replay"]
+                replay_body = json.dumps(replay, separators=(",", ":"), sort_keys=True)
+                replay_meta = json.dumps({k: replay[k] for k in ("tickSec", "repetition", "agentCount", "durationSec")},
+                                         separators=(",", ":"), sort_keys=True)
+                if len(replay_body) > REPLAY_WARN_BYTES:
+                    log.warning("simulation_replay_large", extra={"service": "worker", "event": "simulation_replay_large",
+                                "runId": run_id, "errorCode": "REPLAY_OVER_3MB", "sizeBytes": len(replay_body)})
             if settings.s3_bucket:
                 s3 = _s3()
                 base = f"simulations/{run_id}/{layout_id}"
@@ -70,10 +79,16 @@ def _save_artifacts(run_id: str, result: dict) -> None:
                 uploaded.append(heat_key)
                 s3.put_object(Bucket=settings.s3_bucket, Key=path_key, Body=path_json.encode(), ContentType="application/json")
                 uploaded.append(path_key)
+                if replay_body is not None:
+                    replay_key = f"{base}/replay.json"
+                    s3.put_object(Bucket=settings.s3_bucket, Key=replay_key, Body=replay_body.encode(), ContentType="application/json")
+                    uploaded.append(replay_key)
+                    replay_body = None   # stored in S3; keep the DB row small
             db.add(SimulationResult(id=str(uuid4()), run_id=run_id, layout_id=layout_id,
                                     metrics_json=json.dumps(value["metrics"], separators=(",", ":"), sort_keys=True),
                                     heatmap_json=heat_json, path_json=path_json,
-                                    heatmap_s3_key=heat_key, path_s3_key=path_key))
+                                    heatmap_s3_key=heat_key, path_s3_key=path_key,
+                                    replay_meta_json=replay_meta, replay_s3_key=replay_key, replay_json=replay_body))
         run.status, run.progress, run.finished_at = "completed", 1.0, datetime.now(timezone.utc)
         db.commit()
     except Exception:
@@ -111,7 +126,7 @@ def execute_run(run_id: str) -> None:
             session.close()
 
     try:
-        results = run_comparison(snapshot, params, progress)
+        results = run_comparison(snapshot, params, progress, record_replay=True)
         _save_artifacts(run_id, results)
     except Exception:
         log.error("simulation_failed", extra={"service": "worker", "event": "simulation_failed",
