@@ -1,0 +1,50 @@
+import { test, expect } from '@playwright/test';
+import { FixtureServer } from './mock';
+
+test('sidebar hamburger preserves editor draft, expands canvas and remembers hidden state', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  await page.goto('/exhibitions/ex-1/editor');
+  await page.getByRole('button', { name: /테스트 벽면 회화/ }).click();
+  await expect(page.getByLabel('벽 시작에서 거리 (m)')).toBeEnabled();
+  await page.getByLabel('벽 시작에서 거리 (m)').fill('3.21');
+  const originalWidth = await page.locator('.v3-plan canvas').first().evaluate(element => element.clientWidth);
+  await page.getByRole('button', { name: '사이드바 숨기기' }).click();
+  await expect(page.locator('#maru-sidebar')).toBeHidden();
+  const hamburger = page.getByRole('button', { name: '사이드바 보이기' });
+  await expect(hamburger).toBeVisible(); await expect(hamburger).toHaveAttribute('aria-expanded', 'false');
+  await expect.poll(() => page.locator('.v3-plan canvas').first().evaluate(element => element.clientWidth)).toBeGreaterThan(originalWidth);
+  await expect(page.getByLabel('벽 시작에서 거리 (m)')).toHaveValue('3.21');
+  await hamburger.click(); await expect(page.locator('#maru-sidebar')).toBeVisible();
+  await expect(page.getByLabel('벽 시작에서 거리 (m)')).toHaveValue('3.21');
+  expect(server.requests.filter(request => request.method === 'PUT' && request.path.includes('/placements/'))).toHaveLength(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: '사이드바 숨기기' }).click();
+  await expect(page.getByRole('button', { name: '사이드바 보이기' })).toBeVisible();
+  await page.reload(); await expect(page.locator('#maru-sidebar')).toBeHidden();
+  await page.goto('/mine'); await expect(page.locator('#maru-sidebar')).toBeHidden();
+  await page.getByRole('button', { name: '사이드바 보이기' }).click();
+  await expect(page.locator('#maru-sidebar')).toBeVisible();
+});
+
+test('kebab opens only the artwork commands and supports Escape, outside click and readonly state', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  await page.goto('/exhibitions/ex-1/editor');
+  await expect(page.getByRole('status').filter({ hasText: '실시간 연결됨' })).toBeVisible();
+  const row = page.getByRole('group', { name: '테스트 벽면 회화 카탈로그 항목', exact: true });
+  const trigger = row.getByRole('button', { name: '작품 더보기' });
+  await trigger.click(); await expect(row.getByRole('button', { name: '작품 수정', exact: true })).toBeVisible();
+  expect(server.lockAcquisitions).toEqual([]);
+  await page.keyboard.press('Escape'); await expect(trigger).toBeFocused();
+  await expect(row.getByRole('button', { name: '작품 수정', exact: true })).toBeHidden();
+  await trigger.click(); await page.getByRole('heading', { name: '작품 카탈로그' }).click();
+  await expect(row.getByRole('button', { name: '작품 수정', exact: true })).toBeHidden();
+  await trigger.click(); await row.getByRole('button', { name: '작품 수정', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: '작품 수정', exact: true })).toBeVisible();
+  await page.getByLabel('작품 이름', { exact: true }).fill('   ');
+  await expect(page.getByRole('button', { name: '이름 저장' })).toBeDisabled();
+  await page.getByRole('button', { name: '취소', exact: true }).click();
+  expect(server.lockAcquisitions).toEqual([]);
+  for (const scene of Object.values(server.scenes)) scene.exhibition.visibility = 'public';
+  await page.reload(); await expect(trigger).toHaveAttribute('aria-disabled', 'true');
+  await trigger.click({ force: true }); await expect(row.getByRole('button', { name: '작품 삭제', exact: true })).toBeHidden();
+});

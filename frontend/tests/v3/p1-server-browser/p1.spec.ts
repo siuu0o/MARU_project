@@ -342,3 +342,64 @@ test('P2: three real pair jobs produce consistent A/B/C results and shared map s
   await expect(panel).toContainText('전체 군중·도착/체류 시간은 재현하지 않습니다.');
   await page.screenshot({ path: test.info().outputPath('three-way-real-worker.png'), fullPage: true });
 });
+
+test('catalog kebab: real rename preserves draft and placements; delete checks all layouts and clears selected draft', async ({ page }) => {
+  const show = await seed(page, true);
+  await page.goto(`/exhibitions/${show.id}/editor`);
+  const original = await Promise.all([show.layoutId, show.second].map(async id => (await page.request.get(`/api/layouts/${id}/scene`)).json()));
+  const art = original[0].artworks.find((art: { title: string }) => art.title === '관람 회화');
+  await page.getByRole('button', { name: /관람 회화/ }).click();
+  await expect(page.getByLabel('벽 시작에서 거리 (m)')).toBeEnabled();
+  await page.getByLabel('벽 시작에서 거리 (m)').fill('3.33');
+  const row = (title: string) => page.getByRole('group', { name: `${title} 카탈로그 항목`, exact: true });
+  await row('관람 회화').getByRole('button', { name: '작품 더보기' }).click();
+  await row('관람 회화').getByRole('button', { name: '작품 수정', exact: true }).click();
+  await page.getByLabel('작품 이름', { exact: true }).fill('  수정한 회화  ');
+  const pending = page.waitForResponse(response => response.request().method() === 'PATCH' && response.url().endsWith(`/artworks/${art.id}`));
+  await page.getByRole('button', { name: '이름 저장' }).click();
+  const response = await pending; expect(response.status()).toBe(200);
+  expect(response.request().postDataJSON()).toEqual({ title: '수정한 회화' });
+  expect(!!response.request().headers()['x-csrf-token']).toBe(true);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(row('수정한 회화')).toBeVisible();
+  await expect(page.getByLabel('벽 시작에서 거리 (m)')).toHaveValue('3.33');
+  for (const before of original) {
+    const after = await (await page.request.get(`/api/layouts/${before.layout.id}/scene`)).json();
+    expect(after.placements).toEqual(before.placements); expect(after.layout.version).toBe(before.layout.version);
+    expect(after.artworks.find((item: { id: string }) => item.id === art.id).title).toBe('수정한 회화');
+  }
+  // Remove only A: B must still prevent catalog deletion.
+  await page.getByRole('button', { name: '배치만 제거', exact: true }).click();
+  await expect(page.getByLabel('벽 시작에서 거리 (m)')).toHaveCount(0);
+  await row('수정한 회화').getByRole('button', { name: '작품 더보기' }).click();
+  await row('수정한 회화').getByRole('button', { name: '작품 삭제', exact: true }).click();
+  const rejected = page.waitForResponse(response => response.request().method() === 'DELETE' && response.url().endsWith(`/artworks/${art.id}`));
+  await page.getByRole('button', { name: '작품 삭제 확인' }).click();
+  const denial = await rejected; expect(denial.status()).toBe(409); expect((await denial.json()).error.code).toBe('ARTWORK_PLACED');
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('모든 시안');
+  await page.getByRole('button', { name: '취소', exact: true }).click();
+  await page.getByRole('button', { name: 'B 독립 시안', exact: true }).click();
+  await page.getByRole('button', { name: /수정한 회화/ }).click();
+  await expect(page.getByLabel('벽 시작에서 거리 (m)')).toBeEnabled();
+  await page.getByRole('button', { name: '배치만 제거', exact: true }).click();
+  await expect(page.getByLabel('벽 시작에서 거리 (m)')).toHaveCount(0);
+  await page.getByRole('button', { name: /수정한 회화/ }).click();
+  await expect(page.getByLabel('벽 시작에서 거리 (m)')).toBeEnabled();
+  await row('수정한 회화').getByRole('button', { name: '작품 더보기' }).click();
+  await row('수정한 회화').getByRole('button', { name: '작품 삭제', exact: true }).click();
+  const removed = page.waitForResponse(response => response.request().method() === 'DELETE' && response.url().endsWith(`/artworks/${art.id}`));
+  await page.getByRole('button', { name: '작품 삭제 확인' }).click(); expect((await removed).status()).toBe(204);
+  await expect(row('수정한 회화')).toHaveCount(0);
+  await expect(page.getByLabel('벽 시작에서 거리 (m)')).toHaveCount(0);
+  await page.reload(); await expect(row('수정한 회화')).toHaveCount(0);
+  for (const id of [show.layoutId, show.second]) {
+    const scene = await (await page.request.get(`/api/layouts/${id}/scene`)).json();
+    expect(scene.artworks.some((item: { id: string }) => item.id === art.id)).toBe(false);
+    expect(scene.placements.some((item: { artworkId: string }) => item.artworkId === art.id)).toBe(false);
+  }
+  await publish(page, show); await page.reload();
+  const readonly = row('관람 조각').getByRole('button', { name: '작품 더보기' });
+  await expect(readonly).toHaveAttribute('aria-disabled', 'true');
+  const csrf = (await (await page.request.get('/api/auth/csrf')).json()).csrfToken;
+  expect((await page.request.patch(`/api/exhibitions/${show.id}/artworks/${original[0].artworks.find((item: { kind: string }) => item.kind === 'sculpture').id}`, { data: { title: '공개 수정 차단' }, headers: { 'X-CSRF-Token': csrf } })).status()).toBe(409);
+});
