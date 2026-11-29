@@ -47,6 +47,68 @@ async function save(page: Page) {
   await expect(page.getByRole('button', { name: '배치 저장', exact: true })).toHaveCount(0);
 }
 
+test('real API: exhibition card bottom sheet saves information and member permissions without leaving list', async ({ page, browser }) => {
+  const show = await exhibition(page);
+  const context = await browser.newContext(), member = await context.newPage();
+  try {
+    await account(member, '시트 참여자');
+    const invitation = await write(page, `/api/exhibitions/${show.id}/invitations`, { role: 'edit', expiresInDays: 7 });
+    expect(invitation.status()).toBe(201);
+    const token = new URL((await invitation.json()).invitePath, 'http://localhost').searchParams.get('token');
+    expect((await write(member, '/api/invitations/accept', { inviteToken: token })).status()).toBe(200);
+    await page.goto('/mine');
+    const trigger = page.getByRole('button', { name: '전시 관리', exact: true });
+    await trigger.click();
+    const sheet = page.getByRole('dialog', { name: '전시 관리', exact: true });
+    await expect(sheet).toBeVisible();
+    await expect(page).toHaveURL('/mine');
+    await expect(sheet.getByLabel('전시 이름', { exact: true })).toHaveValue('Day10 실제 서버 전시');
+    await expect(sheet.getByRole('heading', { name: '참여자 및 권한 관리' })).toBeVisible();
+    const permission = page.waitForResponse(r => r.request().method() === 'PATCH' && r.url().includes('/members/'));
+    await sheet.getByRole('combobox', { name: '시트 참여자 권한', exact: true }).selectOption('view');
+    expect((await permission).status()).toBe(200);
+    await expect(sheet.getByRole('combobox', { name: '시트 참여자 권한', exact: true })).toBeEnabled();
+    await sheet.getByLabel('전시 이름', { exact: true }).fill('시트에서 수정한 전시');
+    const saved = page.waitForResponse(r => r.request().method() === 'PATCH' && new URL(r.url()).pathname === `/api/exhibitions/${show.id}`);
+    await sheet.getByRole('button', { name: '기본 정보 저장' }).click();
+    expect((await saved).status()).toBe(200);
+    await expect(page.locator('article').getByRole('heading', { name: '시트에서 수정한 전시' })).toHaveText('시트에서 수정한 전시');
+    await expect(sheet.getByLabel('전시 이름', { exact: true })).toHaveValue('시트에서 수정한 전시');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(() => sheet.evaluate(el => Math.abs(el.getBoundingClientRect().bottom - innerHeight))).toBeLessThan(2);
+    await page.screenshot({ path: test.info().outputPath('management-sheet-mobile.png') });
+    await page.keyboard.press('Escape');
+    await expect(sheet).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await expect(sheet.getByLabel('전시 이름', { exact: true })).toHaveValue('시트에서 수정한 전시');
+    await sheet.getByRole('button', { name: '닫기', exact: true }).click();
+    await member.goto('/mine');
+    await member.getByRole('button', { name: '전시 관리', exact: true }).click();
+    const readonly = member.getByRole('dialog', { name: '전시 관리', exact: true });
+    await expect(readonly.getByLabel('전시 이름', { exact: true })).toBeDisabled();
+    await expect(readonly.getByRole('combobox', { name: '시트 참여자 권한', exact: true })).toHaveValue('view');
+    await expect(readonly.getByRole('combobox', { name: '시트 참여자 권한', exact: true })).toBeDisabled();
+    await expect(readonly.getByRole('button', { name: '초대 링크 생성' })).toBeDisabled();
+    await trigger.click();
+    await sheet.getByRole('link', { name: '전시 편집', exact: true }).click();
+    await expect(page).toHaveURL(`/exhibitions/${show.id}/editor`);
+    await expect(sheet).toHaveCount(0);
+    await expect(connected(page)).toBeVisible();
+    await page.getByRole('link', { name: '관리', exact: true }).click();
+    await expect(page).toHaveURL('/mine');
+    await expect(sheet).toHaveCount(0);
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.reload();
+    const sidebar = page.getByRole('navigation', { name: '전시 메뉴' });
+    await sidebar.getByRole('link', { name: '▣ 내 전시', exact: true }).click();
+    await expect(sidebar.getByRole('link', { name: '⬡ 3D 전시 편집', exact: true })).toHaveAttribute('href', `/exhibitions/${show.id}/3d`);
+    await sidebar.getByRole('link', { name: '✎ 전시 편집', exact: true }).click();
+    await expect(page).toHaveURL(`/exhibitions/${show.id}/editor`);
+    await expect(connected(page)).toBeVisible();
+  } finally { await context.close(); }
+});
+
 test('real API/DB/WS: upload PNG+GLB, 2D↔3D persistence and independent A/B layouts', async ({ page }) => {
   const show = await exhibition(page), pageErrors: string[] = [];
   page.on('pageerror', e => pageErrors.push(e.message));

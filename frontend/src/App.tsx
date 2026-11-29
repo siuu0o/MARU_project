@@ -20,6 +20,23 @@ function Shell() {
   } });
   const health = useQuery({ queryKey: ['health'], queryFn: () => api.call('get_api_healthz'), refetchInterval: 30000 });
   const match = location.pathname.match(/^\/exhibitions\/([^/]+)/), base = match ? `/exhibitions/${match[1]}` : undefined;
+  const myShows = useQuery({ queryKey: ['exhibitions', 'mine'], queryFn: () => api.call('get_api_exhibitions', { query: { scope: 'mine' } }), enabled: !!user.data });
+  const [recent, setRecent] = useState<{ userId: string; id: string } | null>(null);
+  const editing = /^\/exhibitions\/([^/]+)\/(editor|3d)$/.exec(location.pathname);
+  const editingId = editing ? decodeURIComponent(editing[1]) : undefined;
+  useEffect(() => {
+    if (!user.data || !myShows.data) return;
+    const userId = user.data.id;
+    const key = `maru:last-edited-exhibition:${userId}`;
+    let id: string | null = recent?.userId === userId ? recent.id : null;
+    try { id = localStorage.getItem(key) ?? id; } catch { /* Navigation still works without storage. */ }
+    if (editingId && myShows.data.items.some(show => show.id === editingId)) id = editingId;
+    if (!myShows.data.items.some(show => show.id === id)) id = null;
+    setRecent(previous => previous?.userId === userId && previous.id === id ? previous : id ? { userId, id } : null);
+    try { if (id) localStorage.setItem(key, id); else localStorage.removeItem(key); } catch { /* Storage is only a navigation preference. */ }
+  }, [user.data, myShows.data, editingId, recent?.id, recent?.userId]);
+  const recentId = recent && recent.userId === user.data?.id && myShows.data?.items.some(show => show.id === recent.id) ? recent.id : undefined;
+  const recentBase = recentId ? `/exhibitions/${encodeURIComponent(recentId)}` : undefined;
   const [subnavOpen, setSubnavOpen] = useState(Boolean(base));
   useEffect(() => { if (base) setSubnavOpen(true); }, [base]);
   const logout = async () => {
@@ -35,10 +52,11 @@ function Shell() {
           <Link className={`navbtn ${location.pathname === '/mine' || base ? 'active' : ''}`} to="/mine" aria-current={location.pathname === '/mine' ? 'page' : undefined} aria-expanded={subnavOpen} aria-controls={subnavOpen ? 'my-exhibition-subnav' : undefined} onClick={() => setSubnavOpen(open => !open)}><span className="ico">▣</span><span className="navtext">내 전시</span></Link>
           {subnavOpen && <div id="my-exhibition-subnav" className="v3-sidebar-subnav" role="group" aria-label="선택한 전시 기능">
             {([['전시 관리', 'manage', '◫'], ['전시 편집', 'editor', '✎'], ['3D 전시 편집', '3d', '⬡'], ['시뮬레이션', 'simulation', '♧'], ['결과 분석', 'analysis', '▥'], ['설치안 출력', 'export', '▤']] as const).map(([label, tab, icon]) => {
-              const to = base ? `${base}/${tab}` : undefined, active = location.pathname === to;
-              return to ? <Link key={tab} to={to + location.search} className={`navbtn ${active ? 'active' : ''}`} aria-current={active ? 'page' : undefined}><span className="ico">{icon}</span><span className="navtext">{label}</span></Link> : <span key={tab} className="navbtn v3-sidebar-disabled" aria-disabled="true"><span className="ico">{icon}</span><span className="navtext">{label}</span></span>;
+              const to = tab === 'manage' ? recentId ? `/mine?manage=${encodeURIComponent(recentId)}` : '/mine' : recentBase ? `${recentBase}/${tab}${base === recentBase ? location.search : ''}` : '/mine';
+              const active = tab === 'manage' ? location.pathname === '/mine' : location.pathname === `${recentBase}/${tab}`;
+              return <Link key={tab} to={to} className={`navbtn ${active ? 'active' : ''}`} aria-current={active ? 'page' : undefined}><span className="ico">{icon}</span><span className="navtext">{label}</span></Link>;
             })}
-            {!base && <p className="v3-sidebar-empty">내 전시에서 전시를 선택하면 편집 메뉴를 사용할 수 있습니다.</p>}
+            {!recentId && <p className="v3-sidebar-empty">최근 편집한 전시가 없습니다. 내 전시에서 전시를 선택해 편집하세요.</p>}
           </div>}
         </nav>
         <div className="nav-bottom hint">MARU · v3.0</div>
