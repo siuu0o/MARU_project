@@ -26,3 +26,9 @@
 `test:e2e:p1`의 **"P2: actual touch movement and look stop on cancellation…"이 2회 연속 실패**(관람 시점 위치가 0.1 m 이상 바뀌지 않음,
 `p1.spec.ts:295`). 같은 묶음의 "AT16/17 … anonymous WASD"는 1회 실패 후 재실행 2회 통과(간헐). 서버 요청·로그 검증 부분은 통과했다.
 터치 에뮬레이션/프레임 루프 차이로 보이며 A 담당 확인 바람. 나머지 브라우저 묶음은 모두 통과.
+
+P2 서버 적용 후 전체 재실행(`feature/b-p2-server`): fixture 20, auth 3, 2D 3, 3D 4, WS 4, integration 8 통과.
+p1은 5 통과·2 실패 — 위 터치 테스트, 그리고 **"P2: … lighting stays local"이 1회 실패**
+(`p1.spec.ts:278`, "기본 조명 복원" 직후 `_roots.get(canvas)`가 undefined → `.store` 읽기 오류). 단독 3회 재실행은 모두 통과해 **간헐적**이다.
+캔버스 재마운트 직후 R3F root 조회 타이밍으로 보이며, poll 콜백에서 root가 없으면 예외 대신 `undefined`를 돌려주면 재시도된다.
+서버 쪽 변경(P2)과 무관함을 확인: A 화면은 아직 조명 API를 호출하지 않으며 테스트의 "쓰기 요청 0건" 단언도 통과 구간이다.
