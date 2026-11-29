@@ -30,6 +30,8 @@
 
 추가 운영 항목(M15): **CloudWatch 실제 수집 확인** — `/maru/api`·`/maru/worker` 로그와 MARU/Host 지표 수신, LabRole 권한 거절 없음 ([Day 13](test-results/day13-ec2/README.md)).
 
+P2(ADR-0005/0006) — 서버 PDF·채팅·승인·영상·조명: **EC2 실서버 확인 완료** ([p2-ec2](test-results/p2-ec2/README.md)). 소유권 이양·탈퇴·군중 궤적·조각 부유는 미제공.
+
 ## 다음 EC2 세션에서 닫을 것
 
 배포·AT-14/15·CloudWatch·AT-19는 2026-11-29 완료. **남은 것: AT-20** (회의 때 A와 두 기기). 절차는 [AWS_RUNBOOK](AWS_RUNBOOK.md) "Day 13~15 EC2 세션 절차".

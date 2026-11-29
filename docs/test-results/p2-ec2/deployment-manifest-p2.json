@@ -1,0 +1,23 @@
+{
+ "deployedAtUtc": "2026-11-29T09:16:45+00:00",
+ "sourceCommit": "3affacd",
+ "sourceBranch": "feature/b-day13-integration (A feature/a-p2-server-ui fast-forward)",
+ "previous": "deployment-manifest-day13.json (0bd2b6f) + login429/worker-cleanup partial updates",
+ "method": "code update + pip install reportlab 4.2.5/pillow 13.0.0/chardet 7.7.0 + alembic 949928de1d74->a7c3e19f2b40",
+ "releaseTgzSha256": "8ad50d6c77be9dc9dde4c4130ae2ecadc6b2b60bce3757843f40f9c18fb0c85f",
+ "preDeploySnapshot": "/var/lib/maru/backups/pre-p2/manifest-20261129T091424Z.json",
+ "rollbackDir": "/opt/maru/.rollback/p2-20261129T091436Z",
+ "rollbackNote": "restore files from rollbackDir, alembic downgrade 949928de1d74 (or restore snapshot DB), restart api+worker",
+ "alembicHead": "a7c3e19f2b40",
+ "productFiles": {
+  "backend/app/api/chat.py": "700b72835ad001104ffa4d4766763f9e2645ef214f981f71d326882cbde25be4",
+  "backend/app/api/assets_artworks.py": "57893b9a23d3218b1de514190776a9f2dc14bb7ec6cac83c49acb6660c81b7ba",
+  "backend/app/api/geometry_layout.py": "21a54864a525e45f725253c3d9577a3efcf5c638bbd2fd68a740b721255e1ca6",
+  "backend/app/api/exhibitions.py": "d9f2a3267fccacd582390161538514a1bb25477d6b065572dd27ddf3ab47a1e5",
+  "backend/app/api/visits.py": "2e7623ec0ae6491df3040882f5d127102dc60d5d36f7bb4c86b950f3fdac37ae",
+  "backend/app/services/report_pdf.py": "8d5ab1dc516036885ab7bf425547dd231781831d989c52bf18e1cb64e2dead4d",
+  "backend/app/models.py": "d55f61d3007c8654dcbbb469748191a45be876e54435a1304829920124aee50f",
+  "contracts/openapi.yaml": "bc566196591fa9732bdf049d4833278fb73237adf13a803da0ccdeafc04ef97a",
+  "contracts/domain.schema.json": "5424a2e7ee495713b99df2174299b69af1c132b9df7a33a242db785950d49d48"
+ }
+}
