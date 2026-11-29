@@ -228,6 +228,7 @@ test('simulation charts render only completed API metrics', async ({ page }) => 
   await expect(page.locator('.v3-result-card').first()).toContainText('12.50 m');
   await expect(page.locator('.v3-result-card').last()).toContainText('10.00 m');
   await page.getByRole('link', { name: '▥ 결과 분석', exact: true }).click();
+  await expect(page.getByRole('region', { name: '비교 결론' })).toContainText('더 나아요');
   await expect(page.locator('.v3-result-card')).toHaveCount(2);
   expect(new URL(page.url()).searchParams.get('run')).toBe('run-day12');
 });
