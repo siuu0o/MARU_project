@@ -1,5 +1,7 @@
 # 팀원 A · Day11~15 구현·프론트 검증 결과
 
+> 최신 후속: [P2 진행 결과·관리 동선](TEAM_A_P2_RESULTS.md). B `2de51e3`의 복구 수정 통합 후 전체 pytest 178 passed / 2 xfailed로 확인했다. 아래 Windows 복구 2건 실패는 수정 전 실행 이력이다.
+
 > 후속 요청서 대조: [미완료 선택 항목인 벽 간 드래그 추가 및 검증](TEAM_A_DAY13_15_REQUEST_FOLLOWUP.md). 아래는 기존 Day11~15 필수 기능 검증 기록이다.
 
 기준일: 2026-11-29 KST. 최종 전달 브랜치: **`feature/a-day11-15-completion`**.
