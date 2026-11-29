@@ -16,7 +16,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.api import auth, exhibitions, geometry_layout, assets_artworks, invitations, floorplans, simulations, visits, analysis_exports
+from app.api import auth, exhibitions, geometry_layout, assets_artworks, invitations, floorplans, simulations, visits, analysis_exports, chat
 from app.ws.hub import hub
 from app.database import get_db
 from app.logging_config import configure_logging
@@ -32,6 +32,7 @@ app.include_router(floorplans.router)
 app.include_router(simulations.router)
 app.include_router(visits.router)
 app.include_router(analysis_exports.router)
+app.include_router(chat.router)
 
 
 def _contract_document():

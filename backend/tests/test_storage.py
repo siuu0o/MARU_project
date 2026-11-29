@@ -21,7 +21,7 @@ def test_fresh_migration_backup_restore_and_downgrade(tmp_path):
     alembic(db_path,'check')
     with sqlite3.connect(db_path) as db:
         assert db.execute('PRAGMA journal_mode').fetchone()[0]=='wal'
-        assert db.execute('SELECT version_num FROM alembic_version').fetchone()[0]=='949928de1d74'
+        assert db.execute('SELECT version_num FROM alembic_version').fetchone()[0]=='a7c3e19f2b40'  # ADR-0006
         tables={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         assert {'users','exhibitions','layouts','walls','doors','artworks','assets','placements','members','sessions','edit_locks','simulation_runs','visit_sessions','visit_events'} <= tables
         columns={r[1] for r in db.execute('PRAGMA table_info(sessions)')}

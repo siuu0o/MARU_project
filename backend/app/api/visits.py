@@ -8,7 +8,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from app.api.geometry_layout import fail, geometry_dto, layout_dto, placement_dto, artwork_dto
+from app.api.geometry_layout import fail, geometry_dto, layout_dto, layout_lighting, placement_dto, artwork_dto
 from app.database import get_db
 from app.models import Artwork, Exhibition, Layout, Placement, VisitEvent, VisitSession
 from app.schemas import EmptyBody, VisitEvents, VisitStart
@@ -93,12 +93,15 @@ def visit_scene(session_id: Annotated[str, ApiPath(alias="sessionId", min_length
     layout = db.get(Layout, visit.layout_id)
     if not exhibition or not layout:
         fail(404, "NOT_FOUND", "공개 전시를 찾을 수 없습니다.")
-    artworks = db.scalars(select(Artwork).where(Artwork.exhibition_id == exhibition.id).order_by(Artwork.id)).all()
+    # ADR-0006: visitors only ever see approved artworks, and never internal review notes.
+    artworks = db.scalars(select(Artwork).where(Artwork.exhibition_id == exhibition.id, Artwork.review_status == "approved")
+                          .order_by(Artwork.id)).all()
     placements = db.scalars(select(Placement).where(Placement.layout_id == layout.id).order_by(Placement.artwork_id)).all()
     from app.api.exhibitions import exhibition_dto
     scene = {"exhibition": exhibition_dto(exhibition), "geometry": geometry_dto(db, exhibition),
-             "layout": layout_dto(layout), "artworks": [artwork_dto(db, art) for art in artworks],
-             "placements": [placement_dto(p) for p in placements], "issuedAt": datetime.now(timezone.utc).isoformat()}
+             "layout": layout_dto(layout), "artworks": [{**artwork_dto(db, art), "reviewNote": None} for art in artworks],
+             "placements": [placement_dto(p) for p in placements], "lighting": layout_lighting(db, layout.id)[1],
+             "issuedAt": datetime.now(timezone.utc).isoformat()}
     from jsonschema import Draft202012Validator, FormatChecker
     from app.api.geometry_layout import scene_schema
     errors = list(Draft202012Validator(scene_schema(), format_checker=FormatChecker()).iter_errors(scene))

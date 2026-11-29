@@ -176,13 +176,13 @@ class UploadInit(ContractModel):
     exhibitionId: str = Field(min_length=1, max_length=80)
     purpose: Literal["floorplan", "artwork", "poster"]
     filename: str = Field(min_length=1)
-    mimeType: Literal["image/png", "image/jpeg", "image/webp", "model/gltf-binary"]
-    sizeBytes: int = Field(ge=1, le=15 * 1024 * 1024)
+    mimeType: Literal["image/png", "image/jpeg", "image/webp", "model/gltf-binary", "video/mp4"]
+    sizeBytes: int = Field(ge=1, le=30 * 1024 * 1024)
 
 
 class ArtworkCreate(ContractModel):
     title: str = Field(min_length=1, max_length=120)
-    kind: Literal["painting", "photo", "sculpture"]
+    kind: Literal["painting", "photo", "sculpture", "video"]
     assetId: str
 
 
@@ -248,3 +248,30 @@ class VisitEvents(ContractModel):
 
 class EmptyBody(ContractModel):
     pass
+
+
+class ChatPost(ContractModel):
+    body: str = Field(min_length=1, max_length=1000)
+
+
+class ArtworkReview(ContractModel):
+    decision: Literal["approved", "rejected"]
+    note: str | None = Field(default=None, min_length=1, max_length=300)
+
+
+class DirectionalLight(ContractModel):
+    color: str = Field(pattern=r"^#[0-9a-fA-F]{6}$")
+    intensity: float = Field(ge=0, le=5)
+    xM: float = Field(ge=-20, le=20)
+    yM: float = Field(ge=0.5, le=20)
+    zM: float = Field(ge=-20, le=20)
+
+
+class LightingSettings(ContractModel):
+    ambientIntensity: float = Field(ge=0, le=3)
+    directional: DirectionalLight
+
+
+class LightingWrite(ContractModel):
+    expectedVersion: int = Field(ge=0)
+    lighting: LightingSettings

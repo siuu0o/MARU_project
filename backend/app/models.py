@@ -105,6 +105,11 @@ class Artwork(Base):
     asset_id: Mapped[str] = mapped_column(ForeignKey("assets.id"), index=True)
     title: Mapped[str] = mapped_column(String(120))
     kind: Mapped[str] = mapped_column(String(20))
+    # ADR-0006 review: owner uploads start approved, edit-member uploads start pending.
+    review_status: Mapped[str] = mapped_column(String(20), default="approved", server_default="approved")
+    review_note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    reviewed_by: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class Placement(Base):
@@ -197,3 +202,22 @@ class VisitEvent(Base):
     event_type: Mapped[str] = mapped_column(String(20))
     artwork_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+class ChatMessage(Base):
+    """ADR-0006 exhibition chat. seq is the global cursor for reconnect catch-up."""
+    __tablename__ = "chat_messages"
+    seq: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    id: Mapped[str] = mapped_column(String(36), unique=True)
+    exhibition_id: Mapped[str] = mapped_column(ForeignKey("exhibitions.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    body: Mapped[str] = mapped_column(String(1000))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class LayoutLighting(Base):
+    """ADR-0006 per-layout lighting (same fields as the A preview)."""
+    __tablename__ = "layout_lighting"
+    layout_id: Mapped[str] = mapped_column(ForeignKey("layouts.id", ondelete="CASCADE"), primary_key=True)
+    settings_json: Mapped[str] = mapped_column(Text)
+    version: Mapped[int] = mapped_column(Integer, default=1)

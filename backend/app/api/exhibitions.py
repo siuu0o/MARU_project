@@ -6,7 +6,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import Door, Exhibition, Layout, Member, User, UserSession, Wall, Placement
+from app.models import Artwork, Door, Exhibition, Layout, Member, User, UserSession, Wall, Placement
 from app.schemas import ExhibitionCreate, ExhibitionPatch, FinalLayoutWrite, MemberRolePatch, VisibilityPatch
 from app.security import current_user, optional_session, csrf_session
 from app.api.geometry_layout import edit_access, fail
@@ -118,6 +118,11 @@ async def set_visibility(exhibition_id: Annotated[str, ApiPath(alias="id", min_l
             fail(409, "FINAL_LAYOUT_REQUIRED", "공개 전에 같은 전시의 최종 시안을 지정해야 합니다.")
         if not db.scalar(select(Placement.id).where(Placement.layout_id == layout.id).limit(1)):
             fail(409, "FINAL_LAYOUT_EMPTY", "공개할 최종 시안에 작품 배치가 없습니다.")
+        # ADR-0006: every artwork shown to the public must be approved by the owner.
+        unapproved = db.scalars(select(Artwork.id).join(Placement, Placement.artwork_id == Artwork.id)
+                                .where(Placement.layout_id == layout.id, Artwork.review_status != "approved")).all()
+        if unapproved:
+            fail(409, "ARTWORK_NOT_APPROVED", "최종 시안에 승인되지 않은 작품이 있습니다.", {"artworkIds": sorted(unapproved)})
     cas = db.execute(update(Exhibition).where(Exhibition.id == exhibition_id,
         Exhibition.version == body.expectedVersion).values(version=body.expectedVersion + 1).execution_options(synchronize_session=False))
     if cas.rowcount != 1:

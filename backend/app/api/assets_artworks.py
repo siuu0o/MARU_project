@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from uuid import uuid4
 import logging
 import secrets
@@ -12,7 +13,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.database import get_db
 from app.models import Asset, Artwork, Exhibition, Layout, Placement, User, UserSession
-from app.schemas import ArtworkCreate, ArtworkPatch, UploadComplete, UploadInit
+from app.schemas import ArtworkCreate, ArtworkPatch, ArtworkReview, UploadComplete, UploadInit
 from app.security import current_user, csrf_session
 from app.api.geometry_layout import edit_access, view_access, fail, artwork_dto
 
@@ -22,7 +23,7 @@ router = APIRouter(tags=["Assets", "Artworks"])
 LIMITS = {
     "floorplan": {"image/png": 8 * 1024 * 1024, "image/jpeg": 8 * 1024 * 1024, "image/webp": 8 * 1024 * 1024},
     "artwork": {"image/png": 8 * 1024 * 1024, "image/jpeg": 8 * 1024 * 1024,
-                "model/gltf-binary": 15 * 1024 * 1024},
+                "model/gltf-binary": 15 * 1024 * 1024, "video/mp4": 30 * 1024 * 1024},  # video: ADR-0006
     "poster": {"image/png": 8 * 1024 * 1024, "image/jpeg": 8 * 1024 * 1024},
 }
 
@@ -39,6 +40,10 @@ def _validate_magic(mime: str, prefix: bytes, total_bytes: int) -> bool:
     if mime == "image/png": return prefix.startswith(b"\x89PNG\r\n\x1a\n")
     if mime == "image/jpeg": return prefix.startswith(b"\xff\xd8\xff")
     if mime == "image/webp": return len(prefix) >= 12 and prefix[:4] == b"RIFF" and prefix[8:12] == b"WEBP"
+    if mime == "video/mp4":
+        # ISO BMFF: first box is 'ftyp' with a sane size (ADR-0006).
+        size = int.from_bytes(prefix[:4], "big") if len(prefix) >= 8 else 0
+        return prefix[4:8] == b"ftyp" and 16 <= size <= min(total_bytes, 4096)
     return False
 
 
@@ -88,6 +93,8 @@ def start_upload(body: UploadInit, _: UserSession = Depends(csrf_session), user:
         fail(422, "INVALID_FILE", "3D 작품 파일은 GLB 확장자여야 합니다.")
     if body.purpose == "artwork" and body.mimeType.startswith("image/") and not body.filename.lower().endswith((".png", ".jpg", ".jpeg")):
         fail(422, "INVALID_FILE", "작품 이미지는 PNG 또는 JPEG만 지원합니다.")
+    if body.mimeType == "video/mp4" and not body.filename.lower().endswith(".mp4"):
+        fail(422, "INVALID_FILE", "영상 작품 파일은 MP4 확장자여야 합니다.")
     if body.purpose == "floorplan" and body.mimeType == "image/webp" and not body.filename.lower().endswith(".webp"):
         fail(422, "INVALID_FILE", "도면 파일 확장자와 MIME 형식이 일치하지 않습니다.")
     asset_id = str(uuid4())
@@ -171,9 +178,14 @@ def create_artwork(exhibition_id: Annotated[str, ApiPath(alias="id", min_length=
     if asset.status != "ready" or asset.purpose != "artwork": fail(409, "ASSET_NOT_READY", "업로드·검증 완료된 작품 파일이 필요합니다.")
     if body.kind == "sculpture" and asset.mime_type not in {"model/gltf-binary", "application/octet-stream"}:
         fail(422, "INVALID_ARTWORK", "조각 작품은 GLB 파일을 사용해야 합니다.")
-    if body.kind != "sculpture" and not asset.mime_type.startswith("image/"):
+    if body.kind == "video" and asset.mime_type != "video/mp4":
+        fail(422, "INVALID_ARTWORK", "영상 작품은 MP4 파일을 사용해야 합니다.")
+    if body.kind in {"painting", "photo"} and not asset.mime_type.startswith("image/"):
         fail(422, "INVALID_ARTWORK", "회화와 사진 작품은 이미지 파일을 사용해야 합니다.")
-    art = Artwork(id=str(uuid4()), exhibition_id=exhibition_id, title=body.title.strip(), kind=body.kind, asset_id=asset.id)
+    # ADR-0006: the exhibition owner's uploads are approved; edit members' uploads await review.
+    status = "approved" if exhibition.owner_id == user.id else "pending"
+    art = Artwork(id=str(uuid4()), exhibition_id=exhibition_id, title=body.title.strip(), kind=body.kind, asset_id=asset.id,
+                  review_status=status)
     db.add(art); db.commit(); db.refresh(art)
     return artwork_dto(db, art)
 
@@ -230,3 +242,27 @@ def delete_artwork(
     db.delete(artwork)
     db.commit()
     response.status_code = 204
+
+
+@router.post("/api/exhibitions/{id}/artworks/{artworkId}/review")
+async def review_artwork(exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1)],
+                         artwork_id: Annotated[str, ApiPath(alias="artworkId", min_length=1)], body: ArtworkReview,
+                         _: UserSession = Depends(csrf_session), user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """ADR-0006: only the exhibition owner approves or rejects; rejection needs a reason."""
+    exhibition = db.get(Exhibition, exhibition_id)
+    if not exhibition: fail(404, "NOT_FOUND", "전시를 찾을 수 없습니다.")
+    view_access(db, exhibition, user)
+    if exhibition.owner_id != user.id: fail(403, "FORBIDDEN", "전시 소유자만 작품을 승인·반려할 수 있습니다.")
+    if exhibition.visibility == "public": fail(409, "PUBLIC_LOCKED", "공개 중인 전시는 편집할 수 없습니다.")
+    art = db.get(Artwork, artwork_id)
+    if not art or art.exhibition_id != exhibition.id: fail(404, "NOT_FOUND", "작품을 찾을 수 없습니다.")
+    note = body.note.strip() if body.note else None
+    if body.decision == "rejected" and not note:
+        fail(422, "REVIEW_NOTE_REQUIRED", "반려 사유를 입력해 주세요.")
+    art.review_status, art.review_note = body.decision, note
+    art.reviewed_by, art.reviewed_at = user.id, datetime.now(timezone.utc)
+    db.commit(); db.refresh(art)
+    from app.ws.hub import hub
+    await hub.broadcast(exhibition.id, "artwork.reviewed",
+                        {"artworkId": art.id, "reviewStatus": art.review_status, "reviewNote": art.review_note})
+    return artwork_dto(db, art)

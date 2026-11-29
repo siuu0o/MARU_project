@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Artwork, Door, EditLock, Exhibition, Layout, Member, Placement, User, UserSession, Wall
-from app.schemas import GeometryWrite, LayoutCreate, LayoutDuplicate, LayoutRename, PlacementDelete, PlacementWrite
+from app.schemas import GeometryWrite, LayoutCreate, LayoutDuplicate, LayoutRename, LightingWrite, PlacementDelete, PlacementWrite
 from app.security import current_user, csrf_session, hash_token
 from app.ws.hub import hub
 
@@ -60,6 +60,17 @@ def geometry_dto(db: Session, exhibition: Exhibition):
 
 def layout_dto(layout: Layout):
     return {"id": layout.id, "exhibitionId": layout.exhibition_id, "name": layout.name, "version": layout.version}
+
+
+# ADR-0006: same fields and defaults as the A preview (frontend/src/features/editor3d/Lighting.tsx).
+DEFAULT_LIGHTING = {"ambientIntensity": 1.4,
+                    "directional": {"color": "#ffffff", "intensity": 2, "xM": 4, "yM": 12, "zM": 3}}
+
+
+def layout_lighting(db: Session, layout_id: str) -> tuple[int, dict]:
+    from app.models import LayoutLighting
+    row = db.get(LayoutLighting, layout_id)
+    return (row.version, json.loads(row.settings_json)) if row else (0, json.loads(json.dumps(DEFAULT_LIGHTING)))
 
 
 def placement_dto(p: Placement):
@@ -227,6 +238,10 @@ async def duplicate_layout(layout_id: Annotated[str, ApiPath(alias="id", min_len
     for p in placements:
         values = {col.name: getattr(p, col.name) for col in Placement.__table__.columns if col.name not in ("id", "layout_id", "version")}
         db.add(Placement(id=str(uuid4()), layout_id=row.id, version=1, **values))
+    from app.models import LayoutLighting
+    source_light = db.get(LayoutLighting, source.id)
+    if source_light:
+        db.add(LayoutLighting(layout_id=row.id, settings_json=source_light.settings_json, version=1))
     db.commit(); db.refresh(row)
     await hub.layout_committed(exhibition.id, row.id, row.version, "duplicated")
     return layout_dto(row)
@@ -257,6 +272,36 @@ async def delete_layout(layout_id: Annotated[str, ApiPath(alias="id", min_length
     await hub.layout_committed(exhibition.id, row.id, layout_version, "deleted")
 
 
+@router.get("/api/layouts/{id}/lighting")
+def get_lighting(layout_id: Annotated[str, ApiPath(alias="id", min_length=1)], user: User = Depends(current_user), db: Session = Depends(get_db)):
+    layout, _ = get_layout_for_user(db, layout_id, user)
+    version, lighting = layout_lighting(db, layout.id)
+    return {"layoutId": layout.id, "version": version, "lighting": lighting}
+
+
+@router.put("/api/layouts/{id}/lighting")
+async def put_lighting(layout_id: Annotated[str, ApiPath(alias="id", min_length=1)], body: LightingWrite, _: UserSession = Depends(csrf_session), user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """ADR-0006: owner/edit, public lock via edit access, optimistic version check."""
+    from app.models import LayoutLighting
+    layout, exhibition = get_layout_for_user(db, layout_id, user, edit=True)
+    row = db.get(LayoutLighting, layout.id)
+    current = row.version if row else 0
+    if body.expectedVersion != current:
+        fail(409, "VERSION_CONFLICT", "조명이 다른 작업자에 의해 수정되었습니다.", {"latestVersion": current})
+    settings = json.dumps(body.lighting.model_dump(), separators=(",", ":"), sort_keys=True)
+    if row:
+        cas = db.execute(update(LayoutLighting).where(LayoutLighting.layout_id == layout.id, LayoutLighting.version == current)
+                         .values(settings_json=settings, version=current + 1).execution_options(synchronize_session=False))
+        if cas.rowcount != 1:
+            db.rollback(); fail(409, "VERSION_CONFLICT", "조명이 다른 작업자에 의해 수정되었습니다.", {"latestVersion": current + 1})
+    else:
+        db.add(LayoutLighting(layout_id=layout.id, settings_json=settings, version=1))
+    db.commit()
+    version, lighting = layout_lighting(db, layout.id)
+    await hub.broadcast(exhibition.id, "lighting.committed", {"layoutId": layout.id, "version": version}, layout.id)
+    return {"layoutId": layout.id, "version": version, "lighting": lighting}
+
+
 @router.get("/api/layouts/{id}/placements")
 def list_placements(layout_id: Annotated[str, ApiPath(alias="id", min_length=1)], user: User = Depends(current_user), db: Session = Depends(get_db)):
     layout, _ = get_layout_for_user(db, layout_id, user)
@@ -272,7 +317,8 @@ def get_scene(layout_id: Annotated[str, ApiPath(alias="id", min_length=1)], user
     placements = db.scalars(select(Placement).where(Placement.layout_id == layout.id)).all()
     scene = {"exhibition": __import__("app.api.exhibitions", fromlist=["exhibition_dto"]).exhibition_dto(exhibition),
              "geometry": geometry, "layout": layout_dto(layout), "artworks": [artwork_dto(db, a) for a in artworks],
-             "placements": [placement_dto(p) for p in placements], "issuedAt": datetime.now(timezone.utc).isoformat()}
+             "placements": [placement_dto(p) for p in placements], "lighting": layout_lighting(db, layout.id)[1],
+             "issuedAt": datetime.now(timezone.utc).isoformat()}
     from jsonschema import Draft202012Validator, FormatChecker
     errors = list(Draft202012Validator(scene_schema(), format_checker=FormatChecker()).iter_errors(scene))
     if errors:
@@ -293,7 +339,8 @@ def artwork_dto(db: Session, artwork: Artwork):
     asset = db.get(Asset, artwork.asset_id)
     result = {"id": artwork.id, "exhibitionId": artwork.exhibition_id, "title": artwork.title,
               "kind": artwork.kind, "assetId": artwork.asset_id,
-              "assetStatus": asset.status if asset else "failed"}
+              "assetStatus": asset.status if asset else "failed",
+              "reviewStatus": artwork.review_status or "approved", "reviewNote": artwork.review_note}
     from app.config import get_settings
     if asset and asset.status == "ready" and get_settings().s3_bucket:
         from app.api.assets_artworks import _s3
@@ -305,7 +352,10 @@ def artwork_dto(db: Session, artwork: Artwork):
 def validate_placement(db, exhibition, layout_id, art, draft, current=None):
     """Pure DB reads shared by transient previews and authoritative REST saves."""
     if (draft.mode == "floor") != (art.kind == "sculpture"):
-        fail(422, "INVALID_PLACEMENT", "조각은 바닥에, 회화·사진은 벽에 배치해야 합니다.")
+        fail(422, "INVALID_PLACEMENT", "조각은 바닥에, 회화·사진·영상은 벽에 배치해야 합니다.")
+    if current is None and (art.review_status or "approved") == "rejected":
+        # ADR-0006: rejected artworks cannot be newly placed; existing placements stay editable/removable.
+        fail(409, "ARTWORK_REJECTED", "반려된 작품은 새로 배치할 수 없습니다.", {"artworkId": art.id})
     vals = dict(mode=draft.mode, wall_id=None, offset_m=None, center_y_m=None, side=None, x_m=None, z_m=None)
     if draft.mode == "wall":
         wall = db.get(Wall, draft.wallId)
