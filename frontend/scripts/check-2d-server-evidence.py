@@ -1,4 +1,4 @@
-"""Check real 2D HTTP captures against the unchanged extracted v3 contract."""
+"""Check real 2D HTTP captures against the current repository contract."""
 import json
 from pathlib import Path
 import re
@@ -6,7 +6,7 @@ import yaml
 from jsonschema import Draft202012Validator, FormatChecker
 
 FRONTEND = Path(__file__).resolve().parents[1]
-PACKAGE = FRONTEND.parent / '.team-reference/MARU_v3_team_contract'
+PACKAGE = FRONTEND.parent
 API = yaml.safe_load((PACKAGE / 'contracts/openapi.yaml').read_text(encoding='utf-8'))
 DOMAIN = json.loads((PACKAGE / 'contracts/domain.schema.json').read_text(encoding='utf-8'))
 

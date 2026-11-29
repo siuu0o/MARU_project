@@ -6,6 +6,8 @@ import type { Exhibition, Layout, Operations } from '../lib/api/generated/contra
 import { Dialog, QueryError, useUi } from '../components/ui';
 import { EditorWorkspace } from '../features/editor2d/EditorWorkspace';
 import { SimulationPanel } from './SimulationPanel';
+import { ExportPanel } from './ExportPanel';
+import { LayoutRename } from './LayoutRename';
 
 type Members = Operations['get_api_exhibitions_id_members']['response']['items'];
 
@@ -49,7 +51,7 @@ export function ExhibitionPage() {
   const [search, setSearch] = useSearchParams();
   const [busy, setBusy] = useState(false), [newLayout, setNewLayout] = useState(false);
   const layoutId = search.get('layout') ?? '';
-  const setLayoutId = (layoutId: string) => setSearch({ layout: layoutId });
+  const setLayoutId = (layoutId: string) => setSearch(old => { const next = new URLSearchParams(old); next.set('layout', layoutId); return next; });
   const runId = search.get('run') ?? '';
   const setRunId = (run: string) => setSearch(old => { const next = new URLSearchParams(old); next.set('run', run); return next; });
   const [duplicate, setDuplicate] = useState(false);
@@ -71,11 +73,11 @@ export function ExhibitionPage() {
     <div className="section-head"><div><h3>{show.title}</h3><p className="hint">{show.widthM} × {show.depthM} m · {show.visibility === 'public' ? '공개 · 편집 잠김' : '비공개'} · {role === 'owner' ? '관리자' : role === 'edit' ? '편집자' : '조회 전용'}</p></div><div className="v3-actions"><Link className="button secondary" to="/mine">관리</Link><Link className="button secondary" to={`/exhibitions/${id}/editor?${search}`}>2D 편집</Link><Link className="button secondary" to={`/exhibitions/${id}/3d?${search}`}>3D 편집</Link></div></div>
     {layouts.isError && <QueryError error={layouts.error} retry={() => void layouts.refetch()} />}
     {members.isError && <QueryError error={members.error} retry={() => void members.refetch()} />}
-    <div className="panel v3-layoutbar"><div className="v3-actions" role="group" aria-label="배치 시안">{layouts.data?.items.map(l => <button className={`button ${l.id === activeLayout?.id ? '' : 'secondary'}`} key={l.id} onClick={() => setLayoutId(l.id)}>{l.name}{show.finalLayoutId === l.id ? ' · 확정' : ''}</button>)}</div><div className="v3-actions"><button className="button light" disabled={!editable || busy} onClick={() => { setDuplicate(false); setNewLayout(true); }}>＋ 빈 시안</button><button className="button light" disabled={!editable || !activeLayout || busy} onClick={() => { setDuplicate(true); setNewLayout(true); }}>시안 복제</button><button className="button danger" disabled={!editable || !activeLayout || (layouts.data?.items.length ?? 0) <= 1 || busy} onClick={() => { if (activeLayout && window.confirm(`${activeLayout.name} 시안을 삭제할까요? 작품 원본은 유지됩니다.`)) void run(() => api.call('delete_api_layouts_id', { params: { id: activeLayout.id } })); }}>시안 삭제</button></div></div>
+    <div className="panel v3-layoutbar"><div className="v3-actions" role="group" aria-label="배치 시안">{layouts.data?.items.map(l => <button className={`button ${l.id === activeLayout?.id ? '' : 'secondary'}`} key={l.id} onClick={() => setLayoutId(l.id)}>{l.name}{show.finalLayoutId === l.id ? ' · 확정' : ''}</button>)}</div><div className="v3-actions"><button className="button light" disabled={!editable || busy} onClick={() => { setDuplicate(false); setNewLayout(true); }}>＋ 빈 시안</button><button className="button light" disabled={!editable || !activeLayout || busy} onClick={() => { setDuplicate(true); setNewLayout(true); }}>시안 복제</button>{activeLayout && <LayoutRename layout={activeLayout} editable={editable && !busy} updated={refresh} />}<button className="button danger" disabled={!editable || !activeLayout || (layouts.data?.items.length ?? 0) <= 1 || busy} onClick={() => { if (activeLayout && window.confirm(`${activeLayout.name} 시안을 삭제할까요? 작품 원본은 유지됩니다.`)) void run(() => api.call('delete_api_layouts_id', { params: { id: activeLayout.id } })); }}>시안 삭제</button></div></div>
     {tab === 'manage' && <Management key={`${id}:${show.version}`} show={show} layouts={layouts.data?.items ?? []} members={members.data?.items ?? []} owner={owner} editable={editable} busy={busy} run={run} />}
     {(tab === 'editor' || tab === '3d') && activeLayout && <EditorWorkspace key={`${id}:${activeLayout.id}`} exhibitionId={id} layoutId={activeLayout.id} editable={editable} view3d={tab === '3d'} refresh={refresh} />}
     {(tab === 'simulation' || tab === 'analysis') && <SimulationPanel exhibitionId={id} layouts={layouts.data?.items ?? []} editable={editable} runId={runId} setRunId={setRunId} mode={tab} />}
-    {tab === 'export' && <div className="panel v3-section"><h3>설치안 출력</h3><p className="hint">설치안 출력은 Day 13~14에 연결합니다.</p></div>}
+    {tab === 'export' && <ExportPanel layouts={layouts.data?.items ?? []} layoutId={activeLayout?.id ?? ''} selectLayout={setLayoutId} finalLayoutId={show.finalLayoutId} />}
     {newLayout && <Dialog title={duplicate ? '시안 복제' : '빈 시안 만들기'} close={() => !busy && setNewLayout(false)}><form className="v3-form" onSubmit={event => {
       event.preventDefault(); const name = String(new FormData(event.currentTarget).get('name')).trim();
       void run(async () => { const result = duplicate && activeLayout ? await api.call('post_api_layouts_id_duplicate', { params: { id: activeLayout.id }, body: { name } }) : await api.call('post_api_exhibitions_id_layouts', { params: { id }, body: { name, empty: true } }); setLayoutId(result.id); setNewLayout(false); });

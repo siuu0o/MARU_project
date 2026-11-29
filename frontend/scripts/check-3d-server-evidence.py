@@ -6,7 +6,7 @@ import yaml
 from jsonschema import Draft202012Validator, FormatChecker
 
 FRONTEND = Path(__file__).resolve().parents[1]
-PACKAGE = FRONTEND.parent / '.team-reference/MARU_v3_team_contract'
+PACKAGE = FRONTEND.parent
 API = yaml.safe_load((PACKAGE / 'contracts/openapi.yaml').read_text(encoding='utf-8'))
 DOMAIN = json.loads((PACKAGE / 'contracts/domain.schema.json').read_text(encoding='utf-8'))
 
