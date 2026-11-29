@@ -2933,6 +2933,7 @@ paths:
                           type: string
                         metrics:
                           type: object
+                          description: '반복 평균 지표. 각 지표 X의 반복 간 표준편차는 std_X 키(예 std_meanTravelDistanceM, std_meanTravelTimeSec, std_meanCongestionWaitSec). 반복 내 개인 편차 평균은 stdTravelDistanceM 등(ADR-0002).'
                           additionalProperties:
                             type: number
                         heatmapUrl:
@@ -2941,6 +2942,11 @@ paths:
                         pathUrl:
                           type: string
                           format: uri
+                        replay:
+                          description: 'ADR-0007: 첫 반복의 관람객 이동 재생 데이터(SimulationReplay) 위치와 메타. 본문은 크기 때문에 URL로만 제공(S3 임시 GET URL, S3 미설정 시 data URL). 재생 기록 이전 결과는 null.'
+                          anyOf:
+                          - $ref: ./domain.schema.json#/$defs/SimulationReplayRef
+                          - type: 'null'
                       required:
                       - layoutId
                       - metrics

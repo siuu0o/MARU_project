@@ -28,6 +28,8 @@ export type User = { "id": string; "name": string; "email": string };
 export type ChatMessage = { "id": string; "seq": number; "exhibitionId": string; "userId": string; "userName": string; "body": string; "createdAt": string };
 export type Lighting = { "ambientIntensity": number; "directional": { "color": string; "intensity": number; "xM": number; "yM": number; "zM": number } };
 export type LayoutLighting = { "layoutId": string; "version": number; "lighting": Lighting };
+export type SimulationReplayRef = { "url": string; "tickSec": number; "repetition": number; "agentCount": number; "durationSec": number };
+export type SimulationReplay = { "version": 1; "layoutId": string; "repetition": number; "tickSec": number; "agentCount": number; "durationSec": number; "frames": Array<{ "t": number; "p": Array<Array<unknown>> }> };
 export interface Operations {
   get_api_healthz: { body: undefined; response: { "status": "ok"; "version": string } };
   get_api_auth_csrf: { body: undefined; response: { "csrfToken": string } };
@@ -72,7 +74,7 @@ export interface Operations {
   get_api_layouts_id_scene: { body: undefined; response: Scene };
   post_api_simulations_compare: { body: SimulationCompareRequest; response: { "runId": string; "status": "queued" } };
   get_api_simulations_runid: { body: undefined; response: { "runId": string; "status": "queued" | "running" | "completed" | "failed"; "progress": number; "errorCode"?: string } };
-  get_api_simulations_runid_results: { body: undefined; response: { "runId": string; "engineVersion": string; "layouts": Array<{ "layoutId": string; "metrics": { [key: string]: number }; "heatmapUrl": string; "pathUrl": string }> } };
+  get_api_simulations_runid_results: { body: undefined; response: { "runId": string; "engineVersion": string; "layouts": Array<{ "layoutId": string; "metrics": { [key: string]: number }; "heatmapUrl": string; "pathUrl": string; "replay"?: (SimulationReplayRef | null) }> } };
   get_api_public_exhibitions_id: { body: undefined; response: { "exhibitionId": string; "title": string; "description"?: string; "posterUrl"?: string; "finalLayoutId": string } };
   post_api_visits_start: { body: VisitStart; response: { "sessionId": string; "visitToken": string; "layoutId": string; "expiresAt": string } };
   get_api_visits_sessionid_scene: { body: undefined; response: Scene };

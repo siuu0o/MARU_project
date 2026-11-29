@@ -1170,6 +1170,125 @@
           "$ref": "#/$defs/Lighting"
         }
       }
+    },
+    "SimulationReplayRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "tickSec",
+        "repetition",
+        "agentCount",
+        "durationSec"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "tickSec": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "repetition": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "agentCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "durationSec": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "SimulationReplay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "layoutId",
+        "repetition",
+        "tickSec",
+        "agentCount",
+        "durationSec",
+        "frames"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "layoutId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "repetition": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tickSec": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "agentCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "durationSec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "t",
+              "p"
+            ],
+            "properties": {
+              "t": {
+                "type": "number",
+                "minimum": 0
+              },
+              "p": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "items": false,
+                  "prefixItems": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "enum": [
+                        0,
+                        1,
+                        2
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
