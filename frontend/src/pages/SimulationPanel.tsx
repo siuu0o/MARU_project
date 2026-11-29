@@ -7,6 +7,7 @@ import { ResultMap, ResultMaps } from '../features/analysis/ResultMap';
 import { ObservationPanel } from '../features/analysis/ObservationPanel';
 import { ArtworkMetrics } from '../features/analysis/ArtworkMetrics';
 import { ThreeWayComparison } from '../features/analysis/ThreeWayComparison';
+import { ReplayComparison } from '../features/analysis/ReplayComparison';
 
 const metrics = [
   ['meanTravelDistanceM', '평균 이동 거리', 'm'],
@@ -57,7 +58,7 @@ export function SimulationPanel({ exhibitionId, layouts, editable, runId, setRun
       {status.data?.status === 'queued' && <p className="hint">백엔드 시뮬레이션 worker가 실행되면 계산이 시작됩니다.</p>}
       {result.isError && <QueryError error={result.error} retry={() => void result.refetch()} />}
       {result.data && <button className="button secondary" disabled={result.isFetching} onClick={() => void result.refetch()}>결과 다시 불러오기</button>}
-      {result.data && <><p className="hint">엔진 버전 {result.data.engineVersion} · 서버 계산 결과</p><ResultMaps urls={result.data.layouts.map(item => item.heatmapUrl)}><div className="v3-result-grid">{result.data.layouts.map(layout => <div className="v3-result-card" key={layout.layoutId}><h4>{layouts.find(item => item.id === layout.layoutId)?.name ?? layout.layoutId}</h4>{metrics.filter(([key]) => Number.isFinite(layout.metrics[key])).map(([key, label, unit]) => {
+      {result.data && <><p className="hint">엔진 버전 {result.data.engineVersion} · 서버 계산 결과</p>{mode === 'analysis' && <ReplayComparison result={result.data} layouts={layouts} />}<ResultMaps urls={result.data.layouts.map(item => item.heatmapUrl)}><div className="v3-result-grid">{result.data.layouts.map(layout => <div className="v3-result-card" key={layout.layoutId}><h4>{layouts.find(item => item.id === layout.layoutId)?.name ?? layout.layoutId}</h4>{metrics.filter(([key]) => Number.isFinite(layout.metrics[key])).map(([key, label, unit]) => {
         const value = layout.metrics[key], largest = Math.max(...result.data.layouts.map(item => item.metrics[key] ?? 0), 0);
         return <div className="v3-metric" key={key}><div><span>{label}</span><b>{value.toFixed(2)} {unit}</b></div><div className="v3-metric-track" role="img" aria-label={`${label} ${value.toFixed(2)} ${unit}`}><span style={{ width: `${largest > 0 ? Math.max(0, value / largest * 100) : 0}%` }} /></div></div>;
       })}<ResultMap heatmapUrl={layout.heatmapUrl} pathUrl={layout.pathUrl} /><div className="v3-actions"><a className="button secondary" href={layout.heatmapUrl} target="_blank" rel="noreferrer">히트맵 JSON</a><a className="button secondary" href={layout.pathUrl} target="_blank" rel="noreferrer">경로 JSON</a></div></div>)}</div></ResultMaps>{mode === 'analysis' && <ArtworkMetrics exhibitionId={exhibitionId} result={result.data} layouts={layouts} />}</>}
