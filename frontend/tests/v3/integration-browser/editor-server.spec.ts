@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
+import { fixtureScreenPoint, selectPlacementDraft } from '../browser/editor3d-helpers';
 
 const fixture = (name: string) => fileURLToPath(new URL(`../../../../fixtures/${name}`, import.meta.url));
 const connected = (page: Page) => page.getByRole('status').filter({ hasText: '실시간 연결됨' });
@@ -130,6 +131,24 @@ test('real API/DB/WS: upload PNG+GLB, 2D↔3D persistence and independent A/B la
   await page.getByLabel('작품 중심 높이 (m)').fill('1.8');
   await page.getByLabel('회전 (°)').fill('10');
   await save(page);
+  await selectPlacementDraft(page, /서버 조각/, '가로 위치 x (m)', 4);
+  const start = await fixtureScreenPoint(page, 4, .65, 4);
+  await page.mouse.move(start.x, start.y); await page.mouse.down();
+  await page.mouse.move(start.x + 25, start.y + 12, { steps: 8 }); await page.mouse.up();
+  await expect.poll(async () => Math.abs(Number(await page.getByLabel('가로 위치 x (m)').inputValue()) - 4)).toBeGreaterThan(.1);
+  const movedX = Number(await page.getByLabel('가로 위치 x (m)').inputValue()), movedZ = Number(await page.getByLabel('깊이 위치 z (m)').inputValue());
+  const rotated = await fixtureScreenPoint(page, movedX, .65, movedZ);
+  await page.keyboard.down('Shift');
+  await page.mouse.move(rotated.x, rotated.y); await page.mouse.down();
+  await page.mouse.move(rotated.x + 30, rotated.y, { steps: 8 }); await page.mouse.up();
+  await page.keyboard.up('Shift');
+  await expect.poll(async () => Number(await page.getByLabel('회전 (°)').inputValue())).toBeGreaterThan(5);
+  const angle = Number(await page.getByLabel('회전 (°)').inputValue());
+  const beforeSave = await (await page.request.get(`/api/layouts/${show.layoutId}/scene`)).json();
+  expect(beforeSave.placements.find((p: { mode: string }) => p.mode === 'floor')).toMatchObject({ xM: 4, zM: 4, rotationDeg: 0 });
+  await save(page);
+  const afterSave = await (await page.request.get(`/api/layouts/${show.layoutId}/scene`)).json();
+  expect(afterSave.placements.find((p: { mode: string }) => p.mode === 'floor')).toMatchObject({ xM: movedX, zM: movedZ, rotationDeg: angle, version: 2 });
   await expect.poll(async () => page.getByText('파일 불러오는 중…', { exact: false }).count()).toBe(0);
   await expect(page.getByText('파일 URL 조회 실패', { exact: false })).toHaveCount(0);
   await expect(page.getByText('파일 로드 실패', { exact: false })).toHaveCount(0);
@@ -176,12 +195,13 @@ test('real API/DB/WS: invitation, two users lock/preview/commit, stale version a
     await first.goto(`/exhibitions/${show.id}/editor`); await expect(connected(first)).toBeVisible();
     await upload(first, 'painting', '공동 회화');
     await first.getByRole('link', { name: '관리', exact: true }).click();
+    await first.getByRole('button', { name: '전시 관리', exact: true }).click();
     await first.getByRole('button', { name: '초대 링크 생성' }).click();
     const invitation = await first.getByLabel('1회용 초대 링크').inputValue();
     await account(second, '공동 편집자'); await second.goto(invitation);
     await second.getByRole('button', { name: '초대 수락', exact: true }).click();
     await expect(second).toHaveURL(/\/manage$/);
-    await first.getByRole('link', { name: '2D 편집', exact: true }).click();
+    await first.getByRole('link', { name: '전시 편집', exact: true }).click();
     await second.getByRole('link', { name: '3D 편집', exact: true }).click();
     await expect(connected(second)).toBeVisible();
     await select(first, '공동 회화', '벽 시작에서 거리 (m)');
@@ -215,6 +235,7 @@ test('real API/DB/WS: invitation, two users lock/preview/commit, stale version a
     await first.getByRole('button', { name: '취소', exact: true }).click();
     await select(second, '공동 회화', '벽 시작에서 거리 (m)');
     await first.getByRole('link', { name: '관리', exact: true }).click();
+    await first.getByRole('button', { name: '전시 관리', exact: true }).click();
     await first.getByRole('combobox', { name: '공동 편집자 권한', exact: true }).selectOption('view');
     await expect(second.getByLabel('벽 시작에서 거리 (m)')).toHaveCount(0);
     await expect(second.getByRole('button', { name: '＋ 작품 등록' })).toBeDisabled();

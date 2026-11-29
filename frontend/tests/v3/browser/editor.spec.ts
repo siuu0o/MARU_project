@@ -179,8 +179,8 @@ test('2D wall drag stays on its wall and PUT matches the reloaded scene', async 
   const canvas = page.locator('.v3-plan canvas').first();
   const bounds = await canvas.boundingBox();
   if (!bounds) throw new Error('2D canvas is missing');
-  const ppm = Math.min((bounds.width - 64) / 12, 490 / 8);
-  const at = (x: number, z: number) => ({ x: bounds.x + 32 + x * ppm, y: bounds.y + 32 + z * ppm });
+  const ppm = Math.min((bounds.width - 64) / 12, 496 / 8);
+  const at = (x: number, z: number) => ({ x: bounds.x + (bounds.width - 12 * ppm) / 2 + x * ppm, y: bounds.y + (560 - 8 * ppm) / 2 + z * ppm });
   const start = at(2.2, 8 - .072), offWall = at(10.01, 4);
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
@@ -190,8 +190,8 @@ test('2D wall drag stays on its wall and PUT matches the reloaded scene', async 
   const colors = await canvas.evaluate((element, positions) => {
     const surface = element as HTMLCanvasElement, context = surface.getContext('2d')!;
     const sample = (x: number, z: number) => {
-      const px = (32 + x * positions.ppm) * surface.width / surface.clientWidth;
-      const py = (32 + z * positions.ppm) * surface.height / surface.clientHeight;
+      const px = ((surface.clientWidth - 12 * positions.ppm) / 2 + x * positions.ppm) * surface.width / surface.clientWidth;
+      const py = ((560 - 8 * positions.ppm) / 2 + z * positions.ppm) * surface.height / surface.clientHeight;
       return [...context.getImageData(Math.round(px), Math.round(py), 1, 1).data].slice(0, 3);
     };
     return { attached: sample(10.01, 8 - .072), offWall: sample(10.01, 4) };

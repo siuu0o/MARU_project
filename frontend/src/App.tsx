@@ -36,7 +36,9 @@ function Shell() {
     try { if (id) localStorage.setItem(key, id); else localStorage.removeItem(key); } catch { /* Storage is only a navigation preference. */ }
   }, [user.data, myShows.data, editingId, recent?.id, recent?.userId]);
   const recentId = recent && recent.userId === user.data?.id && myShows.data?.items.some(show => show.id === recent.id) ? recent.id : undefined;
-  const recentBase = recentId ? `/exhibitions/${encodeURIComponent(recentId)}` : undefined;
+  const currentId = match && myShows.data?.items.some(show => show.id === decodeURIComponent(match[1])) ? decodeURIComponent(match[1]) : undefined;
+  const targetId = recentId ?? currentId;
+  const recentBase = targetId ? `/exhibitions/${encodeURIComponent(targetId)}` : undefined;
   const [subnavOpen, setSubnavOpen] = useState(Boolean(base));
   useEffect(() => { if (base) setSubnavOpen(true); }, [base]);
   const logout = async () => {
@@ -52,7 +54,7 @@ function Shell() {
           <Link className={`navbtn ${location.pathname === '/mine' || base ? 'active' : ''}`} to="/mine" aria-current={location.pathname === '/mine' ? 'page' : undefined} aria-expanded={subnavOpen} aria-controls={subnavOpen ? 'my-exhibition-subnav' : undefined} onClick={() => setSubnavOpen(open => !open)}><span className="ico">▣</span><span className="navtext">내 전시</span></Link>
           {subnavOpen && <div id="my-exhibition-subnav" className="v3-sidebar-subnav" role="group" aria-label="선택한 전시 기능">
             {([['전시 관리', 'manage', '◫'], ['전시 편집', 'editor', '✎'], ['3D 전시 편집', '3d', '⬡'], ['시뮬레이션', 'simulation', '♧'], ['결과 분석', 'analysis', '▥'], ['설치안 출력', 'export', '▤']] as const).map(([label, tab, icon]) => {
-              const to = tab === 'manage' ? recentId ? `/mine?manage=${encodeURIComponent(recentId)}` : '/mine' : recentBase ? `${recentBase}/${tab}${base === recentBase ? location.search : ''}` : '/mine';
+              const to = tab === 'manage' ? targetId ? `/mine?manage=${encodeURIComponent(targetId)}` : '/mine' : recentBase ? `${recentBase}/${tab}${base === recentBase ? location.search : ''}` : '/mine';
               const active = tab === 'manage' ? location.pathname === '/mine' : location.pathname === `${recentBase}/${tab}`;
               return <Link key={tab} to={to} className={`navbtn ${active ? 'active' : ''}`} aria-current={active ? 'page' : undefined}><span className="ico">{icon}</span><span className="navtext">{label}</span></Link>;
             })}
