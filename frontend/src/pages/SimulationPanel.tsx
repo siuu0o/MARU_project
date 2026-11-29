@@ -6,6 +6,7 @@ import { NumberField, QueryError } from '../components/ui';
 import { ResultMap, ResultMaps } from '../features/analysis/ResultMap';
 import { ObservationPanel } from '../features/analysis/ObservationPanel';
 import { ArtworkMetrics } from '../features/analysis/ArtworkMetrics';
+import { ThreeWayComparison } from '../features/analysis/ThreeWayComparison';
 
 const metrics = [
   ['meanTravelDistanceM', '평균 이동 거리', 'm'],
@@ -62,5 +63,6 @@ export function SimulationPanel({ exhibitionId, layouts, editable, runId, setRun
       })}<ResultMap heatmapUrl={layout.heatmapUrl} pathUrl={layout.pathUrl} /><div className="v3-actions"><a className="button secondary" href={layout.heatmapUrl} target="_blank" rel="noreferrer">히트맵 JSON</a><a className="button secondary" href={layout.pathUrl} target="_blank" rel="noreferrer">경로 JSON</a></div></div>)}</div></ResultMaps>{mode === 'analysis' && <ArtworkMetrics exhibitionId={exhibitionId} result={result.data} layouts={layouts} />}</>}
     </>}</section>
     {mode === 'analysis' && result.data && status.data?.status === 'completed' && <ObservationPanel exhibitionId={exhibitionId} runId={runId} layoutIds={result.data.layouts.map(layout => ({ id: layout.layoutId, name: layouts.find(item => item.id === layout.layoutId)?.name ?? layout.layoutId }))} />}
+    {mode === 'simulation' && <ThreeWayComparison exhibitionId={exhibitionId} layouts={layouts} editable={editable && !!valid && !busy} settings={settings} />}
   </div>;
 }

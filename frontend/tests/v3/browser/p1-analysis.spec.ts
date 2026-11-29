@@ -24,3 +24,21 @@ test('A/B heatmaps use one color maximum even when each layout has a different p
   await expect(page.getByRole('heading', { name: '작품별 예측 관람' })).toBeVisible();
   await expect(page.locator('.v3-artwork-metrics table')).toContainText('50.00 %');
 });
+
+test('three-way comparison refuses to display results when a layout changes between submissions', async ({ page }) => {
+  const server = new FixtureServer();
+  for (const id of ['lay-B', 'lay-C']) { const scene = structuredClone(server.scenes['lay-A']); scene.layout = { ...scene.layout, id, name: id }; server.scenes[id] = scene; }
+  await server.attach(page);
+  let jobs = 0;
+  await page.route('**/api/simulations/compare', async route => {
+    expect(route.request().postDataJSON().layoutIds).toHaveLength(2);
+    jobs++; if (jobs === 3) server.scenes['lay-A'].layout.version++;
+    await route.fulfill({ status: 202, json: { runId: `three-${jobs}`, status: 'queued' } });
+  });
+  await page.route('**/api/simulations/three-*', route => route.fulfill({ json: { runId: new URL(route.request().url()).pathname.split('/').at(-1), status: 'queued', progress: 0 } }));
+  await page.goto('/exhibitions/ex-1/simulation');
+  const panel = page.locator('.v3-three-comparison'); await panel.locator('summary').click();
+  await panel.getByRole('button', { name: '세 시안 비교 실행' }).click();
+  await expect(panel.getByRole('alert')).toContainText('비교 요청 중 배치·공간이 변경됐습니다.');
+  expect(jobs).toBe(3); await expect(panel.locator('.v3-result-card')).toHaveCount(0);
+});

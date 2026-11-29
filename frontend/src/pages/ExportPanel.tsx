@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Layout, Operations } from '../lib/api/generated/contract';
 import { api, errorMessage } from '../lib/api/client';
+import { PrintReport } from './PrintReport';
 
 function download(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob), link = document.createElement('a');
@@ -10,6 +11,7 @@ function download(blob: Blob, filename: string) {
 export function ExportPanel({ layouts, layoutId, selectLayout, finalLayoutId }: { layouts: Layout[]; layoutId: string; selectLayout: (id: string) => void; finalLayoutId: string | null }) {
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [message, setMessage] = useState('');
   const [summary, setSummary] = useState<Operations['get_api_layouts_id_summary_json']['response'] | null>(null);
+  const [printLayout, setPrintLayout] = useState('');
   const selected = layouts.find(layout => layout.id === layoutId);
   const exportFile = async (format: 'csv' | 'json') => {
     if (!selected || busy) return;
@@ -30,5 +32,7 @@ export function ExportPanel({ layouts, layoutId, selectLayout, finalLayoutId }: 
     <div className="v3-actions"><button className="button" disabled={!selected || busy} onClick={() => void exportFile('csv')}>CSV 다운로드</button><button className="button secondary" disabled={!selected || busy} onClick={() => void exportFile('json')}>JSON 다운로드</button></div>
     {busy && <p role="status">서버에서 출력 파일 준비 중…</p>}{message && <p role="status">{message}</p>}{error && <p role="alert">{error}</p>}
     {summary && summary.layoutId === selected?.id && <p className="hint">공간 버전 {summary.geometryVersion} · 시안 버전 {summary.layoutVersion} · 작품 {summary.artworks.length}개 · 생성 {summary.exportedAt}</p>}
+    <button className="button secondary" disabled={!selected || busy} onClick={() => selected && setPrintLayout(selected.id)}>설치안 인쇄 / PDF 저장</button>
+    {printLayout && <PrintReport layoutId={printLayout} close={() => setPrintLayout('')} />}
   </section>;
 }
