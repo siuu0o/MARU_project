@@ -1,8 +1,9 @@
-// ADR-0012 (B): presentation only for the public visitor view. No server data, no contract field.
+// ADR-0012 (B): the gallery look of the public visitor view, also shown in the 3D editor so lighting edits can be judged.
+// Presentation only: no server data, no contract field.
 import { useMemo } from 'react';
 import { Environment, Lightformer, MeshReflectorMaterial } from '@react-three/drei';
 import { CanvasTexture, Object3D, RepeatWrapping, SRGBColorSpace } from 'three';
-import type { Geometry, Placement, PlacementDraft } from '../../lib/api/generated/contract';
+import type { Geometry, PlacementDraft } from '../../lib/api/generated/contract';
 import { wallFrame } from '../editor2d/coordinates';
 import type { Settings } from '../editor3d/lightingValues';
 import { ceilingHeight, ceilingStrips, frameBars, MAX_SPOTS, spotFor } from './galleryLayout';
@@ -59,28 +60,34 @@ function dropShadowTexture() {
   });
 }
 
-export function GalleryRoom({ geometry, fancy }: { geometry: Geometry; fancy: boolean }) {
-  const height = ceilingHeight(geometry), cx = geometry.widthM / 2, cz = geometry.depthM / 2;
+/** Soft light from the ceiling and a little bounce from the floor, rendered once into an environment map. */
+export function GalleryEnvironment() {
+  return <Environment resolution={128} frames={1} environmentIntensity={.55}>
+    <color attach="background" args={['#8b8983']} />
+    <Lightformer form="rect" intensity={3.2} color="#fff8ee" position={[0, 6, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[14, 14, 1]} />
+    <Lightformer form="rect" intensity={.9} color="#d8d2c8" position={[0, -6, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[14, 14, 1]} />
+  </Environment>;
+}
+
+/** Polished concrete. Put it inside the floor mesh (the editor keeps its own mesh for clicks).
+ *  reflect: mirror the room faintly — for a visitor at eye level; from the editor's bird's-eye view a mirror only adds clutter. */
+export function GalleryFloorMaterial({ geometry, reflect = true }: { geometry: Geometry; reflect?: boolean }) {
   const concrete = useMemo(() => {
-    const texture = fancy ? concreteTexture() : null;
+    const texture = concreteTexture();
     if (texture) { texture.wrapS = texture.wrapT = RepeatWrapping; texture.repeat.set(geometry.widthM / 6, geometry.depthM / 6); texture.anisotropy = 8; }
     return texture;
-  }, [fancy, geometry.widthM, geometry.depthM]);
-  const edgeShade = useMemo(() => fancy ? edgeShadeTexture() : null, [fancy]);
+  }, [geometry.widthM, geometry.depthM]);
+  if (!reflect) return <meshStandardMaterial map={concrete} color="#d6d3cd" roughness={.7} metalness={0} />;
+  return <MeshReflectorMaterial map={concrete} color="#d6d3cd" roughness={.62} metalness={0} resolution={1024} blur={[420, 140]} mixBlur={1.1} mixStrength={.75} mirror={.45}
+    depthScale={1} minDepthThreshold={.5} maxDepthThreshold={1.3} />;
+}
+
+/** What only a visitor standing inside sees: ceiling with linear lights, boundary walls up to it, shade where walls meet the floor. */
+export function GalleryShell({ geometry }: { geometry: Geometry }) {
+  const height = ceilingHeight(geometry), cx = geometry.widthM / 2, cz = geometry.depthM / 2;
+  const edgeShade = useMemo(() => edgeShadeTexture(), []);
   const strips = useMemo(() => ceilingStrips(geometry), [geometry]);
-  if (!fancy) return <mesh rotation={[-Math.PI / 2, 0, 0]} position={[cx, -.015, cz]}><planeGeometry args={[geometry.widthM, geometry.depthM]} /><meshStandardMaterial color="#e5d4bb" /></mesh>;
   return <>
-    {/* Soft light from the ceiling and a little bounce from the floor, rendered once into an environment map. */}
-    <Environment resolution={128} frames={1} environmentIntensity={.55}>
-      <color attach="background" args={['#8b8983']} />
-      <Lightformer form="rect" intensity={3.2} color="#fff8ee" position={[0, 6, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[14, 14, 1]} />
-      <Lightformer form="rect" intensity={.9} color="#d8d2c8" position={[0, -6, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[14, 14, 1]} />
-    </Environment>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[cx, -.015, cz]} receiveShadow>
-      <planeGeometry args={[geometry.widthM, geometry.depthM]} />
-      <MeshReflectorMaterial map={concrete} color="#d6d3cd" roughness={.62} metalness={0} resolution={1024} blur={[420, 140]} mixBlur={1.1} mixStrength={.75} mirror={.45}
-        depthScale={1} minDepthThreshold={.5} maxDepthThreshold={1.3} />
-    </mesh>
     <mesh rotation={[Math.PI / 2, 0, 0]} position={[cx, height, cz]}>
       <planeGeometry args={[geometry.widthM, geometry.depthM]} /><meshStandardMaterial color="#f4f2ee" emissive="#f4f2ee" emissiveIntensity={.3} roughness={1} />
     </mesh>
@@ -100,14 +107,13 @@ export function GalleryRoom({ geometry, fancy }: { geometry: Geometry; fancy: bo
   </>;
 }
 
-/** Saved layout lighting plus, in fancy mode, a shadow from the main light.
- *  The editor's light shines from its saved position toward the origin. A directional light only has a
+/** Saved layout lighting with a shadow from the main light.
+ *  The saved light shines from its position toward the origin. A directional light only has a
  *  direction, so moving lamp and target together to the room centre keeps the same look while the
  *  shadow map only has to cover the room (sharper shadows for the same texture size). */
-export function GalleryLighting({ settings, geometry, fancy }: { settings: Settings; geometry: Geometry; fancy: boolean }) {
+export function GalleryLighting({ settings, geometry }: { settings: Settings; geometry: Geometry }) {
   const reach = Math.hypot(geometry.widthM, geometry.depthM) / 2 + 1.5, cx = geometry.widthM / 2, cz = geometry.depthM / 2;
   const aim = useMemo(() => new Object3D(), []);
-  if (!fancy) return <><ambientLight intensity={settings.ambient} /><directionalLight color={settings.color} position={[settings.x, settings.y, settings.z]} intensity={settings.intensity} /></>;
   return <>
     <ambientLight intensity={settings.ambient * AMBIENT_SHARE} />
     <primitive object={aim} position={[cx, 0, cz]} />
@@ -117,19 +123,24 @@ export function GalleryLighting({ settings, geometry, fancy }: { settings: Setti
   </>;
 }
 
-function Spot({ position, target, railYaw }: { position: [number, number, number]; target: [number, number, number]; railYaw: number }) {
+function Spot({ position, target, railYaw, fixture }: { position: [number, number, number]; target: [number, number, number]; railYaw: number; fixture: boolean }) {
   const aim = useMemo(() => new Object3D(), []);
   return <>
     <primitive object={aim} position={target} />
     <spotLight position={position} target={aim} color="#ffe8c9" intensity={70} distance={12} angle={.34} penumbra={.9} decay={1.6} />
-    <mesh position={[position[0], position[1] + .045, position[2]]} rotation={[0, railYaw, 0]}><boxGeometry args={[1.6, .03, .04]} /><meshStandardMaterial color="#1d1b19" roughness={.6} /></mesh>
-    <mesh position={[position[0], position[1] - .05, position[2]]}><cylinderGeometry args={[.04, .05, .14, 14]} /><meshStandardMaterial color="#1d1b19" roughness={.6} /></mesh>
+    {fixture && <>
+      <mesh position={[position[0], position[1] + .045, position[2]]} rotation={[0, railYaw, 0]}><boxGeometry args={[1.6, .03, .04]} /><meshStandardMaterial color="#1d1b19" roughness={.6} /></mesh>
+      <mesh position={[position[0], position[1] - .05, position[2]]}><cylinderGeometry args={[.04, .05, .14, 14]} /><meshStandardMaterial color="#1d1b19" roughness={.6} /></mesh>
+    </>}
   </>;
 }
 
-export function ArtworkSpots({ placements, geometry }: { placements: Placement[]; geometry: Geometry }) {
-  const spots = useMemo(() => placements.slice(0, MAX_SPOTS).map(placement => ({ id: placement.id, ...spotFor(placement, geometry) })), [placements, geometry]);
-  return <>{spots.map(spot => <Spot key={spot.id} position={spot.position} target={spot.target} railYaw={spot.railYaw} />)}</>;
+/** fixtures=false (editor): only the light, no lamp or track floating above the open room. */
+export function ArtworkSpots({ items, geometry, fixtures = true }: { items: Array<{ id: string; placement: PlacementDraft }>; geometry: Geometry; fixtures?: boolean }) {
+  const spots = items.slice(0, MAX_SPOTS).map(item => {
+    try { return { id: item.id, ...spotFor(item.placement, geometry) }; } catch { return null; }   // a draft may point at a wall that was just removed
+  });
+  return <>{spots.map(spot => spot && <Spot key={spot.id} position={spot.position} target={spot.target} railYaw={spot.railYaw} fixture={fixtures} />)}</>;
 }
 
 export function Frame({ placement }: { placement: PlacementDraft }) {
