@@ -13,7 +13,7 @@
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
-    "test": "node --import ./tests/v3/register.mjs --test tests/v3/core.test.mjs tests/v3/p1.test.mjs tests/v3/replay.test.mjs tests/v3/comparison.test.mjs tests/v3/gallery.test.mjs tests/v3/observation.test.mjs",
+    "test": "node --import ./tests/v3/register.mjs --test tests/v3/core.test.mjs tests/v3/p1.test.mjs tests/v3/replay.test.mjs tests/v3/comparison.test.mjs tests/v3/gallery.test.mjs tests/v3/observation.test.mjs tests/v3/final-requests.test.mjs",
     "test:e2e": "playwright test",
     "test:e2e:auth": "playwright test --config playwright.auth.config.ts",
     "test:e2e:ws:server": "playwright test --config playwright.ws-server.config.ts",
