@@ -6,6 +6,7 @@ import type { Artwork, PointXZ } from '../lib/api/generated/contract';
 import { Dialog, QueryError } from '../components/ui';
 import { CONSENT_VERSION, forgetVisit, loadVisit, loadVisitHistory, saveVisit, saveVisitHistory, VisitRecorder, type VisitSession } from '../features/visitor/session';
 import { spawn } from '../features/visitor/movement';
+import { ImmersiveStage } from '../features/visitor/ImmersiveStage';
 
 const VisitorViewer = lazy(() => import('../features/visitor/VisitorViewer'));
 const ArtworkCloseup = lazy(() => import('../features/visitor/ArtworkCloseup'));
@@ -19,6 +20,8 @@ function ActiveVisit({ session, done }: { session: VisitSession; done: (next: Vi
   const [status, setStatus] = useState('관람 기록 준비 중');
   const [fatal, setFatal] = useState(false), [busy, setBusy] = useState(false), [paused, setPaused] = useState(false);
   const [error, setError] = useState(''), [artwork, setArtwork] = useState<Artwork | null>(null);
+  const [viewerReady, setViewerReady] = useState(false), [moved, setMoved] = useState(false);
+  const markReady = useCallback(() => setViewerReady(true), []), markMoved = useCallback(() => setMoved(true), []);
   const recorder = useRef<VisitRecorder | null>(null);
   const refreshAt = useRef(0);
   const refreshScene = useCallback(() => { if (Date.now() - refreshAt.current < 30000) return; refreshAt.current = Date.now(); void scene.refetch(); }, [scene.refetch]);
@@ -53,21 +56,25 @@ function ActiveVisit({ session, done }: { session: VisitSession; done: (next: Vi
       cache.removeQueries({ queryKey: ['visit-scene', session.sessionId] });
     } catch (cause) { setError(errorMessage(cause)); } finally { setBusy(false); }
   };
-  return <section className="v3-visit-screen" aria-label="동의 기반 공개 전시 관람">
-    <header className="v3-visit-header"><div><h2>{ready ? scene.data?.exhibition.title : '공개 전시 관람'}</h2><p className="hint" role="status">{status}</p></div><div className="v3-actions">
-      <button className="button secondary" disabled={busy} onClick={() => void end(false)}>관람 종료</button>
-      <button className="button danger" disabled={busy} onClick={() => void end(true)}>동의 철회·기록 삭제</button>
-    </div></header>
-    {scene.isError && <QueryError error={scene.error} retry={() => void scene.refetch()} />}
-    {error && <div className="notice" role="alert"><p>{error}</p>{paused && !fatal && <button className="button secondary" onClick={() => { setPaused(false); recorder.current?.start(); setError(''); }}>관람 계속</button>} <Link className="button secondary" to="/">기록을 중지하고 목록으로</Link></div>}
-    {fatal && <p className="notice" role="alert">관람 세션을 사용할 수 없어 이동과 기록을 중지했습니다. 동의 철회 또는 퇴장을 진행해 주세요.</p>}
-    {!scene.isFetchedAfterMount && !scene.isError ? <p role="status">동의한 공개 확정 시안 불러오는 중…</p> : ready && scene.data && <Suspense fallback={<p role="status">3D 관람 화면 준비 중…</p>}>
-      <VisitorViewer scene={scene.data} paused={busy || paused || fatal || !!artwork} onPosition={onPosition} onArtwork={openArtwork} onRefreshScene={refreshScene} />
+  const show = ready ? scene.data?.exhibition : undefined;
+  // Full screen from the moment of entry, with a loading screen and a short controls guide (shared with the editors' preview).
+  return <ImmersiveStage className="v3-visit-screen" label="동의 기반 공개 전시 관람" kicker="MARU · 3D EXHIBITION" title={show?.title ?? '공개 전시 관람'}
+    subtitle="선택된 배치: 최종 확정안 · 조명과 배치는 관람 중 변경할 수 없습니다" poster={show?.posterUrl}
+    ready={viewerReady || scene.isError || fatal} active={moved} exitLabel="전시 나가기" exitDisabled={busy} onExit={() => void end(false)}
+    hud={<span className="v3-immersive-status" role="status">{status}</span>}
+    actions={<button type="button" className="button danger v3-immersive-revoke" disabled={busy} onClick={() => void end(true)}>동의 철회·기록 삭제</button>}
+    notices={(scene.isError || error || fatal) && <>
+      {scene.isError && <QueryError error={scene.error} retry={() => void scene.refetch()} />}
+      {error && <div className="notice" role="alert"><p>{error}</p>{paused && !fatal && <button className="button secondary" onClick={() => { setPaused(false); recorder.current?.start(); setError(''); }}>관람 계속</button>} <Link className="button secondary" to="/">기록을 중지하고 목록으로</Link></div>}
+      {fatal && <p className="notice" role="alert">관람 세션을 사용할 수 없어 이동과 기록을 중지했습니다. 동의 철회 또는 퇴장을 진행해 주세요.</p>}
+    </>}>
+    {ready && scene.data && <Suspense fallback={null}>
+      <VisitorViewer scene={scene.data} paused={busy || paused || fatal || !!artwork} onPosition={onPosition} onArtwork={openArtwork} onRefreshScene={refreshScene} onReady={markReady} onActivity={markMoved} />
     </Suspense>}
     {viewedArtwork && <Dialog title="작품 정보" close={closeArtwork}><Suspense fallback={<p role="status">작품 불러오는 중…</p>}>
-      <ArtworkCloseup key={viewedArtwork.id} artwork={viewedArtwork} placement={scene.data?.placements.find(item => item.artworkId === viewedArtwork.id)} refresh={refreshScene} close={closeArtwork} />
+      <ArtworkCloseup key={viewedArtwork.id} artwork={viewedArtwork} placement={scene.data?.placements.find(item => item.artworkId === viewedArtwork.id)} refresh={refreshScene} />
     </Suspense></Dialog>}
-  </section>;
+  </ImmersiveStage>;
 }
 
 export function PublicExhibitionPage() {

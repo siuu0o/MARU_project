@@ -11,11 +11,15 @@ export type EditorViewProps = {
 };
 
 export function PlanCanvas({ scene, selected, draft, previews, select, place, change }: EditorViewProps & { change: (draft: PlacementDraft) => void }) {
-  const host = useRef<HTMLDivElement>(null), group = useRef<Konva.Group>(null);
+  const host = useRef<HTMLDivElement>(null), stageBox = useRef<HTMLDivElement>(null), group = useRef<Konva.Group>(null);
   const grabOffset = useRef({ x: 0, z: 0 });
   const [width, setWidth] = useState(600), [zoom, setZoom] = useState(1), [pan, setPan] = useState(false);
-  useEffect(() => { const observer = new ResizeObserver(entries => setWidth(Math.max(200, entries[0].contentRect.width))); observer.observe(host.current!); return () => observer.disconnect(); }, []);
-  const height = 560;
+  const [height, setHeight] = useState(560);
+  // The plan fills the space its block gives it (the editor fits the window), down to a usable minimum.
+  useEffect(() => {
+    const observer = new ResizeObserver(entries => { const box = entries[0].contentRect; setWidth(Math.max(200, box.width)); setHeight(Math.max(240, Math.round(box.height))); });
+    observer.observe(stageBox.current!); return () => observer.disconnect();
+  }, []);
   const { geometry } = scene, ppm = Math.min((width - 64) / geometry.widthM, (height - 64) / geometry.depthM);
   const origin = { x: (width - geometry.widthM * ppm) / 2, y: (height - geometry.depthM * ppm) / 2 };
   const hit = () => { const p = group.current?.getRelativePointerPosition(); return p ? { xM: Math.round(p.x * 100) / 100, zM: Math.round(p.y * 100) / 100 } : null; };
@@ -23,7 +27,7 @@ export function PlanCanvas({ scene, selected, draft, previews, select, place, ch
   for (const [id, preview] of Object.entries(previews)) items.set(id, preview);
   if (selected && draft && Object.values(draft).every(v => typeof v !== 'number' || Number.isFinite(v))) items.set(selected, draft);
   return <div ref={host} className="v3-plan"><div className="v3-actions v3-section"><button className="button light" onClick={() => setZoom(z => Math.min(3, z + .25))} aria-label="확대">＋</button><button className="button light" onClick={() => setZoom(z => Math.max(.5, z - .25))} aria-label="축소">−</button><button className="button light" aria-pressed={pan} onClick={() => setPan(!pan)}>화면 이동 {pan ? '켜짐' : '꺼짐'}</button><span className="hint">좌표 단위 m · 1cm 단위 이동 · 벽 작품은 가까운 벽으로 드래그</span></div>
-    <Stage width={width} height={height} draggable={pan} scaleX={zoom} scaleY={zoom}>
+    <div ref={stageBox} className="v3-plan-stage"><Stage width={width} height={height} draggable={pan} scaleX={zoom} scaleY={zoom}>
       <Layer><Group ref={group} x={origin.x} y={origin.y} scaleX={ppm} scaleY={ppm}>
         <Rect width={geometry.widthM} height={geometry.depthM} fill="#fbf7ef" onClick={() => { const p = hit(); if (p) place(p); }} />
         {Array.from({ length: Math.floor(geometry.widthM) + 1 }, (_, x) => <Line key={`x${x}`} points={[x, 0, x, geometry.depthM]} stroke="#e5ddd1" strokeWidth={.008} listening={false} />)}
@@ -58,6 +62,6 @@ export function PlanCanvas({ scene, selected, draft, previews, select, place, ch
           </Group>;
         })}
       </Group></Layer>
-    </Stage>
+    </Stage></div>
   </div>;
 }

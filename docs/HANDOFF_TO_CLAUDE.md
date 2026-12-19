@@ -75,7 +75,8 @@
 > **ADR-0013 전시 포스터(A 제안, 2026-12-19 밤)**: `PATCH /api/exhibitions/{id}`의 `posterAssetId`(지정/`null` 제거/생략 유지)와 전시 응답의 `posterUrl`(10분 presigned). 서버는 `feature/b-exhibition-poster`, A 화면은 `feature/a-manage-detail`(전시 상세 관리, 승인 요청 카드 포함). 둘 다 통합 브랜치에 병합. migration 없음. 예전 포스터 S3 객체는 지우지 않는다.
 > **분석 화면 "실제 관람 기록과 비교" 재설계(2026-12-19 밤, ADR-0008 범위)**: 히트맵 두 장 대신 결론(겹치는 정도 %, 2m 구역 기준), 벽·입구·작품 번호가 있는 평면도 두 장(1m 칸, 지도별 색 기준), 작품 앞 2m에 머문 비율 막대(실제/예측). 계산은 `frontend/src/features/analysis/observation.ts`. 관람 10명 미만이면 "참고용"으로 표시. 서버·계약 변경 없음. 히트맵 전체에 방 테두리도 추가.
 > **카탈로그 미배치 표시(2026-12-19 밤)**: 열려 있는 시안에 놓이지 않은 작품 이름 옆에 벽돌색 점(`EditorWorkspace.tsx` 1줄 + CSS 1줄). A 화면이지만 사용자(B) 지시로 B가 넣고 병합했다.
-> **관람 작품 확대 보기(2026-12-19 밤)**: 관람 중 작품을 누르면 전체 화면으로 작품만 보인다(뒤 전시장 흐림, 위에서 떨어지는 조명, 아래에 제목·종류·크기·설명). 사진·회화는 휠/＋－/끌기로 확대·이동, 입체는 받침대 위에서 돌려 본다. `features/visitor/ArtworkCloseup.tsx` 신규 + `PublicExhibitionPage.tsx` 대화상자 내용 교체 + CSS. A 화면이지만 사용자(B) 지시로 B가 만들었다. 브랜치 `feature/b-visitor-artwork-closeup`(통합 브랜치 병합은 사용자 확인 뒤).
+> **관람 작품 확대 보기(2026-12-19 밤)**: 관람 중 작품을 누르면 전체 화면으로 작품만 보인다(뒤 전시장 흐림, 위에서 떨어지는 조명, 아래에 제목·종류·크기·설명). 사진·회화는 휠/＋－/끌기로 확대·이동, 입체는 받침대 위에서 돌려 본다. `features/visitor/ArtworkCloseup.tsx` 신규 + `PublicExhibitionPage.tsx` 대화상자 내용 교체 + CSS. A 화면이지만 사용자(B) 지시로 B가 만들었다. 통합 브랜치에 병합됨. 닫기는 A 결정(0beac6b)에 맞춰 우상단 ×(와 Esc)만 둔다.
+> **A `a-exhibition-preview` 병합(2026-12-19 밤)**: 관리 시트의 3D 미리보기, 전체 화면 관람 입장(ImmersiveStage), 터치 조작 제거, 헤더 참여자 표시, 카탈로그 6개 페이지. 충돌은 `PublicExhibitionPage.tsx`(A 구조 + 확대 보기), `EditorWorkspace.tsx`(A 것 + 미배치 점), `v3.css`(둘 다), 생성 타입(재생성)으로 풀었다. e2e 2건(`catalog-sidebar.spec.ts:219` 높이 595 기대/548, `editor.spec.ts:230` 10.01 기대/10.02)은 A 브랜치 단독에서도 이 맥에서 실패 — A 확인 필요. 편집자 미리보기(`ExhibitionPreview.tsx`)의 작품 정보 창은 아직 옛 모양(확대 보기 미적용). `a-floating-chat`(+7)은 미병합.
 > **남은 일**: A 화면(아직) → EC2 배포(운영 migration `c0a1f2e3d4b5`은 사용자 확인 + 백업, `/etc/maru/maru.env`에 Gemini 키) → 실제 화면에서 보고서 확인 → AT-20.
 
 1. **ADR-0010 최종 시안 승인 요청(요청 → 승인/반려)** — 사용자 결정 사항:

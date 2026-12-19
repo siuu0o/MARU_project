@@ -9,17 +9,19 @@ import { SimulationPanel } from './SimulationPanel';
 import { ExportPanel } from './ExportPanel';
 import { LayoutRename } from './LayoutRename';
 import { ChatPanel } from '../features/chat/ChatPanel';
+import { SessionPresence } from '../features/collaboration/PresenceIndicator';
 import { FinalLayoutRequests, FinalRequestsCard, useFinalRequests } from '../features/finalRequest/FinalLayoutRequests';
 import { ExhibitionCollaboration } from '../features/collaboration/ExhibitionCollaboration';
+import { ExhibitionPreview } from '../features/editor3d/ExhibitionPreview';
 
 type Members = Operations['get_api_exhibitions_id_members']['response']['items'];
 type Role = Members[number]['role'];
 type Run = (task: () => Promise<unknown>) => Promise<void>;
 const ROLE_NAME: Record<Role, string> = { owner: '관리자', edit: '편집·실행', view: '조회 전용' };
 
-export function ExhibitionManagementSheet({ id, close }: { id: string; close: () => void }) {
+export function ExhibitionManagementSheet({ id, close, layoutId }: { id: string; close: () => void; layoutId?: string }) {
   const { user } = useUi(), cache = useQueryClient();
-  const [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [preview, setPreview] = useState(false);
   const exhibition = useQuery({ queryKey: ['exhibition', id], queryFn: () => api.call('get_api_exhibitions_id', { params: { id } }) });
   const layouts = useQuery({ queryKey: ['layouts', id], queryFn: () => api.call('get_api_exhibitions_id_layouts', { params: { id } }) });
   const members = useQuery({ queryKey: ['members', id], queryFn: () => api.call('get_api_exhibitions_id_members', { params: { id } }) });
@@ -39,6 +41,9 @@ export function ExhibitionManagementSheet({ id, close }: { id: string; close: ()
       ]);
     } catch (err) { setError(errorMessage(err)); } finally { setBusy(false); }
   };
+  // The layout open in the editor, else the final one, else the first.
+  const items = layouts.data?.items ?? [];
+  const previewLayout = items.find(item => item.id === layoutId)?.id ?? items.find(item => item.id === show?.finalLayoutId)?.id ?? items[0]?.id;
   const queries = [exhibition, layouts, members], failed = queries.find(query => query.isError);
   return <Dialog title="전시 상세 관리" subtitle="전시 정보 및 참여자 권한을 한곳에서 관리하세요." variant="bottom-sheet" close={() => !busy && close()}>
     {failed ? <QueryError error={failed.error} retry={() => { void Promise.all(queries.map(query => query.refetch())); }} />
@@ -46,7 +51,8 @@ export function ExhibitionManagementSheet({ id, close }: { id: string; close: ()
       : <>
         {error && <p role="alert">{error}</p>}
         <Management show={show} layouts={layouts.data?.items ?? []} members={members.data?.items ?? []} owner={owner} role={role} editable={editable} busy={busy} run={run} inlineInfo leave={close} />
-        <div className="v3-actions"><Link className="button" onClick={close} to={`/exhibitions/${encodeURIComponent(id)}/editor`}>전시 편집</Link></div>
+        <div className="v3-actions"><Link className="button" onClick={close} to={`/exhibitions/${encodeURIComponent(id)}/editor`}>전시 편집</Link><button type="button" className="button secondary" disabled={!previewLayout} onClick={() => setPreview(true)}>3D 전시 보기</button></div>
+        {preview && previewLayout && <ExhibitionPreview exhibition={show} layouts={layouts.data?.items ?? []} layoutId={previewLayout} close={() => setPreview(false)} />}
       </>}
   </Dialog>;
 }
@@ -90,9 +96,9 @@ export function ExhibitionPage() {
   if (exhibition.isError) return <QueryError error={exhibition.error} retry={() => void exhibition.refetch()} />;
   if (!exhibition.data || layouts.isPending || members.isPending) return <p>전시와 권한 불러오는 중…</p>;
   const show = exhibition.data;
-  return <ExhibitionCollaboration key={id} exhibitionId={id} layoutId={activeLayout?.id ?? ''} enabled={!!activeLayout && !!role && show.visibility === 'private'}><section>
-    <div className="section-head"><div><h3>{show.title}</h3><p className="hint">{show.widthM} × {show.depthM} m · {show.visibility === 'public' ? '공개 · 편집 잠김' : '비공개'} · {role === 'owner' ? '관리자' : role === 'edit' ? '편집자' : '조회 전용'}</p></div><div className="v3-exhibition-nav"><button type="button" className="button light" aria-label={waiting ? `관리, 최종 시안 승인 요청 ${waiting}건 대기` : undefined} onClick={() => setManagedId(id)}>관리{waiting > 0 && <span className="v3-nav-badge" aria-hidden="true">{waiting}</span>}</button><div className="v3-segment" role="group" aria-label="전시 작업 전환"><Link to={`/exhibitions/${id}/editor?${search}`} aria-current={tab === 'editor' ? 'page' : undefined}>2D 편집</Link><Link to={`/exhibitions/${id}/3d?${search}`} aria-current={tab === '3d' ? 'page' : undefined}>3D 편집</Link></div><button type="button" className="button light" disabled={!editable} onClick={() => { const next = new URLSearchParams(search); next.set('geometry', '1'); navigate(`/exhibitions/${id}/${tab === '3d' ? '3d' : 'editor'}?${next}`); }}>벽·문 편집</button></div></div>
-    {managedId === id && <ExhibitionManagementSheet id={id} close={() => setManagedId('')} />}
+  return <ExhibitionCollaboration key={id} exhibitionId={id} layoutId={activeLayout?.id ?? ''} enabled={!!activeLayout && !!role && show.visibility === 'private'}><SessionPresence exhibitionId={id} locked={show.visibility === 'public'} /><section>
+    <div className="section-head"><div><h3>{show.title}</h3></div><div className="v3-exhibition-nav"><button type="button" className="button light" aria-label={waiting ? `관리, 최종 시안 승인 요청 ${waiting}건 대기` : undefined} onClick={() => setManagedId(id)}>관리{waiting > 0 && <span className="v3-nav-badge" aria-hidden="true">{waiting}</span>}</button><div className="v3-segment" role="group" aria-label="전시 작업 전환"><Link to={`/exhibitions/${id}/editor?${search}`} aria-current={tab === 'editor' ? 'page' : undefined}>2D 편집</Link><Link to={`/exhibitions/${id}/3d?${search}`} aria-current={tab === '3d' ? 'page' : undefined}>3D 편집</Link></div><button type="button" className="button light" disabled={!editable} onClick={() => { const next = new URLSearchParams(search); next.set('geometry', '1'); navigate(`/exhibitions/${id}/${tab === '3d' ? '3d' : 'editor'}?${next}`); }}>벽·문 편집</button></div></div>
+    {managedId === id && <ExhibitionManagementSheet id={id} layoutId={activeLayout?.id} close={() => setManagedId('')} />}
     {layouts.isError && <QueryError error={layouts.error} retry={() => void layouts.refetch()} />}
     {members.isError && <QueryError error={members.error} retry={() => void members.refetch()} />}
     <div className="panel v3-layoutbar"><div className="v3-actions" role="group" aria-label="배치 시안">{layouts.data?.items.map(l => <button className={`button ${l.id === activeLayout?.id ? '' : 'secondary'}`} key={l.id} onClick={() => setLayoutId(l.id)}>{l.name}{show.finalLayoutId === l.id ? ' · 확정' : ''}</button>)}</div><div className="v3-actions"><button className="button light" disabled={!editable || busy} onClick={() => { setDuplicate(false); setNewLayout(true); }}>＋ 빈 시안</button><button className="button light" disabled={!editable || !activeLayout || busy} onClick={() => { setDuplicate(true); setNewLayout(true); }}>시안 복제</button>{activeLayout && <LayoutRename layout={activeLayout} editable={editable && !busy} updated={refresh} />}<button className="button danger" disabled={!editable || !activeLayout || (layouts.data?.items.length ?? 0) <= 1 || busy} onClick={() => { if (activeLayout && window.confirm(`${activeLayout.name} 시안을 삭제할까요? 작품 원본은 유지됩니다.`)) void run(() => api.call('delete_api_layouts_id', { params: { id: activeLayout.id } })); }}>시안 삭제</button></div></div>

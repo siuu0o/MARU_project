@@ -73,8 +73,9 @@ async function select(page: Page, artwork: Artwork, label: string) {
 async function point(page: Page, xM: number, zM: number) {
   const box = await page.locator('.v3-plan .konvajs-content').boundingBox();
   if (!box) throw new Error('2D canvas is not mounted');
-  const ppm = Math.min((box.width - 64) / 12, 496 / 8);
-  return { x: box.x + (box.width - 12 * ppm) / 2 + xM * ppm, y: box.y + (560 - 8 * ppm) / 2 + zM * ppm };
+  // The plan fills its block (its height follows the window), so the scale comes from the stage's own size.
+  const ppm = Math.min((box.width - 64) / 12, (box.height - 64) / 8);
+  return { x: box.x + (box.width - 12 * ppm) / 2 + xM * ppm, y: box.y + (box.height - 8 * ppm) / 2 + zM * ppm };
 }
 
 async function click(page: Page, xM: number, zM: number) {
