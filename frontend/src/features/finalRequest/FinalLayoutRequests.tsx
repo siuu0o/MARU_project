@@ -40,7 +40,7 @@ export function FinalLayoutRequests({ exhibition, layouts, activeLayoutId, role 
   const { user } = useUi(), collaboration = useExhibitionCollaboration();
   const id = exhibition.id;
   const list = useFinalRequests(id);
-  // `chat` turns on "팀 채팅도 보고서 요약에 포함" when the dialog is opened from a chat summary (ADR-0014).
+  // `chat` turns on "팀 채팅도 보고서 요약에 포함" when the dialog is opened from a chat summary (ADR-0015).
   const [requesting, setRequesting] = useState<false | { chat: boolean }>(false), [sheet, setSheet] = useState<string | null>(null);
   const refresh = useRefresh(id);
   useEffect(() => collaboration?.subscribe({
