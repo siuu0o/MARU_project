@@ -6,6 +6,8 @@ import { AccountDialog, HomePage, InvitePage } from './pages/HomePage';
 import { ExhibitionPage } from './pages/ExhibitionPage';
 import { PublicExhibitionPage } from './pages/PublicExhibitionPage';
 import { PageErrorBoundary, UiContext } from './components/ui';
+import { PresenceIndicator } from './features/collaboration/PresenceIndicator';
+import { usePresence } from './features/collaboration/presence';
 import './styles.css';
 import './v3.css';
 
@@ -20,6 +22,7 @@ function Shell() {
     catch (error) { if (error instanceof ContractError && error.status === 401) return null; throw error; }
   } });
   const health = useQuery({ queryKey: ['health'], queryFn: () => api.call('get_api_healthz'), refetchInterval: 30000 });
+  const presence = usePresence();
   const match = location.pathname.match(/^\/exhibitions\/([^/]+)/), base = match ? `/exhibitions/${match[1]}` : undefined;
   const myShows = useQuery({ queryKey: ['exhibitions', 'mine'], queryFn: () => api.call('get_api_exhibitions', { query: { scope: 'mine' } }), enabled: !!user.data });
   const [recent, setRecent] = useState<{ userId: string; id: string } | null>(null);
@@ -69,7 +72,7 @@ function Shell() {
         <div className="nav-bottom hint">MARU · v3.0</div>
       </aside>
       <main className="main">
-        <header className="topbar"><div className="v3-page-title"><h2>전시 작업 공간</h2></div><div className="top-actions"><span className="muted tiny" role="status">{health.isSuccess ? '● API 연결됨' : health.isPending ? '연결 확인 중…' : 'API 연결 확인 필요'}</span>{user.data ? <><span>{user.data.name}</span><button className="button secondary" onClick={() => void logout()}>로그아웃</button></> : <button className="button" onClick={() => setAuthOpen(true)}>로그인</button>}</div></header>
+        <header className="topbar"><div className="v3-page-title"><h2>전시 작업 공간</h2></div><div className="top-actions">{presence ? <PresenceIndicator me={user.data?.id} /> : <span className="muted tiny" role="status">{health.isSuccess ? '● API 연결됨' : health.isPending ? '연결 확인 중…' : 'API 연결 확인 필요'}</span>}{user.data ? <><span>{user.data.name}</span><button className="button secondary" onClick={() => void logout()}>로그아웃</button></> : <button className="button" onClick={() => setAuthOpen(true)}>로그인</button>}</div></header>
         {health.isError && <div className="notice" role="status">서버에 연결할 수 없습니다. 연결 상태를 확인하고 다시 시도하세요. <button className="button secondary" onClick={() => void health.refetch()}>다시 연결</button></div>}
         {user.isError && <div className="notice" role="alert">로그인 상태 확인 실패: {errorMessage(user.error)}</div>}
         {notice && <div className="notice v3-notice" role="alert">{notice}<button aria-label="알림 닫기" onClick={() => setNotice('')}>×</button></div>}

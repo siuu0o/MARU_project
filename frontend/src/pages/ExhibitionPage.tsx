@@ -9,6 +9,7 @@ import { SimulationPanel } from './SimulationPanel';
 import { ExportPanel } from './ExportPanel';
 import { LayoutRename } from './LayoutRename';
 import { ChatPanel } from '../features/chat/ChatPanel';
+import { SessionPresence } from '../features/collaboration/PresenceIndicator';
 import { FinalLayoutRequests, FinalRequestsCard, useFinalRequests } from '../features/finalRequest/FinalLayoutRequests';
 import { ExhibitionCollaboration } from '../features/collaboration/ExhibitionCollaboration';
 import { ExhibitionPreview } from '../features/editor3d/ExhibitionPreview';
@@ -95,8 +96,8 @@ export function ExhibitionPage() {
   if (exhibition.isError) return <QueryError error={exhibition.error} retry={() => void exhibition.refetch()} />;
   if (!exhibition.data || layouts.isPending || members.isPending) return <p>전시와 권한 불러오는 중…</p>;
   const show = exhibition.data;
-  return <ExhibitionCollaboration key={id} exhibitionId={id} layoutId={activeLayout?.id ?? ''} enabled={!!activeLayout && !!role && show.visibility === 'private'}><section>
-    <div className="section-head"><div><h3>{show.title}</h3><p className="hint">{show.widthM} × {show.depthM} m · {show.visibility === 'public' ? '공개 · 편집 잠김' : '비공개'} · {role === 'owner' ? '관리자' : role === 'edit' ? '편집자' : '조회 전용'}</p></div><div className="v3-exhibition-nav"><button type="button" className="button light" aria-label={waiting ? `관리, 최종 시안 승인 요청 ${waiting}건 대기` : undefined} onClick={() => setManagedId(id)}>관리{waiting > 0 && <span className="v3-nav-badge" aria-hidden="true">{waiting}</span>}</button><div className="v3-segment" role="group" aria-label="전시 작업 전환"><Link to={`/exhibitions/${id}/editor?${search}`} aria-current={tab === 'editor' ? 'page' : undefined}>2D 편집</Link><Link to={`/exhibitions/${id}/3d?${search}`} aria-current={tab === '3d' ? 'page' : undefined}>3D 편집</Link></div><button type="button" className="button light" disabled={!editable} onClick={() => { const next = new URLSearchParams(search); next.set('geometry', '1'); navigate(`/exhibitions/${id}/${tab === '3d' ? '3d' : 'editor'}?${next}`); }}>벽·문 편집</button></div></div>
+  return <ExhibitionCollaboration key={id} exhibitionId={id} layoutId={activeLayout?.id ?? ''} enabled={!!activeLayout && !!role && show.visibility === 'private'}><SessionPresence exhibitionId={id} locked={show.visibility === 'public'} /><section>
+    <div className="section-head"><div><h3>{show.title}</h3></div><div className="v3-exhibition-nav"><button type="button" className="button light" aria-label={waiting ? `관리, 최종 시안 승인 요청 ${waiting}건 대기` : undefined} onClick={() => setManagedId(id)}>관리{waiting > 0 && <span className="v3-nav-badge" aria-hidden="true">{waiting}</span>}</button><div className="v3-segment" role="group" aria-label="전시 작업 전환"><Link to={`/exhibitions/${id}/editor?${search}`} aria-current={tab === 'editor' ? 'page' : undefined}>2D 편집</Link><Link to={`/exhibitions/${id}/3d?${search}`} aria-current={tab === '3d' ? 'page' : undefined}>3D 편집</Link></div><button type="button" className="button light" disabled={!editable} onClick={() => { const next = new URLSearchParams(search); next.set('geometry', '1'); navigate(`/exhibitions/${id}/${tab === '3d' ? '3d' : 'editor'}?${next}`); }}>벽·문 편집</button></div></div>
     {managedId === id && <ExhibitionManagementSheet id={id} layoutId={activeLayout?.id} close={() => setManagedId('')} />}
     {layouts.isError && <QueryError error={layouts.error} retry={() => void layouts.refetch()} />}
     {members.isError && <QueryError error={members.error} retry={() => void members.refetch()} />}
