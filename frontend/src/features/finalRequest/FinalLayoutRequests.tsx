@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, errorMessage } from '../../lib/api/client';
@@ -6,6 +6,7 @@ import type { Exhibition, FinalLayoutRequest, FinalRequestReport, Layout } from 
 import { Dialog, useUi } from '../../components/ui';
 import { useExhibitionCollaboration } from '../collaboration/ExhibitionCollaboration';
 import { CHAT_NOTICE, STATUS_LABEL, formatMeters, formatPercent, formatSeconds, latestOwnForLayout, needsPolling, pendingForLayout, reportInProgress, reportLabel, sortRequests } from './requests';
+import { onProposal } from './proposal';
 
 type Role = 'owner' | 'edit' | 'view';
 const when = (iso: string) => new Date(iso).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -23,7 +24,8 @@ export function FinalLayoutRequests({ exhibition, layouts, activeLayoutId, role 
     queryFn: () => api.call('get_api_exhibitions_id_final_layout_requests', { params: { id } }),
     refetchInterval: query => needsPolling(query.state.data?.items ?? []) ? 3000 : false,
   });
-  const [requesting, setRequesting] = useState(false), [sheet, setSheet] = useState<string | null>(null);
+  // `chat` turns on "팀 채팅도 보고서 요약에 포함" when the dialog is opened from a chat summary (ADR-0014).
+  const [requesting, setRequesting] = useState<false | { chat: boolean }>(false), [sheet, setSheet] = useState<string | null>(null);
   const refresh = async (approved = false) => {
     await Promise.all([
       cache.invalidateQueries({ queryKey: ['final-requests', id] }),
@@ -47,6 +49,14 @@ export function FinalLayoutRequests({ exhibition, layouts, activeLayoutId, role 
   const activePending = active ? pendingForLayout(items, active.id) : undefined;
   const own = active && user ? latestOwnForLayout(items, active.id, user.id) : undefined;
   const canRequest = role === 'edit' && !!active && exhibition.finalLayoutId !== active.id;
+  // "시안 제안하기" under a chat summary: open the request dialog, or the open request when this layout already has one.
+  const proposal = useRef({ active, activePending, canRequest, locked });
+  proposal.current = { active, activePending, canRequest, locked };
+  useEffect(() => onProposal(({ layoutId }) => {
+    const { active: layout, activePending: open, canRequest: allowed, locked: closed } = proposal.current;
+    if (!layout || layout.id !== layoutId || !allowed || closed) return;
+    if (open) setSheet(open.id); else setRequesting({ chat: true });
+  }), []);
   if (list.isError) return <div className="panel v3-final-bar" role="region" aria-label="최종 시안 승인"><p role="alert">최종 시안 승인 요청을 불러오지 못했습니다. {errorMessage(list.error)}</p><button className="button light" onClick={() => void list.refetch()}>다시 불러오기</button></div>;
   if (!list.data || (!items.length && !canRequest)) return null;
   return <div className="panel v3-final-bar" role="region" aria-label="최종 시안 승인">
@@ -56,15 +66,15 @@ export function FinalLayoutRequests({ exhibition, layouts, activeLayoutId, role 
     </div>}
     {canRequest && active && (activePending
       ? <p className="v3-final-line"><span><b>{active.name}</b> 최종 시안 {STATUS_LABEL.pending}{activePending.requestedBy.userId === user?.id ? '' : ` · ${activePending.requestedBy.name} 요청`}</span><button className="button light" onClick={() => setSheet(activePending.id)}>요청 보기</button></p>
-      : <p className="v3-final-line"><span>{own?.status === 'rejected' ? <><b>{active.name}</b> 요청이 반려됐습니다{own.decisionNote ? `: ${own.decisionNote}` : '.'}</> : <>이 시안을 최종 시안으로 정하려면 관리자에게 승인을 요청하세요.</>}</span><button className="button" disabled={locked} title={locked ? '공개 중에는 요청할 수 없습니다.' : undefined} onClick={() => setRequesting(true)}>최종 시안으로 요청</button></p>)}
+      : <p className="v3-final-line"><span>{own?.status === 'rejected' ? <><b>{active.name}</b> 요청이 반려됐습니다{own.decisionNote ? `: ${own.decisionNote}` : '.'}</> : <>이 시안을 최종 시안으로 정하려면 관리자에게 승인을 요청하세요.</>}</span><button className="button" disabled={locked} title={locked ? '공개 중에는 요청할 수 없습니다.' : undefined} onClick={() => setRequesting({ chat: false })}>최종 시안으로 요청</button></p>)}
     {items.length > 0 && <button type="button" className="v3-final-history" onClick={() => setSheet(items[0].id)}>요청 기록 {items.length}건</button>}
-    {requesting && active && <RequestDialog exhibitionId={id} layout={active} close={() => setRequesting(false)} created={request => { setRequesting(false); setSheet(request.id); void refresh(); }} />}
+    {requesting && active && <RequestDialog exhibitionId={id} layout={active} fromChat={requesting.chat} close={() => setRequesting(false)} created={request => { setRequesting(false); setSheet(request.id); void refresh(); }} />}
     {sheet !== null && <RequestSheet exhibition={exhibition} layouts={layouts} items={items} role={role} userId={user?.id ?? ''} selectedId={sheet} select={setSheet} close={() => setSheet(null)} refresh={refresh} />}
   </div>;
 }
 
-function RequestDialog({ exhibitionId, layout, close, created }: { exhibitionId: string; layout: Layout; close: () => void; created: (request: FinalLayoutRequest) => void }) {
-  const [message, setMessage] = useState(''), [includeChat, setIncludeChat] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState('');
+function RequestDialog({ exhibitionId, layout, fromChat, close, created }: { exhibitionId: string; layout: Layout; fromChat: boolean; close: () => void; created: (request: FinalLayoutRequest) => void }) {
+  const [message, setMessage] = useState(''), [includeChat, setIncludeChat] = useState(fromChat), [busy, setBusy] = useState(false), [error, setError] = useState('');
   const submit = async (event: FormEvent) => {
     event.preventDefault(); setBusy(true); setError('');
     try { created(await api.call('post_api_exhibitions_id_final_layout_requests', { params: { id: exhibitionId }, body: { layoutId: layout.id, message: message.trim(), includeChat } })); }
@@ -72,6 +82,7 @@ function RequestDialog({ exhibitionId, layout, close, created }: { exhibitionId:
   };
   return <Dialog title="최종 시안 승인 요청 보내기" close={() => !busy && close()}><form className="v3-form" onSubmit={event => void submit(event)}>
     <p><b>{layout.name}</b> 시안을 최종 시안으로 정해 달라고 관리자에게 요청합니다. 요청과 함께 요약 보고서가 자동으로 만들어집니다.</p>
+    {fromChat && <p className="hint">채팅 요약에서 시작한 제안입니다. 팀 채팅을 보고서에 함께 넣도록 미리 골라 두었습니다.</p>}
     <label>요청 메시지 (선택)<textarea value={message} maxLength={300} rows={3} onChange={event => setMessage(event.target.value)} placeholder="관리자에게 전할 말" /></label>
     <label className="v3-final-check"><input type="checkbox" checked={includeChat} onChange={event => setIncludeChat(event.target.checked)} />팀 채팅도 보고서 요약에 포함</label>
     <p className="hint">{CHAT_NOTICE}</p>
