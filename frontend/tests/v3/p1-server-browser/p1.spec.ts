@@ -249,7 +249,7 @@ test('P2: editor management preserves draft, sidebar opens list, selected B prin
   await sheet.getByRole('button', { name: '닫기', exact: true }).click();
   await expect(page.getByLabel('벽 시작에서 거리 (m)')).toHaveValue('3.1');
   const sidebar = page.getByRole('navigation', { name: '전시 메뉴' });
-  await sidebar.getByRole('link', { name: '◫ 전시 관리', exact: true }).click();
+  await sidebar.getByRole('link', { name: '전시 관리', exact: true }).click();
   await expect(page).toHaveURL('/mine');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: '내 전시 관리', exact: true })).toBeVisible();
