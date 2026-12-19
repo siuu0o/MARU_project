@@ -227,3 +227,36 @@ class LayoutLighting(Base):
     layout_id: Mapped[str] = mapped_column(ForeignKey("layouts.id", ondelete="CASCADE"), primary_key=True)
     settings_json: Mapped[str] = mapped_column(Text)
     version: Mapped[int] = mapped_column(Integer, default=1)
+
+
+class FinalLayoutRequest(Base):
+    """ADR-0010 final-layout approval request. layout_id has no FK: history outlives a deleted layout."""
+    __tablename__ = "final_layout_requests"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    exhibition_id: Mapped[str] = mapped_column(ForeignKey("exhibitions.id", ondelete="CASCADE"), index=True)
+    layout_id: Mapped[str] = mapped_column(String(36), index=True)
+    layout_name: Mapped[str] = mapped_column(String(80))
+    layout_version: Mapped[int] = mapped_column(Integer)
+    requested_by: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    message: Mapped[str] = mapped_column(String(300), default="")
+    status: Mapped[str] = mapped_column(String(12), default="pending", index=True)
+    decision_note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    decided_by: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class FinalRequestReport(Base):
+    """ADR-0011 summary report of one request; the worker fills it (status queued -> running -> ready)."""
+    __tablename__ = "final_request_reports"
+    request_id: Mapped[str] = mapped_column(ForeignKey("final_layout_requests.id", ondelete="CASCADE"), primary_key=True)
+    status: Mapped[str] = mapped_column(String(10), default="queued", index=True)
+    source: Mapped[str | None] = mapped_column(String(4), nullable=True)
+    summary: Mapped[str] = mapped_column(Text, default="")
+    highlights_json: Mapped[str] = mapped_column(Text, default="[]")
+    concerns_json: Mapped[str] = mapped_column(Text, default="[]")
+    facts_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    include_chat: Mapped[bool] = mapped_column(Boolean, default=False)
+    regenerations: Mapped[int] = mapped_column(Integer, default=0)
+    queued_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    generated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

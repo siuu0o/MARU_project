@@ -276,3 +276,19 @@ class LightingSettings(ContractModel):
 class LightingWrite(ContractModel):
     expectedVersion: int = Field(ge=0)
     lighting: LightingSettings
+
+
+class FinalRequestCreate(ContractModel):
+    layoutId: str = Field(min_length=1, max_length=80)
+    message: str = Field(default="", max_length=300)
+    includeChat: bool = Field(default=False)
+
+
+class FinalRequestDecision(ContractModel):
+    decision: Literal["approved", "rejected"]
+    note: str = Field(default=None, min_length=1, max_length=300)
+    expectedVersion: int = Field(ge=1)
+
+
+class FinalReportRegenerate(ContractModel):
+    includeChat: bool = Field(default=None)

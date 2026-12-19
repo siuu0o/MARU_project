@@ -1293,6 +1293,406 @@
           }
         }
       }
+    },
+    "FinalRequestReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "ADR-0011: 최종 시안 승인 요청에 붙는 요약 보고서. 숫자는 facts(서버 계산값)만 표시하고 summary/highlights/concerns는 문장이다. source=rule은 AI 없이 서버 규칙으로 만든 기본 요약.",
+      "required": [
+        "status",
+        "source",
+        "summary",
+        "highlights",
+        "concerns",
+        "facts",
+        "includedChat",
+        "generatedAt"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "running",
+            "ready",
+            "failed"
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "ai",
+                "rule"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "highlights": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "concerns": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "facts": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "placementCount",
+                "simulation",
+                "observation",
+                "chat"
+              ],
+              "properties": {
+                "placementCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "simulation": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "description": "요청 시점 배치 버전으로 끝난 최신 시뮬레이션. 없으면 null.",
+                      "required": [
+                        "runId",
+                        "engineVersion",
+                        "visitorCount",
+                        "repetitions",
+                        "meanTravelDistanceM",
+                        "meanTravelTimeSec",
+                        "meanCongestionWaitSec",
+                        "artworks"
+                      ],
+                      "properties": {
+                        "runId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "engineVersion": {
+                          "type": "string",
+                          "maxLength": 40
+                        },
+                        "visitorCount": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "repetitions": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "meanTravelDistanceM": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "meanTravelTimeSec": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "meanCongestionWaitSec": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "artworks": {
+                          "type": "array",
+                          "maxItems": 500,
+                          "description": "방문율 내림차순",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "artworkId",
+                              "title",
+                              "visitRate",
+                              "meanStaySec"
+                            ],
+                            "properties": {
+                              "artworkId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80
+                              },
+                              "title": {
+                                "type": "string",
+                                "maxLength": 120
+                              },
+                              "visitRate": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1
+                              },
+                              "meanStaySec": {
+                                "type": "number",
+                                "minimum": 0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observation": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "description": "이 시안의 동의 관람 기록 집계. 세션이 없으면 null. 개별 동선은 포함하지 않는다.",
+                      "required": [
+                        "sessionCount",
+                        "artworkViewCount",
+                        "meanViewDurationSec"
+                      ],
+                      "properties": {
+                        "sessionCount": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "artworkViewCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "meanViewDurationSec": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "minimum": 0
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "chat": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "description": "요약에 쓴 채팅 범위. includedChat=false면 null.",
+                      "required": [
+                        "messageCount",
+                        "participantCount"
+                      ],
+                      "properties": {
+                        "messageCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "participantCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "includedChat": {
+          "type": "boolean"
+        },
+        "generatedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "FinalLayoutRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "ADR-0010: 최종 시안 승인 요청. layoutName/layoutVersion은 요청 시점 값.",
+      "required": [
+        "id",
+        "exhibitionId",
+        "layoutId",
+        "layoutName",
+        "layoutVersion",
+        "requestedBy",
+        "message",
+        "status",
+        "decisionNote",
+        "decidedBy",
+        "createdAt",
+        "decidedAt",
+        "report"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "exhibitionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "layoutId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "layoutName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "layoutVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "requestedBy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "userId",
+            "name"
+          ],
+          "properties": {
+            "userId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 80
+            }
+          }
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "approved",
+            "rejected",
+            "withdrawn",
+            "superseded"
+          ]
+        },
+        "decisionNote": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "decidedBy": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "userId",
+                "name"
+              ],
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 80
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "decidedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "report": {
+          "$ref": "#/$defs/FinalRequestReport"
+        }
+      }
     }
   }
 }

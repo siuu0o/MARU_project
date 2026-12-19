@@ -1,10 +1,124 @@
 # MARU 전체 개발 인수인계 — Claude용
 
-작성일: **2026-11-26 KST**. 전달자 B(백엔드·AWS), A는 프론트엔드 담당.
-범위: 초기 B 개발/계약 보완 → A+B Day 8 통합 → Day 9~10 배포 → Day 11 도면 분석 → Day 12 실제 EC2 worker 검증.
+작성일: 2026-11-26 KST, **최신 갱신 2026-12-19 KST(§0)**. 전달자 B(백엔드·AWS), A는 프론트엔드 담당.
+범위: 초기 B 개발/계약 보완 → A+B Day 8 통합 → Day 9~10 배포 → Day 11 도면 분석 → Day 12 실제 EC2 worker 검증
+→ Day 13 통합(P1·P2·리플레이·분석 화면·ADR-0009) → 다음 작업(ADR-0010 최종 시안 승인, ADR-0011 AI 보고서).
 이 문서는 과거 기록과 현재 상태를 구분한다. 과거 문서의 ‘미구현/미배포’ 문장을 현재 상태로 오해하지 말 것.
+**§0이 최신이다. §1~§11은 2026-11-26 시점 기록이며 §0과 다르면 §0을 따른다.**
 
-## 1. 먼저 알아야 할 현재 상태
+## 0. 최신 상태와 다음 할 일 — 2026-12-19
+
+### 0.1 사용자·작업 방식
+- 사용자는 **B(백엔드·AWS)**. 모든 답변은 **한국어**로 짧게. A(프론트) 제품 코드는 기록된 예외(ADR-0008과 그 추가 절)에서만 B가 수정.
+- 다음 개발은 사용자가 **Claude Code에서 Fable 모델로 새 창**에서 진행한다. 이 절만 읽어도 이어갈 수 있게 썼다.
+- 비밀번호·키·토큰을 채팅으로 요청하지 않는다. 운영 DB migration 전에는 사용자 확인 + 백업.
+- develop/main 병합·force push·reset·rebase 금지. main 병합(GitHub Contributors 표시용)은 사용자와 A 합의 후에만.
+
+### 0.2 코드·브랜치 위치
+| 항목 | 값 |
+| --- | --- |
+| 작업 worktree | `/private/tmp/maru-day12-integration` (재부팅 시 사라짐 → `git worktree prune && git worktree add /private/tmp/maru-day12-integration feature/b-day13-integration`) |
+| 최신 통합 브랜치 | `feature/b-day13-integration @ 6c240ee` (origin push 완료) |
+| ADR-0010·0011 계약 | `feature/contract-final-layout-approval` (push 완료). ADR 2개 + 계약(59 ops / 32 types, WS `finalRequest.changed`) + 생성 타입. A·B 승인 완료(Accepted), 통합 브랜치에 병합됨 |
+| ADR-0010·0011 서버 | `feature/b-final-layout-approval` (push 완료, 통합 브랜치 + 계약 브랜치 병합 위에 구현). 통합 브랜치에 병합됨. EC2 배포는 아직 |
+| 원본 폴더 | `/Users/ialim/Desktop/3_2/CloudComputing/MARU/MARU_project` = 옛 `feature/b-ops-cloudwatch` + 남의 미커밋 수정. **여기서 개발·커밋 금지**, 미커밋 파일 보존 |
+| Python | 원본의 `backend/.venv/bin/python`을 worktree 루트에서 `PYTHONPATH=backend`로 사용 |
+| Node | 24.22.3 (`~/.nvm/versions/node/v24.22.3`), npm 11.19.1 |
+| 생성 타입 | `frontend/scripts/generate-contracts.py .`로만 재생성. 계약 검사 `tools/check_contracts.py` (현재 54 ops / 30 types) |
+| Alembic head | 통합 브랜치 `b9d3e5f7a1c2`, 서버 브랜치 `c0a1f2e3d4b5` (`backend/tests/test_storage.py`에 head가 고정돼 있으니 migration 추가 시 같이 수정) |
+
+### 0.3 11/26 이후 완료된 것 (6c240ee에 모두 포함)
+- ADR-0002 조각 감상 목표, ADR-0003 시안 이름 변경, ADR-0004 로그인 429, ADR-0005 PDF 보고서.
+- WS 서버 종료 예외 수정(§9-C 해결), 관측/시뮬레이션 히트맵 단위 정렬, 지표 키 수정, 실패 run S3 정리, AT-19·CloudWatch 검증 도구.
+- **ADR-0006 P2**: 채팅(`/api/exhibitions/{id}/chat/messages` + WS `chat.message`), 작품 검토, 영상 작품, 시안 조명. A P2 화면 연결.
+- **ADR-0007/0008 리플레이**: 엔진 `maru-a-star-1.3.0`, 첫 반복 리플레이 기록, 분석 탭 리플레이 화면(B가 예외로 구현). 외곽 벽 작품이 방 안쪽을 보도록 수정.
+- **분석 화면 재구성(ADR-0008 추가 절)**:
+  - 결론 문장과 카드(`comparison.ts`, `ConclusionSummary.tsx`), 작품별 방문율 비교, 실제 관람 기록 비교(접힘), "자세한 정보" 접힘.
+  - 표본 경로 체크박스 제거(경로 JSON 링크는 유지). 리플레이는 최종 결과로 열리고 "새로 하기" 버튼.
+  - 마지막 실행 기억: localStorage `maru:last-run:<userId>:<exhibitionId>`. 서버에 다시 확인하고, 403/404면 기억을 지움.
+- **ADR-0009**: `Artwork.description`(최대 400자), **작품별 승인 폐지**(업로드 즉시 approved, 기존 pending/rejected도 migration에서 approved). 검토 API는 계약 호환용으로만 남김.
+- A 브랜치 병합: `a-sidebar-slide`, `a-manage-sheet-summary`, `a-catalog-card-menu`, `contract-artwork-description`.
+- **6c240ee 검사 결과**:
+  - backend 218 passed, 2 xfailed; contracts PASS.
+  - frontend npm ci·typecheck·build 성공, unit 40.
+  - e2e 25, auth 3, ws 4, cross-editor 1, 3d 4, 2d 3, integration 8, p1 8, p2 5 모두 통과.
+
+### 0.4 EC2 현재 상태
+- 배포: **6c240ee** (backend + contracts + frontend + migration `b9d3e5f7a1c2`).
+  - 배포 기록: `/opt/maru/deployment-manifest-adr0009.json`.
+  - 백업: `/var/lib/maru/backups/pre-adr0009/` (DB + manifest + S3 키 90개).
+  - 롤백 디렉터리: `/opt/maru/.rollback/adr0009-20261219T035426Z`.
+- 배포 후 확인: 행 수 변화 없음, pending 1건이 approved로 바뀜, integrity ok, health 200.
+- 최근 public IP **`54.221.59.214`** (Lab 재시작마다 바뀔 수 있음). SSH는 §7과 같은 키·`HostKeyAlias=ec2-52-201-229-193.compute-1.amazonaws.com`·StrictHostKeyChecking=yes로 접속.
+- **배포 절차**(매번 같은 방식):
+  1. 해시 확인 → `verify_recovery.py snapshot` 백업.
+  2. `/opt/maru/.rollback/<tag>-<UTC>`에 기존 파일 보관.
+  3. 파일은 `install -m 644`, 프론트는 `dist.new`를 `dist`로 교체.
+  4. maru 계정으로 `/etc/maru/maru.env`를 읽어 `alembic upgrade head`.
+  5. `systemctl restart maru-api maru-worker` → 확인 → `/opt/maru/deployment-manifest-<tag>.json` 작성.
+- Cloudflare 임시 터널:
+  - 실행: `nohup cloudflared tunnel --no-autoupdate --url http://127.0.0.1:8080 > /tmp/cloudflared.log`.
+  - 주소가 바뀌면 S3 CORS를 그 origin으로 갱신한다(maru 계정 + env 파일 + boto3).
+  - 12/19 주소: `https://somebody-rip-beautiful-sellers.trycloudflare.com`. **켜져 있으면 외부에서 접속 가능하다.** 사용자가 "끝"이라고 하면 끄고, 사용자가 EC2 Stop → End Lab을 한다.
+
+### 0.5 다음 할 일 (순서대로)
+> **2026-12-19 저녁 갱신**: 아래 1·2번의 계약과 B 서버는 구현을 마쳤다(위 표의 두 브랜치). 사용자 결정:
+> 대기 요청은 여러 개(시안마다 1개), 요청 뒤 배치가 바뀌면 승인 차단(`LAYOUT_CHANGED`), WS 이름 `finalRequest.changed`,
+> 승인 요청은 처음부터 보고서(`FinalLayoutRequest.report`)와 함께 받는다. 보고서 완료는 WS가 아니라 목록 `GET` 재조회로 확인한다.
+> migration `c0a1f2e3d4b5`(테이블 2개 추가). 외부 AI는 기본 꺼짐(`MARU_REPORT_PROVIDER=none`). Gemini 실제 호출은 사용자 키로 로컬에서 확인했다(모델 `gemini-3.5-flash-lite`, 가짜 데이터 1회). 키는 53자 형식이고 EC2에는 아직 넣지 않았다.
+> 검사: backend 249 passed, 2 xfailed; contracts PASS; frontend npm ci·typecheck·build·unit 40 통과(E2E는 화면 변경이 없어 돌리지 않음).
+> **A 승인 후(2026-12-19 밤)**: A가 계약을 승인했다(사용자 전달). 두 브랜치를 통합 브랜치에 병합했다(병합 커밋 1ebda14 이후가 최신).
+> 병합 후 검사: backend 249 passed, 2 xfailed; contracts PASS; frontend typecheck·build·unit 40; e2e 25, integration 8, p1 8, p2 5, ws 4 통과
+> (`MARU_BROWSER_CHANNEL=chrome`, `PYTHON=<원본 venv python>` 필요. E2E가 `frontend/docs/test-results`를 덮어쓰므로 끝나면 `git checkout`으로 되돌린다).
+> **남은 일**: A 화면(아직) → EC2 배포(운영 migration `c0a1f2e3d4b5`은 사용자 확인 + 백업, `/etc/maru/maru.env`에 Gemini 키) → 실제 화면에서 보고서 확인 → AT-20.
+
+1. **ADR-0010 최종 시안 승인 요청(요청 → 승인/반려)** — 사용자 결정 사항:
+   - "작품별 승인은 필요 없고, **최종 시안 승인**이 필요하다."
+   - 진행 순서:
+     1. 초안 `docs/ADR/ADR-0010-final-layout-approval.md`(db74ba9)를 사용자에게 보여주고 push한다.
+     2. A 동의를 받는다.
+     3. 같은 브랜치에서 계약을 원자 수정한다(openapi 54→58 ops, domain 30→31 types, ws 1줄). 이어서 생성 타입을 재생성한다.
+     4. B 서버를 구현한다(테이블 `final_layout_requests` migration, API 4개, WS `finalRequest.changed`, 테스트).
+     5. A 화면 → 통합 → EC2 배포.
+   - A와 정할 점:
+     - 전시당 대기 요청을 1개로 제한할지;
+     - 요청 뒤 배치가 바뀌면 승인을 막을지(`LAYOUT_CHANGED`);
+     - WS 이벤트 이름.
+2. **ADR-0011 AI 보고서**(사용자 요청 2026-12-19). 최종 시안 승인 요청에 AI 요약 보고서를 붙여 owner가 보고 승인/반려하게 한다.
+   - 입력:
+     - 전시 채팅;
+     - 시뮬레이션 지표·작품별 방문율;
+     - 실제 관람 기록 비교. 관람객 데이터는 **집계값만** 보내고 개별 동선은 보내지 않는다.
+   - **서비스용 LLM은 무료여야 한다**(사용자 결정. 개발 도구로서의 Fable과는 별개).
+     - 추천 1순위: Google Gemini API 무료 등급(Flash).
+     - 예비: Groq 무료 등급.
+     - Learner Lab Bedrock은 콘솔에서 실제 호출해 보기 전에는 사용 가능하다고 단정하지 않는다.
+     - EC2에 모델 직접 설치(Ollama)는 사양 부족으로 비추천.
+     - 무료 한도와 약관은 자주 바뀐다. 무료 등급 입력이 서비스 개선에 쓰일 수 있다는 점은 구현 전에 최신 약관으로 확인한다.
+   - 설계 원칙:
+     - 보고서 생성기 인터페이스 하나 뒤에 제공자를 설정값으로 교체할 수 있게 한다.
+     - 백그라운드 작업으로 실행한다(시뮬레이션 worker 방식).
+     - AI가 실패하거나 한도를 넘으면 기존 규칙 기반 결론 문장으로 기본 보고서를 만든다. 승인 절차가 AI 때문에 멈추면 안 된다.
+     - **AI는 문장만 쓰고, 숫자는 서버 계산값을 그대로 표시한다.**
+     - 채팅이 외부로 나간다는 고지가 필요하다.
+     - 키는 EC2 `/etc/maru/maru.env`에만 둔다. 커밋하거나 채팅에 붙여넣지 않는다.
+     - 테스트에서는 AI 호출을 가짜로 대체한다.
+   - 규모(대략):
+     - 계약 ADR 반나절;
+     - B 서버 1~2일(보고서 테이블·생성 작업·API 2개 정도);
+     - A 화면 1일(승인 화면의 보고서 패널).
+   - 진행 순서: ADR-0010 다음. 초안을 쓰고, A·B 합의 후 구현한다. Gemini 키는 사용자가 Google AI Studio에서 직접 발급한다.
+3. A에게 통합 `6c240ee`를 pull하라고 알리기(외부 메시지는 사용자가 직접 보냄).
+4. **AT-20**: 외부 두 기기(맥북 + 갤럭시북, 다른 계정 초대) HTTPS/WSS 협업. 절차는 `docs/AWS_RUNBOOK.md` "Day 13~15 EC2 세션 절차", 현황은 `docs/AT_STATUS.md`.
+5. main 병합 PR: Contributors는 기본 브랜치(main)만 집계한다. 현재 main에는 초기 커밋만 있다. A(저장소 소유자) 합의 후에만 진행한다.
+6. 선택: 서버 실행 목록 API(계약 ADR 필요). 지금은 마지막 실행을 localStorage로만 기억한다.
+
+### 0.6 완료 보고 전 필수 검사
+- 백엔드: worktree 루트에서 `PYTHONPATH=backend <원본 venv python> -m pytest -q`, `tools/check_contracts.py`.
+- 프론트: `npm ci && npm run typecheck && npm run build`, `npm test`. 바뀐 영역의 E2E(`test:e2e*`)도 돌린다. 포트를 공유하므로 동시에 실행하지 않는다.
+- 이 기록 없이 "완료"라고 보고하지 않는다.
+
+## 1. 먼저 알아야 할 현재 상태 (2026-11-26 기록)
 
 - **최신 개발 기준:** `feature/b-day12-worker`.
   이 인수인계 작성 직전 코드·결과 HEAD는 `8cd17b1628870e80ef10f9c0068cabd73bfe82c7`.

@@ -268,8 +268,12 @@ async def delete_layout(layout_id: Annotated[str, ApiPath(alias="id", min_length
     if total <= 1 or exhibition.final_layout_id == row.id:
         fail(409, "LAYOUT_IN_USE", "마지막 시안 또는 최종 시안은 삭제할 수 없습니다.")
     layout_version = row.version
+    # ADR-0010: approval requests for a deleted layout can no longer be approved.
+    from app.services.final_requests import broadcast_changed, supersede_pending
+    superseded = supersede_pending(db, exhibition.id, layout_id=row.id)
     db.delete(row); db.commit(); response.status_code = 204
     await hub.layout_committed(exhibition.id, row.id, layout_version, "deleted")
+    await broadcast_changed(db, superseded)
 
 
 @router.get("/api/layouts/{id}/lighting")
