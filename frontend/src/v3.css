@@ -62,3 +62,5 @@
 .v3-observed-key{display:flex;gap:16px;margin-top:8px;font-size:12px;color:var(--muted)}.v3-observed-key span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;vertical-align:-1px}
 .v3-observed-raw{margin:20px 0 10px;font-size:12px}.v3-observed-raw>summary{cursor:pointer;color:var(--muted)}.v3-observed-raw .v3-observed-stats{margin-top:10px}
 @media(max-width:700px){.v3-observed-verdict{flex-direction:column;align-items:flex-start}.v3-observed-works li{grid-template-columns:26px 1fr}.v3-observed-bars{grid-column:1/-1}}
+/* Catalog: artwork not placed in the open layout */
+.v3-unplaced-dot{display:inline-block;width:8px;height:8px;margin-left:7px;border-radius:50%;background:#b5472f;box-shadow:0 0 0 3px #b5472f26;vertical-align:middle}
