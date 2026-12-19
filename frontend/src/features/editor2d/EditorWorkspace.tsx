@@ -14,6 +14,8 @@ import { validatePlacement, wallFrame, wallHit } from './coordinates';
 
 const Editor3D = lazy(() => import('../editor3d/Editor3D'));
 
+/** Artworks per catalogue page. */
+const CATALOG_PAGE = 5;
 export function toDraft(p: Placement): PlacementDraft {
   const common = { widthM: p.widthM, heightM: p.heightM, depthM: p.depthM, rotationDeg: p.rotationDeg };
   return p.mode === 'wall' ? { ...common, mode: 'wall', wallId: p.wallId, offsetM: p.offsetM, centerYM: p.centerYM, side: p.side } : { ...common, mode: 'floor', xM: p.xM, zM: p.zM };
@@ -32,8 +34,21 @@ export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refr
   const client = useRef<CollaborationClient | null>(null), selection = useRef(0), selectedRef = useRef(''), saving = useRef(false);
   // The three blocks end at the bottom of the window: the workspace gets the height left below its top (wide screens; CSS).
   const workspace = useRef<HTMLDivElement>(null), mounted = !!scene.data;
-  // They never get shorter than what shows the first five catalogue artworks in full (the page scrolls a little instead).
+  // The catalogue shows five artworks a page. The blocks never get shorter than what shows a full page and its pager
+  // (the page scrolls a little instead).
   const artworkCount = scene.data?.artworks.length ?? 0;
+  const [catalogPage, setCatalogPage] = useState(0), [reveal, setReveal] = useState('');
+  const catalogPages = Math.max(1, Math.ceil(artworkCount / CATALOG_PAGE)), shownPage = Math.min(catalogPage, catalogPages - 1);
+  // Selecting an artwork (also on the canvas) turns to the page that holds it.
+  useEffect(() => {
+    const index = selected ? scene.data?.artworks.findIndex(art => art.id === selected) ?? -1 : -1;
+    if (index >= 0) setCatalogPage(Math.floor(index / CATALOG_PAGE));
+  }, [selected]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A just-registered artwork is shown once the refreshed scene holds it.
+  useEffect(() => {
+    const index = reveal ? scene.data?.artworks.findIndex(art => art.id === reveal) ?? -1 : -1;
+    if (index >= 0) { setCatalogPage(Math.floor(index / CATALOG_PAGE)); setReveal(''); }
+  }, [reveal, scene.data]);
   useLayoutEffect(() => {
     const element = workspace.current; if (!element) return;
     const shown = () => {
@@ -42,8 +57,13 @@ export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refr
       if (!list || !panel || !items.length) return 0;
       const listBox = list.getBoundingClientRect(), last = items[items.length - 1].getBoundingClientRect();
       const listStyle = getComputedStyle(list), panelStyle = getComputedStyle(panel);
+      // A short last page keeps room for a full page, so turning pages never changes the blocks' height.
+      const slots = artworkCount > CATALOG_PAGE ? CATALOG_PAGE - items.length : 0;
+      const spare = slots * (items[0].getBoundingClientRect().height + (parseFloat(listStyle.rowGap) || 0));
+      const pager = panel.querySelector<HTMLElement>(':scope > .v3-catalog-pager');
+      const pagerHeight = pager ? pager.getBoundingClientRect().height + parseFloat(getComputedStyle(pager).marginTop) : 0;
       return Math.ceil(listBox.top - element.getBoundingClientRect().top + last.bottom - listBox.top + list.scrollTop
-        + parseFloat(listStyle.paddingBottom) + parseFloat(panelStyle.paddingBottom) + parseFloat(panelStyle.borderBottomWidth) + 2);
+        + spare + parseFloat(listStyle.paddingBottom) + pagerHeight + parseFloat(panelStyle.paddingBottom) + parseFloat(panelStyle.borderBottomWidth) + 2);
     };
     const fit = () => {
       const top = element.getBoundingClientRect().top + window.scrollY;
@@ -54,7 +74,7 @@ export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refr
     element.querySelectorAll('.v3-catalog-panel .v3-catalog-item').forEach((item, index) => { if (index < 5) observer.observe(item); });
     window.addEventListener('resize', fit);
     return () => { observer.disconnect(); window.removeEventListener('resize', fit); };
-  }, [mounted, artworkCount]);
+  }, [mounted, artworkCount, shownPage]);
   // The header shows the live connection and participants (in place of the old status line under the toolbar).
   useEffect(() => {
     publishPresence('editor', { exhibitionId, status, ready, editable, peers, reconnect: () => { client.current?.stop(); client.current?.start(); } });
@@ -180,10 +200,14 @@ export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refr
   const data = scene.data, invalid = draft ? validatePlacement(draft, data.geometry) : undefined;
   return <>
     <div ref={workspace} className="workspace v3-workspace">
-      <aside className="panel v3-section v3-catalog-panel"><h3>작품 카탈로그</h3><p className="hint">작품 선택 → 벽 또는 바닥 클릭 → 속성 조절 → 저장</p><button className="button" disabled={!editable || busy} onClick={() => { cancel(); setUpload(true); }}>＋ 작품 등록</button><div className="v3-catalog">{data.artworks.map(art => <div className={`v3-catalog-item ${selected === art.id ? 'selected' : ''}`} role="group" aria-label={`${art.title} 카탈로그 항목`} key={art.id}><button className={`v3-art ${selected === art.id ? 'selected' : ''}`} disabled={busy || !editable || !ready} onClick={() => void select(art)}><b>{art.title}</b><small>{art.kind === 'video' ? 'MP4 영상' : art.kind === 'sculpture' ? 'GLB 조각' : art.kind === 'photo' ? '사진' : '회화'} · {data.placements.some(p => p.artworkId === art.id) ? '배치됨' : '미배치'} {locks[art.id] ? '🔒' : ''}</small></button><ArtworkActions artwork={art} disabled={busy || !editable || !ready} changed={async deleted => {
+      <aside className="panel v3-section v3-catalog-panel"><h3>작품 카탈로그</h3><p className="hint">작품 선택 → 벽 또는 바닥 클릭 → 속성 조절 → 저장</p><button className="button" disabled={!editable || busy} onClick={() => { cancel(); setUpload(true); }}>＋ 작품 등록</button><div className="v3-catalog">{data.artworks.slice(shownPage * CATALOG_PAGE, (shownPage + 1) * CATALOG_PAGE).map(art => <div className={`v3-catalog-item ${selected === art.id ? 'selected' : ''}`} role="group" aria-label={`${art.title} 카탈로그 항목`} key={art.id}><button className={`v3-art ${selected === art.id ? 'selected' : ''}`} disabled={busy || !editable || !ready} onClick={() => void select(art)}><b>{art.title}</b><small>{art.kind === 'video' ? 'MP4 영상' : art.kind === 'sculpture' ? 'GLB 조각' : art.kind === 'photo' ? '사진' : '회화'} · {data.placements.some(p => p.artworkId === art.id) ? '배치됨' : '미배치'} {locks[art.id] ? '🔒' : ''}</small></button><ArtworkActions artwork={art} disabled={busy || !editable || !ready} changed={async deleted => {
         if (deleted && selectedRef.current === art.id) cancel();
         await Promise.all([cache.invalidateQueries({ queryKey: ['scene'] }), cache.invalidateQueries({ queryKey: ['observation-artworks', exhibitionId] }), sync()]);
-      }} /></div>)}{!data.artworks.length && <p className="empty">등록된 작품이 없습니다.</p>}</div></aside>
+      }} /></div>)}{!data.artworks.length && <p className="empty">등록된 작품이 없습니다.</p>}</div>{catalogPages > 1 && <nav className="v3-catalog-pager" aria-label="작품 카탈로그 페이지">
+        <button type="button" className="button secondary" aria-label="이전 페이지" disabled={shownPage === 0} onClick={() => setCatalogPage(shownPage - 1)}>‹</button>
+        <span aria-live="polite"><b>{shownPage + 1}</b> / {catalogPages}</span>
+        <button type="button" className="button secondary" aria-label="다음 페이지" disabled={shownPage >= catalogPages - 1} onClick={() => setCatalogPage(shownPage + 1)}>›</button>
+      </nav>}</aside>
       <div className="panel v3-canvas-panel"><div className="workhead"><b>{view3d ? '3D 전시 편집' : '2D 평면도'}</b><span className="hint">{data.geometry.widthM} × {data.geometry.depthM} m · 시안 {data.layout.name}</span></div>{view3d ? <Suspense fallback={<p className="empty">3D 편집기 불러오는 중…</p>}><Editor3D editable={editable} change={change} scene={data} selected={selected} draft={draft} previews={previews} place={place} select={art => void select(art)} /></Suspense> : <PlanCanvas scene={data} selected={selected} draft={draft} previews={previews} place={place} select={art => void select(art)} change={change} />}</div>
       <aside className="panel v3-section v3-props-panel"><h3>작품 속성</h3>{draft ? <form className="v3-form" onSubmit={event => { event.preventDefault(); void commit(); }}><b>{data.artworks.find(a => a.id === selected)?.title}</b><p className="hint">{version ? `배치 버전 ${version}` : '새 배치'} · 저장 전 초안</p><fieldset disabled={busy || !editable || !ready}>
         {draft.mode === 'wall' ? <><label>연결 벽<select value={draft.wallId} onChange={e => change({ ...draft, wallId: e.target.value })}>{data.geometry.walls.map((w, i) => <option value={w.id} key={w.id}>벽 {i + 1} {w.isBoundary ? '(외곽)' : '(내부)'}</option>)}</select></label><NumberField label="벽 시작에서 거리 (m)" value={draft.offsetM} min={0} change={v => change({ ...draft, offsetM: v })} /><NumberField label="작품 중심 높이 (m)" value={draft.centerYM} min={.05} max={6} change={v => change({ ...draft, centerYM: v })} /><label>부착 면<select value={draft.side} onChange={e => change({ ...draft, side: Number(e.target.value) as -1 | 1 })}><option value={1}>정면 (+1)</option><option value={-1}>뒷면 (-1)</option></select></label></> : <><NumberField label="가로 위치 x (m)" value={draft.xM} min={0} max={data.geometry.widthM} change={v => change({ ...draft, xM: v })} /><NumberField label="깊이 위치 z (m)" value={draft.zM} min={0} max={data.geometry.depthM} change={v => change({ ...draft, zM: v })} /></>}
@@ -192,11 +216,11 @@ export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refr
       </fieldset></form> : <p className="hint">카탈로그 또는 배치된 작품을 선택하세요. 2D와 3D는 같은 미터 좌표를 저장합니다.</p>}</aside>
     </div>
     {geometryOpen && <GeometryEditor geometry={data.geometry} exhibitionId={exhibitionId} layoutNames={Object.fromEntries((cache.getQueryData<{ items: Layout[] }>(['layouts', exhibitionId])?.items ?? []).map(l => [l.id, l.name]))} close={() => setGeometryOpen(false)} save={async body => { await api.call('put_api_exhibitions_id_geometry', { params: { id: exhibitionId }, body }); await sync(); }} />}
-    {upload && <UploadArtwork exhibitionId={exhibitionId} close={() => setUpload(false)} uploaded={sync} />}
+    {upload && <UploadArtwork exhibitionId={exhibitionId} close={() => setUpload(false)} uploaded={async id => { await sync(); setReveal(id); }} />}
   </>;
 }
 
-function UploadArtwork({ exhibitionId, close, uploaded }: { exhibitionId: string; close: () => void; uploaded: () => Promise<void> }) {
+function UploadArtwork({ exhibitionId, close, uploaded }: { exhibitionId: string; close: () => void; uploaded: (id: string) => Promise<void> }) {
   const [busy, setBusy] = useState(false), [error, setError] = useState('');
   const [kind, setKind] = useState<Artwork['kind']>('painting');
   return <Dialog title="작품 등록" close={() => !busy && close()}><form className="v3-form" onSubmit={event => {
@@ -206,6 +230,6 @@ function UploadArtwork({ exhibitionId, close, uploaded }: { exhibitionId: string
     // Windows may provide an empty MIME for .glb; normalize from the supported extension.
     const normalized = !file.type && /\.(glb|mp4)$/i.test(file.name) ? new File([file], file.name, { type: kind === 'video' ? 'video/mp4' : 'model/gltf-binary' }) : file;
     setBusy(true);
-    void (async () => { const assetId = await api.upload(normalized, exhibitionId); await api.call('post_api_exhibitions_id_artworks', { params: { id: exhibitionId }, body: { title: String(form.get('title')).trim(), kind, assetId } }); await uploaded(); close(); })().catch(err => setError(errorMessage(err))).finally(() => setBusy(false));
+    void (async () => { const assetId = await api.upload(normalized, exhibitionId); const created = await api.call('post_api_exhibitions_id_artworks', { params: { id: exhibitionId }, body: { title: String(form.get('title')).trim(), kind, assetId } }); await uploaded(created.id); close(); })().catch(err => setError(errorMessage(err))).finally(() => setBusy(false));
   }}><label>작품명<input name="title" required maxLength={120} /></label><label>작품 종류<select name="kind" value={kind} onChange={event => setKind(event.target.value as Artwork['kind'])}><option value="painting">회화</option><option value="photo">사진</option><option value="sculpture">GLB 조각</option><option value="video">MP4 영상</option></select></label><label>작품 파일<input name="file" type="file" accept={kind === 'video' ? 'video/mp4,.mp4' : kind === 'sculpture' ? '.glb' : 'image/png,image/jpeg'} required /></label><p className="hint">PNG/JPEG 최대 8MiB · GLB 최대 15MiB · MP4 최대 30MiB. 서버 파일 검증이 끝난 뒤 등록합니다.</p>{error && <p role="alert">{error}</p>}<button className="button" disabled={busy}>{busy ? '업로드·검증 중…' : '업로드하고 등록'}</button></form></Dialog>;
 }

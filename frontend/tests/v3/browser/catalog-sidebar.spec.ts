@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { fileURLToPath } from 'node:url';
 import { FixtureServer } from './mock';
 
 test('sidebar hamburger preserves editor draft, expands canvas and remembers hidden state', async ({ page }) => {
@@ -87,27 +88,42 @@ test('artwork edit saves the title and sends the description only when it change
   await expect(dialog.getByRole('textbox', { name: '작품 설명', exact: true })).toHaveValue('봄 풍경을 담은 회화입니다.\n두 번째 줄');
 });
 
-test('a long catalogue scrolls inside its block instead of growing the editor', async ({ page }) => {
+test('a long catalogue turns pages of five artworks instead of growing the editor', async ({ page }) => {
   const server = new FixtureServer();
   const scene = server.scenes['lay-A'], base = scene.artworks[0];
-  const before = await (async () => {
-    await server.attach(page); await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/exhibitions/ex-1/editor');
-    await expect(page.locator('.v3-catalog-item').first()).toBeVisible();
-    return page.locator('.v3-catalog-panel').evaluate(element => element.getBoundingClientRect().height);
-  })();
+  await server.attach(page); await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/exhibitions/ex-1/editor');
+  await expect(page.locator('.v3-catalog-item').first()).toBeVisible();
+  // Two artworks fit one page: no pager.
+  await expect(page.locator('.v3-catalog-pager')).toHaveCount(0);
   for (let index = 1; index <= 30; index++) scene.artworks.push({ ...base, id: `art-many-${index}`, title: `추가 작품 ${index}` });
   await page.reload();
   const panel = page.locator('.v3-catalog-panel'), list = panel.locator('.v3-catalog');
-  await expect(list.locator('.v3-catalog-item')).toHaveCount(scene.artworks.length);
-  // Same block height as with a few artworks, level with the canvas; the list scrolls.
-  expect(await panel.evaluate(element => element.getBoundingClientRect().height)).toBeCloseTo(before, 0);
+  const pager = page.getByRole('navigation', { name: '작품 카탈로그 페이지' });
+  const titles = () => list.locator('.v3-catalog-item b').allTextContents();
+  const previous = pager.getByRole('button', { name: '이전 페이지' }), next = pager.getByRole('button', { name: '다음 페이지' });
+  // 32 artworks: page 1 of 7 shows the first five; the block is level with the canvas, and nothing scrolls.
+  await expect(list.locator('.v3-catalog-item')).toHaveCount(5);
+  expect(await titles()).toEqual(['테스트 벽면 회화', '테스트 조각', '추가 작품 1', '추가 작품 2', '추가 작품 3']);
+  await expect(pager).toContainText('1 / 7'); await expect(previous).toBeDisabled(); await expect(next).toBeEnabled();
+  const before = await panel.evaluate(element => element.getBoundingClientRect().height);
   const canvas = await page.locator('.v3-canvas-panel').evaluate(element => element.getBoundingClientRect().height);
   expect(await panel.evaluate(element => element.getBoundingClientRect().height)).toBeCloseTo(canvas, 0);
-  expect(await list.evaluate(element => element.scrollHeight > element.clientHeight + 100)).toBe(true);
-  // The last artwork is reachable by scrolling, and its menu opens into view.
+  expect(await list.evaluate(element => element.scrollHeight <= element.clientHeight + 1)).toBe(true);
+  // The pager sits inside the block's bottom.
+  expect(await page.evaluate(() => {
+    const box = document.querySelector('.v3-catalog-pager')!.getBoundingClientRect(), panel = document.querySelector('.v3-catalog-panel')!.getBoundingClientRect();
+    return box.bottom <= panel.bottom - 10 && box.top >= document.querySelector('.v3-catalog')!.getBoundingClientRect().bottom - 1;
+  })).toBe(true);
+  await next.click();
+  await expect(pager).toContainText('2 / 7'); await expect(previous).toBeEnabled();
+  expect(await titles()).toEqual(['추가 작품 4', '추가 작품 5', '추가 작품 6', '추가 작품 7', '추가 작품 8']);
+  for (let turn = 0; turn < 5; turn++) await next.click();
+  await expect(pager).toContainText('7 / 7'); await expect(next).toBeDisabled();
+  expect(await titles()).toEqual(['추가 작품 29', '추가 작품 30']);
+  // The last page keeps the block's height; its menu opens into view.
+  expect(await panel.evaluate(element => element.getBoundingClientRect().height)).toBeCloseTo(before, 0);
   const last = list.getByRole('group', { name: '추가 작품 30 카탈로그 항목' });
-  await last.scrollIntoViewIfNeeded(); await expect(last).toBeInViewport();
   await last.getByRole('button', { name: '작품 더보기' }).click();
   const menu = last.getByRole('group', { name: '추가 작품 30 작업' });
   await expect(menu).toBeVisible();
@@ -115,11 +131,41 @@ test('a long catalogue scrolls inside its block instead of growing the editor', 
     const box = element.getBoundingClientRect(), view = element.closest('.v3-catalog')!.getBoundingClientRect();
     return box.bottom <= view.bottom + 1 && box.top >= view.top - 1;
   })).toBe(true);
-  // Narrow screens stack the blocks; the list still keeps a bounded height.
   await page.keyboard.press('Escape');
+  await previous.click(); await expect(pager).toContainText('6 / 7');
+  // Narrow screens stack the blocks: still five a page, the pager below them, no inner scrolling.
   await page.setViewportSize({ width: 390, height: 844 });
-  expect(await list.evaluate(element => element.clientHeight)).toBeLessThanOrEqual(341);
-  expect(await list.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
+  await expect(list.locator('.v3-catalog-item')).toHaveCount(5);
+  expect(await list.evaluate(element => element.scrollHeight <= element.clientHeight + 1)).toBe(true);
+  await pager.scrollIntoViewIfNeeded(); await expect(pager).toBeInViewport();
+});
+
+test('selecting an artwork on the canvas or registering one turns the catalogue to its page', async ({ page }) => {
+  const server = new FixtureServer();
+  const scene = server.scenes['lay-A'], base = scene.artworks[0];
+  // The two placed fixture artworks come after twelve unplaced ones: 테스트 조각 is on page 3.
+  scene.artworks = [...Array.from({ length: 12 }, (_, index) => ({ ...base, id: `art-page-${index + 1}`, title: `앞 작품 ${index + 1}` })), ...scene.artworks];
+  await server.attach(page); await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/exhibitions/ex-1/editor');
+  await expect(page.getByRole('status').filter({ hasText: '실시간 연결됨' })).toBeVisible();
+  const pager = page.getByRole('navigation', { name: '작품 카탈로그 페이지' });
+  await expect(pager).toContainText('1 / 3');
+  // Click the sculpture placed at x 3 m, z 4 m on the plan.
+  const bounds = (await page.locator('.v3-plan canvas').first().boundingBox())!;
+  const ppm = Math.min((bounds.width - 64) / 12, (bounds.height - 64) / 8);
+  await page.mouse.click(bounds.x + (bounds.width - 12 * ppm) / 2 + 3 * ppm, bounds.y + (bounds.height - 8 * ppm) / 2 + 4 * ppm);
+  await expect(page.getByLabel('가로 위치 x (m)')).toHaveValue('3');
+  await expect(pager).toContainText('3 / 3');
+  await expect(page.getByRole('button', { name: /테스트 조각/ })).toHaveClass(/\bselected\b/);
+  await page.getByRole('button', { name: '취소' }).click();
+  // Back on page 1, a newly registered artwork (added last, on page 3) is shown at once.
+  await pager.getByRole('button', { name: '이전 페이지' }).click(); await pager.getByRole('button', { name: '이전 페이지' }).click();
+  await expect(pager).toContainText('1 / 3');
+  await page.getByRole('button', { name: '＋ 작품 등록' }).click(); await page.getByLabel('작품명').fill('업로드 회화');
+  await page.getByLabel('작품 파일').setInputFiles(fileURLToPath(new URL('../../../../fixtures/artwork_sample.png', import.meta.url)));
+  await page.getByRole('button', { name: '업로드하고 등록' }).click(); await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(pager).toContainText('3 / 3');
+  await expect(page.getByRole('group', { name: '업로드 회화 카탈로그 항목' })).toBeVisible();
 });
 
 test('a long 작품 속성 form scrolls inside its block instead of growing the editor', async ({ page }) => {
@@ -165,24 +211,24 @@ test('the editor blocks end at the bottom of the window and follow its size, in 
   }
 });
 
-test('the editor blocks are never shorter than what shows the first five catalogue artworks in full', async ({ page }) => {
+test('the editor blocks are never shorter than what shows a full catalogue page and its pager', async ({ page }) => {
   const server = new FixtureServer();
   const scene = server.scenes['lay-A'], base = scene.artworks[0];
   for (let index = 1; index <= 12; index++) scene.artworks.push({ ...base, id: `art-five-${index}`, title: `추가 작품 ${index}` });
   await server.attach(page);
-  const visible = () => page.evaluate(() => {
-    const list = document.querySelector('.v3-catalog')!.getBoundingClientRect();
-    return [...document.querySelectorAll('.v3-catalog > .v3-catalog-item')].map(item => {
+  const shown = () => page.evaluate(() => {
+    const parts = ['.v3-catalog', '.v3-catalog-panel', '.v3-catalog-pager'].map(selector => document.querySelector(selector)?.getBoundingClientRect());
+    if (parts.some(part => !part)) return null;
+    const [list, panel, pager] = parts as DOMRect[];
+    return [...[...document.querySelectorAll('.v3-catalog > .v3-catalog-item')].map(item => {
       const box = item.getBoundingClientRect(); return box.top >= list.top - 1 && box.bottom <= list.bottom + 1;
-    });
+    }), pager.top >= list.bottom - 1 && pager.bottom <= panel.bottom - 10];
   });
   for (const height of [700, 820]) {
     await page.setViewportSize({ width: 1440, height });
     await page.goto('/exhibitions/ex-1/editor');
-    await expect(page.locator('.v3-catalog-item')).toHaveCount(scene.artworks.length);
-    // Artworks 1–5 are fully inside the list without scrolling it; the rest scroll.
-    await expect.poll(async () => (await visible()).slice(0, 5)).toEqual([true, true, true, true, true]);
-    expect((await visible()).slice(6).every(full => !full)).toBe(true);
+    // Artworks 1–5 and the pager are fully inside the block.
+    await expect.poll(shown).toEqual([true, true, true, true, true, true]);
     const level = await page.evaluate(() => { const boxes = [...document.querySelectorAll('.v3-workspace>.panel')].map(e => e.getBoundingClientRect()); return boxes.every(b => Math.abs(b.bottom - boxes[0].bottom) < 1); });
     expect(level).toBe(true);
   }
