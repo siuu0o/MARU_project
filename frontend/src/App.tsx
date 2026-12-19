@@ -48,10 +48,11 @@ function Shell() {
   };
   return <UiContext.Provider value={{ user: user.data ?? null, notify: setNotice, login: () => setAuthOpen(true) }}>
     <div className={`app v3-app${sidebarHidden ? ' v3-sidebar-hidden' : ''}`}>
+      <div className="v3-sidebar-rail" aria-hidden="true" />
       <button type="button" className="v3-sidebar-toggle" aria-label={sidebarHidden ? '사이드바 보이기' : '사이드바 숨기기'} aria-controls="maru-sidebar" aria-expanded={!sidebarHidden} onClick={() => setSidebarHidden(hidden => {
         const next = !hidden; try { localStorage.setItem('maru:sidebar-hidden', String(next)); } catch { /* This is only a display preference. */ } return next;
       })}><span aria-hidden="true">☰</span></button>
-      <aside id="maru-sidebar" className="sidebar" aria-label="주 메뉴" hidden={sidebarHidden}>
+      <aside id="maru-sidebar" className="sidebar" aria-label="주 메뉴" inert={sidebarHidden}>
         <Link className="logo logo-button" to="/" aria-label="MARU 홈으로"><span className="maru-brand-lockup"><svg className="maru-roof" viewBox="0 0 112 58" aria-hidden="true"><path d="M6 46 C29 40 47 20 56 8 C67 25 83 39 106 45" fill="none" stroke="currentColor" strokeWidth="4.2" strokeLinecap="round" /></svg><span className="maru-brand-word">마루</span><span className="maru-brand-latin">M A R U</span></span></Link>
         <nav className="v3-sidebar-nav" aria-label="전시 메뉴">
           <Link className={`navbtn ${location.pathname === '/' ? 'active' : ''}`} to="/" aria-current={location.pathname === '/' ? 'page' : undefined} onClick={() => setSubnavOpen(false)}><span className="ico">◉</span><span className="navtext">전시 목록</span></Link>
