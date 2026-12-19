@@ -198,6 +198,10 @@
               "type": "null"
             }
           ]
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 400
         }
       }
     },
