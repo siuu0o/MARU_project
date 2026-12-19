@@ -205,7 +205,7 @@ test('real API/DB/WS: invitation, two users lock/preview/commit, stale version a
     await account(second, '공동 편집자'); await second.goto(invitation);
     await second.getByRole('button', { name: '초대 수락', exact: true }).click();
     await expect(second).toHaveURL(/\/manage$/);
-    await first.getByRole('link', { name: '전시 편집', exact: true }).click();
+    await first.getByRole('dialog', { name: '전시 상세 관리' }).getByRole('link', { name: '전시 편집', exact: true }).click();
     await second.getByRole('link', { name: '3D 편집', exact: true }).click();
     await expect(connected(second)).toBeVisible();
     await select(first, '공동 회화', '벽 시작에서 거리 (m)');

@@ -27,20 +27,29 @@ function Shell() {
   const match = location.pathname.match(/^\/exhibitions\/([^/]+)/), base = match ? `/exhibitions/${match[1]}` : undefined;
   const myShows = useQuery({ queryKey: ['exhibitions', 'mine'], queryFn: () => api.call('get_api_exhibitions', { query: { scope: 'mine' } }), enabled: !!user.data });
   const [recent, setRecent] = useState<{ userId: string; id: string } | null>(null);
-  const editing = /^\/exhibitions\/([^/]+)\/(editor|3d)$/.exec(location.pathname);
-  const editingId = editing ? decodeURIComponent(editing[1]) : undefined;
+  // The sidebar shortcuts open the exhibition worked on last. On an exhibition's work page that is always this
+  // exhibition — never one remembered from before (another tab may have stored a different one).
+  const working = /^\/exhibitions\/([^/]+)\/(editor|3d|simulation|analysis|export)$/.exec(location.pathname);
+  const workingId = working ? decodeURIComponent(working[1]) : undefined;
+  const listFresh = !!myShows.data && !myShows.isFetching;
   useEffect(() => {
-    if (!user.data || !myShows.data) return;
-    const userId = user.data.id;
-    const key = `maru:last-edited-exhibition:${userId}`;
+    if (!user.data) return;
+    const userId = user.data.id, key = `maru:last-edited-exhibition:${userId}`;
+    if (workingId) {
+      setRecent(previous => previous?.userId === userId && previous.id === workingId ? previous : { userId, id: workingId });
+      // Stored once the list confirms access, so an inaccessible address is never remembered.
+      if (myShows.data?.items.some(show => show.id === workingId)) try { localStorage.setItem(key, workingId); } catch { /* Storage is only a navigation preference. */ }
+      return;
+    }
+    if (!listFresh) return;
+    // This tab's own last exhibition first; the stored one only when this tab has none yet.
     let id: string | null = recent?.userId === userId ? recent.id : null;
-    try { id = localStorage.getItem(key) ?? id; } catch { /* Navigation still works without storage. */ }
-    if (editingId && myShows.data.items.some(show => show.id === editingId)) id = editingId;
-    if (!myShows.data.items.some(show => show.id === id)) id = null;
+    if (!id) try { id = localStorage.getItem(key); } catch { /* Navigation still works without storage. */ }
+    if (!myShows.data!.items.some(show => show.id === id)) id = null;
     setRecent(previous => previous?.userId === userId && previous.id === id ? previous : id ? { userId, id } : null);
     try { if (id) localStorage.setItem(key, id); else localStorage.removeItem(key); } catch { /* Storage is only a navigation preference. */ }
-  }, [user.data, myShows.data, editingId, recent?.id, recent?.userId]);
-  const recentId = recent && recent.userId === user.data?.id && myShows.data?.items.some(show => show.id === recent.id) ? recent.id : undefined;
+  }, [user.data, myShows.data, listFresh, workingId, recent?.id, recent?.userId]);
+  const recentId = workingId ?? (recent && recent.userId === user.data?.id && myShows.data?.items.some(show => show.id === recent.id) ? recent.id : undefined);
   const currentId = match && myShows.data?.items.some(show => show.id === decodeURIComponent(match[1])) ? decodeURIComponent(match[1]) : undefined;
   const targetId = recentId ?? currentId;
   const recentBase = targetId ? `/exhibitions/${encodeURIComponent(targetId)}` : undefined;
