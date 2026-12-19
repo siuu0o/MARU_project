@@ -37,14 +37,15 @@ export function ReplayComparison({ result, layouts }: { result: { layouts: Layou
 }
 
 function ReplayPlayer({ panels }: { panels: Panel[] }) {
-  const [time, setTime] = useState(0), [playing, setPlaying] = useState(false), [speed, setSpeed] = useState<number>(30);
-  const [smooth, setSmooth] = useState(true), [dots, setDots] = useState(true);
   const duration = Math.max(0, ...panels.map(panel => panel.replay.durationSec));
+  // Opens on the final result (the whole cumulative heat map); 새로 하기 replays from 0 s.
+  const [time, setTime] = useState(duration), [playing, setPlaying] = useState(false), [speed, setSpeed] = useState<number>(30);
+  const [smooth, setSmooth] = useState(true), [dots, setDots] = useState(true);
   // Both layouts share one colour scale: the largest cumulative value so far across them.
   const accumulators = useMemo(() => panels.map(panel => new HeatAccumulator(panel.grid, panel.replay)), [panels]);
   const heat = accumulators.map((accumulator, i) => accumulator.advanceTo(Math.floor(time / panels[i].replay.tickSec)));
   const maximum = heat.reduce((max, counts) => counts.reduce((value, count) => Math.max(value, count), max), 0);
-  const clock = useRef({ time: 0, last: 0 });
+  const clock = useRef({ time: duration, last: 0 });
   useEffect(() => {
     if (!playing) return;
     let frame = 0; clock.current.last = performance.now();
@@ -57,18 +58,20 @@ function ReplayPlayer({ panels }: { panels: Panel[] }) {
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
   }, [playing, speed, duration]);
+  const ended = duration > 0 && time >= duration;
   const restart = () => { clock.current.time = 0; setTime(0); setPlaying(true); };
+  const toggle = () => { if (playing) setPlaying(false); else if (ended) restart(); else { clock.current.time = time; setPlaying(true); } };
   return <section className="v3-replay" aria-label="관람객 이동 재생">
     <h4>관람객 이동 재생 <small>첫 번째 반복 · 1초 간격 기록</small></h4>
     <div className="v3-replay-controls">
-      <button className="button secondary" onClick={() => setPlaying(value => !value)} disabled={duration === 0}>{playing ? '일시정지' : time >= duration && duration > 0 ? '다시 재생' : '재생'}</button>
-      <button className="button secondary" onClick={restart} disabled={duration === 0}>처음부터</button>
+      <button className="button secondary" onClick={toggle} disabled={duration === 0}>{playing ? '일시정지' : ended ? '다시 재생' : '재생'}</button>
+      <button className="button secondary" onClick={restart} disabled={duration === 0}>새로 하기</button>
       <span className="v3-replay-gap" />
       <button className={`button${smooth ? ' secondary' : ''}`} aria-pressed={!smooth} onClick={() => setSmooth(false)}>칸 방식</button>
       <button className={`button${smooth ? '' : ' secondary'}`} aria-pressed={smooth} onClick={() => setSmooth(true)}>부드러운 방식</button>
       <label className="v3-inline-check"><input type="checkbox" checked={dots} onChange={event => setDots(event.target.checked)} />관람객 점</label>
       <label className="v3-replay-speed">속도<select value={speed} onChange={event => setSpeed(Number(event.target.value))}>{SPEEDS.map(value => <option key={value} value={value}>{value}배</option>)}</select></label>
-      <span className="v3-replay-time" role="status">경과 {Math.floor(time)}초 / {Math.ceil(duration)}초{playing && speed > 1 ? ` (${speed}배 빨리감기)` : ''}</span>
+      <span className="v3-replay-time" role="status">경과 {Math.floor(time)}초 / {Math.ceil(duration)}초{playing && speed > 1 ? ` (${speed}배 빨리감기)` : ended ? ' · 최종 결과' : ''}</span>
     </div>
     <input className="v3-replay-seek" type="range" min={0} max={Math.max(1, duration)} step={1} value={Math.min(time, duration)} aria-label="재생 위치"
       onChange={event => { const value = Number(event.target.value); clock.current.time = value; setTime(value); }} />

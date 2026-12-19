@@ -19,8 +19,10 @@ test('replay: real worker run plays both layouts, seeks to the end and toggles d
   const replay = page.getByRole('region', { name: '관람객 이동 재생' });
   await expect(replay.getByRole('img', { name: /관람객 이동 재생/ })).toHaveCount(2);
   await expect(replay.locator('figcaption')).toHaveText(['A안', '재생 B']);   // layout order, not result order
-  await replay.getByRole('slider', { name: '재생 위치' }).fill('100000');
+  // Opens on the final result without any interaction (the whole cumulative heat map stays on screen).
+  await expect(replay.getByRole('status')).toContainText('최종 결과');
   await expect(replay.locator('.v3-replay-stat')).toHaveText([/관람 마친 사람 8\/8명/, /관람 마친 사람 8\/8명/]);
+  await replay.getByRole('slider', { name: '재생 위치' }).fill('100000');
   // Something was drawn: the heat layer changes canvas pixels away from the plain floor colour.
   const coloured = await replay.locator('canvas').first().evaluate((canvas: HTMLCanvasElement) => {
     const data = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data; let count = 0;
@@ -28,9 +30,16 @@ test('replay: real worker run plays both layouts, seeks to the end and toggles d
     return count;
   });
   expect(coloured).toBeGreaterThan(500);
-  await replay.getByRole('button', { name: '처음부터' }).click();
+  await replay.getByRole('button', { name: '새로 하기' }).click();
   const seconds = async () => Number((await replay.getByRole('status').innerText()).match(/경과 (\d+)초/)?.[1] ?? -1);
   const start = await seconds(); await expect.poll(seconds).toBeGreaterThan(start);
+  await replay.getByRole('button', { name: '일시정지' }).click();
+  // At the end, 다시 재생 starts again from 0 s instead of stopping at once.
+  await replay.getByRole('slider', { name: '재생 위치' }).fill('100000');
+  await replay.getByRole('button', { name: '다시 재생' }).click();
+  await expect(replay.getByRole('button', { name: '일시정지' })).toBeVisible();
+  const total = Number((await replay.getByRole('status').innerText()).match(/\/ (\d+)초/)?.[1]);
+  expect(await seconds()).toBeLessThan(total);
   await replay.getByRole('button', { name: '일시정지' }).click();
   await replay.getByRole('button', { name: '칸 방식' }).click();
   await expect(replay.getByRole('button', { name: '칸 방식' })).toHaveAttribute('aria-pressed', 'true');
