@@ -25,6 +25,9 @@ test('A/B heatmaps use one color maximum even when each layout has a different p
   await expect(page.locator('.v3-observations canvas')).toHaveCount(0);
   await page.locator('.v3-analysis-details > summary').click();
   const cards = page.locator('.v3-result-card'); await expect(cards).toHaveCount(2);
+  // Analysis hides the first-3-arrivals path overlays; the raw path JSON link stays.
+  await expect(cards.getByRole('checkbox')).toHaveCount(0);
+  await expect(cards.getByRole('link', { name: '경로 JSON' })).toHaveCount(2);
   await expect(cards.locator('figcaption')).toContainText(['진함 10.000', '진함 10.000']);
   await expect.poll(async () => {
     const colors = await cards.locator('canvas').evaluateAll(elements => elements.map(element => [...(element as HTMLCanvasElement).getContext('2d')!.getImageData(5, 5, 1, 1).data]));
