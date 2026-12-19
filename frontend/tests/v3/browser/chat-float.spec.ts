@@ -5,7 +5,7 @@ import type { ChatMessage } from '../../../src/lib/api/generated/contract';
 // Chat REST stub on top of the fixture server: POST stores a message, GET returns those after afterSeq.
 async function chatServer(page: Page) {
   const messages: ChatMessage[] = [], posted: string[] = [];
-  const add = (body: string, userName = '테스트 사용자') => { const message: ChatMessage = { id: `msg-${messages.length + 1}`, seq: messages.length + 1, exhibitionId: 'ex-1', userId: 'user-x', userName, body, createdAt: new Date().toISOString() }; messages.push(message); return message; };
+  const add = (body: string, userName = 'Alice', userId = 'user-1') => { const message: ChatMessage = { id: `msg-${messages.length + 1}`, seq: messages.length + 1, exhibitionId: 'ex-1', userId, userName, body, createdAt: new Date().toISOString() }; messages.push(message); return message; };
   await page.route('**/api/exhibitions/ex-1/chat/messages**', async route => {
     if (route.request().method() === 'POST') { const { body } = route.request().postDataJSON() as { body: string }; posted.push(body); return route.fulfill({ status: 201, json: add(body) }); }
     const after = Number(new URL(route.request().url()).searchParams.get('afterSeq') ?? 0);
@@ -53,7 +53,7 @@ test('chat messages that arrive while the panel is closed show an unread badge t
   await expect(fab).toBeVisible();
   await page.clock.runFor(1000);
   await expect(fab).toHaveAccessibleName('전시 채팅');
-  chat.add('새 메시지 하나', '동료'); chat.add('새 메시지 둘', '동료');
+  chat.add('새 메시지 하나', '동료', 'user-2'); chat.add('새 메시지 둘', '동료', 'user-2');
   await page.clock.runFor(16000);
   await expect(fab).toHaveAccessibleName('전시 채팅, 읽지 않은 메시지 2개');
   await expect(fab.locator('.v3-chat-badge')).toHaveText('2');
@@ -62,4 +62,21 @@ test('chat messages that arrive while the panel is closed show an unread badge t
   await expect(fab).toHaveAccessibleName('전시 채팅');
   await fab.click();
   await expect(fab.locator('.v3-chat-badge')).toHaveCount(0);
+});
+
+test('own chat messages read as 나 on the right and others keep their name on the left', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  const chat = await chatServer(page);
+  chat.add('동료가 보낸 메시지', 'Bob', 'user-2'); chat.add('내가 보낸 메시지', 'Alice', 'user-1');
+  await page.goto('/exhibitions/ex-1/editor');
+  await page.getByRole('button', { name: /^전시 채팅/ }).click();
+  const list = page.getByRole('list', { name: '전시 채팅 메시지' });
+  const theirs = list.getByRole('listitem').filter({ hasText: '동료가 보낸 메시지' }), mine = list.getByRole('listitem').filter({ hasText: '내가 보낸 메시지' });
+  await expect(theirs.locator('b')).toHaveText('Bob'); await expect(mine.locator('b')).toHaveText('나');
+  await expect(mine).not.toContainText('Alice');
+  const side = (item: typeof mine) => item.locator('p').evaluate(element => { const bubble = element.getBoundingClientRect(), row = element.closest('li')!.getBoundingClientRect(); return { left: Math.round(bubble.left - row.left), right: Math.round(row.right - bubble.right), background: getComputedStyle(element).backgroundColor }; });
+  const a = await side(theirs), b = await side(mine);
+  expect(a.left).toBe(0); expect(a.right).toBeGreaterThan(0);
+  expect(b.right).toBe(0); expect(b.left).toBeGreaterThan(0);
+  expect(a.background).not.toBe(b.background);
 });

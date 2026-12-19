@@ -2,11 +2,12 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, ContractError, errorMessage } from '../../lib/api/client';
 import type { ChatMessage } from '../../lib/api/generated/contract';
+import { useUi } from '../../components/ui';
 import { useExhibitionCollaboration } from '../collaboration/ExhibitionCollaboration';
 import { mergeMessages } from './messages';
 
 export function ChatPanel({ exhibitionId, layoutId, visibility }: { exhibitionId: string; layoutId: string; visibility: 'public' | 'private' }) {
-  const cache = useQueryClient();
+  const cache = useQueryClient(), { user } = useUi();
   const collaboration = useExhibitionCollaboration();
   const [messages, setMessages] = useState<ChatMessage[]>([]), [body, setBody] = useState('');
   const [connected, setConnected] = useState(false), [busy, setBusy] = useState(false), [more, setMore] = useState(false), [error, setError] = useState('');
@@ -85,7 +86,7 @@ export function ChatPanel({ exhibitionId, layoutId, visibility }: { exhibitionId
       <header className="v3-chat-head"><h2>전시 채팅</h2><button type="button" className="v3-chat-close" aria-label="채팅 닫기" onClick={close}>×</button></header>
       <p role="status">{visibility === 'public' ? '공개 전시 · 채팅 자동 새로고침' : connected ? '채팅 연결됨' : '채팅 연결 확인 중 · 이력 자동 동기화'}</p>
       <p className="hint">전시 참여자만 볼 수 있는 채팅입니다. 최근 1,000개까지 표시합니다.</p>
-      <ol ref={list} aria-label="전시 채팅 메시지">{messages.map(message => <li key={message.seq} data-message-seq={message.seq}><b>{message.userName}</b><time dateTime={message.createdAt}>{new Date(message.createdAt).toLocaleString()}</time><p>{message.body}</p></li>)}</ol>
+      <ol ref={list} aria-label="전시 채팅 메시지">{messages.map(message => { const mine = !!user && message.userId === user.id; return <li key={message.seq} data-message-seq={message.seq} className={mine ? 'mine' : 'theirs'}><div className="v3-chat-meta"><b>{mine ? '나' : message.userName}</b><time dateTime={message.createdAt}>{new Date(message.createdAt).toLocaleString()}</time></div><p>{message.body}</p></li>; })}</ol>
       {!messages.length && <p className="v3-chat-empty">아직 메시지가 없습니다.</p>}
       <button type="button" className="v3-chat-reload" onClick={() => void synchronize.current().catch(() => {})}>{more ? '메시지 더 불러오기' : '채팅 다시 불러오기'}</button>
       <form onSubmit={event => { event.preventDefault(); void send(); }}><label>채팅 메시지<textarea ref={input} rows={2} value={body} maxLength={1000} disabled={busy} placeholder="Enter 전송 · Shift+Enter 줄바꿈" onChange={event => setBody(event.target.value)} onKeyDown={sendOnEnter} /></label><button className="button" disabled={busy || !body.trim()}>{busy ? '전송 중…' : '메시지 보내기'}</button></form>
