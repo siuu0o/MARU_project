@@ -14,7 +14,7 @@ const dayKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() +
 const dayLabel = (date: Date) => `${date.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })} (${date.toLocaleDateString('ko-KR', { weekday: 'short' })})`;
 const timeLabel = (date: Date) => date.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
 
-/** `canPropose`: the viewer may ask for this layout to become final (ADR-0010: edit members, private exhibition, not already final). */
+/** `canPropose`: the viewer may put layouts up for approval (ADR-0010: edit members, private exhibition, some layout not final yet). */
 export function ChatPanel({ exhibitionId, layoutId, visibility, canPropose = false }: { exhibitionId: string; layoutId: string; visibility: 'public' | 'private'; canPropose?: boolean }) {
   const cache = useQueryClient(), { user } = useUi();
   const collaboration = useExhibitionCollaboration();

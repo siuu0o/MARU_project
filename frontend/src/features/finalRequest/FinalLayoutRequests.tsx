@@ -60,20 +60,23 @@ export function FinalLayoutRequests({ exhibition, layouts, activeLayoutId, role 
   const activePending = active ? pendingForLayout(items, active.id) : undefined;
   const own = active && user ? latestOwnForLayout(items, active.id, user.id) : undefined;
   const canRequest = role === 'edit' && !!active && exhibition.finalLayoutId !== active.id;
-  // "시안 제안하기" under a chat summary: open the request dialog, or the open request when this layout already has one.
-  const proposal = useRef({ active, activePending, canRequest, locked });
-  proposal.current = { active, activePending, canRequest, locked };
-  useEffect(() => onProposal(({ layoutId, chatSummaryId }) => {
-    const { active: layout, activePending: open, canRequest: allowed, locked: closed } = proposal.current;
-    if (!layout || layout.id !== layoutId || !allowed || closed) return;
-    if (open) setSheet(open.id); else setRequesting({ chatSummaryId });
+  // Every layout that is not final yet can be put up for approval, several at once; one waiting for a decision is shown but cannot be asked again.
+  const candidates = layouts.filter(layout => layout.id !== exhibition.finalLayoutId);
+  const waiting = new Map(candidates.flatMap(layout => { const open = pendingForLayout(items, layout.id); return open ? [[layout.id, open] as const] : []; }));
+  // "시안 제안하기" under a chat summary: choose the layouts to put up, or show the open request when all of them already wait.
+  const proposal = useRef({ candidates, waiting, activePending, allowed: role === 'edit' && !locked });
+  proposal.current = { candidates, waiting, activePending, allowed: role === 'edit' && !locked };
+  useEffect(() => onProposal(({ chatSummaryId }) => {
+    const { candidates: open, waiting: asked, activePending: current, allowed } = proposal.current;
+    if (!allowed || !open.length) return;
+    if (asked.size === open.length) setSheet((current ?? [...asked.values()][0]).id); else setRequesting({ chatSummaryId });
   }), []);
   // The owner checks requests in the management sheet; the header's 관리 button carries the pending count.
   if (role === 'owner') return null;
   if (list.isError) return <div className="panel v3-final-bar" role="region" aria-label="최종 시안 승인"><p role="alert">최종 시안 승인 요청을 불러오지 못했습니다. {errorMessage(list.error)}</p><button className="button light" onClick={() => void list.refetch()}>다시 불러오기</button></div>;
   // The dialogs live outside the bar: a proposal from the chat opens them even when the bar has nothing to show.
   const dialogs = <>
-    {requesting && active && <RequestDialog exhibitionId={id} layout={active} chatSummaryId={requesting.chatSummaryId} close={() => setRequesting(false)} created={request => { setRequesting(false); setSheet(request.id); void refresh(); }} />}
+    {requesting && <RequestDialog exhibitionId={id} layouts={candidates} waiting={new Set(waiting.keys())} activeLayoutId={activeLayoutId} chatSummaryId={requesting.chatSummaryId} close={() => setRequesting(false)} refresh={() => refresh()} created={request => { setRequesting(false); setSheet(request.id); }} />}
     {sheet !== null && <RequestSheet exhibition={exhibition} layouts={layouts} items={items} role={role} userId={user?.id ?? ''} selectedId={sheet} select={setSheet} close={() => setSheet(null)} refresh={refresh} />}
   </>;
   const status = canRequest && active && (activePending
@@ -115,22 +118,40 @@ export function FinalRequestsCard({ exhibition, layouts, role, leave }: { exhibi
   </section>;
 }
 
-/** Opened from a chat summary (ADR-0015): the report uses that summary instead of the chat itself, unless the proposer leaves it out. */
-function RequestDialog({ exhibitionId, layout, chatSummaryId, close, created }: { exhibitionId: string; layout: Layout; chatSummaryId: string; close: () => void; created: (request: FinalLayoutRequest) => void }) {
+/**
+ * Opened from a chat summary (ADR-0015): the proposer picks one or more layouts; each becomes its own request with its own
+ * report, and the owner approves one of them. The reports use that summary instead of the chat itself, unless it is left out.
+ */
+function RequestDialog({ exhibitionId, layouts, waiting, activeLayoutId, chatSummaryId, close, refresh, created }: { exhibitionId: string; layouts: Layout[]; waiting: Set<string>; activeLayoutId: string; chatSummaryId: string; close: () => void; refresh: () => Promise<void>; created: (request: FinalLayoutRequest) => void }) {
+  const open = layouts.filter(layout => !waiting.has(layout.id));
+  const [picked, setPicked] = useState<string[]>(() => open.some(layout => layout.id === activeLayoutId) ? [activeLayoutId] : open.length === 1 ? [open[0].id] : []);
   const [message, setMessage] = useState(''), [includeChat, setIncludeChat] = useState(true), [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const chosen = open.filter(layout => picked.includes(layout.id));
   const submit = async (event: FormEvent) => {
-    event.preventDefault(); setBusy(true); setError('');
+    event.preventDefault(); if (!chosen.length) return;
+    setBusy(true); setError('');
     const chat = includeChat ? { chatSummaryId } : { includeChat: false };
-    try { created(await api.call('post_api_exhibitions_id_final_layout_requests', { params: { id: exhibitionId }, body: { layoutId: layout.id, message: message.trim(), ...chat } })); }
-    catch (cause) { setError(errorMessage(cause)); } finally { setBusy(false); }
+    const sent: FinalLayoutRequest[] = [], failed: string[] = [];
+    for (const layout of chosen) {
+      try { sent.push(await api.call('post_api_exhibitions_id_final_layout_requests', { params: { id: exhibitionId }, body: { layoutId: layout.id, message: message.trim(), ...chat } })); }
+      catch (cause) { failed.push(`${layout.name}: ${errorMessage(cause)}`); }
+    }
+    await refresh().catch(() => {});
+    setBusy(false);
+    // Whatever went through is kept; the dialog stays only to say which layouts were not sent.
+    if (failed.length) { setPicked(current => current.filter(id => !sent.some(request => request.layoutId === id))); setError(`보내지 못한 시안이 있습니다. ${failed.join(' / ')}`); }
+    else created(sent[0]);
   };
   return <Dialog title="최종 시안 승인 요청 보내기" close={() => !busy && close()}><form className="v3-form" onSubmit={event => void submit(event)}>
-    <p><b>{layout.name}</b> 시안을 최종 시안으로 정해 달라고 관리자에게 요청합니다. 요청과 함께 요약 보고서가 자동으로 만들어집니다.</p>
+    <p>고른 시안을 최종 시안으로 정해 달라고 관리자에게 요청합니다. 시안마다 요약 보고서가 자동으로 만들어지고, 관리자가 비교해서 하나를 승인합니다.</p>
+    <fieldset className="v3-final-pick"><legend>보고서에 올릴 시안 (여러 개 선택 가능)</legend>
+      {layouts.map(layout => <label key={layout.id} className="v3-final-check"><input type="checkbox" disabled={busy || waiting.has(layout.id)} checked={!waiting.has(layout.id) && picked.includes(layout.id)} onChange={event => setPicked(current => event.target.checked ? [...current, layout.id] : current.filter(id => id !== layout.id))} />{layout.name}{waiting.has(layout.id) ? ' · 승인 대기 중' : ''}</label>)}
+    </fieldset>
     <label>요청 메시지 (선택)<textarea value={message} maxLength={300} rows={3} onChange={event => setMessage(event.target.value)} placeholder="관리자에게 전할 말" /></label>
     <label className="v3-final-check"><input type="checkbox" checked={includeChat} onChange={event => setIncludeChat(event.target.checked)} />채팅 요약을 보고서에 함께 넣기</label>
     <p className="hint">채팅 요약에서 시작한 제안입니다. 채팅 원문은 다시 보내지 않고, 채팅창의 요약만 보고서 자료로 씁니다.</p>
     {error && <p role="alert">{error}</p>}
-    <button className="button" disabled={busy}>{busy ? '요청 보내는 중…' : '요청 보내기'}</button>
+    <button className="button" disabled={busy || !chosen.length}>{busy ? '요청 보내는 중…' : chosen.length > 1 ? `시안 ${chosen.length}개 요청 보내기` : '요청 보내기'}</button>
   </form></Dialog>;
 }
 

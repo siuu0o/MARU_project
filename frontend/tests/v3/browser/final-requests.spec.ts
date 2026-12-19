@@ -168,3 +168,29 @@ test('while public the edit member cannot send a request', async ({ page }) => {
   await expect(chatPanel.getByRole('button', { name: '시안 제안하기' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: '최종 시안으로 요청' })).toHaveCount(0);
 });
+
+test('several layouts go up for approval at once, also while the final layout is the one open', async ({ page }) => {
+  const server = new FixtureServer(); addLayoutB(server);
+  const third = structuredClone(server.scenes['lay-A']); third.layout = { ...third.layout, id: 'lay-C', name: 'C안', version: 1 }; server.scenes['lay-C'] = third;
+  server.scenes['lay-A'].exhibition.finalLayoutId = 'lay-A';
+  await server.attach(page, bob);
+  const api = await requestServer(page, server);
+  await page.goto('/exhibitions/ex-1/editor?layout=lay-A');
+  const chatPanel = await summarizedChat(page);
+  // The open layout is already final; the proposal link stays because other layouts can still be put up.
+  await chatPanel.getByRole('button', { name: '시안 제안하기' }).click();
+  const dialog = page.getByRole('dialog', { name: '최종 시안 승인 요청 보내기' }), pick = dialog.getByRole('group', { name: /보고서에 올릴 시안/ });
+  await expect(pick.getByRole('checkbox')).toHaveCount(2);
+  await expect(pick.getByRole('checkbox', { name: 'A안' })).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: '요청 보내기' })).toBeDisabled();
+  await pick.getByRole('checkbox', { name: 'B안' }).check(); await pick.getByRole('checkbox', { name: 'C안' }).check();
+  await dialog.getByRole('button', { name: '시안 2개 요청 보내기' }).click();
+  await expect.poll(() => api.calls.map(call => call.body)).toEqual([{ layoutId: 'lay-B', message: '', chatSummaryId: 'sum-1' }, { layoutId: 'lay-C', message: '', chatSummaryId: 'sum-1' }]);
+  const sheet = page.getByRole('dialog', { name: '최종 시안 승인 요청' });
+  await expect(sheet.getByRole('navigation', { name: '승인 요청 목록' }).getByRole('button')).toHaveCount(2);
+  await sheet.getByRole('button', { name: '닫기' }).click().catch(() => page.keyboard.press('Escape'));
+  // Both wait for a decision now, so the link shows the open requests instead of asking again.
+  await chatPanel.getByRole('button', { name: '시안 제안하기' }).click();
+  await expect(page.getByRole('dialog', { name: '최종 시안 승인 요청', exact: true })).toBeVisible();
+  expect(api.calls).toHaveLength(2);
+});
