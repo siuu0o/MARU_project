@@ -92,8 +92,11 @@ def test_review_flow_permissions_and_publish_gate(test_client):
     editor_csrf = client.get("/api/auth/csrf").json()["csrfToken"]
     r = client.post(f"/api/exhibitions/{ex['id']}/artworks", headers={"X-CSRF-Token": editor_csrf},
                     json={"title": "편집자 작품", "kind": "painting", "assetId": asset(factory, ex)})
-    assert r.status_code == 201 and r.json()["reviewStatus"] == "pending" and r.json()["reviewNote"] is None
+    # ADR-0009: per-artwork approval left the product, so an edit member's upload is approved at once.
+    assert r.status_code == 201 and r.json()["reviewStatus"] == "approved" and r.json()["reviewNote"] is None
     art = r.json()["id"]; review = f"/api/exhibitions/{ex['id']}/artworks/{art}/review"; CP = "/api/exhibitions/{id}/artworks/{artworkId}/review"
+    with factory() as db:   # the review API is kept for contract compatibility: exercise it on a pending row
+        db.get(Artwork, art).review_status = "pending"; db.commit()
     r = client.post(review, headers={"X-CSRF-Token": editor_csrf}, json={"decision": "approved"})
     assert r.status_code == 403; validate_response(r, CP, "post")
     # Pending artwork placed in the final layout blocks publishing.

@@ -53,3 +53,14 @@
 
 ## 롤백
 - 이 계약 커밋을 revert하고 생성 타입을 재생성.
+
+## B 승인과 서버 구현 (2026-12-19)
+- B(사용자)가 이 계약에 동의했다("동의, 서버까지 해줘"). A·B 두 사람 승인 완료.
+- 서버 구현(`feature/b-artwork-description`):
+  - `artworks.description` 컬럼(String(400), 기본 `""`), migration `b9d3e5f7a1c2`. 모든 작품 응답(목록, 시안 scene, PATCH 응답 등)에 `description`을 항상 포함한다.
+  - `PATCH`: `description` 생략 시 유지, `""`이면 삭제, 앞뒤 공백 제거. 401자 이상, `null`, 숫자, 그 외 필드는 422(저장 안 함). 권한·CSRF는 이름 변경과 같다.
+- 작품별 승인 처리 결정(사용자: "작품별 승인은 필요없고 최종 시안 승인이 필요"):
+  - 새로 올리는 작품은 owner·edit 구분 없이 **바로 `approved`**. 같은 migration이 기존 `pending`·`rejected` 작품을 `approved`로 바꾸고 반려 사유를 지운다(downgrade는 설명 칸만 지우고 승인은 되돌리지 않음).
+  - `reviewStatus`·`POST …/review`·`ARTWORK_NOT_APPROVED`는 계약 호환을 위해 남긴다. 모든 작품이 승인 상태라 공개 전환과 관람 화면이 더는 막히지 않는다.
+  - 원래 필요했던 **최종 시안 승인(요청 → 승인/반려)** 은 새 기능이라 별도 ADR-0010에서 계약을 제안한다.
+- 검증: backend `pytest -q` 218 passed, 2 xfailed(Mac). `tools/check_contracts.py` PASS. 생성 타입 재생성 결과 변경 없음.
