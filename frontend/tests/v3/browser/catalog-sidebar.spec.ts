@@ -94,8 +94,9 @@ test('a long catalogue turns pages of five artworks instead of growing the edito
   await server.attach(page); await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/exhibitions/ex-1/editor');
   await expect(page.locator('.v3-catalog-item').first()).toBeVisible();
-  // Two artworks fit one page: no pager.
+  // Two artworks fit one page: no pager. The old guide line is gone.
   await expect(page.locator('.v3-catalog-pager')).toHaveCount(0);
+  await expect(page.locator('.v3-catalog-panel')).not.toContainText('속성 조절');
   const panelHeight = () => page.locator('.v3-catalog-panel').evaluate(element => element.getBoundingClientRect().height);
   const before = await panelHeight(), listTop = await page.locator('.v3-catalog').evaluate(element => element.getBoundingClientRect().top);
   for (let index = 1; index <= 30; index++) scene.artworks.push({ ...base, id: `art-many-${index}`, title: `추가 작품 ${index}` });

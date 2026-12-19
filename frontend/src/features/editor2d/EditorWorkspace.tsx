@@ -16,6 +16,8 @@ const Editor3D = lazy(() => import('../editor3d/Editor3D'));
 
 /** Artworks per catalogue page. */
 const CATALOG_PAGE = 5;
+/** Room the catalogue's former guide line took (px): the blocks keep the length they had with it. */
+const CATALOG_GUIDE_ROOM = 68;
 export function toDraft(p: Placement): PlacementDraft {
   const common = { widthM: p.widthM, heightM: p.heightM, depthM: p.depthM, rotationDeg: p.rotationDeg };
   return p.mode === 'wall' ? { ...common, mode: 'wall', wallId: p.wallId, offsetM: p.offsetM, centerYM: p.centerYM, side: p.side } : { ...common, mode: 'floor', xM: p.xM, zM: p.zM };
@@ -61,7 +63,7 @@ export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refr
       const slots = artworkCount > CATALOG_PAGE ? CATALOG_PAGE - items.length : 0;
       const spare = slots * (items[0].getBoundingClientRect().height + (parseFloat(listStyle.rowGap) || 0));
       return Math.ceil(listBox.top - element.getBoundingClientRect().top + last.bottom - listBox.top + list.scrollTop
-        + spare + parseFloat(listStyle.paddingBottom) + parseFloat(panelStyle.paddingBottom) + parseFloat(panelStyle.borderBottomWidth) + 2);
+        + spare + CATALOG_GUIDE_ROOM + parseFloat(listStyle.paddingBottom) + parseFloat(panelStyle.paddingBottom) + parseFloat(panelStyle.borderBottomWidth) + 2);
     };
     const fit = () => {
       const top = element.getBoundingClientRect().top + window.scrollY;
@@ -202,7 +204,7 @@ export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refr
           <button type="button" className="button secondary" aria-label="이전 페이지" disabled={shownPage === 0} onClick={() => setCatalogPage(shownPage - 1)}>‹</button>
           <span aria-live="polite"><b>{shownPage + 1}</b> / {catalogPages}</span>
           <button type="button" className="button secondary" aria-label="다음 페이지" disabled={shownPage >= catalogPages - 1} onClick={() => setCatalogPage(shownPage + 1)}>›</button>
-        </nav>}</div><p className="hint">작품 선택 → 벽 또는 바닥 클릭 → 속성 조절 → 저장</p><button className="button" disabled={!editable || busy} onClick={() => { cancel(); setUpload(true); }}>＋ 작품 등록</button><div className="v3-catalog">{data.artworks.slice(shownPage * CATALOG_PAGE, (shownPage + 1) * CATALOG_PAGE).map(art => <div className={`v3-catalog-item ${selected === art.id ? 'selected' : ''}`} role="group" aria-label={`${art.title} 카탈로그 항목`} key={art.id}><button className={`v3-art ${selected === art.id ? 'selected' : ''}`} disabled={busy || !editable || !ready} onClick={() => void select(art)}><b>{art.title}</b><small>{art.kind === 'video' ? 'MP4 영상' : art.kind === 'sculpture' ? 'GLB 조각' : art.kind === 'photo' ? '사진' : '회화'} · {data.placements.some(p => p.artworkId === art.id) ? '배치됨' : '미배치'} {locks[art.id] ? '🔒' : ''}</small></button><ArtworkActions artwork={art} disabled={busy || !editable || !ready} changed={async deleted => {
+        </nav>}</div><button className="button" disabled={!editable || busy} onClick={() => { cancel(); setUpload(true); }}>＋ 작품 등록</button><div className="v3-catalog">{data.artworks.slice(shownPage * CATALOG_PAGE, (shownPage + 1) * CATALOG_PAGE).map(art => <div className={`v3-catalog-item ${selected === art.id ? 'selected' : ''}`} role="group" aria-label={`${art.title} 카탈로그 항목`} key={art.id}><button className={`v3-art ${selected === art.id ? 'selected' : ''}`} disabled={busy || !editable || !ready} onClick={() => void select(art)}><b>{art.title}</b><small>{art.kind === 'video' ? 'MP4 영상' : art.kind === 'sculpture' ? 'GLB 조각' : art.kind === 'photo' ? '사진' : '회화'} · {data.placements.some(p => p.artworkId === art.id) ? '배치됨' : '미배치'} {locks[art.id] ? '🔒' : ''}</small></button><ArtworkActions artwork={art} disabled={busy || !editable || !ready} changed={async deleted => {
         if (deleted && selectedRef.current === art.id) cancel();
         await Promise.all([cache.invalidateQueries({ queryKey: ['scene'] }), cache.invalidateQueries({ queryKey: ['observation-artworks', exhibitionId] }), sync()]);
       }} /></div>)}{!data.artworks.length && <p className="empty">등록된 작품이 없습니다.</p>}</div></aside>
