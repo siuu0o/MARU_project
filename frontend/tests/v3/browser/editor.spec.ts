@@ -141,6 +141,21 @@ test('exhibition information opens from management as a bottom sheet and saves',
   await expect(page.getByRole('dialog', { name: '전시 정보' })).toHaveCount(0);
 });
 
+test('management sheet shows size, visibility and role under the publish button without the lock hint', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  await page.goto('/exhibitions/ex-1/manage');
+  await page.getByRole('button', { name: '관리', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: '전시 정보' });
+  const summary = sheet.getByText('12 × 8 m · 비공개 · 관리자', { exact: true });
+  await expect(summary).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath('management-sheet-summary.png') });
+  expect(await summary.evaluate(element => element.previousElementSibling?.textContent)).toBe('확정 시안 공개');
+  await expect(sheet.getByText('편집을 잠급니다')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: '전시 정보 보기' }).click();
+  await expect(page.getByRole('dialog', { name: '전시 정보' }).getByText('편집을 잠급니다')).toHaveCount(0);
+});
+
 test('2D → 3D inspector → 2D shares one placement; A/B duplicate remains independent', async ({ page }) => {
   const server = new FixtureServer(); await server.attach(page); const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
   await page.goto('/exhibitions/ex-1/editor'); await expect(page.getByRole('status').filter({ hasText: '실시간 연결됨' })).toBeVisible();

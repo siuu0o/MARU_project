@@ -40,9 +40,8 @@ export function ExhibitionManagementSheet({ id, close, title = '전시 관리' }
     {failed ? <QueryError error={failed.error} retry={() => { void Promise.all(queries.map(query => query.refetch())); }} />
       : queries.some(query => query.isPending) || !show ? <p role="status">전시와 권한 불러오는 중…</p>
       : <>
-        <p className="hint">{show.widthM} × {show.depthM} m · {show.visibility === 'public' ? '공개 · 편집 잠김' : '비공개'} · {role === 'owner' ? '관리자' : role === 'edit' ? '편집자' : '조회 전용'}</p>
         {error && <p role="alert">{error}</p>}
-        <Management key={`${id}:${show.version}`} show={show} layouts={layouts.data?.items ?? []} members={members.data?.items ?? []} owner={owner} editable={editable} busy={busy} run={run} inlineInfo />
+        <Management key={`${id}:${show.version}`} show={show} layouts={layouts.data?.items ?? []} members={members.data?.items ?? []} owner={owner} editable={editable} busy={busy} run={run} inlineInfo summary={`${show.widthM} × ${show.depthM} m · ${show.visibility === 'public' ? '공개 · 편집 잠김' : '비공개'} · ${role === 'owner' ? '관리자' : role === 'edit' ? '편집자' : '조회 전용'}`} />
         <div className="v3-actions"><Link className="button" onClick={close} to={`/exhibitions/${encodeURIComponent(id)}/editor`}>전시 편집</Link></div>
       </>}
   </Dialog>;
@@ -91,7 +90,7 @@ export function ExhibitionPage() {
   </section></ExhibitionCollaboration>;
 }
 
-function Management({ show, layouts, members, owner, editable, busy, run, inlineInfo = false }: { show: Exhibition; layouts: Layout[]; members: Members; owner: boolean; editable: boolean; busy: boolean; inlineInfo?: boolean; run: (task: () => Promise<unknown>) => Promise<void> }) {
+function Management({ show, layouts, members, owner, editable, busy, run, inlineInfo = false, summary }: { show: Exhibition; layouts: Layout[]; members: Members; owner: boolean; editable: boolean; busy: boolean; inlineInfo?: boolean; summary?: string; run: (task: () => Promise<unknown>) => Promise<void> }) {
   const { notify } = useUi();
   const [invite, setInvite] = useState(''), [infoOpen, setInfoOpen] = useState(false);
   const metadata = (event: FormEvent<HTMLFormElement>) => {
@@ -100,7 +99,7 @@ function Management({ show, layouts, members, owner, editable, busy, run, inline
   };
   const information = <form className="v3-form" onSubmit={metadata}><span className="manage-kicker">EXHIBITION OVERVIEW</span><h3>전시 기본 정보</h3><label>전시 이름<input name="title" defaultValue={show.title} disabled={!editable || busy} maxLength={120} required /></label><label>전시 소개<textarea name="description" defaultValue={show.description} disabled={!editable || busy} maxLength={400} rows={4} /></label><button className="button" disabled={!editable || busy}>기본 정보 저장</button>
       <label>최종 시안<select value={show.finalLayoutId ?? ''} disabled={!owner || !editable || busy} onChange={event => void run(() => api.call('put_api_exhibitions_id_final_layout', { params: { id: show.id }, body: { expectedVersion: show.version, layoutId: event.target.value } }))}><option value="" disabled>확정할 시안 선택</option>{layouts.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
-      <button className="button secondary" type="button" disabled={!owner || busy || (show.visibility === 'private' && !show.finalLayoutId)} onClick={() => void run(() => api.call('patch_api_exhibitions_id_visibility', { params: { id: show.id }, body: { expectedVersion: show.version, visibility: show.visibility === 'public' ? 'private' : 'public' } }))}>{show.visibility === 'public' ? '비공개로 전환하고 편집' : '확정 시안 공개'}</button><p className="hint">공개 중에는 작품·벽·문·시안 편집을 잠급니다.</p>
+      <button className="button secondary" type="button" disabled={!owner || busy || (show.visibility === 'private' && !show.finalLayoutId)} onClick={() => void run(() => api.call('patch_api_exhibitions_id_visibility', { params: { id: show.id }, body: { expectedVersion: show.version, visibility: show.visibility === 'public' ? 'private' : 'public' } }))}>{show.visibility === 'public' ? '비공개로 전환하고 편집' : '확정 시안 공개'}</button>{summary && <p className="hint">{summary}</p>}
     </form>;
   return <div className={`v3-manage-content${inlineInfo ? ' v3-manage-columns' : ''}`}>
     {inlineInfo && information}
