@@ -5,7 +5,7 @@ import type { ChatMessage } from '../../lib/api/generated/contract';
 import { useUi } from '../../components/ui';
 import { useExhibitionCollaboration } from '../collaboration/ExhibitionCollaboration';
 import { mergeMessages } from './messages';
-import { ChatSummaryUnavailable, chatSummarySource, summaryInProgress, summaryLabel, type ChatSummary } from './summary';
+import { latestSummary, requestSummary, summaryInProgress, summaryLabel, type ChatSummary } from './summary';
 import { CHAT_NOTICE } from '../finalRequest/requests';
 import { proposeLayout } from '../finalRequest/proposal';
 
@@ -29,7 +29,7 @@ export function ChatPanel({ exhibitionId, layoutId, visibility, canPropose = fal
   const [summarizing, setSummarizing] = useState(false), [summaryNote, setSummaryNote] = useState('');
   const loadSummary = useRef(async () => {});
   loadSummary.current = async () => {
-    try { const latest = await chatSummarySource().latest(exhibitionId); setSummary(latest); }
+    try { setSummary(await latestSummary(exhibitionId)); }
     catch { /* The chat itself keeps working; the next sync tries again. */ }
   };
   useEffect(() => {
@@ -89,8 +89,9 @@ export function ChatPanel({ exhibitionId, layoutId, visibility, canPropose = fal
   const summaryAfter = summary ? (messages.some(message => message.seq === summary.upToSeq) ? summary.upToSeq : latestSeq) : -1;
   const summarize = async () => {
     setConfirming(false); setSummarizing(true); setSummaryNote('');
-    try { setSummary(await chatSummarySource().request(exhibitionId)); }
-    catch (cause) { setSummaryNote(cause instanceof ChatSummaryUnavailable ? cause.message : errorMessage(cause)); }
+    try { setSummary(await requestSummary(exhibitionId)); }
+    // e.g. 429 SUMMARY_LIMIT or 409 SUMMARY_IN_PROGRESS: say why, and show whatever summary is current.
+    catch (cause) { setSummaryNote(errorMessage(cause)); void loadSummary.current(); }
     finally { setSummarizing(false); }
   };
   const summaryCard = (item: ChatSummary) => <li key={`summary-${item.id}`} className="v3-chat-summary-item">
