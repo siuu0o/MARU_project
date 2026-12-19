@@ -19,12 +19,13 @@
 | --- | --- |
 | 작업 worktree | `/private/tmp/maru-day12-integration` (재부팅 시 사라짐 → `git worktree prune && git worktree add /private/tmp/maru-day12-integration feature/b-day13-integration`) |
 | 최신 통합 브랜치 | `feature/b-day13-integration @ 6c240ee` (origin push 완료) |
-| ADR-0010 초안 | `feature/contract-final-layout-approval @ db74ba9` (**로컬만, 미push**, 문서만, 상태 Proposed) |
+| ADR-0010·0011 계약 | `feature/contract-final-layout-approval` (push 완료). ADR 2개 + 계약(59 ops / 32 types, WS `finalRequest.changed`) + 생성 타입. **B 승인, A 승인 대기** |
+| ADR-0010·0011 서버 | `feature/b-final-layout-approval` (push 완료, 통합 브랜치 + 계약 브랜치 병합 위에 구현). **A 승인 전에는 통합 브랜치에 병합·배포하지 않는다** |
 | 원본 폴더 | `/Users/ialim/Desktop/3_2/CloudComputing/MARU/MARU_project` = 옛 `feature/b-ops-cloudwatch` + 남의 미커밋 수정. **여기서 개발·커밋 금지**, 미커밋 파일 보존 |
 | Python | 원본의 `backend/.venv/bin/python`을 worktree 루트에서 `PYTHONPATH=backend`로 사용 |
 | Node | 24.22.3 (`~/.nvm/versions/node/v24.22.3`), npm 11.19.1 |
 | 생성 타입 | `frontend/scripts/generate-contracts.py .`로만 재생성. 계약 검사 `tools/check_contracts.py` (현재 54 ops / 30 types) |
-| Alembic head | `b9d3e5f7a1c2` (`backend/tests/test_storage.py`에 head가 고정돼 있으니 migration 추가 시 같이 수정) |
+| Alembic head | 통합 브랜치 `b9d3e5f7a1c2`, 서버 브랜치 `c0a1f2e3d4b5` (`backend/tests/test_storage.py`에 head가 고정돼 있으니 migration 추가 시 같이 수정) |
 
 ### 0.3 11/26 이후 완료된 것 (6c240ee에 모두 포함)
 - ADR-0002 조각 감상 목표, ADR-0003 시안 이름 변경, ADR-0004 로그인 429, ADR-0005 PDF 보고서.
@@ -61,6 +62,13 @@
   - 12/19 주소: `https://somebody-rip-beautiful-sellers.trycloudflare.com`. **켜져 있으면 외부에서 접속 가능하다.** 사용자가 "끝"이라고 하면 끄고, 사용자가 EC2 Stop → End Lab을 한다.
 
 ### 0.5 다음 할 일 (순서대로)
+> **2026-12-19 저녁 갱신**: 아래 1·2번의 계약과 B 서버는 구현을 마쳤다(위 표의 두 브랜치). 사용자 결정:
+> 대기 요청은 여러 개(시안마다 1개), 요청 뒤 배치가 바뀌면 승인 차단(`LAYOUT_CHANGED`), WS 이름 `finalRequest.changed`,
+> 승인 요청은 처음부터 보고서(`FinalLayoutRequest.report`)와 함께 받는다. 보고서 완료는 WS가 아니라 목록 `GET` 재조회로 확인한다.
+> migration `c0a1f2e3d4b5`(테이블 2개 추가). 외부 AI는 기본 꺼짐(`MARU_REPORT_PROVIDER=none`). Gemini 실제 호출은 사용자 키로 로컬에서 확인했다(모델 `gemini-3.5-flash-lite`, 가짜 데이터 1회). 키는 53자 형식이고 EC2에는 아직 넣지 않았다.
+> 검사: backend 249 passed, 2 xfailed; contracts PASS; frontend npm ci·typecheck·build·unit 40 통과(E2E는 화면 변경이 없어 돌리지 않음).
+> **남은 일**: A 승인(계약 브랜치 PR 리뷰) → A 화면 → 통합 브랜치 병합 → EC2 배포(운영 migration은 사용자 확인 + 백업) → Gemini 키로 실제 호출 확인.
+
 1. **ADR-0010 최종 시안 승인 요청(요청 → 승인/반려)** — 사용자 결정 사항:
    - "작품별 승인은 필요 없고, **최종 시안 승인**이 필요하다."
    - 진행 순서:
