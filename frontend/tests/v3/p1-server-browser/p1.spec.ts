@@ -93,7 +93,7 @@ test('AT16/17: refusal makes no visit; anonymous WASD, explicit views, finish an
     await expect.poll(() => requests.flatMap(r => r.body?.events ?? []).filter(event => event.type === 'position').length).toBeGreaterThan(1);
     await guest.screenshot({ path: test.info().outputPath('anonymous-first-person.png') });
     const finish = guest.waitForResponse(r => new URL(r.url()).pathname.endsWith('/finish'));
-    await guest.getByRole('button', { name: '관람 종료', exact: true }).click(); expect((await finish).status()).toBe(200);
+    await guest.getByRole('button', { name: '전시 나가기', exact: true }).click(); expect((await finish).status()).toBe(200);
     await expect(guest.locator('.v3-visit-screen')).toHaveCount(0);
     const events = requests.flatMap(r => r.body?.events ?? []);
     expect(events.some(event => event.type === 'view_end')).toBe(true);
@@ -122,7 +122,7 @@ test('AT17: refresh restores consent in this tab; active revoke deletes and stop
   try {
     const visit = await enter(guest, show.id);
     await guest.reload(); await expect(guest.locator('.v3-visitor-canvas canvas')).toBeVisible();
-    await guest.getByRole('button', { name: '관람 종료', exact: true }).click();
+    await guest.getByRole('button', { name: '전시 나가기', exact: true }).click();
     await expect(guest.locator('.v3-visit-screen')).toHaveCount(0);
     const secondVisit = await enter(guest, show.id);
     expect(secondVisit.sessionId).not.toBe(visit.sessionId);
@@ -189,7 +189,7 @@ test('Day11-15: real worker 100×2×10 results, normalized observations, B CSV/J
   await guest.getByRole('combobox', { name: '관람 작품 선택' }).selectOption({ label: '관람 회화' });
   await expect.poll(() => samples.filter(event => event.type === 'position').length).toBeGreaterThan(1);
   await guest.getByRole('button', { name: '작품 정보 닫기' }).click();
-  await guest.getByRole('button', { name: '관람 종료', exact: true }).click();
+  await guest.getByRole('button', { name: '전시 나가기', exact: true }).click();
   await expect(guest.locator('.v3-visit-screen')).toHaveCount(0);
   await page.goto(`/exhibitions/${show.id}/analysis?run=${runId}`);
   await expect(page.getByRole('button', { name: '시안 이름 변경', exact: true })).toBeDisabled();

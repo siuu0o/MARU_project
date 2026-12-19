@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { ImmersiveStage } from '../visitor/ImmersiveStage';
 import { useQuery } from '@tanstack/react-query';
 import { api, errorMessage } from '../../lib/api/client';
 import type { Artwork, Exhibition, Layout, Scene } from '../../lib/api/generated/contract';
@@ -23,57 +24,44 @@ async function previewScene(layoutId: string): Promise<Scene> {
 }
 
 /**
- * "3D 전시 보기": walk through a layout at eye level exactly as a visitor would see it (ADR-0012 gallery look), straight
- * from the management sheet. It reads the members' editing scene, so no visit session, consent or movement recording is
- * involved, and it never writes anything. Lighting adjusted in the 3D editor but not saved yet is shown when present.
+ * "3D 전시 보기": walk through a layout at eye level exactly as a visitor would see it (ADR-0012 gallery look), from the
+ * management sheet or the 3D editor's full-screen button. It reads the members' editing scene, so no visit session,
+ * consent or movement recording is involved, and it never writes anything. It opens straight into full screen with the
+ * visitor's loading screen and controls guide. Lighting adjusted in the 3D editor but not saved yet is shown when present.
  */
 export function ExhibitionPreview({ exhibition, layouts, layoutId: initial, close }: { exhibition: Exhibition; layouts: Layout[]; layoutId: string; close: () => void }) {
-  // A modal <dialog> itself cannot go full screen, so the frame inside it does.
-  const ref = useRef<HTMLDialogElement>(null), frame = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLDialogElement>(null);
   const [layoutId, setLayoutId] = useState(initial), [artwork, setArtwork] = useState<Artwork | null>(null);
-  const [fullscreen, setFullscreen] = useState(false), [fullscreenError, setFullscreenError] = useState('');
+  const [ready, setReady] = useState(false), [moved, setMoved] = useState(false);
+  const markReady = useCallback(() => setReady(true), []), markMoved = useCallback(() => setMoved(true), []);
   const scene = useQuery({ queryKey: ['preview-scene', layoutId], queryFn: () => previewScene(layoutId), staleTime: 0, gcTime: 0 });
   const saved = useQuery({ queryKey: ['lighting', layoutId], queryFn: () => api.call('get_api_layouts_id_lighting', { params: { id: layoutId } }), staleTime: 0 });
   const draft = useLightingDraft(layoutId);
   const lighting = draft ?? (saved.data ? fromLighting(saved.data.lighting) : undefined);
   const refresh = useCallback(() => { void scene.refetch(); }, [scene.refetch]);
   useEffect(() => {
-    const dialog = ref.current, box = frame.current, previous = document.activeElement as HTMLElement | null;
+    const dialog = ref.current, previous = document.activeElement as HTMLElement | null;
     dialog?.showModal();
-    const changed = () => setFullscreen(!!box && document.fullscreenElement === box);
-    document.addEventListener('fullscreenchange', changed);
-    return () => {
-      document.removeEventListener('fullscreenchange', changed);
-      if (box && document.fullscreenElement === box) void document.exitFullscreen().catch(() => {});
-      previous?.focus();
-    };
+    return () => { previous?.focus(); };
   }, []);
-  const toggleFullscreen = async () => {
-    setFullscreenError('');
-    try { if (document.fullscreenElement) await document.exitFullscreen(); else await frame.current?.requestFullscreen(); }
-    catch { setFullscreenError('이 브라우저에서는 전체 화면을 켤 수 없습니다. 창 크기로 계속 볼 수 있습니다.'); }
-  };
-  const layout = layouts.find(item => item.id === layoutId);
+  const layout = layouts.find(item => item.id === layoutId) ?? (scene.data?.layout.id === layoutId ? scene.data.layout : undefined);
+  const layoutName = `${layout?.name ?? '시안'}${exhibition.finalLayoutId === layoutId ? ' (확정 시안)' : ''}`;
+  const switchLayout = (next: string) => { setArtwork(null); setReady(false); setLayoutId(next); };
   return <dialog ref={ref} className="v3-preview" aria-label="3D 전시 보기"
-    onCancel={event => { if (event.target !== event.currentTarget) return; event.preventDefault(); close(); }}><div ref={frame} className="v3-preview-frame">
-    <header className="v3-preview-bar">
-      <div className="v3-preview-title"><span className="manage-kicker">VISITOR PREVIEW</span><h2>3D 전시 보기</h2><p>{exhibition.title}{layout ? ` · ${layout.name}` : ''}{exhibition.finalLayoutId === layoutId ? ' · 확정 시안' : ''}</p></div>
-      <div className="v3-preview-actions">
-        {layouts.length > 1 && <label>시안<select aria-label="미리 볼 시안" value={layoutId} onChange={event => { setArtwork(null); setLayoutId(event.target.value); }}>{layouts.map(item => <option key={item.id} value={item.id}>{item.name}{exhibition.finalLayoutId === item.id ? ' · 확정' : ''}</option>)}</select></label>}
-        <button type="button" className="button secondary" aria-pressed={fullscreen} onClick={() => void toggleFullscreen()}>{fullscreen ? '전체 화면 끝내기' : '전체 화면'}</button>
-        <button type="button" className="button light" onClick={close}>닫기</button>
-      </div>
-      <p className="v3-preview-note">관람객이 보는 모습 그대로입니다. 미리보기라서 이동 기록을 남기지 않습니다.{draft ? ' 3D 편집에서 저장하지 않은 조명이 적용되어 있습니다.' : ''}</p>
-      {fullscreenError && <p role="alert" className="v3-preview-note">{fullscreenError}</p>}
-    </header>
-    <div className="v3-preview-stage">
-      {scene.isError ? <QueryError error={scene.error} retry={refresh} />
-        : !scene.data || !lighting && saved.isPending ? <p role="status" className="v3-preview-loading">전시장 불러오는 중…</p>
-        : <Suspense fallback={<p role="status" className="v3-preview-loading">3D 관람 화면 준비 중…</p>}>
-          <VisitorViewer key={layoutId} scene={scene.data} paused={!!artwork} onPosition={noPosition} onArtwork={setArtwork} onRefreshScene={refresh} lighting={lighting} preview />
-        </Suspense>}
-      {saved.isError && !draft && <p className="v3-preview-note" role="status">조명 값을 불러오지 못해 시안에 저장된 기본 값으로 보여 줍니다. {errorMessage(saved.error)}</p>}
-    </div></div>
+    onCancel={event => { if (event.target !== event.currentTarget) return; event.preventDefault(); close(); }}>
+    <ImmersiveStage label="3D 전시 보기 미리보기" kicker="MARU · 3D EXHIBITION · 미리보기" title={exhibition.title} poster={exhibition.posterUrl}
+      subtitle={`선택된 배치: ${layoutName} · 관람객이 보는 모습 그대로이며, 미리보기라서 이동 기록을 남기지 않습니다`}
+      ready={ready || scene.isError} active={moved} exitLabel="전시 보기 닫기" onExit={close}
+      hud={<><span>{layoutName}</span>{draft && <span className="v3-immersive-badge">저장하지 않은 조명 적용 중</span>}</>}
+      actions={layouts.length > 1 ? <label className="v3-immersive-select"><span>시안</span><select aria-label="미리 볼 시안" value={layoutId} onChange={event => switchLayout(event.target.value)}>{layouts.map(item => <option key={item.id} value={item.id}>{item.name}{exhibition.finalLayoutId === item.id ? ' · 확정' : ''}</option>)}</select></label> : undefined}
+      notices={(scene.isError || saved.isError && !draft) && <>
+        {scene.isError && <QueryError error={scene.error} retry={refresh} />}
+        {saved.isError && !draft && <p className="notice" role="status">조명 값을 불러오지 못해 시안에 저장된 기본 값으로 보여 줍니다. {errorMessage(saved.error)}</p>}
+      </>}>
+      {scene.data && (lighting || !saved.isPending) && <Suspense fallback={null}>
+        <VisitorViewer key={layoutId} scene={scene.data} paused={!!artwork} onPosition={noPosition} onArtwork={setArtwork} onRefreshScene={refresh} lighting={lighting} preview onReady={markReady} onActivity={markMoved} />
+      </Suspense>}
+    </ImmersiveStage>
     {artwork && <Dialog title="작품 정보" close={() => setArtwork(null)}>
       <h3>{artwork.title}</h3><p className="hint">{KIND[artwork.kind]}</p>
       {artwork.kind === 'video' && artwork.assetUrl && <video className="v3-artwork-video" src={artwork.assetUrl} crossOrigin="anonymous" controls playsInline />}

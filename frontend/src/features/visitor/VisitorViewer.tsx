@@ -68,10 +68,14 @@ function Walk({ scene, paused, position, touch, ready }: { scene: Scene; paused:
   return null;
 }
 
-/** preview: the management sheet's eye-level check of an editing layout (no visit session, nothing recorded).
- *  lighting: show these values instead of the scene's saved lighting (the editor's unsaved adjustments). */
-export default function VisitorViewer({ scene, paused, onPosition, onArtwork, onRefreshScene, lighting, preview = false }: {
+const MOVE_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'];
+
+/** preview: the editors' eye-level check of an editing layout (no visit session, nothing recorded).
+ *  lighting: show these values instead of the scene's saved lighting (the editor's unsaved adjustments).
+ *  onReady: the view can be used; onActivity: the viewer first moved or looked around (once). */
+export default function VisitorViewer({ scene, paused, onPosition, onArtwork, onRefreshScene, lighting, preview = false, onReady, onActivity }: {
   scene: Scene; paused: boolean; onPosition: (point: PointXZ) => void; onArtwork: (artwork: Artwork) => void; onRefreshScene: () => void; lighting?: Settings; preview?: boolean;
+  onReady?: () => void; onActivity?: () => void;
 }) {
   const look = useMemo(() => lighting ?? fromLighting(scene.lighting), [lighting, scene.lighting]);
   const [locked, setLocked] = useState(false), [lockError, setLockError] = useState('');
@@ -95,6 +99,17 @@ export default function VisitorViewer({ scene, paused, onPosition, onArtwork, on
     return () => { document.removeEventListener('pointerlockerror', error); document.removeEventListener('pointerlockchange', changed);
       document.removeEventListener('keydown', escape); if (document.pointerLockElement) document.exitPointerLock(); };
   }, []);
+  useEffect(() => { if (ready) onReady?.(); }, [ready, onReady]);
+  const acted = useRef(false);
+  const activity = useCallback(() => { if (acted.current) return; acted.current = true; onActivity?.(); }, [onActivity]);
+  useEffect(() => { if (touchActive) activity(); }, [touchActive, activity]);
+  useEffect(() => {
+    if (!locked) return;
+    const look = (event: MouseEvent) => { if (event.movementX || event.movementY) activity(); };
+    const move = (event: KeyboardEvent) => { if (MOVE_KEYS.includes(event.code)) activity(); };
+    document.addEventListener('mousemove', look); document.addEventListener('keydown', move);
+    return () => { document.removeEventListener('mousemove', look); document.removeEventListener('keydown', move); };
+  }, [locked, activity]);
   const showArtwork = (artwork: Artwork) => { document.exitPointerLock?.(); onArtwork(artwork); };
   return <>
     <div ref={host} className="v3-visitor-canvas" aria-label={preview ? '전시 1인칭 미리보기 화면' : '공개 전시 1인칭 관람 화면'}>
@@ -126,7 +141,6 @@ export default function VisitorViewer({ scene, paused, onPosition, onArtwork, on
     {!ready && <p role="status">관람 위치와 조작 준비 중…</p>}
     <div className="v3-visitor-controls"><button id="visitor-look" type="button" className="button" disabled={paused || !ready}>마우스 시점 시작</button>
       <button className="button secondary" disabled={paused || !ready} aria-pressed={touchMode} onClick={() => { document.exitPointerLock?.(); setTouchMode(value => !value); }}>터치 조작 {touchMode ? '끄기' : '켜기'}</button>
-      <span className="hint">WASD·방향키 이동 · Shift 달리기 · Space 점프 · Ctrl 낮추기 · ESC 마우스 해제 · 작품 클릭으로 상세 열기</span>
       <label>작품 선택<select aria-label="관람 작품 선택" defaultValue="" disabled={paused} onChange={event => {
         const artwork = scene.artworks.find(art => art.id === event.target.value); if (artwork) showArtwork(artwork); event.target.value = '';
       }}><option value="">작품 정보를 열려면 선택</option>{scene.artworks.filter(art => scene.placements.some(p => p.artworkId === art.id)).map(art => <option key={art.id} value={art.id}>{art.title}</option>)}</select></label>
