@@ -14,7 +14,7 @@ class Settings(BaseModel):
     upload_max_bytes: int = 25 * 1024 * 1024
     # ADR-0011: external summary provider. "none" never calls out; the key lives only in the env file.
     report_provider: str = "none"
-    report_model: str = "gemini-flash-latest"
+    report_model: str = "gemini-3.5-flash-lite"
     report_api_key: str | None = None
 
 
@@ -26,6 +26,6 @@ def get_settings() -> Settings:
         s3_bucket=os.getenv("MARU_S3_BUCKET") or None,
         aws_region=os.getenv("AWS_REGION", "ap-northeast-2"),
         report_provider=(os.getenv("MARU_REPORT_PROVIDER") or "none").strip().lower(),
-        report_model=os.getenv("MARU_REPORT_MODEL") or "gemini-flash-latest",
-        report_api_key=os.getenv("MARU_REPORT_API_KEY") or None,
+        report_model=os.getenv("MARU_REPORT_MODEL") or "gemini-3.5-flash-lite",
+        report_api_key=(os.getenv("MARU_REPORT_API_KEY") or "").strip() or None,
     )

@@ -200,7 +200,7 @@ CloudWatch Agent 패키지를 설치한 뒤 실제 AWS LabRole 권한을 확인�
 
 ```bash
 MARU_REPORT_PROVIDER=gemini          # 기본 none
-MARU_REPORT_MODEL=gemini-flash-latest # AI Studio에서 무료 등급으로 쓸 수 있는 모델 이름을 확인해 맞춘다
+MARU_REPORT_MODEL=gemini-3.5-flash-lite # 2026-12-19 실제 호출 확인. gemini-flash-latest는 503(과부하)이 잦았다
 MARU_REPORT_API_KEY=...               # 여기에만 둔다
 ```
 

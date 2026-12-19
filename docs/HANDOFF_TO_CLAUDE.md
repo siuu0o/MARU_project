@@ -65,7 +65,7 @@
 > **2026-12-19 저녁 갱신**: 아래 1·2번의 계약과 B 서버는 구현을 마쳤다(위 표의 두 브랜치). 사용자 결정:
 > 대기 요청은 여러 개(시안마다 1개), 요청 뒤 배치가 바뀌면 승인 차단(`LAYOUT_CHANGED`), WS 이름 `finalRequest.changed`,
 > 승인 요청은 처음부터 보고서(`FinalLayoutRequest.report`)와 함께 받는다. 보고서 완료는 WS가 아니라 목록 `GET` 재조회로 확인한다.
-> migration `c0a1f2e3d4b5`(테이블 2개 추가). 외부 AI는 기본 꺼짐(`MARU_REPORT_PROVIDER=none`)이고 Gemini 실제 호출은 키가 없어 검증하지 못했다.
+> migration `c0a1f2e3d4b5`(테이블 2개 추가). 외부 AI는 기본 꺼짐(`MARU_REPORT_PROVIDER=none`). Gemini 실제 호출은 사용자 키로 로컬에서 확인했다(모델 `gemini-3.5-flash-lite`, 가짜 데이터 1회). 키는 53자 형식이고 EC2에는 아직 넣지 않았다.
 > 검사: backend 249 passed, 2 xfailed; contracts PASS; frontend npm ci·typecheck·build·unit 40 통과(E2E는 화면 변경이 없어 돌리지 않음).
 > **남은 일**: A 승인(계약 브랜치 PR 리뷰) → A 화면 → 통합 브랜치 병합 → EC2 배포(운영 migration은 사용자 확인 + 백업) → Gemini 키로 실제 호출 확인.
 
