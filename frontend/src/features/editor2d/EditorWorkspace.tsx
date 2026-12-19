@@ -32,14 +32,29 @@ export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refr
   const client = useRef<CollaborationClient | null>(null), selection = useRef(0), selectedRef = useRef(''), saving = useRef(false);
   // The three blocks end at the bottom of the window: the workspace gets the height left below its top (wide screens; CSS).
   const workspace = useRef<HTMLDivElement>(null), mounted = !!scene.data;
+  // They never get shorter than what shows the first five catalogue artworks in full (the page scrolls a little instead).
+  const artworkCount = scene.data?.artworks.length ?? 0;
   useLayoutEffect(() => {
     const element = workspace.current; if (!element) return;
-    const fit = () => { const top = element.getBoundingClientRect().top + window.scrollY; element.style.setProperty('--v3-fit', `${Math.max(460, Math.floor(window.innerHeight - top - 20))}px`); };
+    const shown = () => {
+      const list = element.querySelector<HTMLElement>('.v3-catalog-panel .v3-catalog'), panel = list?.parentElement;
+      const items = list ? [...list.querySelectorAll<HTMLElement>(':scope > .v3-catalog-item')].slice(0, 5) : [];
+      if (!list || !panel || !items.length) return 0;
+      const listBox = list.getBoundingClientRect(), last = items[items.length - 1].getBoundingClientRect();
+      const listStyle = getComputedStyle(list), panelStyle = getComputedStyle(panel);
+      return Math.ceil(listBox.top - element.getBoundingClientRect().top + last.bottom - listBox.top + list.scrollTop
+        + parseFloat(listStyle.paddingBottom) + parseFloat(panelStyle.paddingBottom) + parseFloat(panelStyle.borderBottomWidth) + 2);
+    };
+    const fit = () => {
+      const top = element.getBoundingClientRect().top + window.scrollY;
+      element.style.setProperty('--v3-fit', `${Math.max(460, shown(), Math.floor(window.innerHeight - top - 20))}px`);
+    };
     fit();
     const observer = new ResizeObserver(fit); observer.observe(document.body);
+    element.querySelectorAll('.v3-catalog-panel .v3-catalog-item').forEach((item, index) => { if (index < 5) observer.observe(item); });
     window.addEventListener('resize', fit);
     return () => { observer.disconnect(); window.removeEventListener('resize', fit); };
-  }, [mounted]);
+  }, [mounted, artworkCount]);
   // The header shows the live connection and participants (in place of the old status line under the toolbar).
   useEffect(() => {
     publishPresence('editor', { exhibitionId, status, ready, editable, peers, reconnect: () => { client.current?.stop(); client.current?.start(); } });

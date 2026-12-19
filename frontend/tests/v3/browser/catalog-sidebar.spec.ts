@@ -152,7 +152,8 @@ test('the editor blocks end at the bottom of the window and follow its size, in 
     return {
       bottom: Math.round(innerHeight - blocks[0].bottom),
       level: blocks.every(box => Math.abs(box.top - blocks[0].top) < 1 && Math.abs(box.bottom - blocks[0].bottom) < 1),
-      filled: Math.round(middle.bottom - view.bottom),
+      // The plan / 3D view reaches the middle block's bottom (within its border).
+      filled: middle.bottom - view.bottom >= 0 && middle.bottom - view.bottom <= 2,
     };
   });
   for (const [path, size] of [['/exhibitions/ex-1/editor', { width: 1440, height: 900 }], ['/exhibitions/ex-1/editor', { width: 1600, height: 1100 }], ['/exhibitions/ex-1/3d', { width: 1440, height: 900 }]] as const) {
@@ -160,8 +161,29 @@ test('the editor blocks end at the bottom of the window and follow its size, in 
     if (!page.url().endsWith(path)) await page.goto(path);
     await expect(page.getByRole('status').filter({ hasText: '실시간 연결됨' })).toBeVisible();
     // Scrolled to the top, the blocks end 20px above the window's bottom edge (content below them, like chat, follows on scroll).
-    await expect.poll(fits).toEqual({ bottom: 20, level: true, filled: expect.any(Number) });
-    const { filled } = (await fits())!;
-    expect(filled).toBeGreaterThanOrEqual(0); expect(filled).toBeLessThanOrEqual(2);
+    await expect.poll(fits, { timeout: 15000 }).toEqual({ bottom: 20, level: true, filled: true });
+  }
+});
+
+test('the editor blocks are never shorter than what shows the first five catalogue artworks in full', async ({ page }) => {
+  const server = new FixtureServer();
+  const scene = server.scenes['lay-A'], base = scene.artworks[0];
+  for (let index = 1; index <= 12; index++) scene.artworks.push({ ...base, id: `art-five-${index}`, title: `추가 작품 ${index}` });
+  await server.attach(page);
+  const visible = () => page.evaluate(() => {
+    const list = document.querySelector('.v3-catalog')!.getBoundingClientRect();
+    return [...document.querySelectorAll('.v3-catalog > .v3-catalog-item')].map(item => {
+      const box = item.getBoundingClientRect(); return box.top >= list.top - 1 && box.bottom <= list.bottom + 1;
+    });
+  });
+  for (const height of [700, 820]) {
+    await page.setViewportSize({ width: 1440, height });
+    await page.goto('/exhibitions/ex-1/editor');
+    await expect(page.locator('.v3-catalog-item')).toHaveCount(scene.artworks.length);
+    // Artworks 1–5 are fully inside the list without scrolling it; the rest scroll.
+    await expect.poll(async () => (await visible()).slice(0, 5)).toEqual([true, true, true, true, true]);
+    expect((await visible()).slice(6).every(full => !full)).toBe(true);
+    const level = await page.evaluate(() => { const boxes = [...document.querySelectorAll('.v3-workspace>.panel')].map(e => e.getBoundingClientRect()); return boxes.every(b => Math.abs(b.bottom - boxes[0].bottom) < 1); });
+    expect(level).toBe(true);
   }
 });
