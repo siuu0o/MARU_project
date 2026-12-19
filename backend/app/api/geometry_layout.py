@@ -292,7 +292,7 @@ async def put_lighting(layout_id: Annotated[str, ApiPath(alias="id", min_length=
     current = row.version if row else 0
     if body.expectedVersion != current:
         fail(409, "VERSION_CONFLICT", "조명이 다른 작업자에 의해 수정되었습니다.", {"latestVersion": current})
-    settings = json.dumps(body.lighting.model_dump(), separators=(",", ":"), sort_keys=True)
+    settings = json.dumps(body.lighting.model_dump(exclude_none=True), separators=(",", ":"), sort_keys=True)
     if row:
         cas = db.execute(update(LayoutLighting).where(LayoutLighting.layout_id == layout.id, LayoutLighting.version == current)
                          .values(settings_json=settings, version=current + 1).execution_options(synchronize_session=False))
@@ -301,7 +301,8 @@ async def put_lighting(layout_id: Annotated[str, ApiPath(alias="id", min_length=
     else:
         db.add(LayoutLighting(layout_id=layout.id, settings_json=settings, version=1))
     db.commit()
-    version, lighting = layout_lighting(db, layout.id)
+    # Answer with what was just written: the row object loaded above is not refreshed by the CAS update.
+    version, lighting = current + 1, json.loads(settings)
     await hub.broadcast(exhibition.id, "lighting.committed", {"layoutId": layout.id, "version": version}, layout.id)
     return {"layoutId": layout.id, "version": version, "lighting": lighting}
 

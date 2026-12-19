@@ -1149,6 +1149,26 @@
               "maximum": 20
             }
           }
+        },
+        "spot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "color",
+            "intensity"
+          ],
+          "description": "ADR-0013: 작품 스포트라이트. 없으면 기본값(색 #ffe8c9, 밝기 1).",
+          "properties": {
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "intensity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3
+            }
+          }
         }
       }
     },

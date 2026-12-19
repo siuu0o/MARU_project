@@ -252,6 +252,29 @@ def test_lighting_default_save_conflict_scene_and_duplicate(test_client):
     assert copied["version"] == 1 and copied["lighting"] == LIGHT
 
 
+def test_lighting_spot_is_optional_saved_copied_and_validated(test_client):
+    """ADR-0013: artwork spot colour and brightness."""
+    client, factory = test_client
+    csrf = register(client, "spot@example.com", "Owner"); ex = create_exhibition(client, csrf)
+    path = f"/api/layouts/{ex['layoutId']}/lighting"; CP = "/api/layouts/{id}/lighting"; head = {"X-CSRF-Token": csrf}
+    assert "spot" not in client.get(path).json()["lighting"]
+    spot = {**LIGHT, "spot": {"color": "#ffd9a0", "intensity": 1.8}}
+    r = client.put(path, headers=head, json={"expectedVersion": 0, "lighting": spot})
+    assert r.status_code == 200 and r.json()["lighting"] == spot; validate_response(r, CP, "put")
+    assert client.get(f"/api/layouts/{ex['layoutId']}/scene").json()["lighting"] == spot
+    dup = client.post(f"/api/layouts/{ex['layoutId']}/duplicate", headers=head, json={"name": "스포트 복제"}).json()
+    assert client.get(f"/api/layouts/{dup['id']}/lighting").json()["lighting"] == spot
+    for bad in [{"color": "#ffd9a0", "intensity": 3.1}, {"color": "#ffd9a0", "intensity": -0.1}, {"color": "warm", "intensity": 1},
+                {"color": "#ffd9a0"}, {"intensity": 1}, {"color": "#ffd9a0", "intensity": 1, "angle": 2}, None]:
+        r = client.put(path, headers=head, json={"expectedVersion": 1, "lighting": {**LIGHT, "spot": bad}})
+        assert r.status_code == 422, bad; validate_response(r, CP, "put")
+    # Saving without spot again removes it: the client then falls back to the default look.
+    r = client.put(path, headers=head, json={"expectedVersion": 1, "lighting": LIGHT})
+    assert r.status_code == 200 and r.json()["lighting"] == LIGHT; validate_response(r, CP, "get")
+    off = {**LIGHT, "spot": {"color": "#FFFFFF", "intensity": 0}}
+    assert client.put(path, headers=head, json={"expectedVersion": 2, "lighting": off}).json()["lighting"] == off
+
+
 def test_lighting_permissions_public_lock_and_broadcast(test_client):
     client, factory = test_client
     csrf = register(client, "light-owner@example.com", "Owner"); ex = create_exhibition(client, csrf)
