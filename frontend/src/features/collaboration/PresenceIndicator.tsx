@@ -65,7 +65,8 @@ export function PresenceIndicator({ me }: { me?: string }) {
   return <div className="v3-presence" ref={box} onKeyDown={event => { if (event.key === 'Escape' && open) { event.stopPropagation(); setOpen(false); } }}>
     {/* The full status stays available to screen readers, as the old status line was. */}
     <span className="v3-sr-only" role="status">{status}{editable && ` · 참여자 ${peers.length}명 ${peers.map(peer => peer.name).join(', ')}`}</span>
-    <button type="button" className="v3-presence-trigger" aria-expanded={open} aria-controls={popoverId}
+    {/* A circle around my avatar while I am alone; a capsule with +N once others are here. */}
+    <button type="button" className={`v3-presence-trigger${more ? '' : ' is-solo'}`} aria-expanded={open} aria-controls={popoverId}
       aria-label={`참여자 ${peers.length}명 보기 · ${label}`} onClick={() => setOpen(value => !value)}>
       {/* The connection dot sits on the avatar's corner, inside the capsule. */}
       <span className="v3-presence-me" aria-hidden="true">

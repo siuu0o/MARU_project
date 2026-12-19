@@ -22,6 +22,24 @@ test('the header shows participants and the live connection in place of the API 
     return dot.left >= box.left + 2 && dot.right <= box.right - 2 && dot.top >= box.top + 2 && dot.bottom <= box.bottom - 2;
   });
   expect(inside).toBe(true);
+  await expect(trigger).not.toHaveClass(/is-solo/);
+  // Alone: a circle around my avatar, no +N, the dot still inside; when Bob comes back, the capsule with +1 again.
+  server['broadcast']('presence.leave', { userId: 'user-2' });
+  const solo = header.getByRole('button', { name: '참여자 1명 보기 · 실시간 연결됨' });
+  await expect(solo).toHaveClass(/is-solo/);
+  await expect(solo.locator('.v3-presence-more')).toHaveCount(0);
+  const circle = await solo.evaluate(element => {
+    const box = element.getBoundingClientRect(), dot = element.querySelector('.v3-presence-dot')!.getBoundingClientRect();
+    const radius = box.width / 2, center = { x: box.left + radius, y: box.top + radius };
+    // Farthest point of the round dot from the circle's centre: centre distance plus its radius.
+    const far = Math.hypot((dot.left + dot.right) / 2 - center.x, (dot.top + dot.bottom) / 2 - center.y) + dot.width / 2;
+    return { round: Math.abs(box.width - box.height) < 1 && getComputedStyle(element).borderRadius === '50%', inside: far <= radius - 1, debug: `${box.width}x${box.height} r=${getComputedStyle(element).borderRadius} far=${far.toFixed(1)}` };
+  });
+  expect(circle, circle.debug).toMatchObject({ round: true, inside: true });
+  server['broadcast']('presence.join', { userId: 'user-2', name: 'Bob' });
+  await expect(trigger).toBeVisible();
+  await expect(trigger.locator('.v3-presence-more')).toHaveText('+1');
+  await expect(trigger).not.toHaveClass(/is-solo/);
   // No size · visibility · role line under the exhibition title.
   const title = page.locator('.section-head').first();
   await expect(title.getByRole('heading', { name: server.scenes['lay-A'].exhibition.title })).toBeVisible();
