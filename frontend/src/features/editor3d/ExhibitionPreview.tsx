@@ -8,7 +8,7 @@ import { fromLighting } from './lightingValues';
 import { useLightingDraft } from './lightingDraft';
 
 const VisitorViewer = lazy(() => import('../visitor/VisitorViewer'));
-const KIND: Record<Artwork['kind'], string> = { painting: '회화', photo: '사진', sculpture: '입체 작품', video: '영상 작품' };
+const ArtworkCloseup = lazy(() => import('../visitor/ArtworkCloseup'));
 const noPosition = () => {};
 
 /** The editing scene with read URLs for the placed artworks, in the shape the visitor view expects. */
@@ -71,10 +71,8 @@ export function ExhibitionPreview({ exhibition, layouts, layoutId: initial, clos
         <VisitorViewer key={layoutId} scene={scene.data} paused={!!artwork} onPosition={noPosition} onArtwork={setArtwork} onRefreshScene={refresh} lighting={lighting} preview onReady={markReady} onActivity={markMoved} />
       </Suspense>}
     </ImmersiveStage>
-    {artwork && <Dialog title="작품 정보" close={() => setArtwork(null)}>
-      <h3>{artwork.title}</h3><p className="hint">{KIND[artwork.kind]}</p>
-      {artwork.kind === 'video' && artwork.assetUrl && <video className="v3-artwork-video" src={artwork.assetUrl} crossOrigin="anonymous" controls playsInline />}
-      {artwork.description && <p>{artwork.description}</p>}
-    </Dialog>}
+    {artwork && <Dialog title="작품 정보" close={() => setArtwork(null)}><Suspense fallback={<p role="status">작품 불러오는 중…</p>}>
+      <ArtworkCloseup key={artwork.id} artwork={scene.data?.artworks.find(item => item.id === artwork.id) ?? artwork} placement={scene.data?.placements.find(item => item.artworkId === artwork.id)} refresh={refresh} preview />
+    </Suspense></Dialog>}
   </dialog>;
 }

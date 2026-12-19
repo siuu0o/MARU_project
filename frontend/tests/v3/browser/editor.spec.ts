@@ -247,7 +247,10 @@ test('2D wall drag snaps to its nearby wall and PUT matches the reloaded scene',
   await page.mouse.down();
   await page.mouse.move(offWall.x, offWall.y, { steps: 8 });
   await page.mouse.up();
-  await expect(page.getByLabel('벽 시작에서 거리 (m)')).toHaveValue('10.01');
+  // The pointer lands on a whole pixel, and the plan's scale follows the block's size (which follows the machine's fonts),
+  // so the snapped offset is the aimed 10.01 m to within a pixel; the saved and reloaded values must equal what the field shows.
+  await expect.poll(async () => Math.abs(Number(await page.getByLabel('벽 시작에서 거리 (m)').inputValue()) - 10.01)).toBeLessThanOrEqual(.021);
+  const snapped = await page.getByLabel('벽 시작에서 거리 (m)').inputValue(), offsetM = Number(snapped);
   const colors = await canvas.evaluate((element, positions) => {
     const surface = element as HTMLCanvasElement, context = surface.getContext('2d')!;
     const sample = (x: number, z: number) => {
@@ -262,12 +265,12 @@ test('2D wall drag snaps to its nearby wall and PUT matches the reloaded scene',
   await page.getByRole('button', { name: '배치 저장' }).click();
   await expect.poll(() => server.scenes['lay-A'].placements.find(p => p.artworkId === 'art-1')?.version).toBe(12);
   const write = server.requests.find(r => r.method === 'PUT' && r.path.endsWith('/placements/art-1'));
-  expect(write?.body).toMatchObject({ expectedVersion: 11, placement: { mode: 'wall', wallId: 'wall-south', offsetM: 10.01, side: -1 } });
+  expect(write?.body).toMatchObject({ expectedVersion: 11, placement: { mode: 'wall', wallId: 'wall-south', offsetM, side: -1 } });
   await page.reload();
   await page.getByRole('button', { name: /테스트 벽면 회화/ }).click();
-  await expect(page.getByLabel('벽 시작에서 거리 (m)')).toHaveValue('10.01');
+  await expect(page.getByLabel('벽 시작에서 거리 (m)')).toHaveValue(snapped);
   const reloaded = server.requests.filter(r => r.method === 'GET' && r.path.endsWith('/scene')).at(-1)?.response as typeof server.scenes['lay-A'] | undefined;
-  expect(reloaded?.placements.find(p => p.artworkId === 'art-1')).toMatchObject({ mode: 'wall', wallId: 'wall-south', offsetM: 10.01, version: 12 });
+  expect(reloaded?.placements.find(p => p.artworkId === 'art-1')).toMatchObject({ mode: 'wall', wallId: 'wall-south', offsetM, version: 12 });
 });
 
 test('simulation charts render only completed API metrics', async ({ page }) => {

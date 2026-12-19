@@ -24,8 +24,9 @@ function SculptureStage({ url, placement }: { url: string; placement: Placement 
 
 // The work alone under a light, with the gallery blurred behind it and its details underneath.
 // Opened from the visitor view so a work can be looked at closely.
-export default function ArtworkCloseup({ artwork, placement, refresh }: {
-  artwork: Artwork; placement?: Placement; refresh: () => void;
+// `preview` is the editors' preview, where no visit is recorded.
+export default function ArtworkCloseup({ artwork, placement, refresh, preview = false }: {
+  artwork: Artwork; placement?: Placement; refresh: () => void; preview?: boolean;
 }) {
   const [view, setView] = useState({ scale: 1, x: 0, y: 0 }), [broken, setBroken] = useState(false);
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
@@ -69,7 +70,7 @@ export default function ArtworkCloseup({ artwork, placement, refresh }: {
       <h3>{artwork.title}</h3>
       <p className="v3-closeup-kind">{KIND[artwork.kind]}{placement && ` · ${placement.widthM} × ${placement.heightM}${artwork.kind === 'sculpture' ? ` × ${placement.depthM}` : ''} m`}</p>
       {artwork.description && <p className="v3-closeup-text">{artwork.description}</p>}
-      <p className="v3-closeup-hint">{artwork.kind === 'sculpture' ? '끌어서 돌려 보고 휠로 다가갈 수 있습니다 · ' : flat ? '휠이나 ＋/－로 확대·축소하고, 끌어서 옮겨 볼 수 있습니다 · ' : ''}이 화면을 연 시간만 작품 관람 시간으로 기록합니다</p>
+      <p className="v3-closeup-hint">{artwork.kind === 'sculpture' ? '끌어서 돌려 보고 휠로 다가갈 수 있습니다 · ' : flat ? '휠이나 ＋/－로 확대·축소하고, 끌어서 옮겨 볼 수 있습니다 · ' : ''}{preview ? '미리보기라서 관람 시간을 기록하지 않습니다' : '이 화면을 연 시간만 작품 관람 시간으로 기록합니다'}</p>
     </div>
   </div>;
 }

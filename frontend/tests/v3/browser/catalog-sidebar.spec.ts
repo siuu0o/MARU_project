@@ -229,6 +229,7 @@ test('the editor blocks are never shorter than what shows a full catalogue page'
       const box = item.getBoundingClientRect(); return box.top >= list.top - 1 && box.bottom <= list.bottom + 1;
     }), pager.bottom <= list.top && pager.right <= panel.right - 10];
   });
+  const heights: number[] = [];
   for (const height of [700, 820]) {
     await page.setViewportSize({ width: 1440, height });
     await page.goto('/exhibitions/ex-1/editor');
@@ -236,9 +237,12 @@ test('the editor blocks are never shorter than what shows a full catalogue page'
     await expect.poll(shown).toEqual([true, true, true, true, true, true, true]);
     const level = await page.evaluate(() => { const boxes = [...document.querySelectorAll('.v3-workspace>.panel')].map(e => e.getBoundingClientRect()); return boxes.every(b => Math.abs(b.bottom - boxes[0].bottom) < 1); });
     expect(level).toBe(true);
-    // Both windows are short enough to use the minimum: the same 595px the blocks had with five a page and the old guide line.
-    expect(await page.locator('.v3-catalog-panel').evaluate(element => element.getBoundingClientRect().height)).toBe(595);
+    heights.push(await page.locator('.v3-catalog-panel').evaluate(element => element.getBoundingClientRect().height));
   }
+  // Both windows are short enough to use the minimum, so the blocks are the same height in both: exactly what shows a full page.
+  // (The pixel value follows the machine's fonts — 595px with the fonts it was written on — so the two are compared, not a fixed number.)
+  expect(heights[0]).toBeGreaterThanOrEqual(460);
+  expect(heights[1]).toBe(heights[0]);
 });
 
 test('the exhibition blocks are 12px apart, and the narrower gaps widen the plan', async ({ page }) => {
@@ -248,11 +252,13 @@ test('the exhibition blocks are 12px apart, and the narrower gaps widen the plan
   await expect(page.locator('.v3-catalog-item').first()).toBeVisible();
   const gaps = await page.evaluate(() => {
     const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
-    const bar = box('.v3-layoutbar'), catalog = box('.v3-catalog-panel'), canvas = box('.v3-canvas-panel'), props = box('.v3-props-panel'), chat = box('.v3-chat');
+    const bar = box('.v3-layoutbar'), catalog = box('.v3-catalog-panel'), canvas = box('.v3-canvas-panel'), props = box('.v3-props-panel');
     return { barToBlocks: [catalog, canvas, props].map(b => b.top - bar.bottom), between: [canvas.left - catalog.right, props.left - canvas.right],
-      toChat: chat.top - canvas.bottom, sides: [catalog.width, props.width] };
+      sides: [catalog.width, props.width] };
   });
-  expect(gaps).toEqual({ barToBlocks: [12, 12, 12], between: [12, 12], toChat: 12, sides: [220, 270] });
+  expect(gaps).toEqual({ barToBlocks: [12, 12, 12], between: [12, 12], sides: [220, 270] });
+  // The chat floats over the page (a-floating-chat), so there is no chat block under the plan to space.
+  await expect(page.locator('.v3-chat-float')).toHaveCount(1);
   // The side blocks keep their widths, so the plan takes the room the gaps gave up.
   await page.goto('/exhibitions/ex-1/simulation');
   await expect(page.locator('.v3-simulation > .panel').first()).toBeVisible();
