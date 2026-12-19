@@ -102,7 +102,8 @@ test('P2 server: view-member chat deduplicates POST/WS, pages history and catche
     const cursors: number[] = []; member.on('request', request => { const url = new URL(request.url()); if (request.method() === 'GET' && url.pathname.endsWith('/chat/messages')) cursors.push(Number(url.searchParams.get('afterSeq'))); });
     await page.goto(`/exhibitions/${show.id}/editor`); await member.goto(`/exhibitions/${show.id}/editor`);
     const chat = (target: typeof page) => target.locator('.v3-chat');
-    await chat(page).locator('summary').click(); await chat(member).locator('summary').click();
+    const openChat = (target: typeof page) => target.getByRole('button', { name: /^전시 채팅/ }).click();
+    await openChat(page); await openChat(member);
     await expect(chat(member).locator('li')).toHaveCount(103); expect(cursors.some(cursor => cursor > 0)).toBe(true);
     await chat(page).getByLabel('채팅 메시지', { exact: true }).fill('소유자의 메시지'); await chat(page).getByRole('button', { name: '메시지 보내기' }).click();
     await expect(chat(member).locator('li').filter({ hasText: '소유자의 메시지' })).toHaveCount(1);
@@ -115,8 +116,8 @@ test('P2 server: view-member chat deduplicates POST/WS, pages history and catche
     expect(cursors.some(cursor => cursor > 0 && cursor < message.seq)).toBe(true);
     await publish(page, show);
     await expect(chat(member)).toContainText('공개 전시 · 채팅 자동 새로고침');
-    if (!await chat(member).getByLabel('채팅 메시지', { exact: true }).isVisible()) await chat(member).locator('summary').click();
-    if (!await chat(page).getByLabel('채팅 메시지', { exact: true }).isVisible()) await chat(page).locator('summary').click();
+    if (!await chat(member).getByLabel('채팅 메시지', { exact: true }).isVisible()) await openChat(member);
+    if (!await chat(page).getByLabel('채팅 메시지', { exact: true }).isVisible()) await openChat(page);
     await chat(member).getByLabel('채팅 메시지', { exact: true }).fill('공개 중 조회자 채팅'); await chat(member).getByRole('button', { name: '메시지 보내기' }).click();
     await expect(chat(page).locator('li').filter({ hasText: '공개 중 조회자 채팅' })).toHaveCount(1, { timeout: 10000 });
     const outsider = await browser.newContext();

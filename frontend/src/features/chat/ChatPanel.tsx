@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, ContractError, errorMessage } from '../../lib/api/client';
 import type { ChatMessage } from '../../lib/api/generated/contract';
@@ -10,7 +10,9 @@ export function ChatPanel({ exhibitionId, layoutId, visibility }: { exhibitionId
   const collaboration = useExhibitionCollaboration();
   const [messages, setMessages] = useState<ChatMessage[]>([]), [body, setBody] = useState('');
   const [connected, setConnected] = useState(false), [busy, setBusy] = useState(false), [more, setMore] = useState(false), [error, setError] = useState('');
+  const [open, setOpen] = useState(false), [seenSeq, setSeenSeq] = useState<number | null>(null);
   const cursor = useRef(0), synchronize = useRef<() => Promise<void>>(async () => {});
+  const panelId = useId(), list = useRef<HTMLOListElement>(null), input = useRef<HTMLTextAreaElement>(null), toggle = useRef<HTMLButtonElement>(null);
   const append = (items: ChatMessage[]) => setMessages(previous => mergeMessages(previous, items, exhibitionId));
   useEffect(() => {
     let live = true, job: Promise<void> | undefined, requested = false;
@@ -48,15 +50,23 @@ export function ChatPanel({ exhibitionId, layoutId, visibility }: { exhibitionId
         if (event.type === 'lighting.committed') { void cache.invalidateQueries({ queryKey: ['lighting', layoutId] }); void cache.invalidateQueries({ queryKey: ['scene', layoutId] }); }
       },
     });
-    void sync().catch(() => {});
+    // History loaded before the first open is not counted as unread.
+    void sync().then(() => { if (live) setSeenSeq(seen => seen ?? cursor.current); }, () => {});
     // The existing server rejects public editor WS; REST chat still permits all members.
     const interval = setInterval(() => { void sync().catch(() => {}); }, visibility === 'public' ? 5000 : 15000);
     return () => { live = false; unsubscribe?.(); clearInterval(interval); setConnected(false); };
     // A layout change reconnects subscriptions without discarding the REST cursor or messages.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exhibitionId, layoutId, visibility, cache, collaboration]);
-  const send = async () => {
-    const text = body.trim(); if (!text || busy) return;
+  const latestSeq = messages.reduce((latest, message) => Math.max(latest, message.seq), 0);
+  const unread = open || seenSeq === null ? 0 : messages.filter(message => message.seq > seenSeq).length;
+  useEffect(() => { if (open) setSeenSeq(latestSeq); }, [open, latestSeq]);
+  // Keep the newest message in view while the panel is open.
+  useEffect(() => { if (open && list.current) list.current.scrollTop = list.current.scrollHeight; }, [open, messages.length]);
+  useEffect(() => { if (open) input.current?.focus(); }, [open]);
+  const close = () => { setOpen(false); toggle.current?.focus(); };
+  const send = async (value = body) => {
+    const text = value.trim(); if (!text || busy) return;
     setBusy(true); setError('');
     try {
       const message = await api.call('post_api_exhibitions_id_chat_messages', { params: { id: exhibitionId }, body: { body: text } });
@@ -65,12 +75,25 @@ export function ChatPanel({ exhibitionId, layoutId, visibility }: { exhibitionId
     } catch (cause) { setError(errorMessage(cause)); }
     finally { setBusy(false); }
   };
-  return <details className="panel v3-section v3-chat"><summary>전시 채팅</summary><p role="status">{visibility === 'public' ? '공개 전시 · 채팅 자동 새로고침' : connected ? '채팅 연결됨' : '채팅 연결 확인 중 · 이력 자동 동기화'}</p>
-    <p className="hint">전시 참여자만 볼 수 있는 채팅입니다. 최근 1,000개까지 표시합니다.</p>
-    <ol aria-label="전시 채팅 메시지">{messages.map(message => <li key={message.seq} data-message-seq={message.seq}><b>{message.userName}</b><time dateTime={message.createdAt}>{new Date(message.createdAt).toLocaleString()}</time><p>{message.body}</p></li>)}</ol>
-    {!messages.length && <p>아직 메시지가 없습니다.</p>}
-    <button className="button secondary" onClick={() => void synchronize.current().catch(() => {})}>{more ? '메시지 더 불러오기' : '채팅 다시 불러오기'}</button>
-    <form onSubmit={event => { event.preventDefault(); void send(); }}><label>채팅 메시지<textarea value={body} maxLength={1000} disabled={busy} onChange={event => setBody(event.target.value)} /></label><button className="button" disabled={busy || !body.trim()}>{busy ? '전송 중…' : '메시지 보내기'}</button></form>
-    {error && <p role="alert">{error}</p>}
-  </details>;
+  // Enter sends, Shift+Enter adds a line; Enter that only finishes an IME (Hangul) composition is ignored.
+  const sendOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing || event.keyCode === 229) return;
+    event.preventDefault(); void send(event.currentTarget.value);
+  };
+  return <div className="v3-chat-float">
+    <section id={panelId} className="v3-chat" aria-label="전시 채팅" hidden={!open} onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); close(); } }}>
+      <header className="v3-chat-head"><h2>전시 채팅</h2><button type="button" className="v3-chat-close" aria-label="채팅 닫기" onClick={close}>×</button></header>
+      <p role="status">{visibility === 'public' ? '공개 전시 · 채팅 자동 새로고침' : connected ? '채팅 연결됨' : '채팅 연결 확인 중 · 이력 자동 동기화'}</p>
+      <p className="hint">전시 참여자만 볼 수 있는 채팅입니다. 최근 1,000개까지 표시합니다.</p>
+      <ol ref={list} aria-label="전시 채팅 메시지">{messages.map(message => <li key={message.seq} data-message-seq={message.seq}><b>{message.userName}</b><time dateTime={message.createdAt}>{new Date(message.createdAt).toLocaleString()}</time><p>{message.body}</p></li>)}</ol>
+      {!messages.length && <p className="v3-chat-empty">아직 메시지가 없습니다.</p>}
+      <button type="button" className="v3-chat-reload" onClick={() => void synchronize.current().catch(() => {})}>{more ? '메시지 더 불러오기' : '채팅 다시 불러오기'}</button>
+      <form onSubmit={event => { event.preventDefault(); void send(); }}><label>채팅 메시지<textarea ref={input} rows={2} value={body} maxLength={1000} disabled={busy} placeholder="Enter 전송 · Shift+Enter 줄바꿈" onChange={event => setBody(event.target.value)} onKeyDown={sendOnEnter} /></label><button className="button" disabled={busy || !body.trim()}>{busy ? '전송 중…' : '메시지 보내기'}</button></form>
+      {error && <p role="alert">{error}</p>}
+    </section>
+    <button ref={toggle} type="button" className="v3-chat-fab" aria-label={unread > 0 ? `전시 채팅, 읽지 않은 메시지 ${unread}개` : '전시 채팅'} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(value => !value)}>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12Z" /></svg>
+      {unread > 0 && <span className="v3-chat-badge" aria-hidden="true">{unread > 99 ? '99+' : unread}</span>}
+    </button>
+  </div>;
 }
