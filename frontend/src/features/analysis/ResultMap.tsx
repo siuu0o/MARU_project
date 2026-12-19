@@ -21,9 +21,11 @@ export function HeatmapView({ data, label, lines = [], scaleMax }: { data: Heatm
     surface.width = Math.max(1, Math.ceil(data.cols * unit)); surface.height = Math.max(1, Math.ceil(data.rows * unit));
     for (let row = 0; row < data.rows; row++) for (let col = 0; col < data.cols; col++) {
       const value = maximum > 0 ? data.counts[row * data.cols + col] / maximum : 0;
-      context.fillStyle = value > 0 ? `hsl(${42 - Math.min(1, value) * 37} 72% ${94 - Math.min(1, value) * 48}%)` : '#f5efe6';
+      // Empty cells are lighter than the area around the map, so the room is visible even with only a few records.
+      context.fillStyle = value > 0 ? `hsl(${42 - Math.min(1, value) * 37} 72% ${94 - Math.min(1, value) * 48}%)` : '#fdfbf7';
       context.fillRect(col * unit, row * unit, unit + .5, unit + .5);
     }
+    context.strokeStyle = '#8a6f58'; context.lineWidth = 2; context.strokeRect(1, 1, data.cols * unit - 2, data.rows * unit - 2);   // room outline
     lines.forEach((line, index) => {
       context.strokeStyle = ['#185b91', '#245f37', '#7036a3'][index % 3]; context.lineWidth = 2; context.beginPath();
       line.forEach(([row, col], point) => { if (point) context.lineTo((col + .5) * unit, (row + .5) * unit); else context.moveTo((col + .5) * unit, (row + .5) * unit); }); context.stroke();
