@@ -9,6 +9,7 @@ import { advancePosture, colliders, EYE_HEIGHT, RUN_SPEED, slide, spawn, WALK_SP
 import { TouchControls, type TouchInput } from './TouchControls';
 import { VideoArtwork } from '../editor3d/VideoArtwork';
 import { fromLighting } from '../editor3d/Lighting';
+import type { Settings } from '../editor3d/lightingValues';
 import { ArtworkSpots, Frame, GalleryEnvironment, GalleryFloorMaterial, GalleryLighting, GalleryShell } from './GalleryLook';
 
 function Walk({ scene, paused, position, touch, ready }: { scene: Scene; paused: boolean; position: (point: PointXZ) => void; touch: MutableRefObject<TouchInput>; ready: () => void }) {
@@ -67,9 +68,12 @@ function Walk({ scene, paused, position, touch, ready }: { scene: Scene; paused:
   return null;
 }
 
-export default function VisitorViewer({ scene, paused, onPosition, onArtwork, onRefreshScene }: {
-  scene: Scene; paused: boolean; onPosition: (point: PointXZ) => void; onArtwork: (artwork: Artwork) => void; onRefreshScene: () => void;
+/** preview: the management sheet's eye-level check of an editing layout (no visit session, nothing recorded).
+ *  lighting: show these values instead of the scene's saved lighting (the editor's unsaved adjustments). */
+export default function VisitorViewer({ scene, paused, onPosition, onArtwork, onRefreshScene, lighting, preview = false }: {
+  scene: Scene; paused: boolean; onPosition: (point: PointXZ) => void; onArtwork: (artwork: Artwork) => void; onRefreshScene: () => void; lighting?: Settings; preview?: boolean;
 }) {
+  const look = useMemo(() => lighting ?? fromLighting(scene.lighting), [lighting, scene.lighting]);
   const [locked, setLocked] = useState(false), [lockError, setLockError] = useState('');
   const [ready, setReady] = useState(false);
   const prepared = useCallback(() => setReady(true), []);
@@ -93,15 +97,15 @@ export default function VisitorViewer({ scene, paused, onPosition, onArtwork, on
   }, []);
   const showArtwork = (artwork: Artwork) => { document.exitPointerLock?.(); onArtwork(artwork); };
   return <>
-    <div ref={host} className="v3-visitor-canvas" aria-label="공개 전시 1인칭 관람 화면">
-      <RenderBoundary fallback={<p className="notice" role="alert">3D 화면을 불러오지 못했습니다. 퇴장 또는 동의 철회를 이용해 주세요.</p>}>
+    <div ref={host} className="v3-visitor-canvas" aria-label={preview ? '전시 1인칭 미리보기 화면' : '공개 전시 1인칭 관람 화면'}>
+      <RenderBoundary fallback={<p className="notice" role="alert">{preview ? '3D 화면을 불러오지 못했습니다. 미리보기를 닫고 다시 열어 주세요.' : '3D 화면을 불러오지 못했습니다. 퇴장 또는 동의 철회를 이용해 주세요.'}</p>}>
         <Canvas shadows="soft" camera={{ fov: 65, near: .05, far: 200 }} dpr={[1, 1.5]} frameloop={(locked || touchActive) && !paused ? 'always' : 'demand'}>
-          <color attach="background" args={['#dedbd5']} /><GalleryLighting settings={fromLighting(scene.lighting)} geometry={geometry} />
+          <color attach="background" args={['#dedbd5']} /><GalleryLighting settings={look} geometry={geometry} />
           <GalleryEnvironment /><GalleryShell geometry={geometry} />
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[geometry.widthM / 2, -.015, geometry.depthM / 2]} receiveShadow>
             <planeGeometry args={[geometry.widthM, geometry.depthM]} /><GalleryFloorMaterial geometry={geometry} />
           </mesh>
-          <ArtworkSpots items={scene.placements.map(placement => ({ id: placement.id, placement }))} geometry={geometry} settings={fromLighting(scene.lighting)} />
+          <ArtworkSpots items={scene.placements.map(placement => ({ id: placement.id, placement }))} geometry={geometry} settings={look} />
           {geometry.walls.map(wall => <WallMesh key={wall.id} wall={wall} geometry={geometry} click={() => {}} hover={() => {}} leave={() => {}} solid />)}
           {scene.placements.map(placement => {
             const art = scene.artworks.find(art => art.id === placement.artworkId); if (!art) return null;

@@ -8,6 +8,7 @@ import { api } from '../../lib/api/client';
 import { placementTransform, validatePlacement, wallFrame, wallHit } from '../editor2d/coordinates';
 import type { EditorViewProps } from '../editor2d/PlanCanvas';
 import { LightingControls, useSavedLighting } from './Lighting';
+import { publishLightingDraft } from './lightingDraft';
 import { ArtworkSpots, Frame, GalleryEnvironment, GalleryFloorMaterial, GalleryLighting } from '../visitor/GalleryLook';
 import { VideoArtwork } from './VideoArtwork';
 
@@ -21,6 +22,9 @@ export class RenderBoundary extends Component<{ children: ReactNode; fallback: R
 export default function Editor3D({ scene, selected, draft, previews, select, place, change, editable }: EditorViewProps & { change: (draft: PlacementDraft) => void; editable: boolean }) {
   const { geometry } = scene;
   const lighting = useSavedLighting(scene.layout.id, scene.lighting);
+  // The management sheet's 3D preview shows lighting that is adjusted here but not saved yet.
+  useEffect(() => { publishLightingDraft(scene.layout.id, lighting.dirty ? lighting.settings : null); }, [scene.layout.id, lighting.dirty, lighting.settings]);
+  useEffect(() => () => publishLightingDraft(scene.layout.id, null), [scene.layout.id]);
   const isNewPlacement = !scene.placements.some(placement => placement.artworkId === selected);
   const [cameraMode, setCameraMode] = useState(true), [tool, setTool] = useState<'move' | 'rotate'>('move');
   const dragging = useRef<{ start: Vector3; plane: Plane; draft: PlacementDraft; clientX: number; clientY: number; rotate: boolean } | null>(null);
