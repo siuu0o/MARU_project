@@ -119,6 +119,8 @@ export default function VisitorViewer({ scene, paused, onPosition, onArtwork, on
     document.addEventListener('mousemove', look); document.addEventListener('keydown', move);
     return () => { document.removeEventListener('mousemove', look); document.removeEventListener('keydown', move); };
   }, [locked, activity]);
+  // Clicking an artwork in the scene opens it only while 조작 is on (aimed with the crosshair); 작품 선택 works either way.
+  const holding = () => !!document.pointerLockElement && !!host.current?.contains(document.pointerLockElement);
   // Artwork information needs the cursor, so the mouse view is released while it is open and taken back when it closes.
   const resume = useRef(false), resuming = useRef(false);
   const showArtwork = (artwork: Artwork) => {
@@ -146,7 +148,7 @@ export default function VisitorViewer({ scene, paused, onPosition, onArtwork, on
             const art = scene.artworks.find(art => art.id === placement.artworkId); if (!art) return null;
             const t = placementTransform(placement, geometry);
             const fallback = <mesh><boxGeometry args={[placement.widthM, placement.heightM, placement.depthM]} /><meshStandardMaterial color="#b99573" /></mesh>;
-            return <group key={placement.id} position={[t.x, t.y, t.z]} rotation={[0, t.yaw, 0]} onClick={event => { event.stopPropagation(); if (!paused) showArtwork(art); }}>
+            return <group key={placement.id} position={[t.x, t.y, t.z]} rotation={[0, t.yaw, 0]} onClick={event => { event.stopPropagation(); if (!paused && holding()) showArtwork(art); }}>
               <group rotation={[0, 0, t.roll]}><RenderBoundary key={art.assetUrl} fallback={fallback}>
                 <Suspense fallback={fallback}>{art.assetUrl ? art.kind === 'video' ? <VideoArtwork url={art.assetUrl} placement={placement} paused={paused} refresh={onRefreshScene} /> : art.kind === 'sculpture' ? <Sculpture url={art.assetUrl} placement={placement} /> : <Painting url={art.assetUrl} placement={placement} /> : fallback}</Suspense>
               </RenderBoundary>{art.kind !== 'sculpture' && art.kind !== 'video' && <Frame placement={placement} />}</group>

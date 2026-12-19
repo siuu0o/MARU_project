@@ -149,3 +149,39 @@ test('an artwork opened from the mouse view frees the cursor, and closing it ret
   await page.waitForTimeout(300);
   expect(await previewCamera(page)).toBe(before);
 });
+
+/** Turns the preview camera to face the first artwork (a clickable group; walls are clickable meshes) and returns where it is on screen. */
+const aimAtArtwork = (page: Page) => page.evaluate(async () => {
+  const url = performance.getEntriesByType('resource').find(entry => entry.name.includes('/@react-three_fiber.js'))?.name;
+  const { _roots } = await import(/* @vite-ignore */ url!);
+  const canvas = document.querySelector('.v3-preview canvas') as HTMLCanvasElement;
+  const state = _roots.get(canvas).store.getState();
+  type Node = { type: string; __r3f?: { handlers?: { onClick?: unknown } }; getWorldPosition: (target: unknown) => { x: number; y: number; z: number; clone: () => { project: (camera: unknown) => { x: number; y: number } } } };
+  let target: Node | undefined;
+  state.scene.traverse((object: Node) => { if (!target && object.type === 'Group' && object.__r3f?.handlers?.onClick) target = object; });
+  const point = target!.getWorldPosition(state.camera.position.clone());
+  state.camera.lookAt(point.x, point.y, point.z); state.camera.updateMatrixWorld(); state.invalidate();
+  const screen = point.clone().project(state.camera), box = canvas.getBoundingClientRect();
+  return { x: box.left + (screen.x + 1) / 2 * box.width, y: box.top + (1 - screen.y) / 2 * box.height };
+});
+
+test('clicking an artwork in the scene opens it only while 조작 is on', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  await page.goto('/exhibitions/ex-1/3d');
+  await page.getByRole('button', { name: '전체 화면으로 3D 전시 보기' }).click();
+  const preview = await previewReady(page);
+  await preview.getByRole('button', { name: '조작 방법 닫기' }).click();
+  const info = page.getByRole('dialog', { name: '작품 정보' });
+  // 조작 꺼짐: a click right on the artwork does nothing.
+  const spot = await aimAtArtwork(page);
+  await page.mouse.click(spot.x, spot.y);
+  await page.waitForTimeout(400);
+  await expect(info).toHaveCount(0);
+  // 조작 켜짐: the crosshair is on the artwork, so a click opens it.
+  await preview.getByRole('button', { name: '조작 꺼짐' }).click();
+  await expect.poll(() => page.evaluate(() => !!document.pointerLockElement)).toBe(true);
+  // Click in place: moving the mouse first would turn the view off the artwork.
+  await aimAtArtwork(page);
+  await page.mouse.down(); await page.mouse.up();
+  await expect(info).toBeVisible();
+});
