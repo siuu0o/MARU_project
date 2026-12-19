@@ -47,8 +47,9 @@ export class CollaborationClient {
       if (this.socket !== socket) return;
       this.reset();
       if (this.stopped) return;
-      if ([1008, 4401, 4403].includes(event.code)) {
-        this.callbacks.status('전시 공개 상태·접근 권한 또는 로그인 상태가 변경되었습니다.', false);
+      // 4404: the exhibition was deleted (ADR-0016); listeners re-read it and the page sees the REST 404.
+      if ([1008, 4401, 4403, 4404].includes(event.code)) {
+        this.callbacks.status(event.code === 4404 ? '전시가 삭제되었습니다.' : '전시 공개 상태·접근 권한 또는 로그인 상태가 변경되었습니다.', false);
         this.stopped = true;
         this.callbacks.accessChanged?.();
         return;
