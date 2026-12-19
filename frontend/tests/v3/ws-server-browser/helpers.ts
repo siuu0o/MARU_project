@@ -132,7 +132,7 @@ export async function team(browser: Browser, bView: '2D 편집' | '3D 편집' = 
     const { assetId } = dbCommand('--seed-asset', show.id);
     const art = await a.request.post(`/api/exhibitions/${show.id}/artworks`, { data: { title: '공동 편집 작품', kind: 'sculpture', assetId }, headers: { 'X-CSRF-Token': csrf } });
     expect(art.status()).toBe(201); const artwork: Artwork = await art.json();
-    await a.goto(`/exhibitions/${show.id}/manage`); await a.getByRole('button', { name: '초대 링크 생성' }).click();
+    await a.goto(`/exhibitions/${show.id}/manage`); await a.getByRole('button', { name: '＋ 참여자 초대' }).click();
     const link = await a.getByLabel('1회용 초대 링크').inputValue();
     await b.goto(link); await expect(b.getByRole('heading', { name: '전시 참여 초대', exact: true })).toBeVisible();
     const accepted = b.waitForResponse(r => new URL(r.url()).pathname === '/api/invitations/accept');
