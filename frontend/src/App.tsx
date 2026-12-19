@@ -8,6 +8,7 @@ import { PublicExhibitionPage } from './pages/PublicExhibitionPage';
 import { PageErrorBoundary, UiContext } from './components/ui';
 import { PresenceIndicator } from './features/collaboration/PresenceIndicator';
 import { usePresence } from './features/collaboration/presence';
+import { Icon } from './components/icons';
 import './styles.css';
 import './v3.css';
 
@@ -58,13 +59,13 @@ function Shell() {
       <aside id="maru-sidebar" className="sidebar" aria-label="주 메뉴" inert={sidebarHidden}>
         <Link className="logo logo-button" to="/" aria-label="MARU 홈으로"><span className="maru-brand-lockup"><svg className="maru-roof" viewBox="0 0 112 58" aria-hidden="true"><path d="M6 46 C29 40 47 20 56 8 C67 25 83 39 106 45" fill="none" stroke="currentColor" strokeWidth="4.2" strokeLinecap="round" /></svg><span className="maru-brand-word">마루</span><span className="maru-brand-latin">M A R U</span></span></Link>
         <nav className="v3-sidebar-nav" aria-label="전시 메뉴">
-          <Link className={`navbtn ${location.pathname === '/' ? 'active' : ''}`} to="/" aria-current={location.pathname === '/' ? 'page' : undefined} onClick={() => setSubnavOpen(false)}><span className="ico">◉</span><span className="navtext">전시 목록</span></Link>
-          <Link className={`navbtn ${location.pathname === '/mine' || base ? 'active' : ''}`} to="/mine" aria-current={location.pathname === '/mine' ? 'page' : undefined} aria-expanded={subnavOpen} aria-controls={subnavOpen ? 'my-exhibition-subnav' : undefined} onClick={() => setSubnavOpen(open => !open)}><span className="ico">▣</span><span className="navtext">내 전시</span></Link>
+          <Link className={`navbtn ${location.pathname === '/' ? 'active' : ''}`} to="/" aria-label="전시 목록" aria-current={location.pathname === '/' ? 'page' : undefined} onClick={() => setSubnavOpen(false)}><span className="ico"><Icon name="Images" /></span><span className="navtext">전시 목록</span></Link>
+          <Link className={`navbtn ${location.pathname === '/mine' || base ? 'active' : ''}`} to="/mine" aria-label="내 전시" aria-current={location.pathname === '/mine' ? 'page' : undefined} aria-expanded={subnavOpen} aria-controls={subnavOpen ? 'my-exhibition-subnav' : undefined} onClick={() => setSubnavOpen(open => !open)}><span className="ico"><Icon name="GalleryHorizontalEnd" /></span><span className="navtext">내 전시</span></Link>
           {subnavOpen && <div id="my-exhibition-subnav" className="v3-sidebar-subnav" role="group" aria-label="선택한 전시 기능">
-            {([['전시 관리', 'manage', '◫'], ['전시 편집', 'editor', '✎'], ['3D 전시 편집', '3d', '⬡'], ['시뮬레이션', 'simulation', '♧'], ['결과 분석', 'analysis', '▥'], ['설치안 출력', 'export', '▤']] as const).map(([label, tab, icon]) => {
+            {([['전시 관리', 'manage', 'Settings2'], ['전시 편집', 'editor', 'PencilRuler'], ['3D 전시 편집', '3d', 'Box'], ['시뮬레이션', 'simulation', 'Route'], ['결과 분석', 'analysis', 'ChartNoAxesCombined'], ['설치안 출력', 'export', 'FileDown']] as const).map(([label, tab, icon]) => {
               const to = tab === 'manage' ? '/mine' : recentBase ? `${recentBase}/${tab}${base === recentBase ? location.search : ''}` : '/mine';
               const active = tab === 'manage' ? location.pathname === '/mine' : location.pathname === `${recentBase}/${tab}`;
-              return <Link key={tab} to={to} aria-label={`${icon} ${label}`} className={`navbtn ${active ? 'active' : ''}`} aria-current={active ? 'page' : undefined}><span className="ico">{icon}</span><span className="navtext">{label}</span></Link>;
+              return <Link key={tab} to={to} aria-label={label} className={`navbtn ${active ? 'active' : ''}`} aria-current={active ? 'page' : undefined}><span className="ico"><Icon name={icon} /></span><span className="navtext">{label}</span></Link>;
             })}
             {!recentId && <p className="v3-sidebar-empty">최근 편집한 전시가 없습니다. 내 전시에서 전시를 선택해 편집하세요.</p>}
           </div>}
