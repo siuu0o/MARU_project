@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.database import SessionLocal
 from app.models import Artwork, ChatSummary, Exhibition, Layout, User
-from app.services.final_report import PROVIDERS, ProviderError, collect_chat, validate_ai_output
+from app.services.final_report import PROVIDERS, ProviderError, collect_chat, restore_names, validate_ai_output
 from app.services.final_requests import iso
 
 log = logging.getLogger("maru.worker")
@@ -62,7 +62,7 @@ def write_summary(names: dict, counts: dict, lines: list[str], settings=None) ->
             prompt = "다음 팀 채팅을 요약하세요.\n" + json.dumps({**names, "chat": lines}, ensure_ascii=False,
                                                           separators=(",", ":"))
             allowed = [names["exhibitionTitle"], *names["layoutNames"], *names["artworkTitles"]]
-            content = validate_ai_output(provider(SYSTEM_PROMPT, prompt, settings), allowed)
+            content = restore_names(validate_ai_output(provider(SYSTEM_PROMPT, prompt, settings), allowed), allowed)
             log.info("chat_summary_ai_ok", extra={"service": "worker", "event": "chat_summary_ai_ok",
                      "durationMs": int((datetime.now(timezone.utc) - started).total_seconds() * 1000)})
             return content, "ai"

@@ -230,6 +230,28 @@ def validate_ai_output(text: str, allowed_names: list[str]) -> dict:
     return {"summary": summary, **lists}
 
 
+_LETTER_NAMES = {"a": "에이", "b": "비", "c": "씨", "d": "디", "e": "이", "f": "에프", "g": "지", "h": "에이치", "i": "아이",
+                 "j": "제이", "k": "케이", "l": "엘", "m": "엠", "n": "엔", "o": "오", "p": "피", "q": "큐", "r": "알",
+                 "s": "에스", "t": "티", "u": "유", "v": "브이", "w": "더블유", "x": "엑스", "y": "와이", "z": "지"}
+_LATIN_HEAD = re.compile(r"^([A-Za-z]{1,3})(?=[^A-Za-z])")
+
+
+def restore_names(content: dict, names: list[str]) -> dict:
+    """The model tends to spell a name like 'B안' as '비안'. Put the given spelling back (names only)."""
+    spoken = {}
+    for name in {name for name in names if name}:
+        head = _LATIN_HEAD.match(name)
+        if head:
+            spoken["".join(_LETTER_NAMES[char.lower()] for char in head.group(1)) + name[head.end():]] = name
+
+    def fix(line: str) -> str:
+        for wrong, right in sorted(spoken.items(), key=lambda item: -len(item[0])):
+            line = line.replace(wrong, right)
+        return line
+    return {"summary": fix(content["summary"]), "highlights": [fix(line) for line in content["highlights"]],
+            "concerns": [fix(line) for line in content["concerns"]]}
+
+
 def write_report(exhibition_title: str, layout_name: str, facts: dict, chat_lines: list[str],
                  settings=None) -> tuple[dict, str]:
     """Return (content, source). Never raises for provider problems."""
@@ -241,7 +263,7 @@ def write_report(exhibition_title: str, layout_name: str, facts: dict, chat_line
             raw = provider(SYSTEM_PROMPT, build_user_prompt(exhibition_title, layout_name, facts, chat_lines), settings)
             names = [exhibition_title, layout_name]
             names += [item["title"] for item in (facts["simulation"] or {}).get("artworks", [])]
-            content = validate_ai_output(raw, names)
+            content = restore_names(validate_ai_output(raw, names), names)
             log.info("final_report_ai_ok", extra={"service": "worker", "event": "final_report_ai_ok",
                      "durationMs": int((datetime.now(timezone.utc) - started).total_seconds() * 1000)})
             return content, "ai"

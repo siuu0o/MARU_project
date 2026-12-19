@@ -180,3 +180,10 @@ def test_bad_ai_output_falls_back_and_worker_recovers(test_client, monkeypatch):
     monkeypatch.setattr(chat_summary, "collect_chat", lambda *_: (_ for _ in ()).throw(RuntimeError("db")))
     chat_summary.execute_summary(made["id"], session_factory=factory)
     assert latest(client, ex)["status"] == "failed"
+
+
+def test_ai_spelling_of_layout_names_is_put_back():
+    content = {"summary": "비안이 동선이 짧고 에이안은 넓습니다.", "highlights": ["비안의 동선"], "concerns": ["씨안은 논의하지 않았습니다."]}
+    fixed = final_report.restore_names(content, ["시험 전시", "A안", "B안", "해바라기"])
+    assert fixed == {"summary": "B안이 동선이 짧고 A안은 넓습니다.", "highlights": ["B안의 동선"],
+                     "concerns": ["씨안은 논의하지 않았습니다."]}   # only names that were given
