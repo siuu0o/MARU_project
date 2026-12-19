@@ -5,13 +5,17 @@ import type { ChatMessage } from '../../lib/api/generated/contract';
 import { useUi } from '../../components/ui';
 import { useExhibitionCollaboration } from '../collaboration/ExhibitionCollaboration';
 import { mergeMessages } from './messages';
+import { ChatSummaryUnavailable, chatSummarySource, summaryInProgress, summaryLabel, type ChatSummary } from './summary';
+import { CHAT_NOTICE } from '../finalRequest/requests';
+import { proposeLayout } from '../finalRequest/proposal';
 
 // Local calendar day of a message, used to print the date once where the day changes.
 const dayKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 const dayLabel = (date: Date) => `${date.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })} (${date.toLocaleDateString('ko-KR', { weekday: 'short' })})`;
 const timeLabel = (date: Date) => date.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
 
-export function ChatPanel({ exhibitionId, layoutId, visibility }: { exhibitionId: string; layoutId: string; visibility: 'public' | 'private' }) {
+/** `canPropose`: the viewer may ask for this layout to become final (ADR-0010: edit members, private exhibition, not already final). */
+export function ChatPanel({ exhibitionId, layoutId, visibility, canPropose = false }: { exhibitionId: string; layoutId: string; visibility: 'public' | 'private'; canPropose?: boolean }) {
   const cache = useQueryClient(), { user } = useUi();
   const collaboration = useExhibitionCollaboration();
   const [messages, setMessages] = useState<ChatMessage[]>([]), [body, setBody] = useState('');
@@ -20,6 +24,14 @@ export function ChatPanel({ exhibitionId, layoutId, visibility }: { exhibitionId
   const cursor = useRef(0), synchronize = useRef<() => Promise<void>>(async () => {});
   const panelId = useId(), list = useRef<HTMLOListElement>(null), input = useRef<HTMLTextAreaElement>(null), toggle = useRef<HTMLButtonElement>(null);
   const append = (items: ChatMessage[]) => setMessages(previous => mergeMessages(previous, items, exhibitionId));
+  // Chat summary (ADR-0014): anyone in the exhibition may ask for one, and everyone sees the newest.
+  const [summary, setSummary] = useState<ChatSummary | null>(null), [confirming, setConfirming] = useState(false);
+  const [summarizing, setSummarizing] = useState(false), [summaryNote, setSummaryNote] = useState('');
+  const loadSummary = useRef(async () => {});
+  loadSummary.current = async () => {
+    try { const latest = await chatSummarySource().latest(exhibitionId); setSummary(latest); }
+    catch { /* The chat itself keeps working; the next sync tries again. */ }
+  };
   useEffect(() => {
     let live = true, job: Promise<void> | undefined, requested = false;
     const accessChanged = () => { void cache.invalidateQueries({ queryKey: ['auth'] }); void cache.invalidateQueries({ queryKey: ['exhibition', exhibitionId] }); void cache.invalidateQueries({ queryKey: ['members', exhibitionId] }); };
@@ -56,19 +68,49 @@ export function ChatPanel({ exhibitionId, layoutId, visibility }: { exhibitionId
         if (event.type === 'lighting.committed') { void cache.invalidateQueries({ queryKey: ['lighting', layoutId] }); void cache.invalidateQueries({ queryKey: ['scene', layoutId] }); }
       },
     });
+    void loadSummary.current();
     // History loaded before the first open is not counted as unread.
     void sync().then(() => { if (live) setSeenSeq(seen => seen ?? cursor.current); }, () => {});
     // The existing server rejects public editor WS; REST chat still permits all members.
-    const interval = setInterval(() => { void sync().catch(() => {}); }, visibility === 'public' ? 5000 : 15000);
+    const interval = setInterval(() => { void sync().catch(() => {}); void loadSummary.current(); }, visibility === 'public' ? 5000 : 15000);
     return () => { live = false; unsubscribe?.(); clearInterval(interval); setConnected(false); };
     // A layout change reconnects subscriptions without discarding the REST cursor or messages.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exhibitionId, layoutId, visibility, cache, collaboration]);
   const latestSeq = messages.reduce((latest, message) => Math.max(latest, message.seq), 0);
+  // A summary being made is not announced over WS (ADR-0014 §6), so it is read again every few seconds until it is done.
+  const pendingSummary = summaryInProgress(summary);
+  useEffect(() => {
+    if (!pendingSummary) return;
+    const timer = setInterval(() => { void loadSummary.current(); }, 3000);
+    return () => clearInterval(timer);
+  }, [pendingSummary]);
+  // The card sits right under the last message it summarized (or at the end when that one is not loaded).
+  const summaryAfter = summary ? (messages.some(message => message.seq === summary.upToSeq) ? summary.upToSeq : latestSeq) : -1;
+  const summarize = async () => {
+    setConfirming(false); setSummarizing(true); setSummaryNote('');
+    try { setSummary(await chatSummarySource().request(exhibitionId)); }
+    catch (cause) { setSummaryNote(cause instanceof ChatSummaryUnavailable ? cause.message : errorMessage(cause)); }
+    finally { setSummarizing(false); }
+  };
+  const summaryCard = (item: ChatSummary) => <li key={`summary-${item.id}`} className="v3-chat-summary-item">
+    <article className="v3-chat-summary" aria-label="채팅 요약">
+      <header><b>채팅 요약</b><span className="v3-chat-summary-chip">{summaryLabel(item)}</span></header>
+      {item.status === 'ready' && <>
+        <p>{item.summary}</p>
+        {item.highlights.length > 0 && <><h3>좋은 점</h3><ul>{item.highlights.map((line, index) => <li key={index}>{line}</li>)}</ul></>}
+        {item.concerns.length > 0 && <><h3>우려</h3><ul>{item.concerns.map((line, index) => <li key={index}>{line}</li>)}</ul></>}
+      </>}
+      {summaryInProgress(item) && <p className="v3-chat-summary-wait">대화를 요약하고 있습니다…</p>}
+      {item.status === 'failed' && <p>요약을 만들지 못했습니다. 다시 요약해 주세요.</p>}
+      <footer>{item.requestedBy.name} 요청 · 메시지 {item.messageCount}개 · 참여자 {item.participantCount}명</footer>
+    </article>
+    {item.status === 'ready' && canPropose && <button type="button" className="v3-chat-propose" onClick={() => proposeLayout({ layoutId, chatSummaryId: item.id })}>시안 제안하기</button>}
+  </li>;
   const unread = open || seenSeq === null ? 0 : messages.filter(message => message.seq > seenSeq).length;
   useEffect(() => { if (open) setSeenSeq(latestSeq); }, [open, latestSeq]);
   // Keep the newest message in view while the panel is open.
-  useEffect(() => { if (open && list.current) list.current.scrollTop = list.current.scrollHeight; }, [open, messages.length]);
+  useEffect(() => { if (open && list.current) list.current.scrollTop = list.current.scrollHeight; }, [open, messages.length, summary?.id, summary?.status]);
   useEffect(() => { if (open) input.current?.focus(); }, [open]);
   const close = () => { setOpen(false); toggle.current?.focus(); };
   // Sends go out one after another in the order they were entered, so Enter works again while an earlier message is still on its way.
@@ -98,15 +140,20 @@ export function ChatPanel({ exhibitionId, layoutId, visibility }: { exhibitionId
       <ol ref={list} aria-label="전시 채팅 메시지">{messages.map((message, index) => {
         const mine = !!user && message.userId === user.id, at = new Date(message.createdAt), day = dayKey(at);
         const newDay = index === 0 || dayKey(new Date(messages[index - 1].createdAt)) !== day;
-        return <li key={message.seq} data-message-seq={message.seq} className={mine ? 'mine' : 'theirs'}>
+        return [<li key={message.seq} data-message-seq={message.seq} className={mine ? 'mine' : 'theirs'}>
           {newDay && <div className="v3-chat-day"><time dateTime={day}>{dayLabel(at)}</time></div>}
           <div className="v3-chat-meta"><b>{mine ? '나' : message.userName}</b><time dateTime={message.createdAt} title={at.toLocaleString('ko-KR')}>{timeLabel(at)}</time></div><p>{message.body}</p>
-        </li>;
+        </li>, summary && message.seq === summaryAfter ? summaryCard(summary) : null];
       })}</ol>
       {!messages.length && <p className="v3-chat-empty">아직 메시지가 없습니다.</p>}
+      {confirming && <div className="v3-chat-confirm" role="group" aria-label="채팅 내용 요약 확인">
+        <p><b>지금까지의 채팅을 요약할까요?</b>{CHAT_NOTICE}</p>
+        <div><button type="button" className="button secondary" onClick={() => { setConfirming(false); input.current?.focus(); }}>취소</button><button type="button" className="button" onClick={() => void summarize()}>요약하기</button></div>
+      </div>}
+      {summaryNote && <p className="v3-chat-note" role="status">{summaryNote}</p>}
       {(more || error) && <button type="button" className="v3-chat-reload" onClick={() => void synchronize.current().catch(() => {})}>{more ? '메시지 더 불러오기' : '채팅 다시 불러오기'}</button>}
       {error && <p role="alert">{error}</p>}
-      <form onSubmit={event => { event.preventDefault(); send(); }}><textarea ref={input} aria-label="채팅 메시지" rows={1} value={body} maxLength={1000} placeholder="Enter 전송 · Shift+Enter 줄바꿈" onChange={event => setBody(event.target.value)} onKeyDown={sendOnEnter} /><button className="v3-chat-send" aria-label="메시지 보내기" aria-busy={pending > 0} disabled={!body.trim()}><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button></form>
+      <form onSubmit={event => { event.preventDefault(); send(); }}><button type="button" className="v3-chat-summarize" aria-label="채팅 내용 요약" title="채팅 내용 요약" aria-expanded={confirming} aria-busy={summarizing} disabled={!messages.length || summarizing || pendingSummary} onClick={() => { setSummaryNote(''); setConfirming(value => !value); }}><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 6h10M4 11h7M4 16h9" /><path d="M18 9.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" /></svg></button><textarea ref={input} aria-label="채팅 메시지" rows={1} value={body} maxLength={1000} placeholder="Enter 전송 · Shift+Enter 줄바꿈" onChange={event => setBody(event.target.value)} onKeyDown={sendOnEnter} /><button className="v3-chat-send" aria-label="메시지 보내기" aria-busy={pending > 0} disabled={!body.trim()}><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button></form>
     </section>
     <button ref={toggle} type="button" className="v3-chat-fab" aria-label={unread > 0 ? `전시 채팅, 읽지 않은 메시지 ${unread}개` : '전시 채팅'} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(value => !value)}>
       <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12Z" /></svg>

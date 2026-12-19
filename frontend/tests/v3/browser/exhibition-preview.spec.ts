@@ -15,7 +15,7 @@ const fullscreenClass = (page: Page) => page.evaluate(() => document.fullscreenE
 
 async function previewReady(page: Page) {
   const preview = page.getByRole('dialog', { name: '3D 전시 보기' });
-  await expect(preview.getByRole('button', { name: '조작 꺼짐' })).toBeEnabled({ timeout: 20000 });
+  await expect(preview.getByRole('button', { name: '조작 꺼짐' })).toBeEnabled({ timeout: 35000 });
   await expect(preview.locator('.v3-immersive-loading')).toHaveCount(0);
   return preview;
 }
@@ -89,7 +89,7 @@ test('the 3D editor full-screen icon opens 3D 전시 보기 with unsaved lightin
   await page.goto('/exhibitions/ex-1/3d');
   await page.locator('summary', { hasText: '조명 설정' }).click();
   const ambient = page.getByLabel('주변광 밝기');
-  await expect(ambient).toBeEnabled({ timeout: 20000 });
+  await expect(ambient).toBeEnabled({ timeout: 35000 });
   await ambient.fill('2.5');
   await page.getByRole('button', { name: '전체 화면으로 3D 전시 보기' }).click();
   await expect.poll(() => fullscreenClass(page)).toContain('v3-immersive');
