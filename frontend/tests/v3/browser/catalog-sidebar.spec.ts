@@ -238,3 +238,24 @@ test('the editor blocks are never shorter than what shows a full catalogue page'
     expect(level).toBe(true);
   }
 });
+
+test('the exhibition blocks are 12px apart, and the narrower gaps widen the plan', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await page.goto('/exhibitions/ex-1/editor');
+  await expect(page.locator('.v3-catalog-item').first()).toBeVisible();
+  const gaps = await page.evaluate(() => {
+    const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+    const bar = box('.v3-layoutbar'), catalog = box('.v3-catalog-panel'), canvas = box('.v3-canvas-panel'), props = box('.v3-props-panel'), chat = box('.v3-chat');
+    return { barToBlocks: [catalog, canvas, props].map(b => b.top - bar.bottom), between: [canvas.left - catalog.right, props.left - canvas.right],
+      toChat: chat.top - canvas.bottom, sides: [catalog.width, props.width] };
+  });
+  expect(gaps).toEqual({ barToBlocks: [12, 12, 12], between: [12, 12], toChat: 12, sides: [220, 270] });
+  // The side blocks keep their widths, so the plan takes the room the gaps gave up.
+  await page.goto('/exhibitions/ex-1/simulation');
+  await expect(page.locator('.v3-simulation > .panel').first()).toBeVisible();
+  expect(await page.evaluate(() => {
+    const [form, result] = [...document.querySelectorAll('.v3-simulation > .panel')].map(e => e.getBoundingClientRect());
+    return [result.left - form.right, document.querySelector('.v3-simulation > .panel')!.getBoundingClientRect().top - document.querySelector('.v3-layoutbar')!.getBoundingClientRect().bottom];
+  })).toEqual([12, 12]);
+});
