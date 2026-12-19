@@ -271,41 +271,6 @@ test('P2: editor management preserves draft, sidebar opens list, selected B prin
   expect(writes).toEqual([]);
 });
 
-test('P2: actual touch movement and look stop on cancellation and retain consented logging', async ({ page, browser }) => {
-  const show = await seed(page); await publish(page, show);
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  const guest = await context.newPage();
-  try {
-    await enter(guest, show.id);
-    await guest.bringToFront();
-    await expect.poll(() => guest.evaluate(() => document.visibilityState)).toBe('visible');
-    await guest.getByRole('button', { name: '터치 조작 켜기' }).click();
-    const forward = guest.getByRole('button', { name: '앞으로 이동', exact: true });
-    await forward.scrollIntoViewIfNeeded(); const box = (await forward.boundingBox())!;
-    const cdp = await context.newCDPSession(guest), before = await eye(guest);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2, id: 1 }] });
-    await expect(forward).toHaveAttribute('aria-pressed', 'true');
-    await expect.poll(() => renderMode(guest)).toBe('always');
-    await expect.poll(async () => { const next = await eye(guest); return Math.hypot(next[0] - before[0], next[2] - before[2]); }).toBeGreaterThan(.1);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
-    await expect.poll(() => renderMode(guest)).toBe('demand');
-    const stopped = await eye(guest);
-    await guest.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    expect(await eye(guest)).toEqual(stopped);
-    const look = guest.getByRole('group', { name: '드래그로 시점 회전' }); await look.scrollIntoViewIfNeeded();
-    const area = (await look.boundingBox())!, point = { x: area.x + 30, y: area.y + area.height / 2, id: 2 };
-    const rotation = async () => (await r3fState(guest, '.v3-visitor-canvas canvas'))?.quaternion;
-    const direction = await rotation();
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point, x: point.x + 40, y: point.y + 15 }] });
-    await expect.poll(rotation).not.toEqual(direction);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await expect.poll(() => renderMode(guest)).toBe('demand');
-    await guest.getByRole('button', { name: '동의 철회·기록 삭제' }).click();
-    await expect(guest.locator('.v3-visit-screen')).toHaveCount(0);
-  } finally { await context.close(); }
-});
-
 test('P2: three real pair jobs produce consistent A/B/C results and shared map scale', async ({ page }) => {
   const show = await seed(page);
   const third = await write(page, `/api/layouts/${show.layoutId}/duplicate`, { name: 'C 세 번째 시안' }); expect(third.status()).toBe(201);

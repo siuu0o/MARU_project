@@ -59,18 +59,12 @@ test('management sheet 3D 전시 보기 opens straight into full screen with the
   await expect.poll(() => page.evaluate(() => !!document.pointerLockElement)).toBe(false);
   await expect(preview).toBeVisible();
   await expect.poll(() => fullscreenClass(page)).toContain('v3-immersive');
-  // The guide goes away as soon as the viewer starts moving.
-  await preview.getByRole('button', { name: '터치 조작 켜기' }).click();
+  // The guide goes away as soon as the viewer starts moving; there are no touch controls.
   await expect(guide).toBeVisible();
-  const forward = preview.getByRole('button', { name: '앞으로 이동' });
-  await forward.hover(); await page.mouse.down();
-  await expect(guide).toHaveCount(0);
-  await page.mouse.up();
-  // Mouse view and touch controls never run together: starting the mouse view turns touch off.
+  await expect(preview.getByRole('button', { name: /터치 조작/ })).toHaveCount(0);
   await preview.getByRole('button', { name: '마우스 시점 시작' }).click();
   await expect.poll(() => page.evaluate(() => !!document.pointerLockElement)).toBe(true);
-  await expect(preview.getByRole('button', { name: '터치 조작 켜기' })).toHaveAttribute('aria-pressed', 'false');
-  await expect(forward).toHaveCount(0);
+  await page.keyboard.down('KeyW'); await expect(guide).toHaveCount(0); await page.keyboard.up('KeyW');
   await page.keyboard.press('KeyQ');
   await expect.poll(() => page.evaluate(() => !!document.pointerLockElement)).toBe(false);
   await expect(preview).toBeVisible();
@@ -106,4 +100,37 @@ test('the 3D editor full-screen icon opens 3D 전시 보기 with unsaved lightin
   await expect(preview).toHaveCount(0);
   await expect.poll(() => fullscreenClass(page)).toBe('');
   await expect(page.getByLabel('주변광 밝기')).toHaveValue('2.5');
+});
+
+/** Camera orientation inside the preview's R3F scene. */
+const previewCamera = (page: Page) => page.evaluate(async () => {
+  const url = performance.getEntriesByType('resource').find(entry => entry.name.includes('/@react-three_fiber.js'))?.name;
+  const { _roots } = await import(/* @vite-ignore */ url!);
+  return (_roots.get(document.querySelector('.v3-preview canvas')).store.getState().camera.quaternion.toArray() as number[]).map(value => value.toFixed(5)).join(',');
+});
+
+test('opening an artwork from the mouse view fully releases it: the view no longer follows the free mouse', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  await page.goto('/exhibitions/ex-1/3d');
+  await page.getByRole('button', { name: '전체 화면으로 3D 전시 보기' }).click();
+  const preview = await previewReady(page);
+  await preview.getByRole('button', { name: '마우스 시점 시작' }).click();
+  await expect.poll(() => page.evaluate(() => !!document.pointerLockElement)).toBe(true);
+  await expect(preview.locator('.v3-lock-hint')).toBeVisible();
+  // Open an artwork while the mouse view is on (selection goes through the same path as clicking the artwork).
+  const title = server.scenes['lay-A'].artworks.find(art => server.scenes['lay-A'].placements.some(placement => placement.artworkId === art.id))!.title;
+  await preview.getByRole('combobox', { name: '관람 작품 선택' }).selectOption({ label: title });
+  const info = page.getByRole('dialog', { name: '작품 정보' });
+  await expect(info).toBeVisible();
+  await expect.poll(() => page.evaluate(() => !!document.pointerLockElement)).toBe(false);
+  await expect(preview.locator('.v3-lock-hint')).toHaveCount(0);
+  await expect(preview.locator('.v3-crosshair')).toHaveCount(0);
+  await info.getByRole('button', { name: '닫기' }).first().click();
+  await expect(info).toHaveCount(0);
+  // Back in the preview with a free cursor: moving the mouse must not turn the view.
+  const before = await previewCamera(page);
+  await page.mouse.move(300, 300); await page.mouse.move(700, 450, { steps: 8 });
+  await page.waitForTimeout(300);
+  expect(await previewCamera(page)).toBe(before);
+  await expect(preview.getByRole('button', { name: '마우스 시점 시작' })).toBeEnabled();
 });
