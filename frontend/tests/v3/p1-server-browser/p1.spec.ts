@@ -345,9 +345,9 @@ test('catalog kebab: real rename preserves draft and placements; delete checks a
   const row = (title: string) => page.getByRole('group', { name: `${title} 카탈로그 항목`, exact: true });
   await row('관람 회화').getByRole('button', { name: '작품 더보기' }).click();
   await row('관람 회화').getByRole('button', { name: '작품 수정', exact: true }).click();
-  await page.getByLabel('작품 이름', { exact: true }).fill('  수정한 회화  ');
+  await page.getByLabel('작품 제목', { exact: true }).fill('  수정한 회화  ');
   const pending = page.waitForResponse(response => response.request().method() === 'PATCH' && response.url().endsWith(`/artworks/${art.id}`));
-  await page.getByRole('button', { name: '이름 저장' }).click();
+  await page.getByRole('dialog', { name: '작품 수정', exact: true }).getByRole('button', { name: '저장', exact: true }).click();
   const response = await pending; expect(response.status()).toBe(200);
   expect(response.request().postDataJSON()).toEqual({ title: '수정한 회화' });
   expect(!!response.request().headers()['x-csrf-token']).toBe(true);

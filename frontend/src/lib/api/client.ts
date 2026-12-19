@@ -6,7 +6,7 @@ export class ContractError extends Error {
   }
 }
 export const errorMessage = (error: unknown): string => error instanceof ContractError
-  ? `${error.message}${error.code === 'ARTWORK_NOT_APPROVED' ? ' 작품 카탈로그에서 최종 시안의 대기·반려 작품을 확인하고 전시 소유자에게 승인을 요청해 주세요.' : error.code === 'ARTWORK_REJECTED' ? ' 반려 사유를 확인하고 전시 소유자에게 재심사를 요청해 주세요.' : ''} (${error.code}${error.requestId ? ` · ${error.requestId}` : ''})`
+  ? `${error.message}${error.code === 'ARTWORK_NOT_APPROVED' ? ' 최종 시안에서 승인되지 않은 작품의 배치를 제거한 뒤 다시 공개해 주세요.' : error.code === 'ARTWORK_REJECTED' ? ' 반려된 작품은 배치할 수 없습니다.' : ''} (${error.code}${error.requestId ? ` · ${error.requestId}` : ''})`
   : error instanceof Error ? error.message : '요청을 처리하지 못했습니다.';
 
 type Options<K extends keyof Operations> = {

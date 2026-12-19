@@ -6,7 +6,7 @@ import { Dialog, NumberField, QueryError, useUi } from '../../components/ui';
 import { CollaborationClient } from '../collaboration/client';
 import { useExhibitionCollaboration } from '../collaboration/ExhibitionCollaboration';
 import { GeometryEditor } from './GeometryEditor';
-import { ArtworkActions, ArtworkReviewStatus } from './ArtworkActions';
+import { ArtworkActions } from './ArtworkActions';
 import { PlanCanvas } from './PlanCanvas';
 import { validatePlacement, wallFrame, wallHit } from './coordinates';
 
@@ -18,7 +18,7 @@ export function toDraft(p: Placement): PlacementDraft {
 }
 
 export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refresh }: { exhibitionId: string; layoutId: string; editable: boolean; view3d: boolean; refresh: () => Promise<void> }) {
-  const cache = useQueryClient(), { notify, user } = useUi();
+  const cache = useQueryClient(), { notify } = useUi();
   const collaboration = useExhibitionCollaboration();
   const key = ['scene', layoutId];
   const scene = useQuery({ queryKey: key, queryFn: () => api.call('get_api_layouts_id_scene', { params: { id: layoutId } }), refetchOnWindowFocus: false, refetchInterval: editable ? false : 10000 });
@@ -142,7 +142,7 @@ export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refr
   return <>
     <div className="v3-editor-status" role="status">{status}{editable && <> · 참여자 {peers.length}명 {peers.map(p => p.name).join(', ')}</>}<div className="v3-actions">{editable && !ready && <button className="button secondary" onClick={() => { client.current?.stop(); client.current?.start(); }}>실시간 다시 연결</button>}<button className="button secondary" disabled={!editable || busy} onClick={() => { cancel(); setGeometryOpen(true); }}>벽·문 편집</button></div></div>
     <div className="workspace v3-workspace">
-      <aside className="panel v3-section"><h3>작품 카탈로그</h3><p className="hint">작품 선택 → 벽 또는 바닥 클릭 → 속성 조절 → 저장</p><button className="button" disabled={!editable || busy} onClick={() => { cancel(); setUpload(true); }}>＋ 작품 등록</button><div className="v3-catalog">{data.artworks.map(art => <div className={`v3-catalog-item ${selected === art.id ? 'selected' : ''}`} role="group" aria-label={`${art.title} 카탈로그 항목`} key={art.id}><button className={`v3-art ${selected === art.id ? 'selected' : ''}`} disabled={busy || !editable || !ready} onClick={() => void select(art)}><b>{art.title}</b><small>{art.kind === 'video' ? 'MP4 영상' : art.kind === 'sculpture' ? 'GLB 조각' : art.kind === 'photo' ? '사진' : '회화'} · {data.placements.some(p => p.artworkId === art.id) ? '배치됨' : '미배치'} {locks[art.id] ? '🔒' : ''}</small><ArtworkReviewStatus artwork={art} /></button><ArtworkActions artwork={art} canReview={data.exhibition.ownerId === user?.id} disabled={busy || !editable || !ready} changed={async deleted => {
+      <aside className="panel v3-section"><h3>작품 카탈로그</h3><p className="hint">작품 선택 → 벽 또는 바닥 클릭 → 속성 조절 → 저장</p><button className="button" disabled={!editable || busy} onClick={() => { cancel(); setUpload(true); }}>＋ 작품 등록</button><div className="v3-catalog">{data.artworks.map(art => <div className={`v3-catalog-item ${selected === art.id ? 'selected' : ''}`} role="group" aria-label={`${art.title} 카탈로그 항목`} key={art.id}><button className={`v3-art ${selected === art.id ? 'selected' : ''}`} disabled={busy || !editable || !ready} onClick={() => void select(art)}><b>{art.title}</b><small>{art.kind === 'video' ? 'MP4 영상' : art.kind === 'sculpture' ? 'GLB 조각' : art.kind === 'photo' ? '사진' : '회화'} · {data.placements.some(p => p.artworkId === art.id) ? '배치됨' : '미배치'} {locks[art.id] ? '🔒' : ''}</small></button><ArtworkActions artwork={art} disabled={busy || !editable || !ready} changed={async deleted => {
         if (deleted && selectedRef.current === art.id) cancel();
         await Promise.all([cache.invalidateQueries({ queryKey: ['scene'] }), cache.invalidateQueries({ queryKey: ['observation-artworks', exhibitionId] }), sync()]);
       }} /></div>)}{!data.artworks.length && <p className="empty">등록된 작품이 없습니다.</p>}</div></aside>
