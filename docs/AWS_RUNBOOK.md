@@ -192,6 +192,23 @@ CloudWatch Agent 패키지를 설치한 뒤 실제 AWS LabRole 권한을 확인�
 권한이 없으면 IAM policy를 만들거나 임의로 확장하지 말고 journalctl 로그와 EC2 기본 지표를 사용한다.
 이 설정 파일은 권한/수집을 증명하지 않으며 실제 로그 그룹 생성과 PutLogEvents 성공은 콘솔에서 확인해 기록한다.
 
+### 승인 요청 보고서의 외부 AI 설정 (ADR-0011, 선택)
+
+설정하지 않으면 외부 호출 없이 서버 규칙으로 만든 기본 요약만 쓴다. 켜려면 `/etc/maru/maru.env`(권한 600)에 추가하고
+`sudo systemctl restart maru-worker`로 worker만 다시 시작한다. 키는 Google AI Studio에서 사용자가 직접 발급하고,
+저장소·채팅·로그에 남기지 않는다.
+
+```bash
+MARU_REPORT_PROVIDER=gemini          # 기본 none
+MARU_REPORT_MODEL=gemini-3.5-flash-lite # 2026-12-19 실제 호출 확인. gemini-flash-latest는 503(과부하)이 잦았다
+MARU_REPORT_API_KEY=...               # 여기에만 둔다
+```
+
+- EC2에서 `generativelanguage.googleapis.com:443` 아웃바운드가 필요하다. 호출은 worker만 한다.
+- 실패·한도 초과(429)·시간 초과(20초)는 worker 로그에 `final_report_ai_fallback`과 오류 코드만 남고 보고서는 기본 요약으로 완료된다.
+- 끄려면 `MARU_REPORT_PROVIDER=none`으로 바꾸고 worker를 다시 시작한다.
+- 무료 등급은 보낸 내용이 서비스 개선에 쓰일 수 있다. 켜기 전에 현재 Gemini API 약관과 AI Studio 한도 화면을 확인한다.
+
 ## 8. 랩 정지/재개
 
 정지 전:
