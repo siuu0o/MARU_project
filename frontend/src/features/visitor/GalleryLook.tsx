@@ -90,7 +90,7 @@ export function GalleryRoom({ geometry, fancy }: { geometry: Geometry; fancy: bo
       const f = wallFrame(wall), mx = (wall.p1.xM + wall.p2.xM) / 2, mz = (wall.p1.zM + wall.p2.zM) / 2, yaw = Math.atan2(-f.tz, f.tx);
       return <group key={wall.id}>
         {/* The stored wall height is kept for placements; the public room only shows boundary walls up to its higher ceiling. */}
-        {wall.isBoundary && height > wall.heightM && <mesh position={[mx, (height + wall.heightM) / 2, mz]} rotation={[0, yaw, 0]} castShadow receiveShadow>
+        {wall.isBoundary && height > wall.heightM && <mesh position={[mx, (height + wall.heightM) / 2, mz]} rotation={[0, yaw, 0]} receiveShadow>
           <boxGeometry args={[f.length + wall.thicknessM, height - wall.heightM, wall.thicknessM]} /><meshStandardMaterial color={WALL_WHITE} roughness={.95} /></mesh>}
         {[1, -1].map(side => <mesh key={side} position={[mx + f.nx * side * (wall.thicknessM / 2 + .25), .004, mz + f.nz * side * (wall.thicknessM / 2 + .25)]}
           rotation={[-Math.PI / 2, 0, yaw + (side === 1 ? Math.PI : 0)]} raycast={() => {}}>

@@ -107,7 +107,8 @@ export default function Editor3D({ scene, selected, draft, previews, select, pla
   </RenderBoundary>{draft && <div className="v3-three-tools"><button type="button" className={`button ${!cameraMode && tool === 'move' ? '' : 'secondary'}`} aria-pressed={!cameraMode && tool === 'move'} onClick={() => { setTool('move'); setCameraMode(false); }}>작품 이동</button><button type="button" className={`button ${!cameraMode && tool === 'rotate' ? '' : 'secondary'}`} aria-pressed={!cameraMode && tool === 'rotate'} onClick={() => { setTool('rotate'); setCameraMode(false); }}>작품 회전</button><button type="button" className={`button ${cameraMode ? '' : 'secondary'}`} aria-pressed={cameraMode} onClick={() => setCameraMode(true)}>전시장 조작</button></div>}<div className="v3-three-help">{cameraMode ? '전시장 조작: 마우스로 회전·휠 확대·오른쪽 드래그 이동' : '작품 편집: 작품을 드래그해 이동 · 작품 회전 또는 Shift+드래그로 회전 · 벽/바닥 클릭 시 카메라 조작 복귀'} · 우측 배치 저장으로 확정{Object.keys(previews).length > 0 && <div>다른 참여자의 미저장 미리보기</div>}{Object.entries(assetStates).filter(([, message]) => message).map(([id, message]) => <div key={id}>{scene.artworks.find(a => a.id === id)?.title}: {message}</div>)}</div></div>;
 }
 
-/** solid (ADR-0012, visitor view): opaque gallery walls that cast and receive shadows. The editor keeps see-through boundary walls. */
+/** solid (ADR-0012, visitor view): opaque gallery walls that receive shadows. Only inner walls cast one: the room is lit from its own ceiling,
+ *  so the enclosing walls must not throw slanted sun-like shadows into it. The editor keeps see-through boundary walls. */
 export function WallMesh({ wall, geometry, click, hover, leave, solid = false }: { wall: Wall; geometry: Geometry; click: (event: ThreeEvent<MouseEvent>) => void; hover: (event: ThreeEvent<PointerEvent>) => void; leave: () => void; solid?: boolean }) {
   const f = wallFrame(wall), doors = geometry.doors.filter(d => d.wallId === wall.id).sort((a, b) => a.offsetM - b.offsetM);
   const segments: Array<{ from: number; to: number; bottom: number; top: number }> = [];
@@ -118,7 +119,7 @@ export function WallMesh({ wall, geometry, click, hover, leave, solid = false }:
     start = d.offsetM + d.widthM;
   }
   if (start < f.length) segments.push({ from: start, to: f.length, bottom: 0, top: wall.heightM });
-  return <group>{segments.map((s, i) => <mesh key={i} position={[wall.p1.xM + (s.from + s.to) / 2 * f.tx, (s.top + s.bottom) / 2, wall.p1.zM + (s.from + s.to) / 2 * f.tz]} rotation={[0, Math.atan2(-f.tz, f.tx), 0]} onClick={click} onPointerMove={hover} onPointerOut={leave} castShadow={solid} receiveShadow={solid}><boxGeometry args={[s.to - s.from, s.top - s.bottom, wall.thicknessM]} />{solid ? <meshStandardMaterial color="#f1efeb" roughness={.95} /> : <meshStandardMaterial color={wall.isBoundary ? '#e8e0d7' : '#d1c4b6'} transparent opacity={wall.isBoundary ? .65 : 1} />}</mesh>)}</group>;
+  return <group>{segments.map((s, i) => <mesh key={i} position={[wall.p1.xM + (s.from + s.to) / 2 * f.tx, (s.top + s.bottom) / 2, wall.p1.zM + (s.from + s.to) / 2 * f.tz]} rotation={[0, Math.atan2(-f.tz, f.tx), 0]} onClick={click} onPointerMove={hover} onPointerOut={leave} castShadow={solid && !wall.isBoundary} receiveShadow={solid}><boxGeometry args={[s.to - s.from, s.top - s.bottom, wall.thicknessM]} />{solid ? <meshStandardMaterial color="#f1efeb" roughness={.95} /> : <meshStandardMaterial color={wall.isBoundary ? '#e8e0d7' : '#d1c4b6'} transparent opacity={wall.isBoundary ? .65 : 1} />}</mesh>)}</group>;
 }
 
 function ArtworkMesh({ artwork, placement: p, report }: { artwork: Artwork; placement: PlacementDraft; report: (id: string, message: string) => void }) {
