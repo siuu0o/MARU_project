@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { enter, exhibition, invite, mp4, publish, wallArtwork, write } from './helpers';
 import { r3fState } from '../browser/r3f-state';
 
-test('P2 server: review permissions, real MP4 upload/playback, refreshed URL and server PDF', async ({ page, browser }) => {
+test('P2 server: server-side review rules without catalog review UI, real MP4 upload/playback, refreshed URL and server PDF', async ({ page, browser }) => {
   const show = await exhibition(page), context = await browser.newContext(), editor = await context.newPage();
   try {
     await invite(page, editor, show.id, 'edit');
@@ -17,29 +17,26 @@ test('P2 server: review permissions, real MP4 upload/playback, refreshed URL and
     await editor.getByRole('button', { name: '업로드하고 등록' }).click();
     await expect(editor.getByRole('dialog')).toHaveCount(0);
     const row = (target: typeof page) => target.getByRole('group', { name: '실제 MP4 영상 카탈로그 항목', exact: true });
-    await expect(row(editor)).toContainText('승인 대기');
+    // ADR-0009: the catalog no longer shows review state or a review command; only edit and delete remain.
+    await expect(row(editor)).not.toContainText('승인');
     await row(editor).getByRole('button', { name: '작품 더보기' }).click();
-    await expect(row(editor).getByRole('button', { name: '작품 심사', exact: true })).toHaveCount(0);
+    await expect(row(editor).getByRole('group', { name: '실제 MP4 영상 작업' }).getByRole('button')).toHaveText(['작품 수정', '작품 삭제']);
     await editor.keyboard.press('Escape');
     await page.goto(`/exhibitions/${show.id}/editor`);
-    await expect(row(page)).toContainText('승인 대기');
+    await row(page).getByRole('button', { name: '작품 더보기' }).click();
+    await expect(row(page).getByRole('group', { name: '실제 MP4 영상 작업' }).getByRole('button')).toHaveText(['작품 수정', '작품 삭제']);
+    await page.keyboard.press('Escape');
     const scene = await (await page.request.get(`/api/layouts/${show.layoutId}/scene`)).json(), art = scene.artworks[0];
+    expect(art.reviewStatus).toBe('pending');
+    // The server still enforces ADR-0006 review rules until B's follow-up; drive them through the API.
     expect((await write(editor, `/api/exhibitions/${show.id}/artworks/${art.id}/review`, { decision: 'approved' })).status()).toBe(403);
-    await row(page).getByRole('button', { name: '작품 더보기' }).click(); await row(page).getByRole('button', { name: '작품 심사', exact: true }).click();
-    const review = page.getByRole('dialog', { name: '작품 심사', exact: true });
-    await review.getByRole('combobox', { name: '심사 결과', exact: true }).selectOption('rejected');
-    await expect(review.getByRole('button', { name: '심사 저장' })).toBeDisabled();
-    await review.getByLabel('심사 사유').fill('작품 설명을 보완해 주세요.');
-    await review.getByRole('button', { name: '심사 저장' }).click(); await expect(review).toHaveCount(0);
-    await expect(row(editor)).toContainText('반려됨'); await expect(row(editor)).toContainText('작품 설명을 보완해 주세요.');
+    expect((await write(page, `/api/exhibitions/${show.id}/artworks/${art.id}/review`, { decision: 'rejected', note: '작품 설명을 보완해 주세요.' })).status()).toBe(200);
     await editor.getByRole('button', { name: /실제 MP4 영상 MP4 영상/ }).click();
     await expect(editor.getByRole('button', { name: '배치 저장', exact: true })).toBeEnabled();
     await editor.getByRole('button', { name: '배치 저장', exact: true }).click();
     await expect(editor.getByRole('alert')).toContainText('ARTWORK_REJECTED');
     expect((await (await page.request.get(`/api/layouts/${show.layoutId}/scene`)).json()).placements).toHaveLength(0);
-    await row(page).getByRole('button', { name: '작품 더보기' }).click(); await row(page).getByRole('button', { name: '작품 심사', exact: true }).click();
-    await page.getByRole('button', { name: '심사 저장' }).click(); await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect(row(editor)).toContainText('승인됨');
+    expect((await write(page, `/api/exhibitions/${show.id}/artworks/${art.id}/review`, { decision: 'approved' })).status()).toBe(200);
     // A rejected write releases the draft and lock; select again after approval.
     await editor.getByRole('button', { name: /실제 MP4 영상 MP4 영상/ }).click();
     await editor.getByRole('button', { name: '배치 저장', exact: true }).click();
