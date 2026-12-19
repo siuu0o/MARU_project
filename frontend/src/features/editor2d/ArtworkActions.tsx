@@ -46,7 +46,11 @@ export function ArtworkActions({ artwork, disabled, changed }: { artwork: Artwor
     } finally { setBusy(false); }
   };
   return <>
-    <details ref={menu} className="v3-artwork-actions" onToggle={event => setOpen(event.currentTarget.open)} onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeMenu(true); } }}>
+    <details ref={menu} className="v3-artwork-actions" onToggle={event => {
+      const details = event.currentTarget; setOpen(details.open);
+      // The catalogue scrolls inside its block: bring an opened menu near the bottom into view.
+      if (details.open) requestAnimationFrame(() => details.querySelector('.v3-artwork-menu')?.scrollIntoView({ block: 'nearest' }));
+    }} onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeMenu(true); } }}>
       <summary role="button" aria-label="작품 더보기" aria-description={artwork.title} aria-expanded={open} aria-disabled={disabled} onClick={event => { if (disabled) event.preventDefault(); }}><span aria-hidden="true">⋮</span></summary>
       <div className="v3-artwork-menu" role="group" aria-label={`${artwork.title} 작업`}><button type="button" disabled={disabled} onClick={() => choose('edit')}>작품 수정</button><button type="button" className="danger" disabled={disabled} onClick={() => choose('delete')}>작품 삭제</button></div>
     </details>

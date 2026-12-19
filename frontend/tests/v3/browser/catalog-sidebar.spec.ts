@@ -86,3 +86,38 @@ test('artwork edit saves the title and sends the description only when it change
   dialog = await edit('새 제목');
   await expect(dialog.getByRole('textbox', { name: '작품 설명', exact: true })).toHaveValue('봄 풍경을 담은 회화입니다.\n두 번째 줄');
 });
+
+test('a long catalogue scrolls inside its block instead of growing the editor', async ({ page }) => {
+  const server = new FixtureServer();
+  const scene = server.scenes['lay-A'], base = scene.artworks[0];
+  const before = await (async () => {
+    await server.attach(page); await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/exhibitions/ex-1/editor');
+    await expect(page.locator('.v3-catalog-item').first()).toBeVisible();
+    return page.locator('.v3-catalog-panel').evaluate(element => element.getBoundingClientRect().height);
+  })();
+  for (let index = 1; index <= 30; index++) scene.artworks.push({ ...base, id: `art-many-${index}`, title: `추가 작품 ${index}` });
+  await page.reload();
+  const panel = page.locator('.v3-catalog-panel'), list = panel.locator('.v3-catalog');
+  await expect(list.locator('.v3-catalog-item')).toHaveCount(scene.artworks.length);
+  // Same block height as with a few artworks, level with the canvas; the list scrolls.
+  expect(await panel.evaluate(element => element.getBoundingClientRect().height)).toBeCloseTo(before, 0);
+  const canvas = await page.locator('.v3-canvas-panel').evaluate(element => element.getBoundingClientRect().height);
+  expect(await panel.evaluate(element => element.getBoundingClientRect().height)).toBeCloseTo(canvas, 0);
+  expect(await list.evaluate(element => element.scrollHeight > element.clientHeight + 100)).toBe(true);
+  // The last artwork is reachable by scrolling, and its menu opens into view.
+  const last = list.getByRole('group', { name: '추가 작품 30 카탈로그 항목' });
+  await last.scrollIntoViewIfNeeded(); await expect(last).toBeInViewport();
+  await last.getByRole('button', { name: '작품 더보기' }).click();
+  const menu = last.getByRole('group', { name: '추가 작품 30 작업' });
+  await expect(menu).toBeVisible();
+  await expect.poll(() => menu.evaluate(element => {
+    const box = element.getBoundingClientRect(), view = element.closest('.v3-catalog')!.getBoundingClientRect();
+    return box.bottom <= view.bottom + 1 && box.top >= view.top - 1;
+  })).toBe(true);
+  // Narrow screens stack the blocks; the list still keeps a bounded height.
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await list.evaluate(element => element.clientHeight)).toBeLessThanOrEqual(341);
+  expect(await list.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
+});
