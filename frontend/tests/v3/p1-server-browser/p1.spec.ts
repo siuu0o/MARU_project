@@ -269,7 +269,7 @@ test('P2: editor management preserves draft, sidebar opens list, selected B prin
   const pdf = await page.pdf({ path: test.info().outputPath('selected-b-print.pdf'), printBackground: true, preferCSSPageSize: true });
   expect(pdf.subarray(0, 4).toString()).toBe('%PDF'); expect(pdf.length).toBeGreaterThan(1000);
   await page.screenshot({ path: test.info().outputPath('selected-b-print.png'), fullPage: true });
-  expect((await (await page.request.get(`/api/exhibitions/${show.id}`)).json()).finalLayoutId).toBe(show.layoutId);
+  expect((await (await page.request.get(`/api/exhibitions/${show.id}`)).json()).finalLayoutId).toBeNull();   // ADR-0016: nothing is final yet, and printing decides nothing
   await page.emulateMedia({ media: 'screen' });
   await page.getByRole('dialog').getByRole('button', { name: '닫기', exact: true }).click();
   const writes: string[] = [];

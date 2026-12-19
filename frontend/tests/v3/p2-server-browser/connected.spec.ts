@@ -59,7 +59,7 @@ test('P2 server: server-side review rules without catalog review UI, real MP4 up
     const downloaded = page.waitForEvent('download'); await page.getByRole('button', { name: '서버 PDF 다운로드' }).click();
     const download = await downloaded, bytes = await readFile((await download.path())!);
     expect(bytes.subarray(0, 4).toString()).toBe('%PDF'); expect(download.suggestedFilename()).toContain('B');
-    expect((await (await page.request.get(`/api/exhibitions/${show.id}`)).json()).finalLayoutId).toBe(show.layoutId);
+    expect((await (await page.request.get(`/api/exhibitions/${show.id}`)).json()).finalLayoutId).toBeNull();   // ADR-0016: nothing is final yet, and a PDF decides nothing
     const queued = await write(page, '/api/simulations/compare', { exhibitionId: show.id, layoutIds: [show.layoutId, second], visitorCount: 100, repetitions: 10, seed: 42, minStaySec: 15, maxStaySec: 60, arrivalsPerHour: 60, cellSizeM: .5 }); expect(queued.status()).toBe(202);
     const runId = (await queued.json()).runId;
     await page.getByLabel('PDF에 포함할 시뮬레이션 실행 ID (선택)', { exact: true }).fill(runId);
@@ -72,6 +72,9 @@ test('P2 server: server-side review rules without catalog review UI, real MP4 up
     // An owner can reject an existing placement, but cannot publish that final layout.
     expect((await write(page, `/api/exhibitions/${show.id}/artworks/${art.id}/review`, { decision: 'rejected', note: '공개 전 확인' })).status()).toBe(200);
     await page.getByRole('button', { name: '관리', exact: true }).click();
+    // ADR-0016: the owner picks the final layout first; a new exhibition has none.
+    const finalPick = page.getByRole('combobox', { name: '최종 시안', exact: true });
+    await finalPick.selectOption(show.layoutId); await expect(finalPick).toHaveValue(show.layoutId);
     await page.getByRole('button', { name: '확정 시안 공개', exact: true }).click();
     await expect(page.getByRole('dialog').getByRole('alert')).toContainText('ARTWORK_NOT_APPROVED');
     await page.getByRole('dialog').getByRole('button', { name: '닫기', exact: true }).click();

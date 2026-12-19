@@ -292,7 +292,15 @@ test('real API/DB: view permission, public edit lock, guest intro and no pre-con
     expect((await write(second, `/api/exhibitions/${show.id}/layouts`, { name: '차단 대상', empty: true })).status()).toBe(403);
     await first.goto(`/exhibitions/${show.id}/manage`);
     await first.getByRole('button', { name: '전시 정보 보기' }).click();
-    await expect(first.getByRole('dialog', { name: '전시 정보' }).getByRole('combobox', { name: '최종 시안', exact: true })).toHaveValue(show.layoutId);
+    // ADR-0016: a new exhibition has no final layout, so the owner picks one before publishing.
+    const finalPick = first.getByRole('dialog', { name: '전시 정보' }).getByRole('combobox', { name: '최종 시안', exact: true });
+    await expect(finalPick).toHaveValue('');
+    await expect(first.getByRole('button', { name: '확정 시안 공개' })).toBeDisabled();
+    await finalPick.selectOption(show.layoutId);
+    await expect.poll(async () => (await (await first.request.get(`/api/exhibitions/${show.id}`)).json()).finalLayoutId).toBe(show.layoutId);
+    // The information sheet closes once a save went through; open it again to publish.
+    await expect(first.getByRole('dialog', { name: '전시 정보' })).toHaveCount(0);
+    await first.getByRole('button', { name: '전시 정보 보기' }).click();
     await expect(first.getByRole('button', { name: '확정 시안 공개' })).toBeEnabled();
     const published = first.waitForResponse(r => r.url().endsWith('/visibility') && r.request().method() === 'PATCH');
     await first.getByRole('button', { name: '확정 시안 공개' }).click(); expect((await published).status()).toBe(200);
