@@ -88,7 +88,7 @@ test('artwork edit saves the title and sends the description only when it change
   await expect(dialog.getByRole('textbox', { name: '작품 설명', exact: true })).toHaveValue('봄 풍경을 담은 회화입니다.\n두 번째 줄');
 });
 
-test('a long catalogue turns pages of five artworks instead of growing the editor', async ({ page }) => {
+test('a long catalogue turns pages of six artworks instead of growing the editor', async ({ page }) => {
   const server = new FixtureServer();
   const scene = server.scenes['lay-A'], base = scene.artworks[0];
   await server.attach(page); await page.setViewportSize({ width: 1440, height: 900 });
@@ -105,10 +105,10 @@ test('a long catalogue turns pages of five artworks instead of growing the edito
   const pager = page.getByRole('navigation', { name: '작품 카탈로그 페이지' });
   const titles = () => list.locator('.v3-catalog-item b').allTextContents();
   const previous = pager.getByRole('button', { name: '이전 페이지' }), next = pager.getByRole('button', { name: '다음 페이지' });
-  // 32 artworks: page 1 of 7 shows the first five; the block keeps its height, level with the canvas, and nothing scrolls.
-  await expect(list.locator('.v3-catalog-item')).toHaveCount(5);
-  expect(await titles()).toEqual(['테스트 벽면 회화', '테스트 조각', '추가 작품 1', '추가 작품 2', '추가 작품 3']);
-  await expect(pager).toContainText('1 / 7'); await expect(previous).toBeDisabled(); await expect(next).toBeEnabled();
+  // 32 artworks: page 1 of 6 shows the first six; the block keeps its height, level with the canvas, and nothing scrolls.
+  await expect(list.locator('.v3-catalog-item')).toHaveCount(6);
+  expect(await titles()).toEqual(['테스트 벽면 회화', '테스트 조각', '추가 작품 1', '추가 작품 2', '추가 작품 3', '추가 작품 4']);
+  await expect(pager).toContainText('1 / 6'); await expect(previous).toBeDisabled(); await expect(next).toBeEnabled();
   expect(await panelHeight()).toBeCloseTo(before, 0);
   const canvas = await page.locator('.v3-canvas-panel').evaluate(element => element.getBoundingClientRect().height);
   expect(await panel.evaluate(element => element.getBoundingClientRect().height)).toBeCloseTo(canvas, 0);
@@ -121,10 +121,10 @@ test('a long catalogue turns pages of five artworks instead of growing the edito
     return box.left > title.right && box.right <= panel.right - 10 && Math.abs((box.top + box.bottom) / 2 - (title.top + title.bottom) / 2) < 3;
   })).toBe(true);
   await next.click();
-  await expect(pager).toContainText('2 / 7'); await expect(previous).toBeEnabled();
-  expect(await titles()).toEqual(['추가 작품 4', '추가 작품 5', '추가 작품 6', '추가 작품 7', '추가 작품 8']);
-  for (let turn = 0; turn < 5; turn++) await next.click();
-  await expect(pager).toContainText('7 / 7'); await expect(next).toBeDisabled();
+  await expect(pager).toContainText('2 / 6'); await expect(previous).toBeEnabled();
+  expect(await titles()).toEqual(['추가 작품 5', '추가 작품 6', '추가 작품 7', '추가 작품 8', '추가 작품 9', '추가 작품 10']);
+  for (let turn = 0; turn < 4; turn++) await next.click();
+  await expect(pager).toContainText('6 / 6'); await expect(next).toBeDisabled();
   expect(await titles()).toEqual(['추가 작품 29', '추가 작품 30']);
   // The last page keeps the block's height; its menu opens into view.
   expect(await panelHeight()).toBeCloseTo(before, 0);
@@ -137,10 +137,10 @@ test('a long catalogue turns pages of five artworks instead of growing the edito
     return box.bottom <= view.bottom + 1 && box.top >= view.top - 1;
   })).toBe(true);
   await page.keyboard.press('Escape');
-  await previous.click(); await expect(pager).toContainText('6 / 7');
-  // Narrow screens stack the blocks: still five a page, the pager below them, no inner scrolling.
+  await previous.click(); await expect(pager).toContainText('5 / 6');
+  // Narrow screens stack the blocks: still six a page, the pager below them, no inner scrolling.
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(list.locator('.v3-catalog-item')).toHaveCount(5);
+  await expect(list.locator('.v3-catalog-item')).toHaveCount(6);
   expect(await list.evaluate(element => element.scrollHeight <= element.clientHeight + 1)).toBe(true);
   await pager.scrollIntoViewIfNeeded(); await expect(pager).toBeInViewport();
 });
@@ -232,10 +232,12 @@ test('the editor blocks are never shorter than what shows a full catalogue page'
   for (const height of [700, 820]) {
     await page.setViewportSize({ width: 1440, height });
     await page.goto('/exhibitions/ex-1/editor');
-    // Artworks 1–5 are fully inside the list, the pager above it on the title line.
-    await expect.poll(shown).toEqual([true, true, true, true, true, true]);
+    // Artworks 1–6 are fully inside the list, the pager above it on the title line.
+    await expect.poll(shown).toEqual([true, true, true, true, true, true, true]);
     const level = await page.evaluate(() => { const boxes = [...document.querySelectorAll('.v3-workspace>.panel')].map(e => e.getBoundingClientRect()); return boxes.every(b => Math.abs(b.bottom - boxes[0].bottom) < 1); });
     expect(level).toBe(true);
+    // Both windows are short enough to use the minimum: the same 595px the blocks had with five a page and the old guide line.
+    expect(await page.locator('.v3-catalog-panel').evaluate(element => element.getBoundingClientRect().height)).toBe(595);
   }
 });
 

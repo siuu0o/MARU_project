@@ -15,9 +15,7 @@ import { validatePlacement, wallFrame, wallHit } from './coordinates';
 const Editor3D = lazy(() => import('../editor3d/Editor3D'));
 
 /** Artworks per catalogue page. */
-const CATALOG_PAGE = 5;
-/** Room the catalogue's former guide line took (px): the blocks keep the length they had with it. */
-const CATALOG_GUIDE_ROOM = 68;
+const CATALOG_PAGE = 6;
 export function toDraft(p: Placement): PlacementDraft {
   const common = { widthM: p.widthM, heightM: p.heightM, depthM: p.depthM, rotationDeg: p.rotationDeg };
   return p.mode === 'wall' ? { ...common, mode: 'wall', wallId: p.wallId, offsetM: p.offsetM, centerYM: p.centerYM, side: p.side } : { ...common, mode: 'floor', xM: p.xM, zM: p.zM };
@@ -36,7 +34,7 @@ export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refr
   const client = useRef<CollaborationClient | null>(null), selection = useRef(0), selectedRef = useRef(''), saving = useRef(false);
   // The three blocks end at the bottom of the window: the workspace gets the height left below its top (wide screens; CSS).
   const workspace = useRef<HTMLDivElement>(null), mounted = !!scene.data;
-  // The catalogue shows five artworks a page; the pager sits on the title line, so it takes no height.
+  // The catalogue shows six artworks a page; the pager sits on the title line, so it takes no height.
   // The blocks never get shorter than what shows a full page (the page scrolls a little instead).
   const artworkCount = scene.data?.artworks.length ?? 0;
   const [catalogPage, setCatalogPage] = useState(0), [reveal, setReveal] = useState('');
@@ -55,7 +53,7 @@ export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refr
     const element = workspace.current; if (!element) return;
     const shown = () => {
       const list = element.querySelector<HTMLElement>('.v3-catalog-panel .v3-catalog'), panel = list?.parentElement;
-      const items = list ? [...list.querySelectorAll<HTMLElement>(':scope > .v3-catalog-item')].slice(0, 5) : [];
+      const items = list ? [...list.querySelectorAll<HTMLElement>(':scope > .v3-catalog-item')].slice(0, CATALOG_PAGE) : [];
       if (!list || !panel || !items.length) return 0;
       const listBox = list.getBoundingClientRect(), last = items[items.length - 1].getBoundingClientRect();
       const listStyle = getComputedStyle(list), panelStyle = getComputedStyle(panel);
@@ -63,7 +61,7 @@ export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refr
       const slots = artworkCount > CATALOG_PAGE ? CATALOG_PAGE - items.length : 0;
       const spare = slots * (items[0].getBoundingClientRect().height + (parseFloat(listStyle.rowGap) || 0));
       return Math.ceil(listBox.top - element.getBoundingClientRect().top + last.bottom - listBox.top + list.scrollTop
-        + spare + CATALOG_GUIDE_ROOM + parseFloat(listStyle.paddingBottom) + parseFloat(panelStyle.paddingBottom) + parseFloat(panelStyle.borderBottomWidth) + 2);
+        + spare + parseFloat(listStyle.paddingBottom) + parseFloat(panelStyle.paddingBottom) + parseFloat(panelStyle.borderBottomWidth) + 2);
     };
     const fit = () => {
       const top = element.getBoundingClientRect().top + window.scrollY;
@@ -71,7 +69,7 @@ export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refr
     };
     fit();
     const observer = new ResizeObserver(fit); observer.observe(document.body);
-    element.querySelectorAll('.v3-catalog-panel .v3-catalog-item').forEach((item, index) => { if (index < 5) observer.observe(item); });
+    element.querySelectorAll('.v3-catalog-panel .v3-catalog-item').forEach((item, index) => { if (index < CATALOG_PAGE) observer.observe(item); });
     window.addEventListener('resize', fit);
     return () => { observer.disconnect(); window.removeEventListener('resize', fit); };
   }, [mounted, artworkCount, shownPage]);

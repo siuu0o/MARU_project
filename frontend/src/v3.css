@@ -53,3 +53,5 @@
 
 /* Catalogue pages: five artworks a page, the pager on the title line (it adds no height to the block). */
 .v3-catalog-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 6px;margin:0 0 14px}.v3-workspace .v3-catalog-head>h3{margin:0}.v3-catalog-pager{display:flex;align-items:center;gap:3px;margin:-6px 0}.v3-app .v3-catalog-pager .button{width:24px;min-width:0;height:24px;min-height:0;padding:0;border-radius:7px;font-size:16px;line-height:1;box-shadow:none}.v3-catalog-pager .button:disabled{opacity:.4;cursor:default}.v3-catalog-pager>span{min-width:26px;text-align:center;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}.v3-catalog-pager>span>b{color:var(--ink)}
+/* Six catalogue artworks a page: slightly slimmer cards keep the blocks' length. */
+.v3-catalog-item>.v3-art{padding-top:11px;padding-bottom:11px}
