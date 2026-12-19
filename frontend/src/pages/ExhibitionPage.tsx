@@ -171,7 +171,7 @@ function Overview({ show, layouts, members, owner, role, editable, busy, run }: 
     </form>
     <dl className="manage-info-grid" aria-label="전시 요약">{blocks.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
     <div className="v3-manage-publish">
-      <label>최종 시안<select value={show.finalLayoutId ?? ''} disabled={!owner || !editable || busy} onChange={event => void run(() => api.call('put_api_exhibitions_id_final_layout', { params: { id: show.id }, body: { expectedVersion: show.version, layoutId: event.target.value } }))}><option value="" disabled>확정할 시안 선택</option>{layouts.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
+      <label>최종 시안<select value={show.finalLayoutId ?? ''} disabled={!owner || !editable || busy} onChange={event => void run(() => api.call('put_api_exhibitions_id_final_layout', { params: { id: show.id }, body: { expectedVersion: show.version, layoutId: event.target.value || null } }))}>{/* ADR-0017: the owner can go back to "nothing decided", except while public. */}<option value="" disabled={show.visibility === 'public'}>선택 안 함</option>{layouts.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
       <button className="button secondary" type="button" disabled={!owner || busy || (show.visibility === 'private' && !show.finalLayoutId)} onClick={() => void run(() => api.call('patch_api_exhibitions_id_visibility', { params: { id: show.id }, body: { expectedVersion: show.version, visibility: show.visibility === 'public' ? 'private' : 'public' } }))}>{show.visibility === 'public' ? '비공개로 전환하고 편집' : '확정 시안 공개'}</button>
     </div>
   </section>;
