@@ -332,6 +332,14 @@ test('exhibition header keeps 관리 left and 벽·문 편집 right of a 2D/3D s
   await expect(segment.locator(':scope > *')).toHaveText(['2D 편집', '3D 편집']);
   await expect(page.locator('.v3-exhibition-nav > *')).toHaveText(['관리', '2D 편집3D 편집', '벽·문 편집']);
   const geometryButton = page.getByRole('button', { name: '벽·문 편집' });
+  // Hovering the light buttons keeps a light background so the brown label stays readable.
+  const luminance = (rgb: string) => { const [r, g, b] = rgb.match(/\d+/g)!.map(Number).map(v => v / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  for (const button of [page.getByRole('button', { name: '관리', exact: true }), geometryButton]) {
+    await button.hover(); await page.waitForTimeout(250);
+    const { background, color } = await button.evaluate(element => { const style = getComputedStyle(element); return { background: style.backgroundColor, color: style.color }; });
+    const [light, dark] = [luminance(background), luminance(color)].sort((a, b) => b - a);
+    expect((light + 0.05) / (dark + 0.05)).toBeGreaterThanOrEqual(4.5);
+  }
   await expect(page.locator('.v3-editor-status').getByRole('button', { name: '벽·문 편집' })).toHaveCount(0);
   await page.screenshot({ path: test.info().outputPath('segment-manage.png'), clip: { x: 200, y: 80, width: 1240, height: 120 } });
   // From the management tab the segment moves to 2D editing and opens the shared wall/door dialog once.
