@@ -21,6 +21,8 @@ def setup(client, factory, layouts=("B안",)):
     csrf = register(client, OWNER, "Owner"); ex = create_exhibition(client, csrf)
     ids = [client.post(f"/api/exhibitions/{ex['id']}/layouts", headers={"X-CSRF-Token": csrf},
                        json={"name": name, "empty": True}).json()["id"] for name in layouts]
+    with factory() as db:   # ADR-0016: a new exhibition has no final layout; these tests start with A안 already final
+        db.get(Exhibition, ex["id"]).final_layout_id = ex["layoutId"]; db.commit()
     member(factory, client, ex, VIEWER, "view")
     member(factory, client, ex, EDITOR, "edit")
     return ex, ids, client.get("/api/auth/csrf").json()["csrfToken"]

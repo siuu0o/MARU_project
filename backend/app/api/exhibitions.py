@@ -1,19 +1,23 @@
+import logging
 from uuid import uuid4
 
 from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, HTTPException, Response, Path as ApiPath
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session, object_session
 
 from app.config import get_settings
 from app.database import get_db
-from app.models import Artwork, Asset, Door, Exhibition, Layout, Member, User, UserSession, Wall, Placement
+from app.models import (Artwork, Asset, ChatMessage, ChatSummary, Door, EditLock, Exhibition, FinalLayoutRequest,
+                        FinalRequestReport, Invitation, Layout, LayoutLighting, Member, Placement, SimulationResult,
+                        SimulationRun, User, UserSession, VisitEvent, VisitSession, Wall)
 from app.schemas import ExhibitionCreate, ExhibitionPatch, FinalLayoutWrite, MemberRolePatch, VisibilityPatch
 from app.security import current_user, optional_session, csrf_session
 from app.api.geometry_layout import edit_access, fail
 from app.services.final_requests import broadcast_changed, supersede_pending
 
 router = APIRouter(prefix="/api/exhibitions", tags=["Exhibitions"])
+log = logging.getLogger("maru.api")
 
 
 def poster_url(db: Session | None, row: Exhibition) -> str | None:
@@ -69,7 +73,7 @@ def create_exhibition(body: ExhibitionCreate, _: UserSession = Depends(csrf_sess
     exhibition_id, layout_id = str(uuid4()), str(uuid4())
     row = Exhibition(id=exhibition_id, owner_id=user.id, title=body.title.strip(), description=body.description,
                      width_m=body.widthM, depth_m=body.depthM, visibility="private", version=1, geometry_version=1,
-                     final_layout_id=layout_id)
+                     final_layout_id=None)   # ADR-0016: nothing is final until the owner or an approval decides
     db.add(row)
     db.add(Layout(id=layout_id, exhibition_id=exhibition_id, name="A안", version=1))
     # The four boundary walls and default two-way opening are created atomically with the exhibition.
@@ -161,6 +165,68 @@ async def set_visibility(exhibition_id: Annotated[str, ApiPath(alias="id", min_l
         from app.ws.hub import hub
         await hub.revoke_editing_for_public_exhibition(row.id)
     return exhibition_dto(row)
+
+
+def _remove_objects(exhibition_id: str, keys: list[str]) -> None:
+    """ADR-0016: best effort after the rows are gone. Never raises; what could not be removed is only counted in the log."""
+    bucket = get_settings().s3_bucket
+    if not bucket or not keys:
+        return
+    left = len(keys)
+    try:
+        from app.api.assets_artworks import _s3
+        s3 = _s3()
+        for key in keys:
+            try:
+                s3.delete_object(Bucket=bucket, Key=key); left -= 1
+            except Exception:
+                pass
+    except Exception:
+        pass
+    if left:
+        log.error("exhibition_objects_orphaned", extra={"service": "api", "event": "exhibition_objects_orphaned",
+                  "exhibitionId": exhibition_id, "errorCode": "S3_DELETE_FAILED", "count": left})
+
+
+@router.delete("/{id}", status_code=204)
+async def delete_exhibition(exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1)], _: UserSession = Depends(csrf_session),
+                            user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """ADR-0016: the owner removes a private exhibition for good, with everything under it."""
+    row = db.get(Exhibition, exhibition_id)
+    role = "owner" if row and row.owner_id == user.id else db.scalar(
+        select(Member.role).where(Member.exhibition_id == exhibition_id, Member.user_id == user.id)) if row else None
+    if not role: fail(404, "NOT_FOUND", "전시를 찾을 수 없습니다.")
+    if role != "owner": fail(403, "FORBIDDEN", "전시 소유자만 전시를 삭제할 수 있습니다.")
+    if row.visibility == "public": fail(409, "PUBLIC_LOCKED", "공개 중인 전시는 먼저 비공개로 바꿔야 삭제할 수 있습니다.")
+    layouts = select(Layout.id).where(Layout.exhibition_id == exhibition_id)
+    runs = select(SimulationRun.id).where(SimulationRun.exhibition_id == exhibition_id)
+    keys = list(db.scalars(select(Asset.object_key).where(Asset.exhibition_id == exhibition_id)))
+    for result in db.execute(select(SimulationResult.heatmap_s3_key, SimulationResult.path_s3_key,
+                                    SimulationResult.replay_s3_key).where(SimulationResult.run_id.in_(runs))):
+        keys += [key for key in result if key]
+    visits = select(VisitSession.id).where(VisitSession.exhibition_id == exhibition_id)
+    requests = select(FinalLayoutRequest.id).where(FinalLayoutRequest.exhibition_id == exhibition_id)
+    # Children first, in an order every foreign key accepts (placements.wall_id and artworks.asset_id do not cascade),
+    # and without relying on the database to cascade.
+    for statement in (delete(EditLock).where(EditLock.layout_id.in_(layouts)), delete(Placement).where(Placement.layout_id.in_(layouts)),
+                      delete(LayoutLighting).where(LayoutLighting.layout_id.in_(layouts)),
+                      delete(SimulationResult).where(SimulationResult.run_id.in_(runs)), delete(VisitEvent).where(VisitEvent.session_id.in_(visits)),
+                      delete(FinalRequestReport).where(FinalRequestReport.request_id.in_(requests)),
+                      *(delete(model).where(model.exhibition_id == exhibition_id) for model in (
+                          VisitSession, SimulationRun, FinalLayoutRequest, ChatSummary, ChatMessage, Invitation, Artwork, Door, Wall,
+                          Asset, Layout, Member))):
+        db.execute(statement.execution_options(synchronize_session=False))
+    # The visibility is checked again in the delete itself, so going public at the same moment wins.
+    gone = db.execute(delete(Exhibition).where(Exhibition.id == exhibition_id, Exhibition.visibility == "private")
+                      .execution_options(synchronize_session=False))
+    if gone.rowcount != 1:
+        db.rollback(); fail(409, "PUBLIC_LOCKED", "공개 중인 전시는 먼저 비공개로 바꿔야 삭제할 수 있습니다.")
+    db.commit()
+    log.info("exhibition_deleted", extra={"service": "api", "event": "exhibition_deleted", "exhibitionId": exhibition_id})
+    _remove_objects(exhibition_id, keys)
+    from app.ws.hub import hub
+    await hub.close_exhibition(exhibition_id)
+    return Response(status_code=204)
 
 
 @router.put("/{id}/final-layout")
