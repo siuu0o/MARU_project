@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.api.exhibitions import exhibition_dto
 from app.api.geometry_layout import fail
 from app.database import get_db
-from app.models import Exhibition, FinalLayoutRequest, FinalRequestReport, Layout, Member, User, UserSession
+from app.models import ChatSummary, Exhibition, FinalLayoutRequest, FinalRequestReport, Layout, Member, User, UserSession
 from app.schemas import FinalReportRegenerate, FinalRequestCreate, FinalRequestDecision
 from app.security import csrf_session, current_user
 from app.services.final_requests import broadcast_changed, request_dto, supersede_pending
@@ -86,13 +86,18 @@ async def create_request(exhibition_id: ExhibitionId, body: FinalRequestCreate, 
                         FinalLayoutRequest.layout_id == layout.id, FinalLayoutRequest.status == "pending"))
     if pending:
         fail(409, "REQUEST_PENDING", "이 시안에는 이미 대기 중인 승인 요청이 있습니다.", {"requestId": pending})
+    if body.chatSummaryId is not None:
+        linked = db.get(ChatSummary, body.chatSummaryId)
+        if not linked or linked.exhibition_id != exhibition.id or linked.status != "ready":
+            fail(409, "SUMMARY_NOT_READY", "채팅 요약이 준비되지 않았습니다. 요약을 다시 만든 뒤 요청해 주세요.")
     row = FinalLayoutRequest(id=str(uuid4()), exhibition_id=exhibition.id, layout_id=layout.id,
                              layout_name=layout.name, layout_version=layout.version, requested_by=user.id,
                              message=body.message.strip(), status="pending")
     db.add(row)
     db.flush()
     # ADR-0011: the request is received together with its report; the worker fills it in.
-    db.add(FinalRequestReport(request_id=row.id, status="queued", include_chat=body.includeChat))
+    db.add(FinalRequestReport(request_id=row.id, status="queued", chat_summary_id=body.chatSummaryId,
+                              include_chat=body.includeChat and body.chatSummaryId is None))
     db.commit(); db.refresh(row)
     await broadcast_changed(db, [row])
     return request_dto(db, row)
@@ -178,8 +183,8 @@ def regenerate_report(exhibition_id: ExhibitionId, request_id: RequestId, body: 
         db.add(report)
     else:
         report.regenerations += 1
-    if body.includeChat is not None:
-        report.include_chat = body.includeChat
+    if body.includeChat is not None:   # an explicit choice replaces a linked chat summary (ADR-0015)
+        report.include_chat, report.chat_summary_id = body.includeChat, None
     report.status, report.source, report.summary = "queued", None, ""
     report.highlights_json = report.concerns_json = "[]"
     report.facts_json, report.generated_at, report.queued_at = None, None, datetime.now(timezone.utc)

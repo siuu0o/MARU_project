@@ -16,7 +16,7 @@ from sqlalchemy import select, update
 
 from app.config import get_settings
 from app.database import SessionLocal
-from app.models import (Artwork, ChatMessage, Exhibition, FinalLayoutRequest, FinalRequestReport, Placement,
+from app.models import (Artwork, ChatMessage, ChatSummary, Exhibition, FinalLayoutRequest, FinalRequestReport, Placement,
                         SimulationResult, SimulationRun, VisitEvent, VisitSession)
 
 log = logging.getLogger("maru.worker")
@@ -97,10 +97,12 @@ _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 _URL = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
 
 
-def collect_chat(db, exhibition_id: str) -> tuple[dict, list[str]]:
+def collect_chat(db, exhibition_id: str, up_to_seq: int | None = None) -> tuple[dict, list[str]]:
     """Recent chat for the external summary: pseudonymous speakers, e-mail/URL-shaped text removed."""
-    rows = db.scalars(select(ChatMessage).where(ChatMessage.exhibition_id == exhibition_id)
-                      .order_by(ChatMessage.seq.desc()).limit(CHAT_MAX_MESSAGES)).all()
+    query = select(ChatMessage).where(ChatMessage.exhibition_id == exhibition_id)
+    if up_to_seq is not None:
+        query = query.where(ChatMessage.seq <= up_to_seq)
+    rows = db.scalars(query.order_by(ChatMessage.seq.desc()).limit(CHAT_MAX_MESSAGES)).all()
     kept, used = [], 0
     for row in rows:   # newest first, so the size budget keeps the latest discussion
         text = _URL.sub("[링크]", _EMAIL.sub("[이메일]", row.body)).strip()
@@ -284,8 +286,15 @@ def execute_report(request_id: str, session_factory=None) -> None:
             title, layout_name = exhibition.title, request.layout_name
             facts = collect_facts(db, request)
             chat_lines: list[str] = []
+            linked = db.get(ChatSummary, report.chat_summary_id) if report.chat_summary_id else None
+            if linked and linked.exhibition_id == request.exhibition_id and linked.status == "ready":
+                # ADR-0015: the raw chat is neither read nor sent again. Only sentences of an AI summary
+                # (already pseudonymous and validated) are given to the report as the chat material.
+                facts["chat"] = {"messageCount": linked.message_count, "participantCount": linked.participant_count}
+                if linked.source == "ai":
+                    chat_lines = [linked.summary, *json.loads(linked.highlights_json), *json.loads(linked.concerns_json)]
             # Chat leaves the server only when the requester opted in and a provider is configured.
-            if report.include_chat and settings.report_provider in PROVIDERS and settings.report_api_key:
+            elif report.include_chat and settings.report_provider in PROVIDERS and settings.report_api_key:
                 facts["chat"], chat_lines = collect_chat(db, request.exhibition_id)
         content, source = write_report(title, layout_name, facts, chat_lines, settings)   # no DB session held
         with session_factory() as db:

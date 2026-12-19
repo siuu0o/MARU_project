@@ -1,4 +1,4 @@
-"""Single-process SQLite queue worker (simulations, then ADR-0011 reports): python -m app.simulation.worker."""
+"""Single-process SQLite queue worker (simulations, then ADR-0015 chat summaries, then ADR-0011 reports): python -m app.simulation.worker."""
 import json
 import logging
 import time
@@ -14,6 +14,7 @@ from app.logging_config import configure_logging
 from app.models import SimulationResult, SimulationRun
 from app.simulation.engine import run_comparison
 from app.services.final_report import claim_report, execute_report, requeue_interrupted
+from app.services import chat_summary
 
 log = logging.getLogger("maru.worker")
 REPLAY_WARN_BYTES = 3 * 1024 * 1024   # ADR-0007 size budget per layout replay
@@ -151,6 +152,7 @@ def recover_interrupted(db=None):
                    .values(status="failed", error_code="WORKER_INTERRUPTED", finished_at=datetime.now(timezone.utc)))
         db.commit()
         requeue_interrupted(db)
+        chat_summary.requeue_interrupted(db)
     finally:
         if own:
             db.close()
@@ -165,11 +167,15 @@ def run_forever(poll_seconds: float = 1.0):
         db = SessionLocal()
         try:
             run_id = _claim(db)
-            report_id = None if run_id else claim_report(db)
+            # A chat summary goes before reports: a request made from it waits for it.
+            summary_id = None if run_id else chat_summary.claim_summary(db)
+            report_id = None if run_id or summary_id else claim_report(db)
         finally:
             db.close()
         if run_id:
             execute_run(run_id)
+        elif summary_id:
+            chat_summary.execute_summary(summary_id)
         elif report_id:
             execute_report(report_id)
         else:
