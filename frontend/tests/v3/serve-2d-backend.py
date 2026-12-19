@@ -63,7 +63,8 @@ elif len(sys.argv) == 1:
         sys.path.insert(0, str(BACKEND))
         import uvicorn
         try:
-            uvicorn.run('app.main:app', host='127.0.0.1', port=4181, workers=1, access_log=False)
+            # Same port setting as the other disposable test backends, so a local preview on 4181 can keep running.
+            uvicorn.run('app.main:app', host='127.0.0.1', port=int(os.environ.get('MARU_TEST_API_PORT', '4181')), workers=1, access_log=False)
         finally:
             STATE.unlink(missing_ok=True)
 else:
