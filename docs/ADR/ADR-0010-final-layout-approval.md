@@ -2,8 +2,8 @@
 
 - 날짜: 2026-12-19
 - 제안: B(사용자 결정 "작품별 승인은 필요없고 최종 시안 승인이 필요", "요청 → 승인/반려 절차"). 초안 작성 B(Claude).
-- 상태: **B 승인, A 승인 대기** — B(사용자)가 2026-12-19에 아래 결정을 내리고 계약·서버 선행 구현을 지시했다.
-  계약은 이 브랜치(`feature/contract-final-layout-approval`)에만 있고, A 승인 전에는 통합 브랜치에 병합하지 않는다.
+- 상태: **Accepted (계약)** — B(사용자) 결정 2026-12-19. A 승인은 사용자가 2026-12-19에 전달("A가 승인했어").
+  서면 확인이 더 필요하면 계약 브랜치 `feature/contract-final-layout-approval`의 PR 리뷰 승인으로 남긴다. A 화면은 후속.
 
 ## 배경 및 현재 동작
 - 최종 시안은 owner만 `PUT /api/exhibitions/{id}/final-layout {layoutId, expectedVersion}`으로 바로 확정한다. edit 멤버는 확정할 수 없고, 확정해 달라고 알릴 방법도 없다.
@@ -66,6 +66,6 @@
 2. 요청 뒤 배치가 바뀌었으면 승인을 막는다(`LAYOUT_CHANGED`).
 3. WS 이벤트 이름은 `finalRequest.changed`로 한다.
 
-## A가 확인할 점
+## A가 확인한 점 (2026-12-19 승인)
 - 위 세 결정과 계약(`FinalLayoutRequest`, 경로 4개, WS 1줄)에 동의하는지. 동의는 이 브랜치의 PR 리뷰 승인으로 남긴다.
 - 계약 선행 상태라 이 브랜치만으로는 backend `pytest`의 경로 수 검사가 실패한다. 서버 구현 브랜치(`feature/b-final-layout-approval`)에서 통과한다.
