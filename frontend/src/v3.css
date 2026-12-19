@@ -55,3 +55,6 @@
 .v3-catalog-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 6px;margin:0 0 14px}.v3-workspace .v3-catalog-head>h3{margin:0}.v3-catalog-pager{display:flex;align-items:center;gap:3px;margin:-6px 0}.v3-app .v3-catalog-pager .button{width:24px;min-width:0;height:24px;min-height:0;padding:0;border-radius:7px;font-size:16px;line-height:1;box-shadow:none}.v3-catalog-pager .button:disabled{opacity:.4;cursor:default}.v3-catalog-pager>span{min-width:26px;text-align:center;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}.v3-catalog-pager>span>b{color:var(--ink)}
 /* Six catalogue artworks a page: slightly slimmer cards keep the blocks' length. */
 .v3-catalog-item>.v3-art{padding-top:11px;padding-bottom:11px}
+/* Sidebar icons: Lucide outlines (components/icons.tsx), 20px with 1.75px lines in #776452, 12px from the label.
+   Width, order and spacing between menus stay as they were; a collapsed menu shows the icon alone, centred. */
+.v3-app .sidebar .navbtn{gap:12px}.v3-app .sidebar .navbtn .ico{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;font-size:0;line-height:0;color:#776452}.v3-app .sidebar .navbtn .ico svg{display:block;width:20px;height:20px}

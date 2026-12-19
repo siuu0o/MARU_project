@@ -12,8 +12,8 @@ function track(page: Page) {
 async function createExhibition(page: Page, title: string) {
   // Exhibition-specific links become available only after selecting an exhibition.
   const menu = page.getByRole('navigation', { name: '전시 메뉴' });
-  await expect(menu.getByRole('link', { name: '◫ 전시 관리', exact: true })).toHaveCount(0);
-  await menu.getByRole('link', { name: '▣ 내 전시', exact: true }).click();
+  await expect(menu.getByRole('link', { name: '전시 관리', exact: true })).toHaveCount(0);
+  await menu.getByRole('link', { name: '내 전시', exact: true }).click();
   await expect(page).toHaveURL(/\/mine$/);
   await expect(page.getByRole('heading', { name: '내 전시 관리', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '＋ 새 전시 만들기' }).click();

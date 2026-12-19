@@ -101,15 +101,15 @@ test('real API: exhibition card bottom sheet saves information and member permis
     await expect(info).toBeVisible();
     await expect(page).toHaveURL(`/exhibitions/${show.id}/editor`);
     await info.getByRole('button', { name: '닫기', exact: true }).click();
-    await page.getByRole('navigation', { name: '전시 메뉴' }).getByRole('link', { name: '◫ 전시 관리', exact: true }).click();
+    await page.getByRole('navigation', { name: '전시 메뉴' }).getByRole('link', { name: '전시 관리', exact: true }).click();
     await expect(page).toHaveURL('/mine');
     await expect(sheet).toHaveCount(0);
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.reload();
     const sidebar = page.getByRole('navigation', { name: '전시 메뉴' });
-    await sidebar.getByRole('link', { name: '▣ 내 전시', exact: true }).click();
-    await expect(sidebar.getByRole('link', { name: '⬡ 3D 전시 편집', exact: true })).toHaveAttribute('href', `/exhibitions/${show.id}/3d`);
-    await sidebar.getByRole('link', { name: '✎ 전시 편집', exact: true }).click();
+    await sidebar.getByRole('link', { name: '내 전시', exact: true }).click();
+    await expect(sidebar.getByRole('link', { name: '3D 전시 편집', exact: true })).toHaveAttribute('href', `/exhibitions/${show.id}/3d`);
+    await sidebar.getByRole('link', { name: '전시 편집', exact: true }).click();
     await expect(page).toHaveURL(`/exhibitions/${show.id}/editor`);
     await expect(connected(page)).toBeVisible();
   } finally { await context.close(); }

@@ -32,7 +32,7 @@ test('account login/signup uses passwords; create retains real dimensions; invit
   expect(server.requests.filter(r => ['/api/auth/register', '/api/auth/login', '/api/auth/csrf'].includes(r.path)).map(r => [r.path, r.status])).toEqual([
     ['/api/auth/register', 201], ['/api/auth/login', 200], ['/api/auth/csrf', 200],
   ]); // CSRF is first needed for the authenticated invitation acceptance.
-  await page.getByRole('link', { name: '▣ 내 전시', exact: true }).click(); await page.getByRole('button', { name: '＋ 새 전시 만들기' }).click();
+  await page.getByRole('link', { name: '내 전시', exact: true }).click(); await page.getByRole('button', { name: '＋ 새 전시 만들기' }).click();
   await page.getByLabel('전시 이름', { exact: true }).fill('새 전시'); await page.getByLabel('가로 (m)', { exact: true }).fill('15'); await page.getByLabel('깊이 (m)', { exact: true }).fill('9');
   await page.getByRole('button', { name: '전시 생성하고 편집하기' }).click();
   await expect(page).toHaveURL(/\/editor$/); expect(server.requests.find(r => r.path === '/api/exhibitions' && r.method === 'POST')?.body).toMatchObject({ widthM: 15, depthM: 9, title: '새 전시' });
@@ -66,8 +66,8 @@ test('sidebar groups exhibition tools below My Exhibitions and keeps Exhibition 
   const unselectedTools = sidebar.getByRole('group', { name: '선택한 전시 기능' });
   await expect(myExhibitions).toHaveAttribute('aria-expanded', 'true');
   await expect(unselectedTools.getByRole('link')).toHaveCount(6);
-  await expect(unselectedTools.getByRole('link', { name: '✎ 전시 편집', exact: true })).toHaveAttribute('href', '/mine');
-  await unselectedTools.getByRole('link', { name: '◫ 전시 관리', exact: true }).click();
+  await expect(unselectedTools.getByRole('link', { name: '전시 편집', exact: true })).toHaveAttribute('href', '/mine');
+  await unselectedTools.getByRole('link', { name: '전시 관리', exact: true }).click();
   await expect(page).toHaveURL('/mine');
   await expect(page.getByRole('heading', { name: '내 전시 관리', exact: true })).toBeVisible();
   await myExhibitions.click();
@@ -99,7 +99,7 @@ test('sidebar groups exhibition tools below My Exhibitions and keeps Exhibition 
   await page.reload();
   await sidebar.getByRole('link', { name: /내 전시/ }).click();
   await expect(tools.getByRole('link', { name: /3D 전시 편집/ })).toHaveAttribute('href', '/exhibitions/ex-1/3d');
-  await tools.getByRole('link', { name: '✎ 전시 편집', exact: true }).click();
+  await tools.getByRole('link', { name: '전시 편집', exact: true }).click();
   await expect(page).toHaveURL('/exhibitions/ex-1/editor');
 });
 
@@ -114,9 +114,9 @@ test('recent exhibition navigation ignores another account and inaccessible save
   const sidebar = page.getByRole('navigation', { name: '전시 메뉴' });
   await sidebar.getByRole('link', { name: /내 전시/ }).click();
   const tools = sidebar.getByRole('group', { name: '선택한 전시 기능' });
-  await expect(tools.getByRole('link', { name: '✎ 전시 편집', exact: true })).toHaveAttribute('href', '/mine');
+  await expect(tools.getByRole('link', { name: '전시 편집', exact: true })).toHaveAttribute('href', '/mine');
   await expect(tools.getByRole('link', { name: /3D 전시 편집/ })).toHaveAttribute('href', '/mine');
-  await tools.getByRole('link', { name: '✎ 전시 편집', exact: true }).click();
+  await tools.getByRole('link', { name: '전시 편집', exact: true }).click();
   await expect(page).toHaveURL('/mine');
   await expect.poll(() => page.evaluate(() => localStorage.getItem('maru:last-edited-exhibition:user-2'))).toBeNull();
 });
@@ -298,7 +298,7 @@ test('simulation charts render only completed API metrics', async ({ page }) => 
   await expect(page.locator('.v3-result-card')).toHaveCount(2);
   await expect(page.locator('.v3-result-card').first()).toContainText('12.50 m');
   await expect(page.locator('.v3-result-card').last()).toContainText('10.00 m');
-  await page.getByRole('link', { name: '▥ 결과 분석', exact: true }).click();
+  await page.getByRole('link', { name: '결과 분석', exact: true }).click();
   await expect(page.getByRole('region', { name: '비교 결론' })).toContainText('더 나아요');
   await expect(page.locator('.v3-result-card')).toHaveCount(2);
   expect(new URL(page.url()).searchParams.get('run')).toBe('run-day12');
@@ -343,7 +343,7 @@ test('wall protection error preserves server and local form; simulation starts w
   await page.getByRole('dialog').getByLabel('높이 (m)', { exact: true }).first().fill('3.5'); await page.getByRole('button', { name: '공통 공간 저장' }).click();
   await expect(page.getByRole('dialog').getByRole('alert')).toContainText('WALL_HAS_PLACEMENTS'); expect(server.scenes['lay-A'].geometry.walls[0].heightM).toBe(3);
   await expect(page.getByRole('dialog').getByLabel('높이 (m)', { exact: true }).first()).toHaveValue('3.5');
-  await page.getByRole('button', { name: '닫기', exact: true }).click(); await page.getByRole('link', { name: '♧ 시뮬레이션', exact: true }).click();
+  await page.getByRole('button', { name: '닫기', exact: true }).click(); await page.getByRole('link', { name: '시뮬레이션', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'A/B 시안 비교 실행' })).toBeVisible();
   await expect(page.locator('.v3-result-card')).toHaveCount(0);
 });
