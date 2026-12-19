@@ -1,5 +1,5 @@
 {
-  "contracts/domain.schema.json": "cf40fc1f863dbfdd748711b4ae9e7f1f3910bcbe8fd890beeee20a82860504b1",
-  "contracts/openapi.yaml": "c93bd20290c38d5d755699c1d0a233434cfb26cc2932089f507fe7ec362853ad",
+  "contracts/domain.schema.json": "ea8823d6df60e107c7de5ef404502c458915ada12a66165b86c7eb77c587c0ba",
+  "contracts/openapi.yaml": "a216ca9575a56400080a1b26cb731289815691c7c3ec40409ce07836e28eee26",
   "contracts/ws.protocol.md": "7fff75f6cd8dd4e6efb230e26fa5b7241058d2e5c1940db83226dc5b46df8441"
 }
