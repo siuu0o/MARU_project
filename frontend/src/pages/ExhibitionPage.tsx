@@ -9,6 +9,7 @@ import { SimulationPanel } from './SimulationPanel';
 import { ExportPanel } from './ExportPanel';
 import { LayoutRename } from './LayoutRename';
 import { ChatPanel } from '../features/chat/ChatPanel';
+import { FinalLayoutRequests } from '../features/finalRequest/FinalLayoutRequests';
 import { ExhibitionCollaboration } from '../features/collaboration/ExhibitionCollaboration';
 
 type Members = Operations['get_api_exhibitions_id_members']['response']['items'];
@@ -90,6 +91,7 @@ export function ExhibitionPage() {
     {layouts.isError && <QueryError error={layouts.error} retry={() => void layouts.refetch()} />}
     {members.isError && <QueryError error={members.error} retry={() => void members.refetch()} />}
     <div className="panel v3-layoutbar"><div className="v3-actions" role="group" aria-label="배치 시안">{layouts.data?.items.map(l => <button className={`button ${l.id === activeLayout?.id ? '' : 'secondary'}`} key={l.id} onClick={() => setLayoutId(l.id)}>{l.name}{show.finalLayoutId === l.id ? ' · 확정' : ''}</button>)}</div><div className="v3-actions"><button className="button light" disabled={!editable || busy} onClick={() => { setDuplicate(false); setNewLayout(true); }}>＋ 빈 시안</button><button className="button light" disabled={!editable || !activeLayout || busy} onClick={() => { setDuplicate(true); setNewLayout(true); }}>시안 복제</button>{activeLayout && <LayoutRename layout={activeLayout} editable={editable && !busy} updated={refresh} />}<button className="button danger" disabled={!editable || !activeLayout || (layouts.data?.items.length ?? 0) <= 1 || busy} onClick={() => { if (activeLayout && window.confirm(`${activeLayout.name} 시안을 삭제할까요? 작품 원본은 유지됩니다.`)) void run(() => api.call('delete_api_layouts_id', { params: { id: activeLayout.id } })); }}>시안 삭제</button></div></div>
+    {role && <FinalLayoutRequests exhibition={show} layouts={layouts.data?.items ?? []} activeLayoutId={activeLayout?.id ?? ''} role={role} />}
     {tab === 'manage' && <Management key={`${id}:${show.version}`} show={show} layouts={layouts.data?.items ?? []} members={members.data?.items ?? []} owner={owner} editable={editable} busy={busy} run={run} />}
     {(tab === 'editor' || tab === '3d') && activeLayout && <EditorWorkspace key={`${id}:${activeLayout.id}`} exhibitionId={id} layoutId={activeLayout.id} editable={editable} view3d={tab === '3d'} refresh={refresh} />}
     {(tab === 'simulation' || tab === 'analysis') && <SimulationPanel exhibitionId={id} layouts={layouts.data?.items ?? []} editable={editable} runId={runId} setRunId={setRunId} mode={tab} />}
