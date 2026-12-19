@@ -9,7 +9,7 @@ import { advancePosture, colliders, EYE_HEIGHT, RUN_SPEED, slide, spawn, WALK_SP
 import { TouchControls, type TouchInput } from './TouchControls';
 import { VideoArtwork } from '../editor3d/VideoArtwork';
 import { fromLighting } from '../editor3d/Lighting';
-import { ArtworkSpots, Frame, GalleryFloorAndCeiling, GalleryLighting } from './GalleryLook';
+import { ArtworkSpots, Frame, GalleryLighting, GalleryRoom } from './GalleryLook';
 
 function Walk({ scene, paused, position, touch, ready }: { scene: Scene; paused: boolean; position: (point: PointXZ) => void; touch: MutableRefObject<TouchInput>; ready: () => void }) {
   const { camera, gl, invalidate } = useThree(), keys = useRef(new Set<string>());
@@ -95,8 +95,8 @@ export default function VisitorViewer({ scene, paused, onPosition, onArtwork, on
     <div ref={host} className="v3-visitor-canvas" aria-label="공개 전시 1인칭 관람 화면">
       <RenderBoundary fallback={<p className="notice" role="alert">3D 화면을 불러오지 못했습니다. 퇴장 또는 동의 철회를 이용해 주세요.</p>}>
         <Canvas shadows={fancy ? 'soft' : false} camera={{ fov: 65, near: .05, far: 200 }} dpr={[1, 1.5]} frameloop={(locked || touchActive) && !paused ? 'always' : 'demand'}>
-          <color attach="background" args={['#f2ede6']} /><GalleryLighting settings={fromLighting(scene.lighting)} geometry={geometry} fancy={fancy} />
-          <GalleryFloorAndCeiling geometry={geometry} fancy={fancy} />
+          <color attach="background" args={[fancy ? '#dedbd5' : '#f2ede6']} /><GalleryLighting settings={fromLighting(scene.lighting)} geometry={geometry} fancy={fancy} />
+          <GalleryRoom geometry={geometry} fancy={fancy} />
           {fancy && <ArtworkSpots placements={scene.placements} geometry={geometry} />}
           {geometry.walls.map(wall => <WallMesh key={wall.id} wall={wall} geometry={geometry} click={() => {}} hover={() => {}} leave={() => {}} solid={fancy} />)}
           {scene.placements.map(placement => {

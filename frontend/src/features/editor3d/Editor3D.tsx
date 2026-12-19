@@ -118,7 +118,7 @@ export function WallMesh({ wall, geometry, click, hover, leave, solid = false }:
     start = d.offsetM + d.widthM;
   }
   if (start < f.length) segments.push({ from: start, to: f.length, bottom: 0, top: wall.heightM });
-  return <group>{segments.map((s, i) => <mesh key={i} position={[wall.p1.xM + (s.from + s.to) / 2 * f.tx, (s.top + s.bottom) / 2, wall.p1.zM + (s.from + s.to) / 2 * f.tz]} rotation={[0, Math.atan2(-f.tz, f.tx), 0]} onClick={click} onPointerMove={hover} onPointerOut={leave} castShadow={solid} receiveShadow={solid}><boxGeometry args={[s.to - s.from, s.top - s.bottom, wall.thicknessM]} />{solid ? <meshStandardMaterial color="#ece8e1" roughness={.95} /> : <meshStandardMaterial color={wall.isBoundary ? '#e8e0d7' : '#d1c4b6'} transparent opacity={wall.isBoundary ? .65 : 1} />}</mesh>)}</group>;
+  return <group>{segments.map((s, i) => <mesh key={i} position={[wall.p1.xM + (s.from + s.to) / 2 * f.tx, (s.top + s.bottom) / 2, wall.p1.zM + (s.from + s.to) / 2 * f.tz]} rotation={[0, Math.atan2(-f.tz, f.tx), 0]} onClick={click} onPointerMove={hover} onPointerOut={leave} castShadow={solid} receiveShadow={solid}><boxGeometry args={[s.to - s.from, s.top - s.bottom, wall.thicknessM]} />{solid ? <meshStandardMaterial color="#f1efeb" roughness={.95} /> : <meshStandardMaterial color={wall.isBoundary ? '#e8e0d7' : '#d1c4b6'} transparent opacity={wall.isBoundary ? .65 : 1} />}</mesh>)}</group>;
 }
 
 function ArtworkMesh({ artwork, placement: p, report }: { artwork: Artwork; placement: PlacementDraft; report: (id: string, message: string) => void }) {
