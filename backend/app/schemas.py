@@ -49,6 +49,8 @@ class ExhibitionPatch(ContractModel):
     # matching the contract's optional-but-non-nullable properties.
     title: str = Field(default=None, max_length=120)
     description: str = Field(default=None, max_length=400)
+    # Exhibition poster ADR: a ready poster asset of this exhibition, null removes the poster, omitted keeps it.
+    posterAssetId: str | None = Field(default=None, min_length=1)
 
 
 class VisibilityPatch(ContractModel):
@@ -268,9 +270,15 @@ class DirectionalLight(ContractModel):
     zM: float = Field(ge=-20, le=20)
 
 
+class SpotLight(ContractModel):
+    color: str = Field(pattern=r"^#[0-9a-fA-F]{6}$")
+    intensity: float = Field(ge=0, le=3)
+
+
 class LightingSettings(ContractModel):
     ambientIntensity: float = Field(ge=0, le=3)
     directional: DirectionalLight
+    spot: SpotLight = Field(default=None)   # ADR-0014: optional; never stored or returned as null
 
 
 class LightingWrite(ContractModel):
@@ -282,6 +290,7 @@ class FinalRequestCreate(ContractModel):
     layoutId: str = Field(min_length=1, max_length=80)
     message: str = Field(default="", max_length=300)
     includeChat: bool = Field(default=False)
+    chatSummaryId: str = Field(default=None, min_length=1, max_length=80)
 
 
 class FinalRequestDecision(ContractModel):
@@ -292,3 +301,7 @@ class FinalRequestDecision(ContractModel):
 
 class FinalReportRegenerate(ContractModel):
     includeChat: bool = Field(default=None)
+
+
+class ChatSummaryCreate(ContractModel):
+    """ADR-0015: the request body is an empty object."""

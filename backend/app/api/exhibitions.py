@@ -3,10 +3,11 @@ from uuid import uuid4
 from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, HTTPException, Response, Path as ApiPath
 from sqlalchemy import select, update
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
+from app.config import get_settings
 from app.database import get_db
-from app.models import Artwork, Door, Exhibition, Layout, Member, User, UserSession, Wall, Placement
+from app.models import Artwork, Asset, Door, Exhibition, Layout, Member, User, UserSession, Wall, Placement
 from app.schemas import ExhibitionCreate, ExhibitionPatch, FinalLayoutWrite, MemberRolePatch, VisibilityPatch
 from app.security import current_user, optional_session, csrf_session
 from app.api.geometry_layout import edit_access, fail
@@ -15,14 +16,29 @@ from app.services.final_requests import broadcast_changed, supersede_pending
 router = APIRouter(prefix="/api/exhibitions", tags=["Exhibitions"])
 
 
+def poster_url(db: Session | None, row: Exhibition) -> str | None:
+    """Temporary GET URL of the exhibition poster; None without a ready poster or without a bucket (the bucket stays private)."""
+    if not db or not row.poster_asset_id or not get_settings().s3_bucket:
+        return None
+    asset = db.get(Asset, row.poster_asset_id)
+    if not asset or asset.status != "ready":
+        return None
+    from app.api.assets_artworks import _s3
+    return _s3().generate_presigned_url("get_object", Params={"Bucket": get_settings().s3_bucket, "Key": asset.object_key}, ExpiresIn=600)
+
+
 def exhibition_dto(row: Exhibition):
-    return {
+    result = {
         "id": row.id, "ownerId": row.owner_id, "title": row.title,
         "description": row.description, "visibility": row.visibility,
         "widthM": row.width_m, "depthM": row.depth_m,
         "geometryVersion": row.geometry_version, "finalLayoutId": row.final_layout_id,
         "version": row.version,
     }
+    url = poster_url(object_session(row), row)
+    if url:
+        result["posterUrl"] = url   # omitted, never null, when there is no poster
+    return result
 
 
 def can_view(db: Session, exhibition: Exhibition, user: User | None) -> bool:
@@ -93,15 +109,22 @@ def patch_exhibition(exhibition_id: Annotated[str, ApiPath(alias="id", min_lengt
     edit_access(db, row, user)
     if body.expectedVersion != row.version:
         fail(409, "VERSION_CONFLICT", "전시 정보가 수정되었습니다.", {"latestVersion": row.version})
+    updates = body.model_dump(exclude_unset=True)
+    if updates.get("posterAssetId") is not None:
+        asset = db.get(Asset, updates["posterAssetId"])
+        if not asset or asset.exhibition_id != row.id:
+            fail(404, "NOT_FOUND", "이 전시에 올린 포스터 파일을 찾을 수 없습니다.")
+        if asset.purpose != "poster" or asset.status != "ready":
+            fail(409, "ASSET_NOT_READY", "업로드가 끝난 포스터 파일만 지정할 수 있습니다.")
     cas = db.execute(update(Exhibition).where(Exhibition.id == exhibition_id,
         Exhibition.version == body.expectedVersion).values(version=body.expectedVersion + 1).execution_options(synchronize_session=False))
     if cas.rowcount != 1:
         db.rollback()
         latest = db.scalar(select(Exhibition.version).where(Exhibition.id == exhibition_id))
         fail(409, "VERSION_CONFLICT", "전시 정보가 수정되었습니다.", {"latestVersion": latest})
-    updates = body.model_dump(exclude_unset=True)
     if "title" in updates: row.title = updates["title"].strip()
     if "description" in updates: row.description = updates["description"]
+    if "posterAssetId" in updates: row.poster_asset_id = updates["posterAssetId"]   # explicit null removes the poster
     row.version = body.expectedVersion + 1
     db.commit(); db.refresh(row)
     return exhibition_dto(row)

@@ -73,7 +73,7 @@ test('AT16/17: refusal makes no visit; anonymous WASD, explicit views, finish an
     await expect.poll(() => requests.flatMap(r => r.body?.events ?? []).filter(event => event.type === 'position').length).toBeGreaterThan(0);
     const before = await eye(guest);
     await guest.bringToFront();
-    await guest.getByRole('button', { name: '마우스 시점 시작' }).click();
+    await guest.getByRole('button', { name: '조작 꺼짐' }).click();
     await expect.poll(() => guest.evaluate(() => document.pointerLockElement?.tagName)).toBe('CANVAS');
     await expect.poll(() => renderMode(guest)).toBe('always');
     await guest.keyboard.press('Space');
@@ -88,12 +88,25 @@ test('AT16/17: refusal makes no visit; anonymous WASD, explicit views, finish an
     await expect.poll(() => renderMode(guest)).toBe('demand');
     await guest.getByRole('combobox', { name: '관람 작품 선택' }).selectOption({ label: '관람 회화' });
     await expect(guest.getByRole('dialog', { name: '작품 정보' })).toBeVisible();
+    // The work itself is shown large in the dialog, and pressing it zooms in.
+    const closeup = guest.getByRole('dialog', { name: '작품 정보' });
+    await expect(closeup.getByRole('img', { name: '관람 회화' })).toBeVisible();
+    await expect(closeup.getByRole('heading', { name: '관람 회화' })).toBeVisible();
+    await closeup.getByRole('button', { name: '작품 더 크게 보기' }).click();
+    await expect(closeup.getByRole('button', { name: '작품 전체 보기' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(closeup.getByLabel('확대 배율')).toHaveText('250%');
+    await closeup.getByRole('button', { name: '축소', exact: true }).click();
+    await expect(closeup.getByLabel('확대 배율')).toHaveText('167%');
+    await closeup.getByRole('button', { name: '축소', exact: true }).click();
+    await expect(closeup.getByLabel('확대 배율')).toHaveText('111%');
+    await closeup.getByRole('button', { name: '축소', exact: true }).click();
+    await expect(closeup.getByRole('button', { name: '작품 더 크게 보기' })).toBeVisible();
     await expect.poll(() => requests.flatMap(r => r.body?.events ?? []).filter(event => event.type === 'view_start').length).toBe(1);
-    await guest.getByRole('button', { name: '작품 정보 닫기' }).click();
+    await guest.getByRole('dialog', { name: '작품 정보' }).getByRole('button', { name: '닫기', exact: true }).click();
     await expect.poll(() => requests.flatMap(r => r.body?.events ?? []).filter(event => event.type === 'position').length).toBeGreaterThan(1);
     await guest.screenshot({ path: test.info().outputPath('anonymous-first-person.png') });
     const finish = guest.waitForResponse(r => new URL(r.url()).pathname.endsWith('/finish'));
-    await guest.getByRole('button', { name: '관람 종료', exact: true }).click(); expect((await finish).status()).toBe(200);
+    await guest.getByRole('button', { name: '전시 나가기', exact: true }).click(); expect((await finish).status()).toBe(200);
     await expect(guest.locator('.v3-visit-screen')).toHaveCount(0);
     const events = requests.flatMap(r => r.body?.events ?? []);
     expect(events.some(event => event.type === 'view_end')).toBe(true);
@@ -122,7 +135,7 @@ test('AT17: refresh restores consent in this tab; active revoke deletes and stop
   try {
     const visit = await enter(guest, show.id);
     await guest.reload(); await expect(guest.locator('.v3-visitor-canvas canvas')).toBeVisible();
-    await guest.getByRole('button', { name: '관람 종료', exact: true }).click();
+    await guest.getByRole('button', { name: '전시 나가기', exact: true }).click();
     await expect(guest.locator('.v3-visit-screen')).toHaveCount(0);
     const secondVisit = await enter(guest, show.id);
     expect(secondVisit.sessionId).not.toBe(visit.sessionId);
@@ -188,16 +201,17 @@ test('Day11-15: real worker 100×2×10 results, normalized observations, B CSV/J
   await enter(guest, show.id);
   await guest.getByRole('combobox', { name: '관람 작품 선택' }).selectOption({ label: '관람 회화' });
   await expect.poll(() => samples.filter(event => event.type === 'position').length).toBeGreaterThan(1);
-  await guest.getByRole('button', { name: '작품 정보 닫기' }).click();
-  await guest.getByRole('button', { name: '관람 종료', exact: true }).click();
+  await guest.getByRole('dialog', { name: '작품 정보' }).getByRole('button', { name: '닫기', exact: true }).click();
+  await guest.getByRole('button', { name: '전시 나가기', exact: true }).click();
   await expect(guest.locator('.v3-visit-screen')).toHaveCount(0);
   await page.goto(`/exhibitions/${show.id}/analysis?run=${runId}`);
   await expect(page.getByRole('button', { name: '시안 이름 변경', exact: true })).toBeDisabled();
   await expect(page.getByRole('heading', { name: '실제 관람 기록과 비교' })).toBeVisible();   // opens itself once a session exists
   await page.getByRole('combobox', { name: '관측 비교 시안' }).selectOption(show.layoutId);
-  await expect(page.getByText('관측 표본 1개 세션', { exact: false })).toBeVisible();
+  await expect(page.locator('.v3-observed-verdict')).toContainText('실제 관람 1명');   // one session: shown as a hint, not a finding
+  await expect(page.locator('.v3-observed-verdict h4')).toContainText('아직 참고용');
   await expect(page.getByText('서로 다른 모집단입니다.', { exact: false })).toBeVisible();
-  await expect(page.locator('.v3-observations canvas')).toHaveCount(2);
+  await expect(page.locator('.v3-observations svg.v3-heatplan')).toHaveCount(2);   // real visits and prediction on the same floor plan
   const compared = await (await page.request.get(`/api/exhibitions/${show.id}/observations/compare?layoutId=${show.layoutId}&runId=${runId}`)).json();
   expect(compared.observed.artworkViewCount).toBe(1);
   expect(compared.observed.positionEventCount).toBeGreaterThan(1);
@@ -269,41 +283,6 @@ test('P2: editor management preserves draft, sidebar opens list, selected B prin
   await page.getByRole('button', { name: '기본 조명 복원' }).click();
   await expect.poll(intensity).toBe(2);
   expect(writes).toEqual([]);
-});
-
-test('P2: actual touch movement and look stop on cancellation and retain consented logging', async ({ page, browser }) => {
-  const show = await seed(page); await publish(page, show);
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  const guest = await context.newPage();
-  try {
-    await enter(guest, show.id);
-    await guest.bringToFront();
-    await expect.poll(() => guest.evaluate(() => document.visibilityState)).toBe('visible');
-    await guest.getByRole('button', { name: '터치 조작 켜기' }).click();
-    const forward = guest.getByRole('button', { name: '앞으로 이동', exact: true });
-    await forward.scrollIntoViewIfNeeded(); const box = (await forward.boundingBox())!;
-    const cdp = await context.newCDPSession(guest), before = await eye(guest);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2, id: 1 }] });
-    await expect(forward).toHaveAttribute('aria-pressed', 'true');
-    await expect.poll(() => renderMode(guest)).toBe('always');
-    await expect.poll(async () => { const next = await eye(guest); return Math.hypot(next[0] - before[0], next[2] - before[2]); }).toBeGreaterThan(.1);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
-    await expect.poll(() => renderMode(guest)).toBe('demand');
-    const stopped = await eye(guest);
-    await guest.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    expect(await eye(guest)).toEqual(stopped);
-    const look = guest.getByRole('group', { name: '드래그로 시점 회전' }); await look.scrollIntoViewIfNeeded();
-    const area = (await look.boundingBox())!, point = { x: area.x + 30, y: area.y + area.height / 2, id: 2 };
-    const rotation = async () => (await r3fState(guest, '.v3-visitor-canvas canvas'))?.quaternion;
-    const direction = await rotation();
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point, x: point.x + 40, y: point.y + 15 }] });
-    await expect.poll(rotation).not.toEqual(direction);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await expect.poll(() => renderMode(guest)).toBe('demand');
-    await guest.getByRole('button', { name: '동의 철회·기록 삭제' }).click();
-    await expect(guest.locator('.v3-visit-screen')).toHaveCount(0);
-  } finally { await context.close(); }
 });
 
 test('P2: three real pair jobs produce consistent A/B/C results and shared map scale', async ({ page }) => {

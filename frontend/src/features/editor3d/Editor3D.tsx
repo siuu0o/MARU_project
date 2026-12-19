@@ -8,6 +8,9 @@ import { api } from '../../lib/api/client';
 import { placementTransform, validatePlacement, wallFrame, wallHit } from '../editor2d/coordinates';
 import type { EditorViewProps } from '../editor2d/PlanCanvas';
 import { LightingControls, useSavedLighting } from './Lighting';
+import { publishLightingDraft } from './lightingDraft';
+import { ExhibitionPreview } from './ExhibitionPreview';
+import { FullscreenIcon } from '../visitor/ImmersiveStage';
 import { ArtworkSpots, Frame, GalleryEnvironment, GalleryFloorMaterial, GalleryLighting } from '../visitor/GalleryLook';
 import { VideoArtwork } from './VideoArtwork';
 
@@ -21,8 +24,11 @@ export class RenderBoundary extends Component<{ children: ReactNode; fallback: R
 export default function Editor3D({ scene, selected, draft, previews, select, place, change, editable }: EditorViewProps & { change: (draft: PlacementDraft) => void; editable: boolean }) {
   const { geometry } = scene;
   const lighting = useSavedLighting(scene.layout.id, scene.lighting);
+  // The management sheet's 3D preview shows lighting that is adjusted here but not saved yet.
+  useEffect(() => { publishLightingDraft(scene.layout.id, lighting.dirty ? lighting.settings : null); }, [scene.layout.id, lighting.dirty, lighting.settings]);
+  useEffect(() => () => publishLightingDraft(scene.layout.id, null), [scene.layout.id]);
   const isNewPlacement = !scene.placements.some(placement => placement.artworkId === selected);
-  const [cameraMode, setCameraMode] = useState(true), [tool, setTool] = useState<'move' | 'rotate'>('move');
+  const [cameraMode, setCameraMode] = useState(true), [tool, setTool] = useState<'move' | 'rotate'>('move'), [viewing, setViewing] = useState(false);
   const dragging = useRef<{ start: Vector3; plane: Plane; draft: PlacementDraft; clientX: number; clientY: number; rotate: boolean } | null>(null);
   const suppressDragClick = useRef(false);
   useEffect(() => { setCameraMode(!selected || !draft); dragging.current = null; }, [selected, !!draft]);
@@ -88,7 +94,7 @@ export default function Editor3D({ scene, selected, draft, previews, select, pla
     <Canvas onPointerDownCapture={() => { suppressDragClick.current = false; }} onCreated={({ camera }) => { camera.lookAt(geometry.widthM / 2, 0, geometry.depthM / 2); camera.updateMatrixWorld(); }} onPointerMissed={() => { if (!suppressDragClick.current) setCameraMode(true); }} camera={{ position: [geometry.widthM * .8, Math.max(geometry.widthM, geometry.depthM), geometry.depthM * 1.7], fov: 48 }} dpr={[1, 1.5]} gl={{ antialias: true }} shadows="soft">
       {/* ADR-0012: the editor shows the same gallery lighting as the public view (without ceiling and lamps), so lighting edits can be judged here. */}
       <color attach="background" args={['#f2ede6']} /><GalleryLighting settings={lighting.settings} geometry={geometry} /><GalleryEnvironment />
-      <ArtworkSpots items={[...items].map(([id, placement]) => ({ id, placement }))} geometry={geometry} fixtures={false} />
+      <ArtworkSpots items={[...items].map(([id, placement]) => ({ id, placement }))} geometry={geometry} settings={lighting.settings} fixtures={false} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[geometry.widthM / 2, -.015, geometry.depthM / 2]} onClick={event => { event.stopPropagation(); if (suppressDragClick.current) return; if (!cameraMode && isNewPlacement && draft?.mode === 'floor') place({ xM: event.point.x, zM: event.point.z }); setHover(null); setCameraMode(true); }} onPointerMove={event => { if (!dragging.current && !cameraMode && isNewPlacement && draft?.mode === 'floor') setHover({ artworkId: selected, placement: { ...draft, xM: event.point.x, zM: event.point.z } }); }} onPointerOut={() => setHover(null)} receiveShadow><planeGeometry args={[geometry.widthM, geometry.depthM]} /><GalleryFloorMaterial geometry={geometry} reflect={false} /></mesh>
       {geometry.walls.map(w => <WallMesh key={w.id} wall={w} geometry={geometry} click={event => clickWall(event, w)} hover={event => {
         if (dragging.current || cameraMode || !isNewPlacement || draft?.mode !== 'wall') return;
@@ -107,6 +113,9 @@ export default function Editor3D({ scene, selected, draft, previews, select, pla
       })}
       <OrbitControls makeDefault enabled={cameraMode} target={[geometry.widthM / 2, 0, geometry.depthM / 2]} minDistance={1} maxDistance={100} />
     </Canvas><LightingControls state={lighting} editable={editable} />
+    {/* The full-screen button opens the visitor's eye-level view of this layout (saved placements, current lighting). */}
+    <button type="button" className="v3-three-expand" aria-label="전체 화면으로 3D 전시 보기" title="전체 화면으로 3D 전시 보기" onClick={() => setViewing(true)}><FullscreenIcon /></button>
+    {viewing && <ExhibitionPreview exhibition={scene.exhibition} layouts={[scene.layout]} layoutId={scene.layout.id} close={() => setViewing(false)} />}
   </RenderBoundary>{draft && <div className="v3-three-tools"><button type="button" className={`button ${!cameraMode && tool === 'move' ? '' : 'secondary'}`} aria-pressed={!cameraMode && tool === 'move'} onClick={() => { setTool('move'); setCameraMode(false); }}>작품 이동</button><button type="button" className={`button ${!cameraMode && tool === 'rotate' ? '' : 'secondary'}`} aria-pressed={!cameraMode && tool === 'rotate'} onClick={() => { setTool('rotate'); setCameraMode(false); }}>작품 회전</button><button type="button" className={`button ${cameraMode ? '' : 'secondary'}`} aria-pressed={cameraMode} onClick={() => setCameraMode(true)}>전시장 조작</button></div>}<div className="v3-three-help">{cameraMode ? '전시장 조작: 마우스로 회전·휠 확대·오른쪽 드래그 이동' : '작품 편집: 작품을 드래그해 이동 · 작품 회전 또는 Shift+드래그로 회전 · 벽/바닥 클릭 시 카메라 조작 복귀'} · 우측 배치 저장으로 확정{Object.keys(previews).length > 0 && <div>다른 참여자의 미저장 미리보기</div>}{Object.entries(assetStates).filter(([, message]) => message).map(([id, message]) => <div key={id}>{scene.artworks.find(a => a.id === id)?.title}: {message}</div>)}</div></div>;
 }
 

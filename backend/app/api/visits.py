@@ -54,14 +54,10 @@ def public_intro(exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1)
     exhibition, layout = _public_exhibition(db, exhibition_id)
     result = {"exhibitionId": exhibition.id, "title": exhibition.title, "description": exhibition.description,
               "finalLayoutId": layout.id}
-    if exhibition.poster_asset_id:
-        from app.models import Asset
-        from app.config import get_settings
-        asset = db.get(Asset, exhibition.poster_asset_id)
-        if asset and asset.status == "ready" and get_settings().s3_bucket:
-            from app.api.assets_artworks import _s3
-            result["posterUrl"] = _s3().generate_presigned_url("get_object", Params={"Bucket": get_settings().s3_bucket,
-                                                "Key": asset.object_key}, ExpiresIn=600)
+    from app.api.exhibitions import poster_url
+    url = poster_url(db, exhibition)
+    if url:
+        result["posterUrl"] = url
     return result
 
 
