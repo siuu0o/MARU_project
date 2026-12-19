@@ -128,3 +128,20 @@ test('after Enter sends, the caret stays in the chat box so the next message can
   await expect(panel.getByRole('alert')).toBeVisible();
   await expect(input).toHaveValue('실패할 메시지'); await expect(input).toBeFocused();
 });
+
+test('my chat bubbles keep a gap from the message list scrollbar', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  const chat = await chatServer(page);
+  for (let index = 0; index < 20; index++) chat.add(`내 메시지 ${index + 1}`);
+  await page.goto('/exhibitions/ex-1/editor');
+  await page.getByRole('button', { name: /^전시 채팅/ }).click();
+  const list = page.getByRole('list', { name: '전시 채팅 메시지' });
+  await expect(list.getByRole('listitem')).toHaveCount(20);
+  const gap = await list.evaluate(element => {
+    const bubble = element.querySelector('li.mine p')!.getBoundingClientRect(), box = element.getBoundingClientRect();
+    const scrollbarLeft = box.left + element.clientLeft + element.clientWidth;
+    return { scrolls: element.scrollHeight > element.clientHeight, gap: Math.round(scrollbarLeft - bubble.right) };
+  });
+  expect(gap.scrolls).toBe(true);
+  expect(gap.gap).toBeGreaterThanOrEqual(10);
+});
