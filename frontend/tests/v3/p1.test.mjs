@@ -42,7 +42,7 @@ test('MP4 is artwork-only and respects 30MiB MIME/extension limits', () => {
 test('lighting editor values map to the approved scene fields without losing meters or color', () => {
   const values = { ambient: .4, intensity: 4.3, color: '#aabbcc', x: -8, y: .5, z: 20, spotColor: '#ffe8c9', spot: 1 };
   assert.deepEqual(fromLighting(toLighting(values)), values); assert.deepEqual(fromLighting(), defaults);
-  // ADR-0013: the optional spot is left out while it equals the built-in look, and read back as that default.
+  // ADR-0014: the optional spot is left out while it equals the built-in look, and read back as that default.
   assert.equal('spot' in toLighting(values), false); assert.equal(fromLighting(toLighting(values)).spot, 1);
   const spot = { ...values, spotColor: '#ffd9a0', spot: 0 };
   assert.deepEqual(toLighting(spot).spot, { color: '#ffd9a0', intensity: 0 }); assert.deepEqual(fromLighting(toLighting(spot)), spot);
