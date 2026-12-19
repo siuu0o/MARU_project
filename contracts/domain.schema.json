@@ -1158,7 +1158,7 @@
             "color",
             "intensity"
           ],
-          "description": "ADR-0013: 작품 스포트라이트. 없으면 기본값(색 #ffe8c9, 밝기 1).",
+          "description": "ADR-0014: 작품 스포트라이트. 없으면 기본값(색 #ffe8c9, 밝기 1).",
           "properties": {
             "color": {
               "type": "string",

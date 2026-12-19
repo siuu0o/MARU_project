@@ -1,5 +1,5 @@
 // ADR-0012 (B): the gallery look of the public visitor view, also shown in the 3D editor so lighting edits can be judged.
-// Presentation only; the one saved value is the artwork spot colour and brightness (ADR-0013).
+// Presentation only; the one saved value is the artwork spot colour and brightness (ADR-0014).
 import { useMemo } from 'react';
 import { Environment, Lightformer, MeshReflectorMaterial } from '@react-three/drei';
 import { CanvasTexture, Object3D, RepeatWrapping, SRGBColorSpace } from 'three';
@@ -11,7 +11,7 @@ import { ceilingHeight, ceilingStrips, frameBars, MAX_SPOTS, spotFor } from './g
 const WALL_WHITE = '#f1efeb';
 /** Flat ambient light hides every form; in gallery mode most of it is replaced by soft light from above. */
 const AMBIENT_SHARE = .3;
-/** Light power of one artwork spot when the saved multiplier is 1 (ADR-0013). */
+/** Light power of one artwork spot when the saved multiplier is 1 (ADR-0014). */
 const SPOT_POWER = 70;
 
 function canvasTexture(size: number, draw: (context: CanvasRenderingContext2D, random: () => number) => void) {

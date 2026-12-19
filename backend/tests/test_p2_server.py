@@ -253,7 +253,7 @@ def test_lighting_default_save_conflict_scene_and_duplicate(test_client):
 
 
 def test_lighting_spot_is_optional_saved_copied_and_validated(test_client):
-    """ADR-0013: artwork spot colour and brightness."""
+    """ADR-0014: artwork spot colour and brightness."""
     client, factory = test_client
     csrf = register(client, "spot@example.com", "Owner"); ex = create_exhibition(client, csrf)
     path = f"/api/layouts/{ex['layoutId']}/lighting"; CP = "/api/layouts/{id}/lighting"; head = {"X-CSRF-Token": csrf}

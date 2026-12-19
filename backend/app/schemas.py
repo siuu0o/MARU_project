@@ -278,7 +278,7 @@ class SpotLight(ContractModel):
 class LightingSettings(ContractModel):
     ambientIntensity: float = Field(ge=0, le=3)
     directional: DirectionalLight
-    spot: SpotLight = Field(default=None)   # ADR-0013: optional; never stored or returned as null
+    spot: SpotLight = Field(default=None)   # ADR-0014: optional; never stored or returned as null
 
 
 class LightingWrite(ContractModel):
