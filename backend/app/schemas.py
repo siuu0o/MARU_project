@@ -268,9 +268,15 @@ class DirectionalLight(ContractModel):
     zM: float = Field(ge=-20, le=20)
 
 
+class SpotLight(ContractModel):
+    color: str = Field(pattern=r"^#[0-9a-fA-F]{6}$")
+    intensity: float = Field(ge=0, le=3)
+
+
 class LightingSettings(ContractModel):
     ambientIntensity: float = Field(ge=0, le=3)
     directional: DirectionalLight
+    spot: SpotLight = Field(default=None)   # ADR-0013: optional; never stored or returned as null
 
 
 class LightingWrite(ContractModel):

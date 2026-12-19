@@ -98,7 +98,7 @@ export default function VisitorViewer({ scene, paused, onPosition, onArtwork, on
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[geometry.widthM / 2, -.015, geometry.depthM / 2]} receiveShadow>
             <planeGeometry args={[geometry.widthM, geometry.depthM]} /><GalleryFloorMaterial geometry={geometry} />
           </mesh>
-          <ArtworkSpots items={scene.placements.map(placement => ({ id: placement.id, placement }))} geometry={geometry} />
+          <ArtworkSpots items={scene.placements.map(placement => ({ id: placement.id, placement }))} geometry={geometry} settings={fromLighting(scene.lighting)} />
           {geometry.walls.map(wall => <WallMesh key={wall.id} wall={wall} geometry={geometry} click={() => {}} hover={() => {}} leave={() => {}} solid />)}
           {scene.placements.map(placement => {
             const art = scene.artworks.find(art => art.id === placement.artworkId); if (!art) return null;

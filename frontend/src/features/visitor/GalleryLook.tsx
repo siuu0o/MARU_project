@@ -1,5 +1,5 @@
 // ADR-0012 (B): the gallery look of the public visitor view, also shown in the 3D editor so lighting edits can be judged.
-// Presentation only: no server data, no contract field.
+// Presentation only; the one saved value is the artwork spot colour and brightness (ADR-0013).
 import { useMemo } from 'react';
 import { Environment, Lightformer, MeshReflectorMaterial } from '@react-three/drei';
 import { CanvasTexture, Object3D, RepeatWrapping, SRGBColorSpace } from 'three';
@@ -11,6 +11,8 @@ import { ceilingHeight, ceilingStrips, frameBars, MAX_SPOTS, spotFor } from './g
 const WALL_WHITE = '#f1efeb';
 /** Flat ambient light hides every form; in gallery mode most of it is replaced by soft light from above. */
 const AMBIENT_SHARE = .3;
+/** Light power of one artwork spot when the saved multiplier is 1 (ADR-0013). */
+const SPOT_POWER = 70;
 
 function canvasTexture(size: number, draw: (context: CanvasRenderingContext2D, random: () => number) => void) {
   const canvas = document.createElement('canvas');
@@ -123,11 +125,11 @@ export function GalleryLighting({ settings, geometry }: { settings: Settings; ge
   </>;
 }
 
-function Spot({ position, target, railYaw, fixture }: { position: [number, number, number]; target: [number, number, number]; railYaw: number; fixture: boolean }) {
+function Spot({ position, target, railYaw, fixture, color, intensity }: { position: [number, number, number]; target: [number, number, number]; railYaw: number; fixture: boolean; color: string; intensity: number }) {
   const aim = useMemo(() => new Object3D(), []);
   return <>
     <primitive object={aim} position={target} />
-    <spotLight position={position} target={aim} color="#ffe8c9" intensity={70} distance={12} angle={.34} penumbra={.9} decay={1.6} />
+    <spotLight position={position} target={aim} color={color} intensity={SPOT_POWER * intensity} distance={12} angle={.34} penumbra={.9} decay={1.6} />
     {fixture && <>
       <mesh position={[position[0], position[1] + .045, position[2]]} rotation={[0, railYaw, 0]}><boxGeometry args={[1.6, .03, .04]} /><meshStandardMaterial color="#1d1b19" roughness={.6} /></mesh>
       <mesh position={[position[0], position[1] - .05, position[2]]}><cylinderGeometry args={[.04, .05, .14, 14]} /><meshStandardMaterial color="#1d1b19" roughness={.6} /></mesh>
@@ -136,11 +138,11 @@ function Spot({ position, target, railYaw, fixture }: { position: [number, numbe
 }
 
 /** fixtures=false (editor): only the light, no lamp or track floating above the open room. */
-export function ArtworkSpots({ items, geometry, fixtures = true }: { items: Array<{ id: string; placement: PlacementDraft }>; geometry: Geometry; fixtures?: boolean }) {
+export function ArtworkSpots({ items, geometry, settings, fixtures = true }: { items: Array<{ id: string; placement: PlacementDraft }>; geometry: Geometry; settings: Settings; fixtures?: boolean }) {
   const spots = items.slice(0, MAX_SPOTS).map(item => {
     try { return { id: item.id, ...spotFor(item.placement, geometry) }; } catch { return null; }   // a draft may point at a wall that was just removed
   });
-  return <>{spots.map(spot => spot && <Spot key={spot.id} position={spot.position} target={spot.target} railYaw={spot.railYaw} fixture={fixtures} />)}</>;
+  return <>{spots.map(spot => spot && <Spot key={spot.id} position={spot.position} target={spot.target} railYaw={spot.railYaw} fixture={fixtures} color={settings.spotColor} intensity={settings.spot} />)}</>;
 }
 
 export function Frame({ placement }: { placement: PlacementDraft }) {
