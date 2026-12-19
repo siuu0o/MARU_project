@@ -315,5 +315,14 @@ class WebSocketHub:
                 except Exception:
                     pass
 
+    async def close_exhibition(self, exhibition_id: str):
+        """ADR-0016: the exhibition is gone (its locks went with it); close its connections without an event."""
+        for client in list(self.clients.values()):
+            if client.exhibition_id == exhibition_id:
+                try:
+                    await client.socket.close(code=4404, reason="Exhibition deleted")
+                except Exception:
+                    pass
+
 
 hub = WebSocketHub()

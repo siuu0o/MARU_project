@@ -102,7 +102,8 @@ def test_review_flow_permissions_and_publish_gate(test_client):
     # Pending artwork placed in the final layout blocks publishing.
     with factory() as db:
         db.add(Placement(id=str(uuid4()), layout_id=ex["layoutId"], artwork_id=art, mode="wall", wall_id=f"{ex['id']}-north",
-                         offset_m=3, center_y_m=1.5, side=1, width_m=1, height_m=.8, depth_m=.03, rotation_deg=0, version=1)); db.commit()
+                         offset_m=3, center_y_m=1.5, side=1, width_m=1, height_m=.8, depth_m=.03, rotation_deg=0, version=1))
+        db.get(Exhibition, ex["id"]).final_layout_id = ex["layoutId"]; db.commit()   # ADR-0016: nothing is final at creation
     owner_csrf = login(client, "rev-owner@example.com")
     version = client.get(f"/api/exhibitions/{ex['id']}").json()["version"]
     r = client.patch(f"/api/exhibitions/{ex['id']}/visibility", headers={"X-CSRF-Token": owner_csrf},

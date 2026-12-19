@@ -32,4 +32,4 @@ def test_populated_ab_exports_preserve_final_layout_and_coordinates(test_client)
         assert arts[wall_art]['placement']['offsetM']==offset and arts[wall_art]['title']==title
         assert arts[floor_art]['placement']['xM']==x
     with factory() as db:
-        e=db.get(Exhibition,ex['id']);assert e.final_layout_id==ex['layoutId'] and e.version==1
+        e=db.get(Exhibition,ex['id']);assert e.final_layout_id is None and e.version==1   # ADR-0016: exports decide nothing

@@ -17,7 +17,7 @@ def test_live_route_inventory_is_bidirectional():
     actual = {(p, m) for p, ops in raw_openapi()['paths'].items() for m in ops if m in METHODS}
     assert actual == expected, {'missing': expected-actual, 'extra': actual-expected}
     # 47 v3 + rename (ADR-0003) + report.pdf (ADR-0005) + 5 P2 ops (ADR-0006) + 5 final-layout request ops (ADR-0010/0011)
-    assert len(actual) == 61
+    assert len(actual) == 62
 
 
 OPERATIONS = [(p, m) for p, ops in CONTRACT['paths'].items() for m in ops if m in METHODS]
@@ -150,7 +150,7 @@ def test_guest_bearer_empty_body_and_error_contract(test_client):
     client,_=test_client; csrf=register(client,'guest-owner@example.com','Owner'); ex=create_exhibition(client,csrf)
     art=seed_artwork(test_client[1],ex)
     with test_client[1]() as db:
-        db.add(Placement(id=str(uuid4()),layout_id=ex['layoutId'],artwork_id=art,mode='wall',wall_id=f"{ex['id']}-north",offset_m=2,center_y_m=1.5,side=1,width_m=1,height_m=0.8,depth_m=0.03,rotation_deg=0)); db.commit()
+        db.add(Placement(id=str(uuid4()),layout_id=ex['layoutId'],artwork_id=art,mode='wall',wall_id=f"{ex['id']}-north",offset_m=2,center_y_m=1.5,side=1,width_m=1,height_m=0.8,depth_m=0.03,rotation_deg=0)); db.get(Exhibition,ex['id']).final_layout_id=ex['layoutId']; db.commit()
     r=client.patch(f"/api/exhibitions/{ex['id']}/visibility",headers={'X-CSRF-Token':csrf},json={'visibility':'public','expectedVersion':1})
     assert r.status_code==200
     r=client.post('/api/visits/start',json={'exhibitionId':ex['id'],'consent':{'accepted':True,'version':'v1'}})

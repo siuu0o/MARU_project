@@ -61,6 +61,10 @@ def _save_artifacts(run_id: str, result: dict) -> None:
     uploaded: list[str] = []
     try:
         run = db.get(SimulationRun, run_id)
+        if not run:
+            # ADR-0016: the exhibition was deleted while this run was computing; nothing is stored or uploaded.
+            log.info("simulation_skipped_deleted", extra={"service": "worker", "event": "simulation_skipped_deleted", "runId": run_id})
+            return
         for layout_id, value in result.items():
             heat_json = json.dumps(value["heatmap"], separators=(",", ":"), sort_keys=True)
             path_json = json.dumps(value["paths"], separators=(",", ":"), sort_keys=True)
@@ -106,6 +110,8 @@ def execute_run(run_id: str) -> None:
     db = SessionLocal()
     try:
         run = db.get(SimulationRun, run_id)
+        if not run:
+            return   # ADR-0016: deleted with its exhibition right after it was claimed
         snapshot, params = json.loads(run.input_snapshot_json), json.loads(run.params_json)
     finally:
         db.close()
