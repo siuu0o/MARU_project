@@ -338,7 +338,7 @@ def artwork_dto(db: Session, artwork: Artwork):
     from app.models import Asset
     asset = db.get(Asset, artwork.asset_id)
     result = {"id": artwork.id, "exhibitionId": artwork.exhibition_id, "title": artwork.title,
-              "kind": artwork.kind, "assetId": artwork.asset_id,
+              "description": artwork.description or "", "kind": artwork.kind, "assetId": artwork.asset_id,
               "assetStatus": asset.status if asset else "failed",
               "reviewStatus": artwork.review_status or "approved", "reviewNote": artwork.review_note}
     from app.config import get_settings
