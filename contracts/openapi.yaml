@@ -405,9 +405,9 @@ paths:
     patch:
       tags:
       - Exhibitions
-      summary: 전시 제목/설명 수정
+      summary: 전시 제목/설명/포스터 수정
       operationId: patch_api_exhibitions_id
-      description: 'v3 공통 계약: 전시 제목/설명 수정. 서버가 소속/권한/공개 잠금과 입력을 검증한다.'
+      description: 'v3 공통 계약: 전시 제목/설명/포스터 수정. 서버가 소속/권한/공개 잠금과 입력을 검증한다. ADR-0013: posterAssetId는 이 전시에 올린 purpose=poster, status=ready 자산만 받는다(아니면 409 ASSET_NOT_READY, 다른 전시 자산이면 404). null이면 포스터를 지워 기본 이미지로 되돌리고, 생략하면 그대로 둔다. 응답과 전시 조회(GET 목록·단건)는 포스터가 있으면 posterUrl(임시 GET URL)을 담는다.'
       parameters:
       - name: id
         in: path
@@ -441,6 +441,12 @@ paths:
                 description:
                   type: string
                   maxLength: 400
+                posterAssetId:
+                  description: 'ADR-0013: 이 전시의 purpose=poster, status=ready 자산 ID. null이면 포스터 제거(기본 이미지), 생략하면 유지.'
+                  anyOf:
+                  - type: string
+                    minLength: 1
+                  - type: 'null'
               required:
               - expectedVersion
       responses:

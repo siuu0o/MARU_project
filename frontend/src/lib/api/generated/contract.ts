@@ -42,7 +42,7 @@ export interface Operations {
   get_api_exhibitions: { body: undefined; response: { "items": Array<Exhibition> } };
   post_api_exhibitions: { body: { "title": string; "description"?: string; "widthM": number; "depthM": number }; response: { "id": string; "ownerId": string; "visibility": "private"; "layoutId": string } };
   get_api_exhibitions_id: { body: undefined; response: Exhibition };
-  patch_api_exhibitions_id: { body: { "expectedVersion": number; "title"?: string; "description"?: string }; response: Exhibition };
+  patch_api_exhibitions_id: { body: { "expectedVersion": number; "title"?: string; "description"?: string; "posterAssetId"?: (string | null) }; response: Exhibition };
   patch_api_exhibitions_id_visibility: { body: { "visibility": "private" | "public"; "expectedVersion": number }; response: Exhibition };
   put_api_exhibitions_id_final_layout: { body: { "layoutId": string; "expectedVersion": number }; response: Exhibition };
   get_api_exhibitions_id_members: { body: undefined; response: { "items": Array<{ "userId": string; "name": string; "role": "owner" | "edit" | "view" }> } };
