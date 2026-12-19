@@ -6,6 +6,11 @@ import { useUi } from '../../components/ui';
 import { useExhibitionCollaboration } from '../collaboration/ExhibitionCollaboration';
 import { mergeMessages } from './messages';
 
+// Local calendar day of a message, used to print the date once where the day changes.
+const dayKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+const dayLabel = (date: Date) => `${date.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })} (${date.toLocaleDateString('ko-KR', { weekday: 'short' })})`;
+const timeLabel = (date: Date) => date.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
+
 export function ChatPanel({ exhibitionId, layoutId, visibility }: { exhibitionId: string; layoutId: string; visibility: 'public' | 'private' }) {
   const cache = useQueryClient(), { user } = useUi();
   const collaboration = useExhibitionCollaboration();
@@ -90,7 +95,14 @@ export function ChatPanel({ exhibitionId, layoutId, visibility }: { exhibitionId
     <section id={panelId} className="v3-chat" aria-label="전시 채팅" hidden={!open} onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); close(); } }}>
       <header className="v3-chat-head"><h2>전시 채팅</h2><button type="button" className="v3-chat-close" aria-label="채팅 닫기" onClick={close}>×</button></header>
       <div className="v3-chat-sr"><p role="status">{visibility === 'public' ? '공개 전시 · 채팅 자동 새로고침' : connected ? '채팅 연결됨' : '채팅 연결 확인 중 · 이력 자동 동기화'}</p><p>전시 참여자만 볼 수 있는 채팅입니다. 최근 1,000개까지 표시합니다.</p></div>
-      <ol ref={list} aria-label="전시 채팅 메시지">{messages.map(message => { const mine = !!user && message.userId === user.id; return <li key={message.seq} data-message-seq={message.seq} className={mine ? 'mine' : 'theirs'}><div className="v3-chat-meta"><b>{mine ? '나' : message.userName}</b><time dateTime={message.createdAt}>{new Date(message.createdAt).toLocaleString()}</time></div><p>{message.body}</p></li>; })}</ol>
+      <ol ref={list} aria-label="전시 채팅 메시지">{messages.map((message, index) => {
+        const mine = !!user && message.userId === user.id, at = new Date(message.createdAt), day = dayKey(at);
+        const newDay = index === 0 || dayKey(new Date(messages[index - 1].createdAt)) !== day;
+        return <li key={message.seq} data-message-seq={message.seq} className={mine ? 'mine' : 'theirs'}>
+          {newDay && <div className="v3-chat-day"><time dateTime={day}>{dayLabel(at)}</time></div>}
+          <div className="v3-chat-meta"><b>{mine ? '나' : message.userName}</b><time dateTime={message.createdAt} title={at.toLocaleString('ko-KR')}>{timeLabel(at)}</time></div><p>{message.body}</p>
+        </li>;
+      })}</ol>
       {!messages.length && <p className="v3-chat-empty">아직 메시지가 없습니다.</p>}
       {(more || error) && <button type="button" className="v3-chat-reload" onClick={() => void synchronize.current().catch(() => {})}>{more ? '메시지 더 불러오기' : '채팅 다시 불러오기'}</button>}
       {error && <p role="alert">{error}</p>}

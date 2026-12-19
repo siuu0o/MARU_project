@@ -6,7 +6,7 @@ import type { ChatMessage } from '../../../src/lib/api/generated/contract';
 async function chatServer(page: Page, { postDelayMs = 0, failNext = false } = {}) {
   const messages: ChatMessage[] = [], posted: string[] = [];
   const state = { failNext };
-  const add = (body: string, userName = 'Alice', userId = 'user-1') => { const message: ChatMessage = { id: `msg-${messages.length + 1}`, seq: messages.length + 1, exhibitionId: 'ex-1', userId, userName, body, createdAt: new Date().toISOString() }; messages.push(message); return message; };
+  const add = (body: string, userName = 'Alice', userId = 'user-1', createdAt = new Date().toISOString()) => { const message: ChatMessage = { id: `msg-${messages.length + 1}`, seq: messages.length + 1, exhibitionId: 'ex-1', userId, userName, body, createdAt }; messages.push(message); return message; };
   await page.route('**/api/exhibitions/ex-1/chat/messages**', async route => {
     if (route.request().method() === 'POST') {
       const { body } = route.request().postDataJSON() as { body: string };
@@ -144,4 +144,26 @@ test('my chat bubbles keep a gap from the message list scrollbar', async ({ page
   });
   expect(gap.scrolls).toBe(true);
   expect(gap.gap).toBeGreaterThanOrEqual(10);
+});
+
+test.describe('chat times in Seoul', () => {
+  test.use({ timezoneId: 'Asia/Seoul', locale: 'ko-KR' });
+  test('the date is printed once where the day changes and each message shows only the time', async ({ page }) => {
+    const server = new FixtureServer(); await server.attach(page);
+    const chat = await chatServer(page);
+    chat.add('어제 밤', 'Bob', 'user-2', '2026-12-18T14:00:00Z');
+    chat.add('자정 넘어', 'Bob', 'user-2', '2026-12-18T16:30:00Z');
+    chat.add('오늘 낮', 'Alice', 'user-1', '2026-12-19T04:05:00Z');
+    chat.add('조금 뒤', 'Alice', 'user-1', '2026-12-19T04:37:00Z');
+    await page.goto('/exhibitions/ex-1/editor');
+    await page.getByRole('button', { name: /^전시 채팅/ }).click();
+    const list = page.getByRole('list', { name: '전시 채팅 메시지' });
+    await expect(list.locator('.v3-chat-day')).toHaveText(['2026년 12월 18일 (금)', '2026년 12월 19일 (토)']);
+    await expect(list.locator('.v3-chat-meta time')).toHaveText(['오후 11:00', '오전 1:30', '오후 1:05', '오후 1:37']);
+    await expect(list.getByRole('listitem').nth(0).locator('.v3-chat-day')).toHaveCount(1);
+    await expect(list.getByRole('listitem').nth(1).locator('.v3-chat-day')).toHaveCount(1);
+    await expect(list.getByRole('listitem').nth(2).locator('.v3-chat-day')).toHaveCount(0);
+    await expect(list.getByRole('listitem').nth(3).locator('.v3-chat-day')).toHaveCount(0);
+    await expect(list.locator('.v3-chat-meta time').first()).toHaveAttribute('title', /2026\. 12\. 18\./);
+  });
 });
