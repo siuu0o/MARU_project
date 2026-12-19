@@ -15,6 +15,9 @@ function Walk({ scene, paused, position, touch, ready }: { scene: Scene; paused:
   const { camera, gl, invalidate } = useThree(), keys = useRef(new Set<string>());
   const posture = useRef({ offset: 0, velocity: 0 }), jump = useRef(false);
   const boxes = useMemo(() => colliders(scene), [scene]);
+  // The mouse look may lock the canvas or the element around it (which one depends on when the controls attach; it differed in Safari).
+  // Either way the visitor is walking, so both count.
+  const walking = useCallback(() => { const held = document.pointerLockElement; return !!held && (held === gl.domElement || held.contains(gl.domElement)); }, [gl]);
   useLayoutEffect(() => {
     const start = spawn(scene); camera.position.set(start.xM, EYE_HEIGHT, start.zM);
     camera.lookAt(scene.geometry.widthM / 2, EYE_HEIGHT, scene.geometry.depthM / 2); position(start);
@@ -23,20 +26,20 @@ function Walk({ scene, paused, position, touch, ready }: { scene: Scene; paused:
   }, [scene.layout.id]);
   useLayoutEffect(() => {
     const down = (event: KeyboardEvent) => {
-      if (paused || document.pointerLockElement !== gl.domElement || !['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight', 'Space'].includes(event.code)) return;
+      if (paused || !walking() || !['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight', 'Space'].includes(event.code)) return;
       event.preventDefault(); keys.current.add(event.code);
       if (event.code === 'Space' && !event.repeat) jump.current = true;
     };
     const up = (event: KeyboardEvent) => { keys.current.delete(event.code); };
     const clear = () => { keys.current.clear(); jump.current = false; posture.current = { offset: 0, velocity: 0 }; camera.position.y = EYE_HEIGHT; invalidate(); };
-    const pointerChange = () => { if (document.pointerLockElement !== gl.domElement) clear(); };
+    const pointerChange = () => { if (!walking()) clear(); };
     document.addEventListener('keydown', down); document.addEventListener('keyup', up);
     document.addEventListener('pointerlockchange', pointerChange); window.addEventListener('blur', clear);
     ready(); invalidate();
     return () => { document.removeEventListener('keydown', down); document.removeEventListener('keyup', up);
       document.removeEventListener('pointerlockchange', pointerChange); window.removeEventListener('blur', clear); keys.current.clear(); };
-  }, [gl, paused, camera, invalidate, ready]);
-  useEffect(() => { if (paused && document.pointerLockElement === gl.domElement) document.exitPointerLock(); }, [paused, gl]);
+  }, [walking, paused, camera, invalidate, ready]);
+  useEffect(() => { if (paused && walking()) document.exitPointerLock(); }, [paused, walking]);
   const forward = useMemo(() => new Vector3(), []), right = useMemo(() => new Vector3(), []), up = useMemo(() => new Vector3(0, 1, 0), []);
   useFrame((_, elapsed) => {
     if (paused || document.hidden) return;
@@ -46,7 +49,7 @@ function Walk({ scene, paused, position, touch, ready }: { scene: Scene; paused:
       camera.rotation.x = Math.max(-Math.PI / 2 + .05, Math.min(Math.PI / 2 - .05, camera.rotation.x - gesture.lookY * .005));
       gesture.lookX = 0; gesture.lookY = 0;
     }
-    const held = document.pointerLockElement === gl.domElement ? keys.current : new Set<string>();
+    const held = walking() ? keys.current : new Set<string>();
     const crouch = held.has('ControlLeft') || held.has('ControlRight');
     const nextPosture = advancePosture(posture.current, elapsed, jump.current, crouch);
     posture.current = nextPosture; jump.current = false; camera.position.y = nextPosture.eyeHeight;
