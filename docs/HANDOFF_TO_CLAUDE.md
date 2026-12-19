@@ -19,8 +19,8 @@
 | --- | --- |
 | 작업 worktree | `/private/tmp/maru-day12-integration` (재부팅 시 사라짐 → `git worktree prune && git worktree add /private/tmp/maru-day12-integration feature/b-day13-integration`) |
 | 최신 통합 브랜치 | `feature/b-day13-integration @ 6c240ee` (origin push 완료) |
-| ADR-0010·0011 계약 | `feature/contract-final-layout-approval` (push 완료). ADR 2개 + 계약(59 ops / 32 types, WS `finalRequest.changed`) + 생성 타입. **B 승인, A 승인 대기** |
-| ADR-0010·0011 서버 | `feature/b-final-layout-approval` (push 완료, 통합 브랜치 + 계약 브랜치 병합 위에 구현). **A 승인 전에는 통합 브랜치에 병합·배포하지 않는다** |
+| ADR-0010·0011 계약 | `feature/contract-final-layout-approval` (push 완료). ADR 2개 + 계약(59 ops / 32 types, WS `finalRequest.changed`) + 생성 타입. A·B 승인 완료(Accepted), 통합 브랜치에 병합됨 |
+| ADR-0010·0011 서버 | `feature/b-final-layout-approval` (push 완료, 통합 브랜치 + 계약 브랜치 병합 위에 구현). 통합 브랜치에 병합됨. EC2 배포는 아직 |
 | 원본 폴더 | `/Users/ialim/Desktop/3_2/CloudComputing/MARU/MARU_project` = 옛 `feature/b-ops-cloudwatch` + 남의 미커밋 수정. **여기서 개발·커밋 금지**, 미커밋 파일 보존 |
 | Python | 원본의 `backend/.venv/bin/python`을 worktree 루트에서 `PYTHONPATH=backend`로 사용 |
 | Node | 24.22.3 (`~/.nvm/versions/node/v24.22.3`), npm 11.19.1 |
@@ -67,7 +67,10 @@
 > 승인 요청은 처음부터 보고서(`FinalLayoutRequest.report`)와 함께 받는다. 보고서 완료는 WS가 아니라 목록 `GET` 재조회로 확인한다.
 > migration `c0a1f2e3d4b5`(테이블 2개 추가). 외부 AI는 기본 꺼짐(`MARU_REPORT_PROVIDER=none`). Gemini 실제 호출은 사용자 키로 로컬에서 확인했다(모델 `gemini-3.5-flash-lite`, 가짜 데이터 1회). 키는 53자 형식이고 EC2에는 아직 넣지 않았다.
 > 검사: backend 249 passed, 2 xfailed; contracts PASS; frontend npm ci·typecheck·build·unit 40 통과(E2E는 화면 변경이 없어 돌리지 않음).
-> **남은 일**: A 승인(계약 브랜치 PR 리뷰) → A 화면 → 통합 브랜치 병합 → EC2 배포(운영 migration은 사용자 확인 + 백업) → Gemini 키로 실제 호출 확인.
+> **A 승인 후(2026-12-19 밤)**: A가 계약을 승인했다(사용자 전달). 두 브랜치를 통합 브랜치에 병합했다(병합 커밋 1ebda14 이후가 최신).
+> 병합 후 검사: backend 249 passed, 2 xfailed; contracts PASS; frontend typecheck·build·unit 40; e2e 25, integration 8, p1 8, p2 5, ws 4 통과
+> (`MARU_BROWSER_CHANNEL=chrome`, `PYTHON=<원본 venv python>` 필요. E2E가 `frontend/docs/test-results`를 덮어쓰므로 끝나면 `git checkout`으로 되돌린다).
+> **남은 일**: A 화면(아직) → EC2 배포(운영 migration `c0a1f2e3d4b5`은 사용자 확인 + 백업, `/etc/maru/maru.env`에 Gemini 키) → 실제 화면에서 보고서 확인 → AT-20.
 
 1. **ADR-0010 최종 시안 승인 요청(요청 → 승인/반려)** — 사용자 결정 사항:
    - "작품별 승인은 필요 없고, **최종 시안 승인**이 필요하다."
