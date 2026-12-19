@@ -42,6 +42,7 @@
 | `chat.message` | 서버→전시 전체 | `message`(ChatMessage) | REST POST 저장 성공 후 발행(ADR-0006). 재연결 시 `GET chat/messages?afterSeq=` |
 | `artwork.reviewed` | 서버→전시 전체 | `artworkId,reviewStatus,reviewNote` | 승인·반려 저장 후 발행(ADR-0006) |
 | `lighting.committed` | 서버→해당 시안 | `layoutId,version` | 조명 PUT 성공 후 발행; 클라이언트는 GET lighting으로 갱신(ADR-0006) |
+| `finalRequest.changed` | 서버→전시 전체 | `request`(FinalLayoutRequest) | 승인 요청 생성·승인·반려·철회·superseded 저장 후 발행(ADR-0010). 승인이면 `GET /api/exhibitions/{id}`로 전시를 다시 읽는다. 보고서 완료는 방송하지 않으므로 목록 `GET`으로 확인. 재연결 시 목록 `GET`을 신뢰 |
 | `server.error` | 서버→요청자 | `code,message,refEventId?` | WS 오류(저장되지 않음) |
 | `ping`, `pong` | 양방향 | `nonce` | 선택적 생존 확인, 30초 이상 유휴 시 서버 정리 |
 

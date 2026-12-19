@@ -1078,6 +1078,383 @@ paths:
           content:
             application/json:
               schema: *id001
+  /api/exhibitions/{id}/final-layout/requests:
+    get:
+      tags:
+      - Exhibitions
+      summary: 최종 시안 승인 요청 목록 (ADR-0010)
+      operationId: get_api_exhibitions_id_final_layout_requests
+      description: 'ADR-0010: 전시 참여자(owner/edit/view)만. 최신순 최대 50개. status로 거를 수 있다. 각 요청에 보고서(report, ADR-0011)가 들어 있고, 보고서가 queued/running이면 이 목록을 다시 읽어 확인한다.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: resource ID
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - pending
+          - approved
+          - rejected
+          - withdrawn
+          - superseded
+        description: 이 상태의 요청만
+      security:
+      - maruSession: []
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: ./domain.schema.json#/$defs/FinalLayoutRequest
+                required:
+                - items
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema: *id001
+        '403':
+          description: 권한 없음
+          content:
+            application/json:
+              schema: *id001
+        '404':
+          description: 없음/타 전시
+          content:
+            application/json:
+              schema: *id001
+        '422':
+          description: 요청 검증 실패
+          content:
+            application/json:
+              schema: *id001
+    post:
+      tags:
+      - Exhibitions
+      summary: 최종 시안 승인 요청 만들기 (ADR-0010)
+      operationId: post_api_exhibitions_id_final_layout_requests
+      description: 'ADR-0010: edit 멤버만(owner는 403, 바로 확정한다). 대기 중 요청은 시안마다 1개(같은 시안에 또 요청하면 409 REQUEST_PENDING), 서로 다른 시안은 여러 개 가능. 이미 최종인 시안은 409 LAYOUT_ALREADY_FINAL, 공개 중 409 PUBLIC_LOCKED. 만들면 보고서가 queued로 붙는다(ADR-0011). includeChat=true일 때만 전시 채팅을 외부 AI 요약에 쓴다. 저장 후 WS finalRequest.changed.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: resource ID
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+        description: GET /api/auth/csrf로 발급된 토큰
+      security:
+      - maruSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                layoutId:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+                message:
+                  type: string
+                  maxLength: 300
+                includeChat:
+                  type: boolean
+              required:
+              - layoutId
+      responses:
+        '201':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: ./domain.schema.json#/$defs/FinalLayoutRequest
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema: *id001
+        '403':
+          description: 권한 없음
+          content:
+            application/json:
+              schema: *id001
+        '404':
+          description: 없음/타 전시
+          content:
+            application/json:
+              schema: *id001
+        '409':
+          description: 충돌
+          content:
+            application/json:
+              schema: *id001
+        '422':
+          description: 요청 검증 실패
+          content:
+            application/json:
+              schema: *id001
+  /api/exhibitions/{id}/final-layout/requests/{requestId}:
+    delete:
+      tags:
+      - Exhibitions
+      summary: 최종 시안 승인 요청 철회 (ADR-0010)
+      operationId: delete_api_exhibitions_id_final_layout_requests_requestid
+      description: 'ADR-0010: 요청한 본인만, 대기 중일 때만(아니면 409 REQUEST_CLOSED). 상태가 withdrawn이 된다. 공개 중 409 PUBLIC_LOCKED. 저장 후 WS finalRequest.changed.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: resource ID
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: 승인 요청 ID
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+        description: GET /api/auth/csrf로 발급된 토큰
+      security:
+      - maruSession: []
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  request:
+                    $ref: ./domain.schema.json#/$defs/FinalLayoutRequest
+                required:
+                - request
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema: *id001
+        '403':
+          description: 권한 없음
+          content:
+            application/json:
+              schema: *id001
+        '404':
+          description: 없음/타 전시
+          content:
+            application/json:
+              schema: *id001
+        '409':
+          description: 충돌
+          content:
+            application/json:
+              schema: *id001
+  /api/exhibitions/{id}/final-layout/requests/{requestId}/decision:
+    post:
+      tags:
+      - Exhibitions
+      summary: 최종 시안 승인 요청 승인·반려 (ADR-0010)
+      operationId: post_api_exhibitions_id_final_layout_requests_requestid_decision
+      description: 'ADR-0010: 전시 소유자만. approved는 같은 트랜잭션에서 finalLayoutId를 바꾸고 전시 version을 1 올린다(expectedVersion 불일치 409 VERSION_CONFLICT). 요청 뒤 시안 배치가 바뀌었으면 409 LAYOUT_CHANGED(details: requestedVersion, latestVersion). 승인되면 다른 대기 요청은 superseded. rejected는 note 필수(없으면 422 DECISION_NOTE_REQUIRED)이고 expectedVersion을 검사하지 않는다. 이미 닫힌 요청 409 REQUEST_CLOSED, 공개 중 409 PUBLIC_LOCKED. 보고서 상태와 무관하게 결정할 수 있다. 저장 후 WS finalRequest.changed.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: resource ID
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: 승인 요청 ID
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+        description: GET /api/auth/csrf로 발급된 토큰
+      security:
+      - maruSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                decision:
+                  type: string
+                  enum:
+                  - approved
+                  - rejected
+                note:
+                  type: string
+                  minLength: 1
+                  maxLength: 300
+                expectedVersion:
+                  type: integer
+                  minimum: 1
+              required:
+              - decision
+              - expectedVersion
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  request:
+                    $ref: ./domain.schema.json#/$defs/FinalLayoutRequest
+                  exhibition:
+                    $ref: ./domain.schema.json#/$defs/Exhibition
+                required:
+                - request
+                - exhibition
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema: *id001
+        '403':
+          description: 권한 없음
+          content:
+            application/json:
+              schema: *id001
+        '404':
+          description: 없음/타 전시
+          content:
+            application/json:
+              schema: *id001
+        '409':
+          description: 충돌
+          content:
+            application/json:
+              schema: *id001
+        '422':
+          description: 요청 검증 실패
+          content:
+            application/json:
+              schema: *id001
+  /api/exhibitions/{id}/final-layout/requests/{requestId}/report:
+    post:
+      tags:
+      - Exhibitions
+      summary: 승인 요청 보고서 다시 만들기 (ADR-0011)
+      operationId: post_api_exhibitions_id_final_layout_requests_requestid_report
+      description: 'ADR-0011: 요청자 또는 소유자. 대기 중 요청만(아니면 409 REQUEST_CLOSED). 만드는 중이면 409 REPORT_IN_PROGRESS. 요청당 3회까지(넘으면 429 REPORT_LIMIT). includeChat을 생략하면 이전 값을 유지한다. 보고서는 queued로 돌아가고 목록 GET으로 완료를 확인한다.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: resource ID
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: 승인 요청 ID
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+        description: GET /api/auth/csrf로 발급된 토큰
+      security:
+      - maruSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                includeChat:
+                  type: boolean
+      responses:
+        '202':
+          description: 접수
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  request:
+                    $ref: ./domain.schema.json#/$defs/FinalLayoutRequest
+                required:
+                - request
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema: *id001
+        '403':
+          description: 권한 없음
+          content:
+            application/json:
+              schema: *id001
+        '404':
+          description: 없음/타 전시
+          content:
+            application/json:
+              schema: *id001
+        '409':
+          description: 충돌
+          content:
+            application/json:
+              schema: *id001
+        '422':
+          description: 요청 검증 실패
+          content:
+            application/json:
+              schema: *id001
+        '429':
+          description: 다시 만들기 횟수 초과
+          content:
+            application/json:
+              schema: *id001
   /api/invitations/accept:
     post:
       tags:
