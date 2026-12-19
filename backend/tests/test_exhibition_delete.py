@@ -115,3 +115,30 @@ def test_worker_skips_a_run_whose_exhibition_was_deleted(queue, monkeypatch):
     monkeypatch.setattr(worker, "get_settings", lambda: SimpleNamespace(s3_bucket="private-test"))
     worker._save_artifacts("deleted-run", {"layout": {"heatmap": {}, "paths": {}, "metrics": {}}})
     worker.execute_run("deleted-run")
+
+
+def test_owner_clears_the_final_layout_but_not_while_public(test_client):
+    """ADR-0017: layoutId null goes back to "nothing decided"; pending requests stay."""
+    client, factory = test_client
+    ex, (b,), editor_csrf = setup(client, factory)   # A안 is final here
+    path = f"/api/exhibitions/{ex['id']}/final-layout"
+    pending = create(client, ex, editor_csrf, b).json()
+    assert client.put(path, headers={"X-CSRF-Token": editor_csrf}, json={"expectedVersion": 1, "layoutId": None}).status_code == 403
+    owner = {"X-CSRF-Token": login(client, OWNER)}
+    assert client.put(path, headers=owner, json={"expectedVersion": 1}).status_code == 422   # layoutId must be sent
+    assert client.put(path, headers=owner, json={"expectedVersion": 9, "layoutId": None}).status_code == 409
+    with factory() as db:
+        db.get(Exhibition, ex["id"]).visibility = "public"; db.commit()
+    r = client.put(path, headers=owner, json={"expectedVersion": 1, "layoutId": None})
+    assert r.status_code == 409 and r.json()["error"]["code"] == "PUBLIC_LOCKED"
+    with factory() as db:
+        db.get(Exhibition, ex["id"]).visibility = "private"; db.commit()
+    r = client.put(path, headers=owner, json={"expectedVersion": 1, "layoutId": None})
+    assert r.status_code == 200, r.text; validate_response(r, "/api/exhibitions/{id}/final-layout", "put")
+    assert r.json()["finalLayoutId"] is None and r.json()["version"] == 2
+    listed = client.get(f"/api/exhibitions/{ex['id']}/final-layout/requests").json()["items"]
+    assert [(item["id"], item["status"]) for item in listed] == [(pending["id"], "pending")]
+    # A안 can be proposed again now, and the owner can decide again.
+    assert create(client, ex, login(client, EDITOR), ex["layoutId"]).status_code == 201
+    r = client.put(path, headers={"X-CSRF-Token": login(client, OWNER)}, json={"expectedVersion": 2, "layoutId": b})
+    assert r.status_code == 200 and r.json()["finalLayoutId"] == b

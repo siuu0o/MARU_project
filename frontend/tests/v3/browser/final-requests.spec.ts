@@ -194,3 +194,20 @@ test('several layouts go up for approval at once, also while the final layout is
   await expect(page.getByRole('dialog', { name: '최종 시안 승인 요청', exact: true })).toBeVisible();
   expect(api.calls).toHaveLength(2);
 });
+
+test('the owner can go back to no final layout from the management sheet (ADR-0017)', async ({ page }) => {
+  const server = new FixtureServer(); addLayoutB(server); server.scenes['lay-A'].exhibition.finalLayoutId = 'lay-A'; await server.attach(page);
+  await requestServer(page, server);
+  const sent: unknown[] = [];
+  await page.route('**/api/exhibitions/ex-1/final-layout', async route => {
+    sent.push(route.request().postDataJSON());
+    const show = server.scenes['lay-A'].exhibition; show.finalLayoutId = null; show.version++;
+    await route.fulfill({ json: show });
+  });
+  await page.goto('/exhibitions/ex-1/editor');
+  await page.getByRole('button', { name: /^관리/ }).click();
+  const pick = page.getByRole('combobox', { name: '최종 시안', exact: true });
+  await expect(pick).toHaveValue('lay-A');
+  await pick.selectOption({ label: '선택 안 함' });
+  await expect.poll(() => sent).toEqual([{ expectedVersion: 1, layoutId: null }]);
+});

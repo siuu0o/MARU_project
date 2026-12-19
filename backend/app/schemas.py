@@ -59,7 +59,7 @@ class VisibilityPatch(ContractModel):
 
 
 class FinalLayoutWrite(ContractModel):
-    layoutId: str
+    layoutId: str | None   # required; null clears the final layout (ADR-0017)
     expectedVersion: int = Field(ge=1)
 
 

@@ -237,17 +237,22 @@ async def set_final_layout(exhibition_id: Annotated[str, ApiPath(alias="id", min
     if row.owner_id != user.id: fail(403, "FORBIDDEN", "전시 소유자만 최종 시안을 지정할 수 있습니다.")
     if body.expectedVersion != row.version:
         fail(409, "VERSION_CONFLICT", "전시 정보가 수정되었습니다.", {"latestVersion": row.version})
-    layout = db.get(Layout, body.layoutId)
-    if not layout or layout.exhibition_id != row.id: fail(404, "NOT_FOUND", "전시의 시안을 찾을 수 없습니다.")
+    if body.layoutId is None:
+        # ADR-0017: back to "nothing decided". A public exhibition always has a final layout.
+        if row.visibility == "public": fail(409, "PUBLIC_LOCKED", "공개 중인 전시는 최종 시안을 비울 수 없습니다.")
+        layout = None
+    else:
+        layout = db.get(Layout, body.layoutId)
+        if not layout or layout.exhibition_id != row.id: fail(404, "NOT_FOUND", "전시의 시안을 찾을 수 없습니다.")
     cas = db.execute(update(Exhibition).where(Exhibition.id == exhibition_id,
         Exhibition.version == body.expectedVersion).values(version=body.expectedVersion + 1).execution_options(synchronize_session=False))
     if cas.rowcount != 1:
         db.rollback()
         latest = db.scalar(select(Exhibition.version).where(Exhibition.id == exhibition_id))
         fail(409, "VERSION_CONFLICT", "전시 정보가 수정되었습니다.", {"latestVersion": latest})
-    row.final_layout_id = layout.id; row.version = body.expectedVersion + 1
-    # ADR-0010: the owner decided directly, so every pending approval request is closed.
-    superseded = supersede_pending(db, row.id)
+    row.final_layout_id = layout.id if layout else None; row.version = body.expectedVersion + 1
+    # ADR-0010: the owner decided directly, so every pending approval request is closed. Clearing decides nothing, so they stay.
+    superseded = supersede_pending(db, row.id) if layout else []
     db.commit(); db.refresh(row)
     await broadcast_changed(db, superseded)
     return exhibition_dto(row)

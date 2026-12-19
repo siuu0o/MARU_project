@@ -46,7 +46,7 @@ export interface Operations {
   patch_api_exhibitions_id: { body: { "expectedVersion": number; "title"?: string; "description"?: string; "posterAssetId"?: (string | null) }; response: Exhibition };
   delete_api_exhibitions_id: { body: undefined; response: void };
   patch_api_exhibitions_id_visibility: { body: { "visibility": "private" | "public"; "expectedVersion": number }; response: Exhibition };
-  put_api_exhibitions_id_final_layout: { body: { "layoutId": string; "expectedVersion": number }; response: Exhibition };
+  put_api_exhibitions_id_final_layout: { body: { "layoutId": (string | null); "expectedVersion": number }; response: Exhibition };
   get_api_exhibitions_id_members: { body: undefined; response: { "items": Array<{ "userId": string; "name": string; "role": "owner" | "edit" | "view" }> } };
   patch_api_exhibitions_id_members_memberid: { body: { "role": "edit" | "view" }; response: { "memberId": string; "role": string } };
   delete_api_exhibitions_id_members_memberid: { body: undefined; response: void };

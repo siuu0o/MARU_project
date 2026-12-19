@@ -620,7 +620,7 @@ paths:
       - Exhibitions
       summary: owner만 최종 시안 확정
       operationId: put_api_exhibitions_id_final_layout
-      description: 'v3 공통 계약: owner만 최종 시안 확정. 서버가 소속/권한/공개 잠금과 입력을 검증한다.'
+      description: 'v3 공통 계약: owner만 최종 시안 확정. 서버가 소속/권한/공개 잠금과 입력을 검증한다. ADR-0017: layoutId가 null이면 확정을 푼다(finalLayoutId=null, version+1). 대기 중인 승인 요청은 그대로 둔다. 공개 중에는 풀 수 없다(409 PUBLIC_LOCKED).'
       parameters:
       - name: id
         in: path
@@ -646,7 +646,9 @@ paths:
               additionalProperties: false
               properties:
                 layoutId:
-                  type: string
+                  anyOf:
+                  - type: string
+                  - type: 'null'
                 expectedVersion:
                   type: integer
                   minimum: 1
