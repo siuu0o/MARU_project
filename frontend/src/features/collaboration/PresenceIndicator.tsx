@@ -67,9 +67,12 @@ export function PresenceIndicator({ me }: { me?: string }) {
     <span className="v3-sr-only" role="status">{status}{editable && ` · 참여자 ${peers.length}명 ${peers.map(peer => peer.name).join(', ')}`}</span>
     <button type="button" className="v3-presence-trigger" aria-expanded={open} aria-controls={popoverId}
       aria-label={`참여자 ${peers.length}명 보기 · ${label}`} onClick={() => setOpen(value => !value)}>
-      <span className={`v3-presence-dot is-${tone}`} aria-hidden="true" />
-      {first ? <span className="v3-presence-avatar" style={{ background: first.userId === me ? MINE : toneOf(first.userId) }} aria-hidden="true">{initial(first.name)}</span>
-        : <span className="v3-presence-avatar is-empty" aria-hidden="true">–</span>}
+      {/* The connection dot sits on the avatar's corner, inside the capsule. */}
+      <span className="v3-presence-me" aria-hidden="true">
+        {first ? <span className="v3-presence-avatar" style={{ background: first.userId === me ? MINE : toneOf(first.userId) }}>{initial(first.name)}</span>
+          : <span className="v3-presence-avatar is-empty">–</span>}
+        <span className={`v3-presence-dot is-${tone}`} />
+      </span>
       {more > 0 && <span className="v3-presence-more" aria-hidden="true">+{more}</span>}
     </button>
     {open && <div id={popoverId} className="v3-presence-popover" role="group" aria-label="참여자와 실시간 연결">

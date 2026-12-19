@@ -16,6 +16,12 @@ test('the header shows participants and the live connection in place of the API 
   // My avatar first, the others as +N.
   await expect(trigger.locator('.v3-presence-avatar')).toHaveText('A');
   await expect(trigger.locator('.v3-presence-more')).toHaveText('+1');
+  // The connection dot stays inside the capsule's outline.
+  const inside = await trigger.evaluate(element => {
+    const box = element.getBoundingClientRect(), dot = element.querySelector('.v3-presence-dot')!.getBoundingClientRect();
+    return dot.left >= box.left + 2 && dot.right <= box.right - 2 && dot.top >= box.top + 2 && dot.bottom <= box.bottom - 2;
+  });
+  expect(inside).toBe(true);
   // No size · visibility · role line under the exhibition title.
   const title = page.locator('.section-head').first();
   await expect(title.getByRole('heading', { name: server.scenes['lay-A'].exhibition.title })).toBeVisible();

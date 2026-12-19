@@ -121,3 +121,22 @@ test('a long catalogue scrolls inside its block instead of growing the editor', 
   expect(await list.evaluate(element => element.clientHeight)).toBeLessThanOrEqual(341);
   expect(await list.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
 });
+
+test('a long 작품 속성 form scrolls inside its block instead of growing the editor', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  await page.setViewportSize({ width: 1440, height: 760 });
+  await page.goto('/exhibitions/ex-1/editor');
+  await expect(page.getByRole('status').filter({ hasText: '실시간 연결됨' })).toBeVisible();
+  const panel = page.locator('.v3-props-panel'), canvas = page.locator('.v3-canvas-panel');
+  const height = (locator: typeof panel) => locator.evaluate(element => element.getBoundingClientRect().height);
+  const empty = await height(panel);
+  await page.getByRole('button', { name: /테스트 벽면 회화/ }).click();
+  const form = panel.locator('form.v3-form');
+  await expect(page.getByLabel('벽 시작에서 거리 (m)')).toBeEnabled();
+  // The block keeps the row's height (level with the canvas); the form scrolls inside it.
+  expect(await height(panel)).toBeCloseTo(empty, 0);
+  expect(await height(panel)).toBeCloseTo(await height(canvas), 0);
+  expect(await form.evaluate(element => element.scrollHeight > element.clientHeight + 40)).toBe(true);
+  const save = panel.getByRole('button', { name: '배치 저장' });
+  await save.scrollIntoViewIfNeeded(); await expect(save).toBeInViewport();
+});
