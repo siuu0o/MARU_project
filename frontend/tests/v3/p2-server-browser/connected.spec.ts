@@ -27,8 +27,9 @@ test('P2 server: server-side review rules without catalog review UI, real MP4 up
     await expect(row(page).getByRole('group', { name: '실제 MP4 영상 작업' }).getByRole('button')).toHaveText(['작품 수정', '작품 삭제']);
     await page.keyboard.press('Escape');
     const scene = await (await page.request.get(`/api/layouts/${show.layoutId}/scene`)).json(), art = scene.artworks[0];
-    expect(art.reviewStatus).toBe('pending');
-    // The server still enforces ADR-0006 review rules until B's follow-up; drive them through the API.
+    // ADR-0009 (B): every upload, an edit member's included, is approved at once.
+    expect(art.reviewStatus).toBe('approved');
+    // The review API stays for contract compatibility and keeps its rules; drive them directly.
     expect((await write(editor, `/api/exhibitions/${show.id}/artworks/${art.id}/review`, { decision: 'approved' })).status()).toBe(403);
     expect((await write(page, `/api/exhibitions/${show.id}/artworks/${art.id}/review`, { decision: 'rejected', note: '작품 설명을 보완해 주세요.' })).status()).toBe(200);
     await editor.getByRole('button', { name: /실제 MP4 영상 MP4 영상/ }).click();
