@@ -1714,6 +1714,131 @@
           "$ref": "#/$defs/FinalRequestReport"
         }
       }
+    },
+    "ChatSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "ADR-0015: 전시 채팅 요약. worker가 채운다(queued → running → ready/failed). summary/highlights/concerns는 문장이고 숫자는 messageCount·participantCount만 서버가 센다. source=rule은 AI 없이 만든 기본 요약.",
+      "required": [
+        "id",
+        "exhibitionId",
+        "status",
+        "source",
+        "summary",
+        "highlights",
+        "concerns",
+        "messageCount",
+        "participantCount",
+        "upToSeq",
+        "requestedBy",
+        "createdAt",
+        "generatedAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "exhibitionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "running",
+            "ready",
+            "failed"
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "ai",
+                "rule"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "highlights": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "concerns": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "messageCount": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "요약에 넣은 메시지 수(최근 200개·8,000자까지)"
+        },
+        "participantCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "upToSeq": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "요약을 요청한 시점의 마지막 메시지 seq"
+        },
+        "requestedBy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "userId",
+            "name"
+          ],
+          "properties": {
+            "userId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 80
+            }
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "generatedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
     }
   }
 }

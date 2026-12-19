@@ -32,6 +32,7 @@ export type SimulationReplayRef = { "url": string; "tickSec": number; "repetitio
 export type SimulationReplay = { "version": 1; "layoutId": string; "repetition": number; "tickSec": number; "agentCount": number; "durationSec": number; "frames": Array<{ "t": number; "p": Array<Array<unknown>> }> };
 export type FinalRequestReport = { "status": "queued" | "running" | "ready" | "failed"; "source": ("ai" | "rule" | null); "summary": string; "highlights": Array<string>; "concerns": Array<string>; "facts": ({ "placementCount": number; "simulation": ({ "runId": string; "engineVersion": string; "visitorCount": (number | null); "repetitions": (number | null); "meanTravelDistanceM": number; "meanTravelTimeSec": number; "meanCongestionWaitSec": number; "artworks": Array<{ "artworkId": string; "title": string; "visitRate": number; "meanStaySec": number }> } | null); "observation": ({ "sessionCount": number; "artworkViewCount": number; "meanViewDurationSec": (number | null) } | null); "chat": ({ "messageCount": number; "participantCount": number } | null) } | null); "includedChat": boolean; "generatedAt": (string | null) };
 export type FinalLayoutRequest = { "id": string; "exhibitionId": string; "layoutId": string; "layoutName": string; "layoutVersion": number; "requestedBy": { "userId": string; "name": string }; "message": string; "status": "pending" | "approved" | "rejected" | "withdrawn" | "superseded"; "decisionNote": (string | null); "decidedBy": ({ "userId": string; "name": string } | null); "createdAt": string; "decidedAt": (string | null); "report": FinalRequestReport };
+export type ChatSummary = { "id": string; "exhibitionId": string; "status": "queued" | "running" | "ready" | "failed"; "source": ("ai" | "rule" | null); "summary": string; "highlights": Array<string>; "concerns": Array<string>; "messageCount": number; "participantCount": number; "upToSeq": number; "requestedBy": { "userId": string; "name": string }; "createdAt": string; "generatedAt": (string | null) };
 export interface Operations {
   get_api_healthz: { body: undefined; response: { "status": "ok"; "version": string } };
   get_api_auth_csrf: { body: undefined; response: { "csrfToken": string } };
@@ -51,8 +52,10 @@ export interface Operations {
   post_api_exhibitions_id_invitations: { body: InvitationCreate; response: { "invitationId": string; "inviteToken": string; "invitePath": string; "expiresAt": string } };
   get_api_exhibitions_id_chat_messages: { body: undefined; response: { "items": Array<ChatMessage>; "hasMore": boolean } };
   post_api_exhibitions_id_chat_messages: { body: { "body": string }; response: ChatMessage };
+  post_api_exhibitions_id_chat_summaries: { body: Record<string, never>; response: { "summary": ChatSummary } };
+  get_api_exhibitions_id_chat_summaries_latest: { body: undefined; response: { "summary": (ChatSummary | null) } };
   get_api_exhibitions_id_final_layout_requests: { body: undefined; response: { "items": Array<FinalLayoutRequest> } };
-  post_api_exhibitions_id_final_layout_requests: { body: { "layoutId": string; "message"?: string; "includeChat"?: boolean }; response: FinalLayoutRequest };
+  post_api_exhibitions_id_final_layout_requests: { body: { "layoutId": string; "message"?: string; "includeChat"?: boolean; "chatSummaryId"?: string }; response: FinalLayoutRequest };
   delete_api_exhibitions_id_final_layout_requests_requestid: { body: undefined; response: { "request": FinalLayoutRequest } };
   post_api_exhibitions_id_final_layout_requests_requestid_decision: { body: { "decision": "approved" | "rejected"; "note"?: string; "expectedVersion": number }; response: { "request": FinalLayoutRequest; "exhibition": Exhibition } };
   post_api_exhibitions_id_final_layout_requests_requestid_report: { body: { "includeChat"?: boolean }; response: { "request": FinalLayoutRequest } };
@@ -183,6 +186,16 @@ export const endpoints = {
     "method": "POST",
     "path": "/api/exhibitions/{id}/chat/messages",
     "requiresCsrf": true
+  },
+  "post_api_exhibitions_id_chat_summaries": {
+    "method": "POST",
+    "path": "/api/exhibitions/{id}/chat/summaries",
+    "requiresCsrf": true
+  },
+  "get_api_exhibitions_id_chat_summaries_latest": {
+    "method": "GET",
+    "path": "/api/exhibitions/{id}/chat/summaries/latest",
+    "requiresCsrf": false
   },
   "get_api_exhibitions_id_final_layout_requests": {
     "method": "GET",
