@@ -182,10 +182,9 @@ def create_artwork(exhibition_id: Annotated[str, ApiPath(alias="id", min_length=
         fail(422, "INVALID_ARTWORK", "영상 작품은 MP4 파일을 사용해야 합니다.")
     if body.kind in {"painting", "photo"} and not asset.mime_type.startswith("image/"):
         fail(422, "INVALID_ARTWORK", "회화와 사진 작품은 이미지 파일을 사용해야 합니다.")
-    # ADR-0006: the exhibition owner's uploads are approved; edit members' uploads await review.
-    status = "approved" if exhibition.owner_id == user.id else "pending"
+    # ADR-0009: per-artwork approval was dropped from the product; every upload (owner or edit member) is approved.
     art = Artwork(id=str(uuid4()), exhibition_id=exhibition_id, title=body.title.strip(), kind=body.kind, asset_id=asset.id,
-                  review_status=status)
+                  review_status="approved")
     db.add(art); db.commit(); db.refresh(art)
     return artwork_dto(db, art)
 
@@ -210,6 +209,8 @@ def patch_artwork(
     if not title:
         fail(422, "INVALID_ARTWORK", "작품 이름을 입력해 주세요.")
     artwork.title = title
+    if body.description is not None:   # ADR-0009: omitted keeps the current description, "" clears it
+        artwork.description = body.description.strip()
     db.commit()
     db.refresh(artwork)
     return artwork_dto(db, artwork)

@@ -170,6 +170,7 @@ class InvitationAccept(ContractModel):
 
 class ArtworkPatch(ContractModel):
     title: str = Field(min_length=1, max_length=120)
+    description: str = Field(default=None, max_length=400)   # ADR-0009: omitted keeps, "" clears; null is rejected
 
 
 class UploadInit(ContractModel):
