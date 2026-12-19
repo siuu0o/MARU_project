@@ -307,3 +307,15 @@ test('public state disables editing; invalid numeric draft does not crash render
   server.scenes['lay-A'].exhibition.visibility = 'private'; await page.reload(); await expect(page.getByRole('status').filter({ hasText: '실시간 연결됨' })).toBeVisible();
   await page.getByRole('button', { name: /테스트 조각/ }).click(); await page.getByLabel('가로 위치 x (m)').fill(''); await expect(page.getByRole('button', { name: '배치 저장' })).toBeDisabled(); await expect(page.getByRole('alert')).toContainText('숫자');
 });
+
+test('management sheet fits a 1280×720 window without scrolling', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/exhibitions/ex-1/manage');
+  await page.getByRole('button', { name: '관리', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: '전시 정보' });
+  await expect(sheet.getByRole('link', { name: '전시 편집' })).toBeVisible();
+  const size = await sheet.evaluate(element => ({ scroll: element.scrollHeight, client: element.clientHeight, top: element.getBoundingClientRect().top }));
+  expect(size.scroll).toBeLessThanOrEqual(size.client);
+  expect(size.top).toBeGreaterThanOrEqual(0);
+});
