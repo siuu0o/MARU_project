@@ -68,13 +68,14 @@ export function ChatPanel({ exhibitionId, layoutId, visibility }: { exhibitionId
   const close = () => { setOpen(false); toggle.current?.focus(); };
   const send = async (value = body) => {
     const text = value.trim(); if (!text || busy) return;
-    setBusy(true); setError('');
+    // Clear at once and keep the caret in the box so the next message can be typed while this one is being sent.
+    setBusy(true); setError(''); setBody('');
     try {
       const message = await api.call('post_api_exhibitions_id_chat_messages', { params: { id: exhibitionId }, body: { body: text } });
-      append([message]); setBody('');
+      append([message]);
       void synchronize.current().catch(() => setError('메시지는 저장됐지만 이력 갱신에 실패했습니다. 다시 불러와 주세요.'));
-    } catch (cause) { setError(errorMessage(cause)); }
-    finally { setBusy(false); }
+    } catch (cause) { setError(errorMessage(cause)); setBody(current => current || value); }
+    finally { setBusy(false); input.current?.focus(); }
   };
   // Enter sends, Shift+Enter adds a line; Enter that only finishes an IME (Hangul) composition is ignored.
   const sendOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -84,13 +85,12 @@ export function ChatPanel({ exhibitionId, layoutId, visibility }: { exhibitionId
   return <div className="v3-chat-float">
     <section id={panelId} className="v3-chat" aria-label="전시 채팅" hidden={!open} onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); close(); } }}>
       <header className="v3-chat-head"><h2>전시 채팅</h2><button type="button" className="v3-chat-close" aria-label="채팅 닫기" onClick={close}>×</button></header>
-      <p role="status">{visibility === 'public' ? '공개 전시 · 채팅 자동 새로고침' : connected ? '채팅 연결됨' : '채팅 연결 확인 중 · 이력 자동 동기화'}</p>
-      <p className="hint">전시 참여자만 볼 수 있는 채팅입니다. 최근 1,000개까지 표시합니다.</p>
+      <div className="v3-chat-sr"><p role="status">{visibility === 'public' ? '공개 전시 · 채팅 자동 새로고침' : connected ? '채팅 연결됨' : '채팅 연결 확인 중 · 이력 자동 동기화'}</p><p>전시 참여자만 볼 수 있는 채팅입니다. 최근 1,000개까지 표시합니다.</p></div>
       <ol ref={list} aria-label="전시 채팅 메시지">{messages.map(message => { const mine = !!user && message.userId === user.id; return <li key={message.seq} data-message-seq={message.seq} className={mine ? 'mine' : 'theirs'}><div className="v3-chat-meta"><b>{mine ? '나' : message.userName}</b><time dateTime={message.createdAt}>{new Date(message.createdAt).toLocaleString()}</time></div><p>{message.body}</p></li>; })}</ol>
       {!messages.length && <p className="v3-chat-empty">아직 메시지가 없습니다.</p>}
-      <button type="button" className="v3-chat-reload" onClick={() => void synchronize.current().catch(() => {})}>{more ? '메시지 더 불러오기' : '채팅 다시 불러오기'}</button>
-      <form onSubmit={event => { event.preventDefault(); void send(); }}><label>채팅 메시지<textarea ref={input} rows={2} value={body} maxLength={1000} disabled={busy} placeholder="Enter 전송 · Shift+Enter 줄바꿈" onChange={event => setBody(event.target.value)} onKeyDown={sendOnEnter} /></label><button className="button" disabled={busy || !body.trim()}>{busy ? '전송 중…' : '메시지 보내기'}</button></form>
+      {(more || error) && <button type="button" className="v3-chat-reload" onClick={() => void synchronize.current().catch(() => {})}>{more ? '메시지 더 불러오기' : '채팅 다시 불러오기'}</button>}
       {error && <p role="alert">{error}</p>}
+      <form onSubmit={event => { event.preventDefault(); void send(); }}><textarea ref={input} aria-label="채팅 메시지" rows={1} value={body} maxLength={1000} placeholder="Enter 전송 · Shift+Enter 줄바꿈" onChange={event => setBody(event.target.value)} onKeyDown={sendOnEnter} /><button className="v3-chat-send" aria-label="메시지 보내기" aria-busy={busy} disabled={busy || !body.trim()}><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button></form>
     </section>
     <button ref={toggle} type="button" className="v3-chat-fab" aria-label={unread > 0 ? `전시 채팅, 읽지 않은 메시지 ${unread}개` : '전시 채팅'} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(value => !value)}>
       <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12Z" /></svg>

@@ -3,15 +3,21 @@ import { FixtureServer } from './mock';
 import type { ChatMessage } from '../../../src/lib/api/generated/contract';
 
 // Chat REST stub on top of the fixture server: POST stores a message, GET returns those after afterSeq.
-async function chatServer(page: Page) {
+async function chatServer(page: Page, { postDelayMs = 0, failNext = false } = {}) {
   const messages: ChatMessage[] = [], posted: string[] = [];
+  const state = { failNext };
   const add = (body: string, userName = 'Alice', userId = 'user-1') => { const message: ChatMessage = { id: `msg-${messages.length + 1}`, seq: messages.length + 1, exhibitionId: 'ex-1', userId, userName, body, createdAt: new Date().toISOString() }; messages.push(message); return message; };
   await page.route('**/api/exhibitions/ex-1/chat/messages**', async route => {
-    if (route.request().method() === 'POST') { const { body } = route.request().postDataJSON() as { body: string }; posted.push(body); return route.fulfill({ status: 201, json: add(body) }); }
+    if (route.request().method() === 'POST') {
+      const { body } = route.request().postDataJSON() as { body: string };
+      if (postDelayMs) await new Promise(resolve => setTimeout(resolve, postDelayMs));
+      if (state.failNext) { state.failNext = false; return route.fulfill({ status: 500, json: { error: { code: 'INTERNAL', message: '전송 실패' } } }); }
+      posted.push(body); return route.fulfill({ status: 201, json: add(body) });
+    }
     const after = Number(new URL(route.request().url()).searchParams.get('afterSeq') ?? 0);
     return route.fulfill({ json: { items: messages.filter(message => message.seq > after), hasMore: false } });
   });
-  return { add, posted };
+  return { add, posted, state };
 }
 
 test('exhibition chat lives behind a floating button and Enter sends while Shift+Enter and IME Enter do not', async ({ page }) => {
@@ -79,4 +85,47 @@ test('own chat messages read as 나 on the right and others keep their name on t
   expect(a.left).toBe(0); expect(a.right).toBeGreaterThan(0);
   expect(b.right).toBe(0); expect(b.left).toBeGreaterThan(0);
   expect(a.background).not.toBe(b.background);
+});
+
+test('chat panel shows only the title, messages and an input with an arrow send button pinned to the bottom', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  const chat = await chatServer(page); chat.add('하나', 'Bob', 'user-2');
+  await page.goto('/exhibitions/ex-1/editor');
+  await page.getByRole('button', { name: /^전시 채팅/ }).click();
+  const panel = page.getByRole('region', { name: '전시 채팅' });
+  await expect(panel.getByRole('listitem')).toHaveCount(1);
+  const hidden = (await panel.locator('.v3-chat-sr').boundingBox())!;
+  expect(hidden.width).toBeLessThanOrEqual(1); expect(hidden.height).toBeLessThanOrEqual(1);
+  await expect(panel.locator('.v3-chat-sr')).toContainText('전시 참여자만 볼 수 있는');
+  await expect(panel.getByRole('status')).toHaveText(/채팅/);
+  await expect(panel.getByRole('button', { name: /다시 불러오기|더 불러오기/ })).toHaveCount(0);
+  const send = panel.getByRole('button', { name: '메시지 보내기' });
+  await expect(send).toHaveText(''); await expect(send.locator('svg')).toBeVisible(); await expect(send).toBeDisabled();
+  const input = panel.getByRole('textbox', { name: '채팅 메시지' });
+  const [box, sendBox, inputBox] = await Promise.all([panel.boundingBox(), send.boundingBox(), input.boundingBox()]);
+  expect(Math.abs((sendBox!.y + sendBox!.height) - (inputBox!.y + inputBox!.height))).toBeLessThanOrEqual(1);
+  expect(box!.y + box!.height - (inputBox!.y + inputBox!.height)).toBeLessThanOrEqual(24);
+  await input.fill('안녕'); await expect(send).toBeEnabled();
+});
+
+test('after Enter sends, the caret stays in the chat box so the next message can be typed at once', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  const chat = await chatServer(page, { postDelayMs: 400 });
+  await page.goto('/exhibitions/ex-1/editor');
+  await page.getByRole('button', { name: /^전시 채팅/ }).click();
+  const panel = page.getByRole('region', { name: '전시 채팅' }), input = panel.getByRole('textbox', { name: '채팅 메시지' });
+  await input.fill('첫 메시지'); await input.press('Enter');
+  await expect(input).toHaveValue(''); await expect(input).toBeFocused();
+  await page.keyboard.type('바로 이어서');
+  await expect(input).toHaveValue('바로 이어서');
+  await expect(panel.getByRole('listitem').filter({ hasText: '첫 메시지' })).toHaveCount(1);
+  await expect(input).toBeFocused(); await expect(input).toHaveValue('바로 이어서');
+  await page.keyboard.press('Enter');
+  await expect(panel.getByRole('listitem').filter({ hasText: '바로 이어서' })).toHaveCount(1);
+  await expect(input).toBeFocused();
+  expect(chat.posted).toEqual(['첫 메시지', '바로 이어서']);
+  chat.state.failNext = true;
+  await page.keyboard.type('실패할 메시지'); await page.keyboard.press('Enter');
+  await expect(panel.getByRole('alert')).toBeVisible();
+  await expect(input).toHaveValue('실패할 메시지'); await expect(input).toBeFocused();
 });
