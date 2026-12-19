@@ -90,7 +90,8 @@ export default function VisitorViewer({ scene, paused, onPosition, onArtwork, on
     const error = () => setLockError('마우스 시점을 시작하지 못했습니다. 브라우저 권한을 확인한 뒤 다시 눌러 주세요.');
     const changed = () => setLocked(!!document.pointerLockElement && !!host.current?.contains(document.pointerLockElement));
     const escape = (event: KeyboardEvent) => {
-      if (event.code === 'Escape' && document.pointerLockElement && host.current?.contains(document.pointerLockElement)) {
+      // Q releases only the mouse view (browsers may also end full screen on Esc, which still releases it).
+      if ((event.code === 'KeyQ' || event.code === 'Escape') && document.pointerLockElement && host.current?.contains(document.pointerLockElement)) {
         // This press is spent on the mouse view: it must not also close the preview or leave the visit.
         event.preventDefault();
         document.exitPointerLock(); setLocked(false);
@@ -138,7 +139,7 @@ export default function VisitorViewer({ scene, paused, onPosition, onArtwork, on
           <Walk scene={scene} paused={paused} position={onPosition} touch={touch} ready={prepared} />
         </Canvas>
       </RenderBoundary>
-      {locked && <div className="v3-crosshair" aria-hidden="true">＋</div>}
+      {locked && <><div className="v3-crosshair" aria-hidden="true">＋</div><p className="v3-lock-hint" aria-hidden="true"><kbd>Q</kbd> 마우스 풀기</p></>}
     </div>
     {!ready && <p role="status">관람 위치와 조작 준비 중…</p>}
     <div className="v3-visitor-controls">{/* Mouse view and touch controls are one or the other: starting the mouse view turns touch off, and touch on releases the mouse. */}

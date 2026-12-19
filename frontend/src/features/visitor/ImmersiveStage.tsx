@@ -15,8 +15,8 @@ const keyboardLock = () => (navigator as Navigator & { keyboard?: KeyboardLock }
  * it asks the browser for full screen as soon as it opens (falling back to filling the window when that is refused),
  * covers the scene with a loading screen until the 3D view is ready, then shows a short controls guide that goes away
  * once the visitor starts moving or looking around.
- * Esc belongs to the mouse view: while in full screen the stage takes the Escape key (Keyboard Lock, Chromium) so a short
- * press only releases the mouse and full screen ends from the icon or by holding Esc, instead of both ending at once.
+ * The mouse view is released with Q, because browsers may end the mouse view and full screen together on Esc. In full
+ * screen the stage also asks for the Escape key (Keyboard Lock, Chromium) so full screen ends only when Esc is held.
  */
 export function ImmersiveStage({ label, kicker, title, subtitle, poster, ready, active, exitLabel, onExit, exitDisabled, hud, actions, notices, children, className = '' }: {
   label: string; kicker: string; title: string; subtitle: string; poster?: string;
@@ -73,8 +73,8 @@ export function ImmersiveStage({ label, kicker, title, subtitle, poster, ready, 
         <div><dt>이동</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 또는 방향키 · <kbd>Shift</kbd> 달리기</dd></div>
         <div><dt>점프·낮추기</dt><dd><kbd>Space</kbd> 점프 · <kbd>Ctrl</kbd> 낮추기</dd></div>
         <div><dt>작품 정보</dt><dd>작품을 클릭하거나 아래 <b>작품 선택</b>에서 고르세요</dd></div>
-        <div><dt>마우스 풀기</dt><dd><kbd>ESC</kbd> · 터치 화면은 <b>터치 조작 켜기</b></dd></div>
-        {fullscreen && <div><dt>전체 화면 끝내기</dt><dd>오른쪽 위 <b>전체 화면 끝내기</b> 버튼{escapeHeld && <> · <kbd>ESC</kbd> 길게 누르기</>}</dd></div>}
+        <div><dt>마우스 풀기</dt><dd><kbd>Q</kbd> · 터치 화면은 <b>터치 조작 켜기</b></dd></div>
+        {fullscreen && <div><dt>전체 화면 끝내기</dt><dd>오른쪽 위 버튼 · <kbd>ESC</kbd>{escapeHeld && ' 길게 누르기'}</dd></div>}
       </dl>
       <p>움직이기 시작하면 이 안내는 사라집니다.</p>
     </aside>}

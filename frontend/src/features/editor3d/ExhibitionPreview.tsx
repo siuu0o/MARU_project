@@ -44,11 +44,19 @@ export function ExhibitionPreview({ exhibition, layouts, layoutId: initial, clos
     dialog?.showModal();
     return () => { previous?.focus(); };
   }, []);
+  // Esc never closes the preview (전시 보기 닫기 does): the key is taken before the dialog sees it, because browsers ignore a
+  // cancelled close after repeated presses. The artwork information dialog on top still closes on Esc.
+  const artworkOpen = !!artwork;
+  useEffect(() => {
+    if (artworkOpen) return;
+    const keep = (event: KeyboardEvent) => { if (event.key === 'Escape') event.preventDefault(); };
+    window.addEventListener('keydown', keep, true);
+    return () => window.removeEventListener('keydown', keep, true);
+  }, [artworkOpen]);
   const layout = layouts.find(item => item.id === layoutId) ?? (scene.data?.layout.id === layoutId ? scene.data.layout : undefined);
   const layoutName = `${layout?.name ?? '시안'}${exhibition.finalLayoutId === layoutId ? ' (확정 시안)' : ''}`;
   const switchLayout = (next: string) => { setArtwork(null); setReady(false); setLayoutId(next); };
   return <dialog ref={ref} className="v3-preview" aria-label="3D 전시 보기"
-    // Esc releases the mouse view inside the stage, so it never closes the preview: 전시 보기 닫기 does.
     onCancel={event => { if (event.target !== event.currentTarget) return; event.preventDefault(); }}>
     <ImmersiveStage label="3D 전시 보기 미리보기" kicker="MARU · 3D EXHIBITION · 미리보기" title={exhibition.title} poster={exhibition.posterUrl}
       subtitle={`선택된 배치: ${layoutName} · 관람객이 보는 모습 그대로이며, 미리보기라서 이동 기록을 남기지 않습니다`}
