@@ -10,6 +10,7 @@ from app.models import Artwork, Door, Exhibition, Layout, Member, User, UserSess
 from app.schemas import ExhibitionCreate, ExhibitionPatch, FinalLayoutWrite, MemberRolePatch, VisibilityPatch
 from app.security import current_user, optional_session, csrf_session
 from app.api.geometry_layout import edit_access, fail
+from app.services.final_requests import broadcast_changed, supersede_pending
 
 router = APIRouter(prefix="/api/exhibitions", tags=["Exhibitions"])
 
@@ -140,7 +141,7 @@ async def set_visibility(exhibition_id: Annotated[str, ApiPath(alias="id", min_l
 
 
 @router.put("/{id}/final-layout")
-def set_final_layout(exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1)], body: FinalLayoutWrite, _: UserSession = Depends(csrf_session),
+async def set_final_layout(exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1)], body: FinalLayoutWrite, _: UserSession = Depends(csrf_session),
                      user: User = Depends(current_user), db: Session = Depends(get_db)):
     row = db.get(Exhibition, exhibition_id)
     if not row: fail(404, "NOT_FOUND", "전시를 찾을 수 없습니다.")
@@ -156,7 +157,10 @@ def set_final_layout(exhibition_id: Annotated[str, ApiPath(alias="id", min_lengt
         latest = db.scalar(select(Exhibition.version).where(Exhibition.id == exhibition_id))
         fail(409, "VERSION_CONFLICT", "전시 정보가 수정되었습니다.", {"latestVersion": latest})
     row.final_layout_id = layout.id; row.version = body.expectedVersion + 1
+    # ADR-0010: the owner decided directly, so every pending approval request is closed.
+    superseded = supersede_pending(db, row.id)
     db.commit(); db.refresh(row)
+    await broadcast_changed(db, superseded)
     return exhibition_dto(row)
 
 
