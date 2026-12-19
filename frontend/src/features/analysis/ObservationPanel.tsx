@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api/client';
 import { QueryError } from '../../components/ui';
 import { heatmap, object, type Heatmap } from './artifacts';
@@ -14,22 +14,27 @@ function normalized(source: Record<string, unknown>, unit: 'share' | 'dwell'): H
 }
 export function ObservationPanel({ exhibitionId, runId, layoutIds }: { exhibitionId: string; runId: string; layoutIds: Array<{ id: string; name: string }> }) {
   const [chosen, setChosen] = useState(''), [unit, setUnit] = useState<'share' | 'dwell'>('share');
-  const layoutId = layoutIds.some(layout => layout.id === chosen) ? chosen : layoutIds[0]?.id ?? '';
-  const comparison = useQuery({ queryKey: ['observation-compare', exhibitionId, runId, layoutId], queryFn: () => api.call('get_api_exhibitions_id_observations_compare', {
+  const compareQuery = (layoutId: string) => ({ queryKey: ['observation-compare', exhibitionId, runId, layoutId], queryFn: () => api.call('get_api_exhibitions_id_observations_compare', {
     params: { id: exhibitionId }, query: { layoutId, runId },
   }), enabled: !!layoutId && !!runId, retry: false });
+  // Every layout's session count (same cache keys as the detail query): open and pick a layout that has records,
+  // whatever order the run lists its layouts in.
+  const counts = useQueries({ queries: layoutIds.map(layout => compareQuery(layout.id)) }).map(query => query.data?.sessionCount);
+  const withRecords = layoutIds.find((_, i) => (counts[i] ?? 0) > 0)?.id;
+  const layoutId = layoutIds.some(layout => layout.id === chosen) ? chosen : withRecords ?? layoutIds[0]?.id ?? '';
+  const comparison = useQuery(compareQuery(layoutId));
   const observed = object(comparison.data?.observed), simulated = object(comparison.data?.simulated);
   const observedMap = normalized(observed, unit), simulatedMap = normalized(simulated, unit);
   const maximum = [...(observedMap?.counts ?? []), ...(simulatedMap?.counts ?? [])].reduce((max, value) => Math.max(max, value), 0);
   const durations = object(observed.meanViewDurationSecByArtwork);
   const catalog = useQuery({ queryKey: ['observation-artworks', exhibitionId], queryFn: () => api.call('get_api_exhibitions_id_artworks', { params: { id: exhibitionId } }), enabled: Object.keys(durations).length > 0 });
-  const sessions = comparison.data?.sessionCount;
-  // Open by default only when there is something to compare; the user's own toggle wins afterwards.
+  const total = counts.every(count => typeof count === 'number') ? counts.reduce<number>((sum, count) => sum + (count ?? 0), 0) : undefined;
+  // Open by default only when some layout has records; the user's own toggle wins afterwards.
   const [toggled, setToggled] = useState<boolean | null>(null);
-  const open = toggled ?? (typeof sessions === 'number' && sessions > 0);
-  const empty = sessions === 0;
+  const open = toggled ?? (typeof total === 'number' && total > 0);
+  const empty = total === 0;
   return <details className="panel v3-section v3-observations" open={open} onToggle={event => { const next = event.currentTarget.open; if (next !== open) setToggled(next); }}>
-    <summary><h3>실제 관람 기록과 비교</h3><span className="hint">{comparison.isPending ? '불러오는 중…' : empty ? '아직 동의한 관람 기록이 없어요' : typeof sessions === 'number' ? `관람 기록 ${sessions}개` : ''}</span></summary>
+    <summary><h3>실제 관람 기록과 비교</h3><span className="hint">{total === undefined ? '불러오는 중…' : empty ? '아직 동의한 관람 기록이 없어요' : `관람 기록 ${total}개`}</span></summary>
     {empty ? <><p>아직 동의한 관람 기록이 없어요. 관람객이 공개 전시를 둘러보면 여기에서 예측과 비교할 수 있어요.</p>
       <button className="button secondary" onClick={() => void comparison.refetch()}>관측 결과 새로고침</button></> : <>
     <p className="hint">원시 기록 수와 시뮬레이션 점유 tick은 단위가 다릅니다. 아래 지도는 같은 단위로 정규화해 비교합니다.</p>
