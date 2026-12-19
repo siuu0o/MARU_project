@@ -84,7 +84,7 @@ test('P2 server: server-side review rules without catalog review UI, real MP4 up
       await expect.poll(async () => (await r3fState(guest, '.v3-visitor-canvas canvas'))?.videos.some(video => video.ready >= 2 && video.width > 0)).toBe(true);
       await guest.getByRole('combobox', { name: '관람 작품 선택' }).selectOption(art.id);
       await expect(guest.getByRole('dialog', { name: '작품 정보' }).locator('video')).toBeVisible();
-      await guest.getByRole('button', { name: '작품 정보 닫기' }).click();
+      await guest.getByRole('dialog', { name: '작품 정보' }).getByRole('button', { name: '닫기', exact: true }).click();
       await guest.getByRole('button', { name: '동의 철회·기록 삭제' }).click();
       expect(paths.some(path => path.startsWith('/api/assets') || path.includes('/lighting') || path.includes('/chat/'))).toBe(false);
     } finally { await guestContext.close(); }

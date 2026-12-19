@@ -70,7 +70,7 @@ function ActiveVisit({ session, done }: { session: VisitSession; done: (next: Vi
     {ready && scene.data && <Suspense fallback={null}>
       <VisitorViewer scene={scene.data} paused={busy || paused || fatal || !!artwork} onPosition={onPosition} onArtwork={openArtwork} onRefreshScene={refreshScene} onReady={markReady} onActivity={markMoved} />
     </Suspense>}
-    {viewedArtwork && <Dialog title="작품 정보" close={closeArtwork}><h3>{viewedArtwork.title}</h3><p>{viewedArtwork.kind === 'video' ? '영상 작품' : viewedArtwork.kind === 'sculpture' ? '입체 작품' : viewedArtwork.kind === 'photo' ? '사진' : '회화'}</p>{viewedArtwork.kind === 'video' && viewedArtwork.assetUrl && <video className="v3-artwork-video" src={viewedArtwork.assetUrl} crossOrigin="anonymous" controls playsInline preload="metadata" onError={refreshScene} />}<p className="hint">이 상세 창을 연 시간만 작품 관람 시간으로 기록합니다.</p><button className="button" onClick={closeArtwork}>작품 정보 닫기</button></Dialog>}
+    {viewedArtwork && <Dialog title="작품 정보" close={closeArtwork}><h3>{viewedArtwork.title}</h3><p>{viewedArtwork.kind === 'video' ? '영상 작품' : viewedArtwork.kind === 'sculpture' ? '입체 작품' : viewedArtwork.kind === 'photo' ? '사진' : '회화'}</p>{viewedArtwork.kind === 'video' && viewedArtwork.assetUrl && <video className="v3-artwork-video" src={viewedArtwork.assetUrl} crossOrigin="anonymous" controls playsInline preload="metadata" onError={refreshScene} />}<p className="hint">이 상세 창을 연 시간만 작품 관람 시간으로 기록합니다.</p></Dialog>}
   </ImmersiveStage>;
 }
 
