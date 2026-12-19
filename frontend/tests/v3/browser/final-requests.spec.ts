@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { FixtureServer, alice, bob } from './mock';
-import type { FinalLayoutRequest, FinalRequestReport, User } from '../../../src/lib/api/generated/contract';
+import type { ChatSummary, FinalLayoutRequest, FinalRequestReport, User } from '../../../src/lib/api/generated/contract';
 
 const queued = (): FinalRequestReport => ({ status: 'queued', source: null, summary: '', highlights: [], concerns: [], facts: null, includedChat: false, generatedAt: null });
 const ready = (source: 'ai' | 'rule'): FinalRequestReport => ({
@@ -12,6 +12,16 @@ const ready = (source: 'ai' | 'rule'): FinalRequestReport => ({
 
 function addLayoutB(server: FixtureServer) {
   const scene = structuredClone(server.scenes['lay-A']); scene.layout = { ...scene.layout, id: 'lay-B', name: 'B안', version: 1 }; server.scenes['lay-B'] = scene;
+}
+
+// A chat with one message and a finished summary of it (ADR-0015): requests start from its "시안 제안하기".
+async function summarizedChat(page: Page) {
+  await page.route('**/api/exhibitions/ex-1/chat/messages**', route => route.fulfill({ json: { items: [{ id: 'msg-1', seq: 1, exhibitionId: 'ex-1', userId: bob.id, userName: bob.name, body: '입구 쪽을 넓히면 좋겠어요.', createdAt: '2026-12-19T01:00:00Z' }], hasMore: false } }));
+  const summary: ChatSummary = { id: 'sum-1', exhibitionId: 'ex-1', status: 'ready', source: 'ai', summary: '입구 쪽 동선을 넓히자는 의견입니다.', highlights: [], concerns: [],
+    messageCount: 1, participantCount: 1, upToSeq: 1, requestedBy: { userId: bob.id, name: bob.name }, createdAt: '2026-12-19T01:05:00Z', generatedAt: '2026-12-19T01:05:10Z' };
+  await page.route('**/api/exhibitions/ex-1/chat/summaries**', route => route.fulfill({ json: { summary } }));
+  await page.getByRole('button', { name: /^전시 채팅/ }).click();
+  return page.getByRole('region', { name: '전시 채팅' });
 }
 
 // In-memory stub of the ADR-0010/0011 endpoints on top of the fixture server.
@@ -39,20 +49,23 @@ async function requestServer(page: Page, server: FixtureServer) {
   return { items, calls, make };
 }
 
-test('an edit member requests the layout as final with the chat notice, sees the report arrive and can withdraw', async ({ page }) => {
+test('an edit member proposes the layout from the chat summary, sees the report arrive and can withdraw', async ({ page }) => {
   const server = new FixtureServer(); await server.attach(page, bob);
   const api = await requestServer(page, server);
   await page.goto('/exhibitions/ex-1/editor');
+  // ADR-0015: the editor has no request button; the only way in is the chat summary's "시안 제안하기".
   const bar = page.getByRole('region', { name: '최종 시안 승인' });
-  await bar.getByRole('button', { name: '최종 시안으로 요청' }).click();
+  await expect(bar).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '최종 시안으로 요청' })).toHaveCount(0);
+  const chatPanel = await summarizedChat(page);
+  await chatPanel.getByRole('button', { name: '시안 제안하기' }).click();
   const dialog = page.getByRole('dialog', { name: '최종 시안 승인 요청 보내기' });
   await expect(dialog).toContainText('A안');
-  await expect(dialog).toContainText('채팅 내용을 외부 AI 서비스(Google)에 보내 요약합니다.');
-  const chat = dialog.getByRole('checkbox', { name: '팀 채팅도 보고서 요약에 포함' });
-  await expect(chat).not.toBeChecked();
-  await dialog.getByRole('textbox', { name: /요청 메시지/ }).fill('입구 혼잡이 줄었습니다.'); await chat.check();
+  await expect(dialog).toContainText('채팅 원문은 다시 보내지 않고, 채팅창의 요약만 보고서 자료로 씁니다.');
+  await expect(dialog.getByRole('checkbox', { name: '채팅 요약을 보고서에 함께 넣기' })).toBeChecked();
+  await dialog.getByRole('textbox', { name: /요청 메시지/ }).fill('입구 혼잡이 줄었습니다.');
   await dialog.getByRole('button', { name: '요청 보내기' }).click();
-  await expect.poll(() => api.calls[0]).toEqual({ method: 'POST', path: '/api/exhibitions/ex-1/final-layout/requests', body: { layoutId: 'lay-A', message: '입구 혼잡이 줄었습니다.', includeChat: true } });
+  await expect.poll(() => api.calls[0]).toEqual({ method: 'POST', path: '/api/exhibitions/ex-1/final-layout/requests', body: { layoutId: 'lay-A', message: '입구 혼잡이 줄었습니다.', chatSummaryId: 'sum-1' } });
 
   const sheet = page.getByRole('dialog', { name: '최종 시안 승인 요청' }), detail = sheet.getByRole('article');
   const report = detail.getByRole('region', { name: '요약 보고서' });
@@ -65,8 +78,10 @@ test('an edit member requests the layout as final with the chat notice, sees the
   await expect(detail).toContainText('철회됨');
   expect(api.calls.at(-1)).toMatchObject({ method: 'DELETE', path: '/api/exhibitions/ex-1/final-layout/requests/req-1' });
   await sheet.getByRole('button', { name: '닫기' }).click();
-  await expect(bar.getByRole('button', { name: '최종 시안으로 요청' })).toBeVisible();
+  // After withdrawing, the bar keeps only the history; a new request again starts from the chat.
   await expect(bar.getByRole('button', { name: '요청 기록 1건' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '최종 시안으로 요청' })).toHaveCount(0);
+  await expect(chatPanel.getByRole('button', { name: '시안 제안하기' })).toBeVisible();
 });
 
 test('the owner reviews requests in the management sheet, needs a reason to reject and approving makes the layout final', async ({ page }) => {
@@ -148,5 +163,8 @@ test('while public the edit member cannot send a request', async ({ page }) => {
   addLayoutB(server); await server.attach(page, bob);
   await requestServer(page, server);
   await page.goto('/exhibitions/ex-1/editor');
-  await expect(page.getByRole('region', { name: '최종 시안 승인' }).getByRole('button', { name: '최종 시안으로 요청' })).toBeDisabled();
+  const chatPanel = await summarizedChat(page);
+  await expect(chatPanel.getByRole('article', { name: '채팅 요약' })).toBeVisible();
+  await expect(chatPanel.getByRole('button', { name: '시안 제안하기' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '최종 시안으로 요청' })).toHaveCount(0);
 });
