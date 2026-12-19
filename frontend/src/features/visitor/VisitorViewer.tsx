@@ -9,7 +9,7 @@ import { advancePosture, colliders, EYE_HEIGHT, RUN_SPEED, slide, spawn, WALK_SP
 import { TouchControls, type TouchInput } from './TouchControls';
 import { VideoArtwork } from '../editor3d/VideoArtwork';
 import { fromLighting } from '../editor3d/Lighting';
-import { ArtworkSpots, Frame, GalleryLighting, GalleryRoom } from './GalleryLook';
+import { ArtworkSpots, Frame, GalleryEnvironment, GalleryFloorMaterial, GalleryLighting, GalleryShell } from './GalleryLook';
 
 function Walk({ scene, paused, position, touch, ready }: { scene: Scene; paused: boolean; position: (point: PointXZ) => void; touch: MutableRefObject<TouchInput>; ready: () => void }) {
   const { camera, gl, invalidate } = useThree(), keys = useRef(new Set<string>());
@@ -71,8 +71,6 @@ export default function VisitorViewer({ scene, paused, onPosition, onArtwork, on
   const [ready, setReady] = useState(false);
   const prepared = useCallback(() => setReady(true), []);
   const [touchMode, setTouchMode] = useState(false), [touchActive, setTouchActive] = useState(false);
-  // ADR-0012: shadows, artwork spots, frames, wood floor and ceiling. Visitors on slow devices can switch them off.
-  const [fancy, setFancy] = useState(true);
   const touch = useRef<TouchInput>({ x: 0, z: 0, lookX: 0, lookY: 0 });
   const host = useRef<HTMLDivElement>(null);
   const geometry = scene.geometry;
@@ -94,11 +92,14 @@ export default function VisitorViewer({ scene, paused, onPosition, onArtwork, on
   return <>
     <div ref={host} className="v3-visitor-canvas" aria-label="공개 전시 1인칭 관람 화면">
       <RenderBoundary fallback={<p className="notice" role="alert">3D 화면을 불러오지 못했습니다. 퇴장 또는 동의 철회를 이용해 주세요.</p>}>
-        <Canvas shadows={fancy ? 'soft' : false} camera={{ fov: 65, near: .05, far: 200 }} dpr={[1, 1.5]} frameloop={(locked || touchActive) && !paused ? 'always' : 'demand'}>
-          <color attach="background" args={[fancy ? '#dedbd5' : '#f2ede6']} /><GalleryLighting settings={fromLighting(scene.lighting)} geometry={geometry} fancy={fancy} />
-          <GalleryRoom geometry={geometry} fancy={fancy} />
-          {fancy && <ArtworkSpots placements={scene.placements} geometry={geometry} />}
-          {geometry.walls.map(wall => <WallMesh key={wall.id} wall={wall} geometry={geometry} click={() => {}} hover={() => {}} leave={() => {}} solid={fancy} />)}
+        <Canvas shadows="soft" camera={{ fov: 65, near: .05, far: 200 }} dpr={[1, 1.5]} frameloop={(locked || touchActive) && !paused ? 'always' : 'demand'}>
+          <color attach="background" args={['#dedbd5']} /><GalleryLighting settings={fromLighting(scene.lighting)} geometry={geometry} />
+          <GalleryEnvironment /><GalleryShell geometry={geometry} />
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[geometry.widthM / 2, -.015, geometry.depthM / 2]} receiveShadow>
+            <planeGeometry args={[geometry.widthM, geometry.depthM]} /><GalleryFloorMaterial geometry={geometry} />
+          </mesh>
+          <ArtworkSpots items={scene.placements.map(placement => ({ id: placement.id, placement }))} geometry={geometry} />
+          {geometry.walls.map(wall => <WallMesh key={wall.id} wall={wall} geometry={geometry} click={() => {}} hover={() => {}} leave={() => {}} solid />)}
           {scene.placements.map(placement => {
             const art = scene.artworks.find(art => art.id === placement.artworkId); if (!art) return null;
             const t = placementTransform(placement, geometry);
@@ -106,7 +107,7 @@ export default function VisitorViewer({ scene, paused, onPosition, onArtwork, on
             return <group key={placement.id} position={[t.x, t.y, t.z]} rotation={[0, t.yaw, 0]} onClick={event => { event.stopPropagation(); if (!paused) showArtwork(art); }}>
               <group rotation={[0, 0, t.roll]}><RenderBoundary key={art.assetUrl} fallback={fallback}>
                 <Suspense fallback={fallback}>{art.assetUrl ? art.kind === 'video' ? <VideoArtwork url={art.assetUrl} placement={placement} paused={paused} refresh={onRefreshScene} /> : art.kind === 'sculpture' ? <Sculpture url={art.assetUrl} placement={placement} /> : <Painting url={art.assetUrl} placement={placement} /> : fallback}</Suspense>
-              </RenderBoundary>{fancy && art.kind !== 'sculpture' && art.kind !== 'video' && <Frame placement={placement} />}</group>
+              </RenderBoundary>{art.kind !== 'sculpture' && art.kind !== 'video' && <Frame placement={placement} />}</group>
             </group>;
           })}
           <PointerLockControls makeDefault selector="#visitor-look" enabled={!paused} onLock={() => { setLocked(true); setLockError(''); }} onUnlock={() => setLocked(false)} />
@@ -118,7 +119,6 @@ export default function VisitorViewer({ scene, paused, onPosition, onArtwork, on
     {!ready && <p role="status">관람 위치와 조작 준비 중…</p>}
     <div className="v3-visitor-controls"><button id="visitor-look" type="button" className="button" disabled={paused || !ready}>마우스 시점 시작</button>
       <button className="button secondary" disabled={paused || !ready} aria-pressed={touchMode} onClick={() => { document.exitPointerLock?.(); setTouchMode(value => !value); }}>터치 조작 {touchMode ? '끄기' : '켜기'}</button>
-      <button className="button secondary" aria-pressed={fancy} onClick={() => setFancy(value => !value)} title="화면이 느리면 꺼 주세요">전시장 조명 {fancy ? '끄기' : '켜기'}</button>
       <span className="hint">WASD·방향키 이동 · Shift 달리기 · Space 점프 · Ctrl 낮추기 · ESC 마우스 해제 · 작품 클릭으로 상세 열기</span>
       <label>작품 선택<select aria-label="관람 작품 선택" defaultValue="" disabled={paused} onChange={event => {
         const artwork = scene.artworks.find(art => art.id === event.target.value); if (artwork) showArtwork(artwork); event.target.value = '';
