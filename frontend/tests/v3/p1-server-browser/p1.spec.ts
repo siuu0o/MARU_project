@@ -195,9 +195,10 @@ test('Day11-15: real worker 100×2×10 results, normalized observations, B CSV/J
   await expect(page.getByRole('button', { name: '시안 이름 변경', exact: true })).toBeDisabled();
   await expect(page.getByRole('heading', { name: '실제 관람 기록과 비교' })).toBeVisible();   // opens itself once a session exists
   await page.getByRole('combobox', { name: '관측 비교 시안' }).selectOption(show.layoutId);
-  await expect(page.getByText('관측 표본 1개 세션', { exact: false })).toBeVisible();
+  await expect(page.locator('.v3-observed-verdict')).toContainText('실제 관람 1명');   // one session: shown as a hint, not a finding
+  await expect(page.locator('.v3-observed-verdict h4')).toContainText('아직 참고용');
   await expect(page.getByText('서로 다른 모집단입니다.', { exact: false })).toBeVisible();
-  await expect(page.locator('.v3-observations canvas')).toHaveCount(2);
+  await expect(page.locator('.v3-observations svg.v3-heatplan')).toHaveCount(2);   // real visits and prediction on the same floor plan
   const compared = await (await page.request.get(`/api/exhibitions/${show.id}/observations/compare?layoutId=${show.layoutId}&runId=${runId}`)).json();
   expect(compared.observed.artworkViewCount).toBe(1);
   expect(compared.observed.positionEventCount).toBeGreaterThan(1);
