@@ -309,3 +309,33 @@ test('public state disables editing; invalid numeric draft does not crash render
   server.scenes['lay-A'].exhibition.visibility = 'private'; await page.reload(); await expect(page.getByRole('status').filter({ hasText: '실시간 연결됨' })).toBeVisible();
   await page.getByRole('button', { name: /테스트 조각/ }).click(); await page.getByLabel('가로 위치 x (m)').fill(''); await expect(page.getByRole('button', { name: '배치 저장' })).toBeDisabled(); await expect(page.getByRole('alert')).toContainText('숫자');
 });
+
+test('exhibition header is one segment with 관리, 2D, 3D and 벽·문 편집 on the far right', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  await page.goto('/exhibitions/ex-1/manage');
+  const segment = page.getByRole('group', { name: '전시 작업 전환' });
+  await expect(segment.locator(':scope > *')).toHaveText(['관리', '2D 편집', '3D 편집', '벽·문 편집']);
+  await expect(page.locator('.v3-editor-status').getByRole('button', { name: '벽·문 편집' })).toHaveCount(0);
+  await page.screenshot({ path: test.info().outputPath('segment-manage.png'), clip: { x: 200, y: 80, width: 1240, height: 120 } });
+  // From the management tab the segment moves to 2D editing and opens the shared wall/door dialog once.
+  await segment.getByRole('button', { name: '벽·문 편집' }).click();
+  const geometry = page.getByRole('dialog', { name: '공통 공간 · 벽과 문 편집' });
+  await expect(geometry).toBeVisible();
+  await expect(page).toHaveURL(/\/exhibitions\/ex-1\/editor(\?|$)/);
+  expect(new URL(page.url()).searchParams.get('geometry')).toBeNull();
+  await expect(segment.getByRole('link', { name: '2D 편집' })).toHaveAttribute('aria-current', 'page');
+  await geometry.getByRole('button', { name: '닫기', exact: true }).click();
+  await page.reload(); await expect(page.getByRole('dialog', { name: '공통 공간 · 벽과 문 편집' })).toHaveCount(0);
+  // On the 3D tab it stays on 3D.
+  await segment.getByRole('link', { name: '3D 편집' }).click();
+  await expect(segment.getByRole('link', { name: '3D 편집' })).toHaveAttribute('aria-current', 'page');
+  await segment.getByRole('button', { name: '벽·문 편집' }).click();
+  await expect(page.getByRole('dialog', { name: '공통 공간 · 벽과 문 편집' })).toBeVisible();
+  await expect(page).toHaveURL(/\/exhibitions\/ex-1\/3d(\?|$)/);
+  await page.screenshot({ path: test.info().outputPath('segment-3d.png'), clip: { x: 200, y: 80, width: 1240, height: 120 } });
+  await page.getByRole('dialog', { name: '공통 공간 · 벽과 문 편집' }).getByRole('button', { name: '닫기', exact: true }).click();
+  // Public exhibitions lock the wall/door segment.
+  for (const scene of Object.values(server.scenes)) scene.exhibition.visibility = 'public';
+  await page.reload();
+  await expect(segment.getByRole('button', { name: '벽·문 편집' })).toBeDisabled();
+});

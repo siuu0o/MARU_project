@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router-dom';
 import { api, ContractError, errorMessage } from '../../lib/api/client';
 import type { Artwork, Layout, Placement, PlacementDraft, PointXZ, Scene } from '../../lib/api/generated/contract';
 import { Dialog, NumberField, QueryError, useUi } from '../../components/ui';
@@ -136,11 +137,18 @@ export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refr
       if (error instanceof ContractError && [401, 403, 409, 423].includes(error.status)) { cancel(); await sync().catch(() => client.current?.stop()); }
     } finally { saving.current = false; setBusy(false); }
   };
+  // The exhibition header's 벽·문 편집 segment asks for the wall/door editor with ?geometry=1.
+  const [search, setSearch] = useSearchParams(), geometryRequested = search.get('geometry') === '1';
+  useEffect(() => {
+    if (!geometryRequested || editable && (busy || !scene.data)) return;
+    setSearch(old => { const next = new URLSearchParams(old); next.delete('geometry'); return next; }, { replace: true });
+    if (editable) { cancel(); setGeometryOpen(true); }
+  }, [geometryRequested, editable, busy, scene.data]);
   if (scene.isError) return <QueryError error={scene.error} retry={() => void scene.refetch()} />;
   if (!scene.data) return <p>Scene 불러오는 중…</p>;
   const data = scene.data, invalid = draft ? validatePlacement(draft, data.geometry) : undefined;
   return <>
-    <div className="v3-editor-status" role="status">{status}{editable && <> · 참여자 {peers.length}명 {peers.map(p => p.name).join(', ')}</>}<div className="v3-actions">{editable && !ready && <button className="button secondary" onClick={() => { client.current?.stop(); client.current?.start(); }}>실시간 다시 연결</button>}<button className="button secondary" disabled={!editable || busy} onClick={() => { cancel(); setGeometryOpen(true); }}>벽·문 편집</button></div></div>
+    <div className="v3-editor-status" role="status">{status}{editable && <> · 참여자 {peers.length}명 {peers.map(p => p.name).join(', ')}</>}<div className="v3-actions">{editable && !ready && <button className="button secondary" onClick={() => { client.current?.stop(); client.current?.start(); }}>실시간 다시 연결</button>}</div></div>
     <div className="workspace v3-workspace">
       <aside className="panel v3-section"><h3>작품 카탈로그</h3><p className="hint">작품 선택 → 벽 또는 바닥 클릭 → 속성 조절 → 저장</p><button className="button" disabled={!editable || busy} onClick={() => { cancel(); setUpload(true); }}>＋ 작품 등록</button><div className="v3-catalog">{data.artworks.map(art => <div className="v3-catalog-item" role="group" aria-label={`${art.title} 카탈로그 항목`} key={art.id}><button className={`v3-art ${selected === art.id ? 'selected' : ''}`} disabled={busy || !editable || !ready} onClick={() => void select(art)}><b>{art.title}</b><small>{art.kind === 'video' ? 'MP4 영상' : art.kind === 'sculpture' ? 'GLB 조각' : art.kind === 'photo' ? '사진' : '회화'} · {data.placements.some(p => p.artworkId === art.id) ? '배치됨' : '미배치'} {locks[art.id] ? '🔒' : ''}</small><ArtworkReviewStatus artwork={art} /></button><ArtworkActions artwork={art} canReview={data.exhibition.ownerId === user?.id} disabled={busy || !editable || !ready} changed={async deleted => {
         if (deleted && selectedRef.current === art.id) cancel();
