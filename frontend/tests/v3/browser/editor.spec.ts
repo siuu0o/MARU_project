@@ -332,7 +332,37 @@ test('management sheet fits a 1280×720 window without scrolling', async ({ page
   await page.getByRole('button', { name: '관리', exact: true }).click();
   const sheet = page.getByRole('dialog', { name: '전시 정보' });
   await expect(sheet.getByRole('link', { name: '전시 편집' })).toBeVisible();
-  const size = await sheet.evaluate(element => ({ scroll: element.scrollHeight, client: element.clientHeight, top: element.getBoundingClientRect().top }));
+  const size = await sheet.evaluate(element => { const body = element.querySelector('.v3-sheet-body')!; return { scroll: body.scrollHeight, client: body.clientHeight, top: element.getBoundingClientRect().top }; });
   expect(size.scroll).toBeLessThanOrEqual(size.client);
   expect(size.top).toBeGreaterThanOrEqual(0);
+  await expect(sheet.locator('.v3-sheet-handle')).toHaveCount(0);
+});
+
+test('management sheet scrolls only below the title line, inside the sheet, without resizing its columns', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  const measure = async (height: number) => {
+    await page.setViewportSize({ width: 1280, height });
+    await page.goto('/exhibitions/ex-1/manage');
+    await page.getByRole('button', { name: '관리', exact: true }).click();
+    const sheet = page.getByRole('dialog', { name: '전시 정보' });
+    await expect(sheet.getByRole('link', { name: '전시 편집' })).toBeAttached();
+    await page.waitForTimeout(300);
+    return sheet.evaluate(element => {
+      const body = element.querySelector<HTMLElement>('.v3-sheet-body')!, line = element.querySelector('.topbar')!.getBoundingClientRect().bottom;
+      const columns = [...element.querySelectorAll('.v3-manage-columns>.v3-form')].map(column => Math.round(column.getBoundingClientRect().width));
+      const sheetBox = element.getBoundingClientRect(), bodyBox = body.getBoundingClientRect();
+      body.scrollTop = body.scrollHeight;
+      return { columns, scrolls: body.scrollHeight > body.clientHeight, sheetScrolls: element.scrollHeight > element.clientHeight, bodyTop: bodyBox.top, line, lineAfter: element.querySelector('.topbar')!.getBoundingClientRect().bottom, bodyRight: bodyBox.right, bodyBottom: bodyBox.bottom, sheetRight: sheetBox.right, sheetBottom: sheetBox.bottom, scrolled: body.scrollTop };
+    });
+  };
+  const tall = await measure(900), short = await measure(520);
+  expect(tall.scrolls).toBe(false);
+  expect(short.scrolls).toBe(true);
+  expect(short.scrolled).toBeGreaterThan(0);
+  expect(short.sheetScrolls).toBe(false);
+  expect(short.columns).toEqual(tall.columns);
+  expect(short.bodyTop).toBeGreaterThanOrEqual(short.line);
+  expect(short.lineAfter).toBe(short.line);
+  expect(short.bodyRight).toBeLessThanOrEqual(short.sheetRight);
+  expect(short.bodyBottom).toBeLessThanOrEqual(short.sheetBottom);
 });
