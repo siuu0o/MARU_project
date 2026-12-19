@@ -69,11 +69,11 @@ export function ImmersiveStage({ label, kicker, title, subtitle, poster, ready, 
     {guide && <aside className="v3-immersive-guide" aria-label="조작 방법">
       <header><b>조작 방법</b><button type="button" aria-label="조작 방법 닫기" onClick={() => setGuideClosed(true)}>×</button></header>
       <dl>
-        <div><dt>둘러보기</dt><dd>아래 <b>마우스 시점 시작</b>을 누른 뒤 마우스를 움직이세요</dd></div>
+        <div><dt>둘러보기</dt><dd>아래 <b>조작 꺼짐</b> 버튼을 눌러 조작을 켠 뒤 마우스를 움직이세요</dd></div>
         <div><dt>이동</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 또는 방향키 · <kbd>Shift</kbd> 달리기</dd></div>
         <div><dt>점프·낮추기</dt><dd><kbd>Space</kbd> 점프 · <kbd>Ctrl</kbd> 낮추기</dd></div>
         <div><dt>작품 정보</dt><dd>작품을 클릭하거나 아래 <b>작품 선택</b>에서 고르세요</dd></div>
-        <div><dt>마우스 풀기</dt><dd><kbd>Q</kbd></dd></div>
+        <div><dt>조작 끄기</dt><dd><kbd>Q</kbd> · 마우스 커서가 다시 나타납니다</dd></div>
         {fullscreen && <div><dt>전체 화면 끝내기</dt><dd>오른쪽 위 버튼 · <kbd>ESC</kbd>{escapeHeld && ' 길게 누르기'}</dd></div>}
       </dl>
       <p>움직이기 시작하면 이 안내는 사라집니다.</p>

@@ -5,7 +5,7 @@ import { r3fState } from './r3f-state';
 export async function visitorReady(page: Page) {
   await page.bringToFront();
   await expect(page.locator('.v3-visitor-canvas canvas')).toBeVisible({ timeout: 30000 });
-  await expect(page.getByRole('button', { name: '마우스 시점 시작', exact: true })).toBeEnabled({ timeout: 30000 });
+  await expect(page.getByRole('button', { name: '조작 꺼짐', exact: true })).toBeEnabled({ timeout: 30000 });
   await expect.poll(async () => {
     const state = await r3fState(page, '.v3-visitor-canvas canvas');
     return state && state.position[1] === 1.65 && state.size.width > 0 && state.size.height > 0;

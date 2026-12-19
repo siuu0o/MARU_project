@@ -15,7 +15,7 @@ const fullscreenClass = (page: Page) => page.evaluate(() => document.fullscreenE
 
 async function previewReady(page: Page) {
   const preview = page.getByRole('dialog', { name: '3D 전시 보기' });
-  await expect(preview.getByRole('button', { name: '마우스 시점 시작' })).toBeEnabled({ timeout: 20000 });
+  await expect(preview.getByRole('button', { name: '조작 꺼짐' })).toBeEnabled({ timeout: 20000 });
   await expect(preview.locator('.v3-immersive-loading')).toHaveCount(0);
   return preview;
 }
@@ -50,11 +50,13 @@ test('management sheet 3D 전시 보기 opens straight into full screen with the
   expect(paths.filter(path => path.startsWith('/api/visits') || path.includes('/public/'))).toEqual([]);
   expect(server.requests.filter(request => request.method !== 'GET' && request.path !== '/api/auth/csrf')).toEqual([]);
   // Q releases only the mouse view: full screen and the preview stay.
-  await expect(guide.getByText('마우스 풀기')).toBeVisible();
+  await expect(guide.getByText('조작 끄기')).toBeVisible();
   await expect(guide.locator('kbd', { hasText: /^Q$/ })).toBeVisible();
-  await preview.getByRole('button', { name: '마우스 시점 시작' }).click();
+  await preview.getByRole('button', { name: '조작 꺼짐' }).click();
   await expect.poll(() => page.evaluate(() => !!document.pointerLockElement)).toBe(true);
-  await expect(preview.locator('.v3-lock-hint')).toContainText('마우스 풀기');
+  await expect(preview.locator('.v3-lock-hint')).toContainText('조작 끄기');
+  // The button shows the state: 조작 켜짐 while the mouse view is on.
+  await expect(preview.getByRole('button', { name: '조작 켜짐' })).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('KeyQ');
   await expect.poll(() => page.evaluate(() => !!document.pointerLockElement)).toBe(false);
   await expect(preview).toBeVisible();
@@ -62,8 +64,9 @@ test('management sheet 3D 전시 보기 opens straight into full screen with the
   // The guide goes away as soon as the viewer starts moving; there are no touch controls.
   await expect(guide).toBeVisible();
   await expect(preview.getByRole('button', { name: /터치 조작/ })).toHaveCount(0);
-  await preview.getByRole('button', { name: '마우스 시점 시작' }).click();
+  await preview.getByRole('button', { name: '조작 꺼짐' }).click();
   await expect.poll(() => page.evaluate(() => !!document.pointerLockElement)).toBe(true);
+  await expect(preview.locator('.v3-lock-hint')).toBeVisible();
   await page.keyboard.down('KeyW'); await expect(guide).toHaveCount(0); await page.keyboard.up('KeyW');
   await page.keyboard.press('KeyQ');
   await expect.poll(() => page.evaluate(() => !!document.pointerLockElement)).toBe(false);
@@ -109,28 +112,40 @@ const previewCamera = (page: Page) => page.evaluate(async () => {
   return (_roots.get(document.querySelector('.v3-preview canvas')).store.getState().camera.quaternion.toArray() as number[]).map(value => value.toFixed(5)).join(',');
 });
 
-test('opening an artwork from the mouse view fully releases it: the view no longer follows the free mouse', async ({ page }) => {
+test('an artwork opened from the mouse view frees the cursor, and closing it returns to the mouse view', async ({ page }) => {
   const server = new FixtureServer(); await server.attach(page);
   await page.goto('/exhibitions/ex-1/3d');
   await page.getByRole('button', { name: '전체 화면으로 3D 전시 보기' }).click();
   const preview = await previewReady(page);
-  await preview.getByRole('button', { name: '마우스 시점 시작' }).click();
-  await expect.poll(() => page.evaluate(() => !!document.pointerLockElement)).toBe(true);
+  const pointerLocked = () => page.evaluate(() => !!document.pointerLockElement);
+  await preview.getByRole('button', { name: '조작 꺼짐' }).click();
+  await expect.poll(pointerLocked).toBe(true);
   await expect(preview.locator('.v3-lock-hint')).toBeVisible();
   // Open an artwork while the mouse view is on (selection goes through the same path as clicking the artwork).
   const title = server.scenes['lay-A'].artworks.find(art => server.scenes['lay-A'].placements.some(placement => placement.artworkId === art.id))!.title;
   await preview.getByRole('combobox', { name: '관람 작품 선택' }).selectOption({ label: title });
   const info = page.getByRole('dialog', { name: '작품 정보' });
   await expect(info).toBeVisible();
-  await expect.poll(() => page.evaluate(() => !!document.pointerLockElement)).toBe(false);
+  await expect.poll(pointerLocked).toBe(false);
   await expect(preview.locator('.v3-lock-hint')).toHaveCount(0);
-  await expect(preview.locator('.v3-crosshair')).toHaveCount(0);
+  // Closing the information goes straight back to the mouse view, without turning 조작 on again.
   await info.getByRole('button', { name: '닫기' }).first().click();
   await expect(info).toHaveCount(0);
-  // Back in the preview with a free cursor: moving the mouse must not turn the view.
+  await expect.poll(pointerLocked).toBe(true);
+  await expect(preview.locator('.v3-lock-hint')).toBeVisible();
+  await expect(preview.getByRole('alert')).toHaveCount(0);
+  // The same switch turns it off from the keyboard, and on again.
+  await preview.getByRole('button', { name: '조작 켜짐' }).focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(pointerLocked).toBe(false);
+  await expect(preview.getByRole('button', { name: '조작 꺼짐' })).toHaveAttribute('aria-pressed', 'false');
+  await preview.getByRole('button', { name: '조작 꺼짐' }).click();
+  await expect.poll(pointerLocked).toBe(true);
+  // Q leaves it for good: with a free cursor, moving the mouse must not turn the view.
+  await page.keyboard.press('KeyQ');
+  await expect.poll(pointerLocked).toBe(false);
   const before = await previewCamera(page);
   await page.mouse.move(300, 300); await page.mouse.move(700, 450, { steps: 8 });
   await page.waitForTimeout(300);
   expect(await previewCamera(page)).toBe(before);
-  await expect(preview.getByRole('button', { name: '마우스 시점 시작' })).toBeEnabled();
 });

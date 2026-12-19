@@ -86,7 +86,11 @@ export default function VisitorViewer({ scene, paused, onPosition, onArtwork, on
   const geometry = scene.geometry;
   const unavailable = scene.artworks.filter(art => scene.placements.some(p => p.artworkId === art.id) && !art.assetUrl);
   useEffect(() => {
-    const error = () => setLockError('마우스 시점을 시작하지 못했습니다. 브라우저 권한을 확인한 뒤 다시 눌러 주세요.');
+    const error = () => {
+      // A quiet try to return to the mouse view (after Esc closed the artwork information) may be refused: the button still works.
+      if (resuming.current) { resuming.current = false; return; }
+      setLockError('마우스 시점을 시작하지 못했습니다. 브라우저 권한을 확인한 뒤 다시 눌러 주세요.');
+    };
     const changed = () => {
       const held = !!document.pointerLockElement && !!host.current?.contains(document.pointerLockElement);
       if (!held && controls.current) controls.current.isLocked = false;
@@ -115,7 +119,18 @@ export default function VisitorViewer({ scene, paused, onPosition, onArtwork, on
     document.addEventListener('mousemove', look); document.addEventListener('keydown', move);
     return () => { document.removeEventListener('mousemove', look); document.removeEventListener('keydown', move); };
   }, [locked, activity]);
-  const showArtwork = (artwork: Artwork) => { releaseMouse(); onArtwork(artwork); };
+  // Artwork information needs the cursor, so the mouse view is released while it is open and taken back when it closes.
+  const resume = useRef(false), resuming = useRef(false);
+  const showArtwork = (artwork: Artwork) => {
+    resume.current = !!document.pointerLockElement && !!host.current?.contains(document.pointerLockElement);
+    releaseMouse(); onArtwork(artwork);
+  };
+  useEffect(() => {
+    if (paused || !resume.current) return;
+    // Closing is a click, so the browser lets the page lock the mouse again right away.
+    const frame = requestAnimationFrame(() => { resume.current = false; resuming.current = true; controls.current?.lock(); });
+    return () => cancelAnimationFrame(frame);
+  }, [paused]);
   return <>
     <div ref={host} className="v3-visitor-canvas" aria-label={preview ? '전시 1인칭 미리보기 화면' : '공개 전시 1인칭 관람 화면'}>
       <RenderBoundary fallback={<p className="notice" role="alert">{preview ? '3D 화면을 불러오지 못했습니다. 미리보기를 닫고 다시 열어 주세요.' : '3D 화면을 불러오지 못했습니다. 퇴장 또는 동의 철회를 이용해 주세요.'}</p>}>
@@ -137,15 +152,19 @@ export default function VisitorViewer({ scene, paused, onPosition, onArtwork, on
               </RenderBoundary>{art.kind !== 'sculpture' && art.kind !== 'video' && <Frame placement={placement} />}</group>
             </group>;
           })}
-          <PointerLockControls ref={controls} makeDefault selector="#visitor-look" enabled={!paused} onLock={() => { setLocked(true); setLockError(''); }} onUnlock={() => setLocked(false)} />
+          <PointerLockControls ref={controls} makeDefault selector="#visitor-look" enabled={!paused} onLock={() => { resuming.current = false; setLocked(true); setLockError(''); }} onUnlock={() => setLocked(false)} />
           <Walk scene={scene} paused={paused} position={onPosition} ready={prepared} />
         </Canvas>
       </RenderBoundary>
-      {locked && <><div className="v3-crosshair" aria-hidden="true">＋</div><p className="v3-lock-hint" aria-hidden="true"><kbd>Q</kbd> 마우스 풀기</p></>}
+      {locked && <><div className="v3-crosshair" aria-hidden="true">＋</div><p className="v3-lock-hint" aria-hidden="true"><kbd>Q</kbd> 조작 끄기</p></>}
     </div>
     {!ready && <p role="status">관람 위치와 조작 준비 중…</p>}
     <div className="v3-visitor-controls">
-      <button id="visitor-look" type="button" className="button" disabled={paused || !ready}>마우스 시점 시작</button>
+      {/* One switch for the mouse view: the controls lock the mouse on click (selector); when it is on, the same button (from the
+          keyboard, since the cursor is held) or Q turns it off. */}
+      <button id="visitor-look" type="button" className="button v3-look-toggle" aria-pressed={locked} disabled={paused || !ready}
+        onClick={() => { if (document.pointerLockElement && host.current?.contains(document.pointerLockElement)) releaseMouse(); }}>
+        <span className="v3-look-dot" aria-hidden="true" />조작 {locked ? '켜짐' : '꺼짐'}</button>
       <label>작품 선택<select aria-label="관람 작품 선택" defaultValue="" disabled={paused} onChange={event => {
         const artwork = scene.artworks.find(art => art.id === event.target.value); if (artwork) showArtwork(artwork); event.target.value = '';
       }}><option value="">작품 정보를 열려면 선택</option>{scene.artworks.filter(art => scene.placements.some(p => p.artworkId === art.id)).map(art => <option key={art.id} value={art.id}>{art.title}</option>)}</select></label>

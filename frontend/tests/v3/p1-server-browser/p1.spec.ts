@@ -73,7 +73,7 @@ test('AT16/17: refusal makes no visit; anonymous WASD, explicit views, finish an
     await expect.poll(() => requests.flatMap(r => r.body?.events ?? []).filter(event => event.type === 'position').length).toBeGreaterThan(0);
     const before = await eye(guest);
     await guest.bringToFront();
-    await guest.getByRole('button', { name: '마우스 시점 시작' }).click();
+    await guest.getByRole('button', { name: '조작 꺼짐' }).click();
     await expect.poll(() => guest.evaluate(() => document.pointerLockElement?.tagName)).toBe('CANVAS');
     await expect.poll(() => renderMode(guest)).toBe('always');
     await guest.keyboard.press('Space');
