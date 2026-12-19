@@ -1,7 +1,7 @@
-// Chat summary (ADR-0014, Proposed). The contract has no summary API yet, so this file is the only place that
+// Chat summary (ADR-0015, Proposed). The contract has no summary API yet, so this file is the only place that
 // talks to it: once B adds the operations, replace `serverSource` with the generated `api.call(...)` operations.
 
-/** ADR-0014 §1. Mirrors the proposed `ChatSummary`; replace with the generated type once the contract has it. */
+/** ADR-0015 §1. Mirrors the proposed `ChatSummary`; replace with the generated type once the contract has it. */
 export type ChatSummary = {
   id: string;
   exhibitionId: string;
@@ -29,7 +29,7 @@ export class ChatSummaryUnavailable extends Error {
   constructor() { super('채팅 요약은 서버 연결 후 사용할 수 있습니다.'); }
 }
 
-/** Until the server offers ADR-0014, nothing is sent: there is no summary, and asking for one says it waits for the server. */
+/** Until the server offers ADR-0015, nothing is sent: there is no summary, and asking for one says it waits for the server. */
 const serverSource: ChatSummarySource = {
   latest: async () => null,
   request: async () => { throw new ChatSummaryUnavailable(); },

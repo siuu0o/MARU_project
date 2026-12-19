@@ -30,7 +30,7 @@ const readySummary = (extra: Partial<ChatSummary> = {}): ChatSummary => ({
   messageCount: 3, participantCount: 2, upToSeq: 3, requestedBy: { userId: 'user-1', name: 'Alice' }, createdAt: '2026-12-19T01:05:00Z', generatedAt: '2026-12-19T01:05:10Z', ...extra,
 });
 
-// Stands in for the ADR-0014 server in dev builds: `window.__summaryState` holds the newest summary and the request count.
+// Stands in for the ADR-0015 server in dev builds: `window.__summaryState` holds the newest summary and the request count.
 async function summaryServer(page: Page, initial: ChatSummary | null = null) {
   await page.addInitScript(start => {
     const state = { current: start as unknown, requests: 0 };

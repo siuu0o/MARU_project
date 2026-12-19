@@ -24,7 +24,7 @@ export function ChatPanel({ exhibitionId, layoutId, visibility, canPropose = fal
   const cursor = useRef(0), synchronize = useRef<() => Promise<void>>(async () => {});
   const panelId = useId(), list = useRef<HTMLOListElement>(null), input = useRef<HTMLTextAreaElement>(null), toggle = useRef<HTMLButtonElement>(null);
   const append = (items: ChatMessage[]) => setMessages(previous => mergeMessages(previous, items, exhibitionId));
-  // Chat summary (ADR-0014): anyone in the exhibition may ask for one, and everyone sees the newest.
+  // Chat summary (ADR-0015): anyone in the exhibition may ask for one, and everyone sees the newest.
   const [summary, setSummary] = useState<ChatSummary | null>(null), [confirming, setConfirming] = useState(false);
   const [summarizing, setSummarizing] = useState(false), [summaryNote, setSummaryNote] = useState('');
   const loadSummary = useRef(async () => {});
@@ -78,7 +78,7 @@ export function ChatPanel({ exhibitionId, layoutId, visibility, canPropose = fal
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exhibitionId, layoutId, visibility, cache, collaboration]);
   const latestSeq = messages.reduce((latest, message) => Math.max(latest, message.seq), 0);
-  // A summary being made is not announced over WS (ADR-0014 §6), so it is read again every few seconds until it is done.
+  // A summary being made is not announced over WS (ADR-0015 §6), so it is read again every few seconds until it is done.
   const pendingSummary = summaryInProgress(summary);
   useEffect(() => {
     if (!pendingSummary) return;

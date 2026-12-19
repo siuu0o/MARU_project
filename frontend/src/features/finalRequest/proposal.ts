@@ -1,4 +1,4 @@
-// "시안 제안하기" in the chat opens the final-layout request dialog that FinalLayoutRequests owns (ADR-0014 §7).
+// "시안 제안하기" in the chat opens the final-layout request dialog that FinalLayoutRequests owns (ADR-0015 §7).
 
 export type Proposal = { layoutId: string; chatSummaryId: string };
 
