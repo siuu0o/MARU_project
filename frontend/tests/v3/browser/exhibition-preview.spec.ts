@@ -49,6 +49,13 @@ test('management sheet 3D 전시 보기 opens straight into full screen with the
   for (const assetId of placed) expect(paths).toContain(`/api/assets/${assetId}/read-url`);
   expect(paths.filter(path => path.startsWith('/api/visits') || path.includes('/public/'))).toEqual([]);
   expect(server.requests.filter(request => request.method !== 'GET' && request.path !== '/api/auth/csrf')).toEqual([]);
+  // Esc only releases the mouse view: full screen and the preview stay (Esc is held by Keyboard Lock where the browser has it).
+  await preview.getByRole('button', { name: '마우스 시점 시작' }).click();
+  await expect.poll(() => page.evaluate(() => !!document.pointerLockElement)).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect.poll(() => page.evaluate(() => !!document.pointerLockElement)).toBe(false);
+  await expect(preview).toBeVisible();
+  await expect.poll(() => fullscreenClass(page)).toContain('v3-immersive');
   // The guide goes away as soon as the viewer starts moving.
   await preview.getByRole('button', { name: '터치 조작 켜기' }).click();
   await expect(guide).toBeVisible();
@@ -56,12 +63,22 @@ test('management sheet 3D 전시 보기 opens straight into full screen with the
   await forward.hover(); await page.mouse.down();
   await expect(guide).toHaveCount(0);
   await page.mouse.up();
+  // Mouse view and touch controls never run together: starting the mouse view turns touch off.
+  await preview.getByRole('button', { name: '마우스 시점 시작' }).click();
+  await expect.poll(() => page.evaluate(() => !!document.pointerLockElement)).toBe(true);
+  await expect(preview.getByRole('button', { name: '터치 조작 켜기' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(forward).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect.poll(() => page.evaluate(() => !!document.pointerLockElement)).toBe(false);
+  await expect(preview).toBeVisible();
   // Full screen can be left and entered again from the icon.
   await preview.getByRole('button', { name: '전체 화면 끝내기' }).click();
   await expect.poll(() => fullscreenClass(page)).toBe('');
   await expect(preview.getByRole('button', { name: '전체 화면', exact: true })).toHaveAttribute('aria-pressed', 'false');
-  // Escape closes only the preview; the management sheet stays.
+  // Esc belongs to the mouse view: it never closes the preview; 전시 보기 닫기 does, and the management sheet stays.
   await page.keyboard.press('Escape');
+  await expect(preview).toBeVisible();
+  await preview.getByRole('button', { name: '전시 보기 닫기' }).click();
   await expect(preview).toHaveCount(0);
   await expect(sheet).toBeVisible();
 });

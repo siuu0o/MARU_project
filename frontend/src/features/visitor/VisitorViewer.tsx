@@ -91,6 +91,8 @@ export default function VisitorViewer({ scene, paused, onPosition, onArtwork, on
     const changed = () => setLocked(!!document.pointerLockElement && !!host.current?.contains(document.pointerLockElement));
     const escape = (event: KeyboardEvent) => {
       if (event.code === 'Escape' && document.pointerLockElement && host.current?.contains(document.pointerLockElement)) {
+        // This press is spent on the mouse view: it must not also close the preview or leave the visit.
+        event.preventDefault();
         document.exitPointerLock(); setLocked(false);
       }
     };
@@ -132,14 +134,15 @@ export default function VisitorViewer({ scene, paused, onPosition, onArtwork, on
               </RenderBoundary>{art.kind !== 'sculpture' && art.kind !== 'video' && <Frame placement={placement} />}</group>
             </group>;
           })}
-          <PointerLockControls makeDefault selector="#visitor-look" enabled={!paused} onLock={() => { setLocked(true); setLockError(''); }} onUnlock={() => setLocked(false)} />
+          <PointerLockControls makeDefault selector="#visitor-look" enabled={!paused} onLock={() => { setLocked(true); setLockError(''); setTouchMode(false); }} onUnlock={() => setLocked(false)} />
           <Walk scene={scene} paused={paused} position={onPosition} touch={touch} ready={prepared} />
         </Canvas>
       </RenderBoundary>
       {locked && <div className="v3-crosshair" aria-hidden="true">＋</div>}
     </div>
     {!ready && <p role="status">관람 위치와 조작 준비 중…</p>}
-    <div className="v3-visitor-controls"><button id="visitor-look" type="button" className="button" disabled={paused || !ready}>마우스 시점 시작</button>
+    <div className="v3-visitor-controls">{/* Mouse view and touch controls are one or the other: starting the mouse view turns touch off, and touch on releases the mouse. */}
+      <button id="visitor-look" type="button" className="button" disabled={paused || !ready} onClick={() => setTouchMode(false)}>마우스 시점 시작</button>
       <button className="button secondary" disabled={paused || !ready} aria-pressed={touchMode} onClick={() => { document.exitPointerLock?.(); setTouchMode(value => !value); }}>터치 조작 {touchMode ? '끄기' : '켜기'}</button>
       <label>작품 선택<select aria-label="관람 작품 선택" defaultValue="" disabled={paused} onChange={event => {
         const artwork = scene.artworks.find(art => art.id === event.target.value); if (artwork) showArtwork(artwork); event.target.value = '';
