@@ -13,6 +13,7 @@ import { SessionPresence } from '../features/collaboration/PresenceIndicator';
 import { FinalLayoutRequests, FinalRequestsCard, useFinalRequests } from '../features/finalRequest/FinalLayoutRequests';
 import { ExhibitionCollaboration } from '../features/collaboration/ExhibitionCollaboration';
 import { ExhibitionPreview } from '../features/editor3d/ExhibitionPreview';
+import { DeleteExhibition } from './DeleteExhibition';
 
 type Members = Operations['get_api_exhibitions_id_members']['response']['items'];
 type Role = Members[number]['role'];
@@ -93,6 +94,16 @@ export function ExhibitionPage() {
     await Promise.all([cache.invalidateQueries({ queryKey: ['exhibition', id] }), cache.invalidateQueries({ queryKey: ['layouts', id] }), cache.invalidateQueries({ queryKey: ['members', id] }), cache.invalidateQueries({ queryKey: ['exhibitions'] })]);
   };
   const run = async (task: () => Promise<unknown>) => { setBusy(true); try { await task(); await refresh(); } catch (error) { notify(errorMessage(error)); } finally { setBusy(false); } };
+  // ADR-0016: a deleted exhibition (or one this account can no longer open) answers 404; go back to the list.
+  const gone = exhibition.error instanceof ContractError && exhibition.error.status === 404;
+  useEffect(() => {
+    if (!gone) return;
+    notify('삭제되었거나 접근할 수 없는 전시입니다.');
+    void cache.invalidateQueries({ queryKey: ['exhibitions'] });
+    navigate('/mine', { replace: true });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gone]);
+  if (gone) return <p role="status">삭제되었거나 접근할 수 없는 전시입니다. 내 전시 목록으로 이동합니다…</p>;
   if (exhibition.isError) return <QueryError error={exhibition.error} retry={() => void exhibition.refetch()} />;
   if (!exhibition.data || layouts.isPending || members.isPending) return <p>전시와 권한 불러오는 중…</p>;
   const show = exhibition.data;
@@ -125,6 +136,7 @@ function Management({ show, layouts, members, owner, role, editable, busy, run, 
     {inlineInfo && overview}
     {!inlineInfo && <div className="v3-manage-toolbar"><button type="button" className="button secondary" disabled={busy} onClick={() => setInfoOpen(true)}>전시 정보 보기</button></div>}
     <MembersPanel show={show} layouts={layouts} members={members} owner={owner} role={role} busy={busy} run={run} leave={leave} />
+    {owner && <DeleteExhibition show={show} busy={busy} leave={leave} />}
     {infoOpen && <Dialog title="전시 정보" variant="bottom-sheet" close={() => !busy && setInfoOpen(false)}>{overview}</Dialog>}
   </div>;
 }
