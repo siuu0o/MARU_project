@@ -1,7 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { FixtureServer, bob } from './mock';
-import type { ChatMessage } from '../../../src/lib/api/generated/contract';
-import type { ChatSummary } from '../../../src/features/chat/summary';
+import type { ChatMessage, ChatSummary } from '../../../src/lib/api/generated/contract';
 
 // Chat history stub: GET returns the seeded messages.
 async function chatHistory(page: Page, bodies: Array<[string, string, string]>) {
@@ -19,7 +18,7 @@ async function requests(page: Page) {
     if (route.request().method() === 'GET') return route.fulfill({ json: { items: [] } });
     const body = route.request().postDataJSON() as Record<string, unknown>; posted.push(body);
     return route.fulfill({ status: 201, json: { id: 'req-1', exhibitionId: 'ex-1', layoutId: 'lay-A', layoutName: 'A안', layoutVersion: 1, requestedBy: { userId: bob.id, name: bob.name }, message: '', status: 'pending', decisionNote: null, decidedBy: null, createdAt: '2026-12-19T02:00:00Z', decidedAt: null,
-      report: { status: 'queued', source: null, summary: '', highlights: [], concerns: [], facts: null, includedChat: !!body.includeChat, generatedAt: null } } });
+      report: { status: 'queued', source: null, summary: '', highlights: [], concerns: [], facts: null, includedChat: !!body.includeChat || !!body.chatSummaryId, generatedAt: null } } });
   });
   return posted;
 }
@@ -30,20 +29,18 @@ const readySummary = (extra: Partial<ChatSummary> = {}): ChatSummary => ({
   messageCount: 3, participantCount: 2, upToSeq: 3, requestedBy: { userId: 'user-1', name: 'Alice' }, createdAt: '2026-12-19T01:05:00Z', generatedAt: '2026-12-19T01:05:10Z', ...extra,
 });
 
-// Stands in for the ADR-0015 server in dev builds: `window.__summaryState` holds the newest summary and the request count.
+// ADR-0015 stub: GET …/chat/summaries/latest returns `state.current`; POST …/chat/summaries queues a new one (or answers `state.fail`).
 async function summaryServer(page: Page, initial: ChatSummary | null = null) {
-  await page.addInitScript(start => {
-    const state = { current: start as unknown, requests: 0 };
-    Object.assign(window, { __summaryState: state, __MARU_CHAT_SUMMARY_SOURCE__: {
-      latest: async () => state.current,
-      request: async () => {
-        state.requests++;
-        state.current = { id: `sum-${state.requests + 1}`, exhibitionId: 'ex-1', status: 'queued', source: null, summary: '', highlights: [], concerns: [], messageCount: 3, participantCount: 2, upToSeq: 3,
-          requestedBy: { userId: 'user-2', name: 'Bob' }, createdAt: '2026-12-19T01:06:00Z', generatedAt: null };
-        return state.current;
-      },
-    } });
-  }, initial);
+  const state = { current: initial, posts: [] as unknown[], fail: null as null | { status: number; code: string; message: string } };
+  await page.route('**/api/exhibitions/ex-1/chat/summaries**', route => {
+    const request = route.request();
+    if (request.method() === 'GET') return route.fulfill({ json: { summary: state.current } });
+    state.posts.push(request.postDataJSON());
+    if (state.fail) return route.fulfill({ status: state.fail.status, json: { error: { code: state.fail.code, message: state.fail.message } } });
+    state.current = { ...readySummary({ id: `sum-${state.posts.length + 1}`, requestedBy: { userId: 'user-2', name: 'Bob' } }), status: 'queued', source: null, summary: '', highlights: [], concerns: [], generatedAt: null };
+    return route.fulfill({ status: 202, json: { summary: state.current } });
+  });
+  return state;
 }
 
 const seeded: Array<[string, string, string]> = [['user-1', 'Alice', '입구가 좁아 보여요.'], ['user-2', 'Bob', '조각을 가운데로 옮기면 어떨까요?'], ['user-1', 'Alice', '좋아요, 그렇게 해요.']];
@@ -55,16 +52,14 @@ async function openChat(page: Page) {
   return panel;
 }
 
-test('the summary button sits left of the input, asks first with the AI notice, and waits for the server until it offers summaries', async ({ page }) => {
+test('the summary button sits left of the input, needs messages, and asks first with the AI notice', async ({ page }) => {
   const server = new FixtureServer(); await server.attach(page);
+  const summaries = await summaryServer(page);
   let empty = true;
   await page.route('**/api/exhibitions/ex-1/chat/messages**', route => route.fulfill({ json: { items: empty ? [] : [{ id: 'msg-1', seq: 1, exhibitionId: 'ex-1', userId: 'user-1', userName: 'Alice', body: '안녕하세요', createdAt: '2026-12-19T01:00:00Z' }], hasMore: false } }));
-  const summaryCalls: string[] = [];
-  page.on('request', request => { if (/\/api\/.*\/chat\/summar/.test(request.url())) summaryCalls.push(request.url()); });
   await page.goto('/exhibitions/ex-1/editor');
   let panel = await openChat(page);
   const button = panel.getByRole('button', { name: '채팅 내용 요약' }), input = panel.getByRole('textbox', { name: '채팅 메시지' });
-  // Nothing to summarize yet.
   await expect(button).toBeDisabled();
   const [buttonBox, inputBox] = [(await button.boundingBox())!, (await input.boundingBox())!];
   expect(buttonBox.x + buttonBox.width).toBeLessThanOrEqual(inputBox.x);
@@ -78,27 +73,24 @@ test('the summary button sits left of the input, asks first with the AI notice, 
   await expect(confirm).toContainText('채팅 내용을 외부 AI 서비스(Google)에 보내 요약합니다.');
   await confirm.getByRole('button', { name: '취소' }).click();
   await expect(confirm).toBeHidden(); await expect(input).toBeFocused();
-  await button.click(); await confirm.getByRole('button', { name: '요약하기' }).click();
-  // No summary API in the contract yet: nothing is sent, and the chat says it waits for the server.
-  await expect(panel.getByRole('status').filter({ hasText: '채팅 요약은 서버 연결 후 사용할 수 있습니다.' })).toBeVisible();
-  await expect(panel.getByRole('article', { name: '채팅 요약' })).toHaveCount(0);
-  expect(summaryCalls).toEqual([]);
+  // Cancelling sends nothing.
+  expect(summaries.posts).toEqual([]);
 });
 
-test('an edit member summarizes the chat, sees the card under the chat and proposes the layout from it with the chat included', async ({ page }) => {
+test('an edit member summarizes the chat, sees the card under the chat and proposes the layout with that summary', async ({ page }) => {
   const server = new FixtureServer(); await server.attach(page, bob);
-  await chatHistory(page, seeded); await summaryServer(page); const posted = await requests(page);
+  await chatHistory(page, seeded); const summaries = await summaryServer(page); const posted = await requests(page);
   await page.goto('/exhibitions/ex-1/editor');
   const panel = await openChat(page), button = panel.getByRole('button', { name: '채팅 내용 요약' });
   await button.click(); await panel.getByRole('button', { name: '요약하기' }).click();
+  await expect.poll(() => summaries.posts).toEqual([{}]);
   const card = panel.getByRole('article', { name: '채팅 요약' });
   await expect(card).toContainText('요약 만드는 중'); await expect(card).toContainText('대화를 요약하고 있습니다');
   await expect(button).toBeDisabled();
   await expect(panel.getByRole('button', { name: '시안 제안하기' })).toHaveCount(0);
-  expect(await page.evaluate(() => (window as unknown as { __summaryState: { requests: number } }).__summaryState.requests)).toBe(1);
 
-  // The summary is ready on the next read (every 3 s while it is being made).
-  await page.evaluate(summary => { (window as unknown as { __summaryState: { current: unknown } }).__summaryState.current = summary; }, readySummary({ id: 'sum-2', requestedBy: { userId: 'user-2', name: 'Bob' } }));
+  // The worker finishes; the chat reads the newest summary again every 3 s while one is being made.
+  summaries.current = readySummary({ id: 'sum-2', requestedBy: { userId: 'user-2', name: 'Bob' } });
   await expect(card).toContainText('AI 요약', { timeout: 10000 });
   await expect(card).toContainText('입구 쪽 작품을 옮겨 동선을 넓히자는 의견이 모였습니다.');
   await expect(card).toContainText('좋은 점'); await expect(card).toContainText('조각을 가운데로 옮기는 데 모두 동의했습니다.');
@@ -115,30 +107,50 @@ test('an edit member summarizes the chat, sees the card under the chat and propo
 
   await link.click();
   const dialog = page.getByRole('dialog', { name: '최종 시안 승인 요청 보내기' });
-  await expect(dialog).toContainText('A안'); await expect(dialog).toContainText('채팅 요약에서 시작한 제안입니다.');
-  await expect(dialog.getByRole('checkbox', { name: '팀 채팅도 보고서 요약에 포함' })).toBeChecked();
+  await expect(dialog).toContainText('A안');
+  await expect(dialog).toContainText('채팅 원문은 다시 보내지 않고, 채팅창의 요약만 보고서 자료로 씁니다.');
+  await expect(dialog.getByRole('checkbox', { name: '채팅 요약을 보고서에 함께 넣기' })).toBeChecked();
   await dialog.getByRole('button', { name: '요청 보내기' }).click();
-  await expect.poll(() => posted[0]).toEqual({ layoutId: 'lay-A', message: '', includeChat: true });
+  // ADR-0015: the request names the summary instead of sending the chat again.
+  await expect.poll(() => posted[0]).toEqual({ layoutId: 'lay-A', message: '', chatSummaryId: 'sum-2' });
+});
+
+test('a proposal from the summary can leave the chat out of the report', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page, bob);
+  await chatHistory(page, seeded); await summaryServer(page, readySummary()); const posted = await requests(page);
+  await page.goto('/exhibitions/ex-1/editor');
+  const panel = await openChat(page);
+  await panel.getByRole('button', { name: '시안 제안하기' }).click();
+  const dialog = page.getByRole('dialog', { name: '최종 시안 승인 요청 보내기' });
+  await dialog.getByRole('checkbox', { name: '채팅 요약을 보고서에 함께 넣기' }).uncheck();
+  await dialog.getByRole('button', { name: '요청 보내기' }).click();
+  await expect.poll(() => posted[0]).toEqual({ layoutId: 'lay-A', message: '', includeChat: false });
 });
 
 test('every participant sees the newest summary when the chat opens; only those who can request a final layout get the proposal link', async ({ page }) => {
   const server = new FixtureServer(); await server.attach(page);
-  await chatHistory(page, seeded); await summaryServer(page, readySummary({ source: 'rule' }));
+  await chatHistory(page, seeded); await summaryServer(page, readySummary({ source: 'rule', summary: '메시지 3개, 참여자 2명의 대화입니다.', highlights: [], concerns: [] }));
   await page.goto('/exhibitions/ex-1/editor');
   const panel = await openChat(page), card = panel.getByRole('article', { name: '채팅 요약' });
-  // The owner (Alice) did not ask for this view of it, but sees it; owners confirm directly, so no proposal link.
-  await expect(card).toContainText('기본 요약'); await expect(card).toContainText('Alice 요청');
+  // The owner (Alice) sees it; owners confirm directly, so no proposal link.
+  await expect(card).toContainText('기본 요약'); await expect(card).toContainText('메시지 3개, 참여자 2명의 대화입니다.'); await expect(card).toContainText('Alice 요청');
+  await expect(card).not.toContainText('좋은 점'); await expect(card).not.toContainText('우려');
   await expect(panel.getByRole('button', { name: '시안 제안하기' })).toHaveCount(0);
   await expect(panel.getByRole('button', { name: '채팅 내용 요약' })).toBeEnabled();
 });
 
-test('a summary that could not be made says so and can be asked for again', async ({ page }) => {
+test('a failed summary says so and can be asked for again; the daily limit is explained', async ({ page }) => {
   const server = new FixtureServer(); await server.attach(page, bob);
-  await chatHistory(page, seeded); await summaryServer(page, readySummary({ status: 'failed', source: null, summary: '', highlights: [], concerns: [] }));
+  await chatHistory(page, seeded); const summaries = await summaryServer(page, readySummary({ status: 'failed', source: null, summary: '', highlights: [], concerns: [] }));
   await page.goto('/exhibitions/ex-1/editor');
   const panel = await openChat(page), card = panel.getByRole('article', { name: '채팅 요약' });
   await expect(card).toContainText('요약을 만들지 못했습니다. 다시 요약해 주세요.');
   await expect(panel.getByRole('button', { name: '시안 제안하기' })).toHaveCount(0);
+  summaries.fail = { status: 429, code: 'SUMMARY_LIMIT', message: '채팅 요약은 24시간에 20회까지 만들 수 있습니다.' };
+  await panel.getByRole('button', { name: '채팅 내용 요약' }).click(); await panel.getByRole('button', { name: '요약하기' }).click();
+  await expect(panel.getByRole('status').filter({ hasText: '24시간에 20회' })).toBeVisible();
+  await expect(card).toContainText('요약을 만들지 못했습니다');
+  summaries.fail = null;
   await panel.getByRole('button', { name: '채팅 내용 요약' }).click(); await panel.getByRole('button', { name: '요약하기' }).click();
   await expect(card).toContainText('요약 만드는 중');
 });

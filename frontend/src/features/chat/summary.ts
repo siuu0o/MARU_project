@@ -1,45 +1,16 @@
-// Chat summary (ADR-0015, Proposed). The contract has no summary API yet, so this file is the only place that
-// talks to it: once B adds the operations, replace `serverSource` with the generated `api.call(...)` operations.
+// Chat summary (ADR-0015): the newest summary of an exhibition's chat, and asking for a new one.
+import { api } from '../../lib/api/client';
+import type { ChatSummary } from '../../lib/api/generated/contract';
 
-/** ADR-0015 §1. Mirrors the proposed `ChatSummary`; replace with the generated type once the contract has it. */
-export type ChatSummary = {
-  id: string;
-  exhibitionId: string;
-  status: 'queued' | 'running' | 'ready' | 'failed';
-  source: 'ai' | 'rule' | null;
-  summary: string;
-  highlights: string[];
-  concerns: string[];
-  messageCount: number;
-  participantCount: number;
-  upToSeq: number;
-  requestedBy: { userId: string; name: string };
-  createdAt: string;
-  generatedAt: string | null;
-};
+export type { ChatSummary };
 
-export type ChatSummarySource = {
-  /** The newest summary of the exhibition's chat, or null when none was made. */
-  latest: (exhibitionId: string) => Promise<ChatSummary | null>;
-  /** Starts a summary (202 queued). */
-  request: (exhibitionId: string) => Promise<ChatSummary>;
-};
+/** The newest summary of the exhibition's chat, or null when none was made. Every participant sees the same one. */
+export const latestSummary = async (exhibitionId: string) =>
+  (await api.call('get_api_exhibitions_id_chat_summaries_latest', { params: { id: exhibitionId } })).summary;
 
-export class ChatSummaryUnavailable extends Error {
-  constructor() { super('채팅 요약은 서버 연결 후 사용할 수 있습니다.'); }
-}
-
-/** Until the server offers ADR-0015, nothing is sent: there is no summary, and asking for one says it waits for the server. */
-const serverSource: ChatSummarySource = {
-  latest: async () => null,
-  request: async () => { throw new ChatSummaryUnavailable(); },
-};
-
-declare global { interface Window { __MARU_CHAT_SUMMARY_SOURCE__?: ChatSummarySource } }
-
-/** Browser tests stand in for the server in dev builds only; production builds always use the server. */
-export const chatSummarySource = (): ChatSummarySource =>
-  (import.meta.env.DEV && typeof window !== 'undefined' && window.__MARU_CHAT_SUMMARY_SOURCE__) || serverSource;
+/** Starts a summary (202, queued). The server allows 20 per exhibition in 24 hours (429 SUMMARY_LIMIT). */
+export const requestSummary = async (exhibitionId: string) =>
+  (await api.call('post_api_exhibitions_id_chat_summaries', { params: { id: exhibitionId }, body: {} })).summary;
 
 export const summaryInProgress = (summary: ChatSummary | null) => summary?.status === 'queued' || summary?.status === 'running';
 
