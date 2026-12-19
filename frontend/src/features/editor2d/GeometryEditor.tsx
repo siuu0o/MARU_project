@@ -15,7 +15,7 @@ export function GeometryEditor({ geometry, close, save, exhibitionId, layoutName
     p1: { xM: field === 'widthM' && w.p1.xM === g.widthM ? value : w.p1.xM, zM: field === 'depthM' && w.p1.zM === g.depthM ? value : w.p1.zM },
     p2: { xM: field === 'widthM' && w.p2.xM === g.widthM ? value : w.p2.xM, zM: field === 'depthM' && w.p2.zM === g.depthM ? value : w.p2.zM },
   } : w) }));
-  return <Dialog title="공통 공간 · 벽과 문 편집" close={() => !busy && close()}><form className="v3-form" onSubmit={event => {
+  return <Dialog title="공통 공간 · 벽과 문 편집" variant="bottom-sheet" close={() => !busy && close()}><form className="v3-form" onSubmit={event => {
     event.preventDefault(); setError(''); setAffectedLayouts([]);
     try {
       draft.walls.forEach(w => { wallFrame(w); if ([w.p1, w.p2].some(p => p.xM < 0 || p.zM < 0 || p.xM > draft.widthM || p.zM > draft.depthM)) throw new Error('벽이 전시장 경계를 벗어납니다.'); });

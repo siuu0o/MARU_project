@@ -338,6 +338,29 @@ test('management sheet fits a 1280×720 window without scrolling', async ({ page
   await expect(sheet.locator('.v3-sheet-handle')).toHaveCount(0);
 });
 
+test('wall and door editing opens as the same bottom sheet: fixed title, inner scroll, outside click closes', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/exhibitions/ex-1/editor');
+  await page.getByRole('button', { name: '벽·문 편집' }).click();
+  const sheet = page.getByRole('dialog', { name: '공통 공간 · 벽과 문 편집' });
+  await expect(sheet.getByRole('button', { name: '공통 공간 저장' })).toBeAttached(); await page.waitForTimeout(300);
+  const layout = await sheet.evaluate(element => {
+    const body = element.querySelector<HTMLElement>('.v3-sheet-body')!, line = element.querySelector('.topbar')!.getBoundingClientRect().bottom;
+    body.scrollTop = body.scrollHeight;
+    return { bottomSheet: element.classList.contains('v3-bottom-sheet'), sheetScrolls: element.scrollHeight > element.clientHeight, bodyTop: body.getBoundingClientRect().top, line, lineAfter: element.querySelector('.topbar')!.getBoundingClientRect().bottom, height: element.getBoundingClientRect().height };
+  });
+  expect(layout.bottomSheet).toBe(true);
+  expect(layout.sheetScrolls).toBe(false);
+  expect(layout.bodyTop).toBeGreaterThanOrEqual(layout.line);
+  expect(layout.lineAfter).toBe(layout.line);
+  expect(layout.height).toBeGreaterThanOrEqual(659);
+  await sheet.getByRole('heading', { name: '공통 공간 · 벽과 문 편집' }).click();
+  await expect(sheet).toBeVisible();
+  await page.mouse.click(20, 20);
+  await expect(sheet).toBeHidden();
+});
+
 test('bottom sheet opens 10% taller, closes on an outside click only, and has a plain close button', async ({ page }) => {
   const server = new FixtureServer(); await server.attach(page);
   await page.setViewportSize({ width: 1440, height: 900 });
