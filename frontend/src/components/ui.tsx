@@ -18,13 +18,21 @@ export class PageErrorBoundary extends Component<{ children: ReactNode; resetKey
 }
 
 export function Dialog({ title, close, children, variant = 'modal' }: { title: string; close: () => void; children: ReactNode; variant?: 'modal' | 'bottom-sheet' }) {
-  const ref = useRef<HTMLDialogElement>(null);
+  const ref = useRef<HTMLDialogElement>(null), backdropPress = useRef(false);
+  // A bottom sheet closes on a click outside it; the press must also start outside so a text drag that ends outside does not close it.
+  const outside = (event: { target: EventTarget; currentTarget: HTMLDialogElement; clientX: number; clientY: number }) => {
+    if (event.target !== event.currentTarget) return false;
+    const box = event.currentTarget.getBoundingClientRect();
+    return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+  };
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     ref.current?.showModal();
     return () => { previous?.focus(); };
   }, []);
-  return <dialog ref={ref} className={`v3-dialog ${variant === 'bottom-sheet' ? 'v3-bottom-sheet' : ''}`} aria-label={title} onCancel={event => { event.preventDefault(); close(); }}>
+  return <dialog ref={ref} className={`v3-dialog ${variant === 'bottom-sheet' ? 'v3-bottom-sheet' : ''}`} aria-label={title} onCancel={event => { event.preventDefault(); close(); }}
+    onPointerDown={variant === 'bottom-sheet' ? event => { backdropPress.current = outside(event); } : undefined}
+    onClick={variant === 'bottom-sheet' ? event => { if (backdropPress.current && outside(event)) close(); backdropPress.current = false; } : undefined}>
     <div className="topbar"><h2>{title}</h2><button className="button light" aria-label="닫기" type="button" onClick={close}>×</button></div>{variant === 'bottom-sheet' ? <div className="v3-sheet-body">{children}</div> : children}
   </dialog>;
 }

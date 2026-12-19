@@ -338,6 +338,28 @@ test('management sheet fits a 1280×720 window without scrolling', async ({ page
   await expect(sheet.locator('.v3-sheet-handle')).toHaveCount(0);
 });
 
+test('bottom sheet opens 10% taller, closes on an outside click only, and has a plain close button', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/exhibitions/ex-1/manage');
+  const open = async () => { await page.getByRole('button', { name: '관리', exact: true }).click(); const sheet = page.getByRole('dialog', { name: '전시 정보' }); await expect(sheet.getByRole('link', { name: '전시 편집' })).toBeAttached(); await page.waitForTimeout(300); return sheet; };
+  let sheet = await open();
+  expect(await sheet.evaluate(element => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(692);
+  const close = sheet.getByRole('button', { name: '닫기' });
+  await close.hover();
+  expect(await close.evaluate(element => { const style = getComputedStyle(element); return [style.borderTopWidth, style.backgroundColor, style.boxShadow]; })).toEqual(['0px', 'rgba(0, 0, 0, 0)', 'none']);
+  const title = sheet.getByLabel('전시 이름'), box = (await title.boundingBox())!;
+  await page.mouse.move(box.x + 10, box.y + box.height / 2); await page.mouse.down(); await page.mouse.move(box.x + 10, 20, { steps: 4 }); await page.mouse.up();
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole('heading', { name: '전시 정보' }).click();
+  await expect(sheet).toBeVisible();
+  await page.mouse.click(20, 20);
+  await expect(sheet).toBeHidden();
+  sheet = await open();
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+});
+
 test('management sheet scrolls only below the title line, inside the sheet, without resizing its columns', async ({ page }) => {
   const server = new FixtureServer(); await server.attach(page);
   const measure = async (height: number) => {
