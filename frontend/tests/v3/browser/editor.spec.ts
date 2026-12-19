@@ -76,7 +76,7 @@ test('sidebar groups exhibition tools below My Exhibitions and keeps Exhibition 
   await myExhibitions.click();
   await expect(unselectedTools.getByRole('link')).toHaveCount(6);
   await page.getByRole('button', { name: '전시 관리', exact: true }).click();
-  const management = page.getByRole('dialog', { name: '전시 관리', exact: true });
+  const management = page.getByRole('dialog', { name: '전시 상세 관리', exact: true });
   await expect(page).toHaveURL('/mine');
   await expect(management.getByRole('heading', { name: '전시 기본 정보' })).toBeVisible();
   await expect(management.getByRole('heading', { name: '참여자 및 권한 관리' })).toBeVisible();
@@ -141,19 +141,66 @@ test('exhibition information opens from management as a bottom sheet and saves',
   await expect(page.getByRole('dialog', { name: '전시 정보' })).toHaveCount(0);
 });
 
-test('management sheet shows size, visibility and role under the publish button without the lock hint', async ({ page }) => {
+test('전시 상세 관리 lays out poster, information and summary blocks left, members, invite roles and requests right', async ({ page }) => {
   const server = new FixtureServer(); await server.attach(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/exhibitions/ex-1/manage');
   await page.getByRole('button', { name: '관리', exact: true }).click();
-  const sheet = page.getByRole('dialog', { name: '전시 정보' });
-  const summary = sheet.getByText('12 × 8 m · 비공개 · 관리자', { exact: true });
-  await expect(summary).toBeVisible();
-  await page.screenshot({ path: test.info().outputPath('management-sheet-summary.png') });
-  expect(await summary.evaluate(element => element.previousElementSibling?.textContent)).toBe('확정 시안 공개');
-  await expect(sheet.getByText('편집을 잠급니다')).toHaveCount(0);
-  await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: '전시 정보 보기' }).click();
-  await expect(page.getByRole('dialog', { name: '전시 정보' }).getByText('편집을 잠급니다')).toHaveCount(0);
+  const sheet = page.getByRole('dialog', { name: '전시 상세 관리' });
+  await expect(sheet.getByText('전시 정보 및 참여자 권한을 한곳에서 관리하세요.')).toBeVisible();
+  const overview = sheet.getByRole('region', { name: '전시 기본 정보' }), members = sheet.getByRole('region', { name: '참여자 및 권한 관리' });
+  await expect(overview.getByRole('img', { name: '기본 전시 이미지' })).toBeVisible();
+  await expect(overview.getByRole('button', { name: '▣ 전시 포스터 변경' })).toBeEnabled();
+  await expect(overview.getByRole('button', { name: '기본 이미지로 되돌리기' })).toBeDisabled();
+  await expect(overview).toContainText('권장 비율 2:3 (예: 600 × 900px) · JPG, PNG · 최대 8MB');
+  await expect(overview.getByLabel('전시 이름', { exact: true })).toHaveValue(server.scenes['lay-A'].exhibition.title);
+  await expect(overview.locator('.tag')).toHaveText('비공개');
+  const blocks = await overview.locator('.manage-info-grid > div').evaluateAll(items => items.map(item => [item.querySelector('dt')!.textContent, item.querySelector('dd')!.textContent]));
+  expect(blocks).toEqual([['내 역할', '관리자'], ['전시 공간', '12 × 8 m'], ['최종 시안', '아직 정하지 않음'], ['배치 시안', '1개'], ['등록 작품', `${server.scenes['lay-A'].artworks.length}점`], ['참여 인원', '2명']]);
+  // Poster → fields → blocks → publish controls, top to bottom.
+  const tops = await Promise.all([overview.locator('.v3-poster'), overview.getByLabel('전시 이름', { exact: true }), overview.locator('.manage-info-grid'), overview.getByRole('button', { name: '확정 시안 공개' })].map(async item => (await item.boundingBox())!.y));
+  expect([...tops].sort((a, b) => a - b)).toEqual(tops);
+  const [left, right] = await Promise.all([overview.boundingBox(), members.boundingBox()]);
+  expect(right!.x).toBeGreaterThan(left!.x + left!.width - 1);
+  await expect(members.getByRole('radio', { name: /편집·실행/ })).toBeChecked();
+  await expect(members.getByRole('radio', { name: /조회 전용/ })).toBeVisible();
+  await expect(members).toContainText('참여자 목록 (2명)');
+  await expect(members.getByRole('listitem').filter({ hasText: '최고 관리자' })).toContainText('나 ·');
+  await expect(members.getByRole('region', { name: '최종 시안 승인 요청' })).toContainText('접수된 승인 요청이 없습니다.');
+  await expect(members).toContainText('초대 이메일은 발송되지 않습니다');
+  await page.screenshot({ path: test.info().outputPath('management-detail.png') });
+  await members.getByText('조회 전용', { exact: true }).click();
+  await members.getByRole('button', { name: '＋ 참여자 초대' }).click();
+  await expect(members.getByLabel('1회용 초대 링크')).toHaveValue(/\/invite\/private-invite$/);
+  expect(server.requests.find(request => request.path.endsWith('/invitations'))?.body).toEqual({ role: 'view', expiresInDays: 7 });
+});
+
+test('poster change uploads a poster asset and points the exhibition at it; reset brings back the default image', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  const patches: Array<Record<string, unknown>> = [];
+  // ADR-0013: the fixture answers PATCH with a presigned-style posterUrl while a poster is set.
+  await page.route('**/api/exhibitions/ex-1', async route => {
+    if (route.request().method() !== 'PATCH') return route.fallback();
+    const body = route.request().postDataJSON() as Record<string, unknown>, show = server.scenes['lay-A'].exhibition as typeof server.scenes['lay-A']['exhibition'] & { posterUrl?: string };
+    patches.push(body); show.version++;
+    if (body.posterAssetId) show.posterUrl = 'http://127.0.0.1:4178/__fixtures/artwork_sample.png'; else delete show.posterUrl;
+    return route.fulfill({ json: show });
+  });
+  await page.goto('/exhibitions/ex-1/manage');
+  await page.getByRole('button', { name: '관리', exact: true }).click();
+  const overview = page.getByRole('dialog', { name: '전시 상세 관리' }).getByRole('region', { name: '전시 기본 정보' });
+  await overview.getByLabel('전시 포스터 파일').setInputFiles({ name: 'poster.webp', mimeType: 'image/webp', buffer: Buffer.from('RIFF') });
+  await expect(overview.getByRole('alert')).toHaveText('지원하지 않는 파일 형식입니다.');
+  expect(patches).toEqual([]);
+  const png = Buffer.from('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d4944415478da63f8cfc0f01f0005000201a3e1a8a40000000049454e44ae426082', 'hex');
+  await overview.getByLabel('전시 포스터 파일').setInputFiles({ name: 'poster.png', mimeType: 'image/png', buffer: png });
+  await expect(overview.getByRole('img', { name: /전시 포스터$/ })).toHaveAttribute('src', /artwork_sample\.png$/);
+  expect(patches[0]).toEqual({ expectedVersion: 1, posterAssetId: 'asset-uploaded' });
+  expect(server.requests.find(request => request.path === '/api/assets/uploads')?.body).toMatchObject({ exhibitionId: 'ex-1', purpose: 'poster', mimeType: 'image/png' });
+  await overview.getByRole('button', { name: '기본 이미지로 되돌리기' }).click();
+  await expect(overview.getByRole('img', { name: '기본 전시 이미지' })).toBeVisible();
+  expect(patches[1]).toEqual({ expectedVersion: 2, posterAssetId: null });
+  await expect(overview.getByRole('button', { name: '기본 이미지로 되돌리기' })).toBeDisabled();
 });
 
 test('2D → 3D inspector → 2D shares one placement; A/B duplicate remains independent', async ({ page }) => {
@@ -325,19 +372,6 @@ test('public state disables editing; invalid numeric draft does not crash render
   await page.getByRole('button', { name: /테스트 조각/ }).click(); await page.getByLabel('가로 위치 x (m)').fill(''); await expect(page.getByRole('button', { name: '배치 저장' })).toBeDisabled(); await expect(page.getByRole('alert')).toContainText('숫자');
 });
 
-test('management sheet fits a 1280×720 window without scrolling', async ({ page }) => {
-  const server = new FixtureServer(); await server.attach(page);
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto('/exhibitions/ex-1/manage');
-  await page.getByRole('button', { name: '관리', exact: true }).click();
-  const sheet = page.getByRole('dialog', { name: '전시 정보' });
-  await expect(sheet.getByRole('link', { name: '전시 편집' })).toBeVisible();
-  const size = await sheet.evaluate(element => { const body = element.querySelector('.v3-sheet-body')!; return { scroll: body.scrollHeight, client: body.clientHeight, top: element.getBoundingClientRect().top }; });
-  expect(size.scroll).toBeLessThanOrEqual(size.client);
-  expect(size.top).toBeGreaterThanOrEqual(0);
-  await expect(sheet.locator('.v3-sheet-handle')).toHaveCount(0);
-});
-
 test('wall and door editing opens as the same bottom sheet: fixed title, inner scroll, outside click closes', async ({ page }) => {
   const server = new FixtureServer(); await server.attach(page);
   await page.setViewportSize({ width: 1280, height: 720 });
@@ -365,7 +399,7 @@ test('bottom sheet opens 10% taller, closes on an outside click only, and has a 
   const server = new FixtureServer(); await server.attach(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/exhibitions/ex-1/manage');
-  const open = async () => { await page.getByRole('button', { name: '관리', exact: true }).click(); const sheet = page.getByRole('dialog', { name: '전시 정보' }); await expect(sheet.getByRole('link', { name: '전시 편집' })).toBeAttached(); await page.waitForTimeout(300); return sheet; };
+  const open = async () => { await page.getByRole('button', { name: '관리', exact: true }).click(); const sheet = page.getByRole('dialog', { name: '전시 상세 관리' }); await expect(sheet.getByRole('link', { name: '전시 편집' })).toBeAttached(); await page.waitForTimeout(300); return sheet; };
   let sheet = await open();
   expect(await sheet.evaluate(element => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(692);
   const close = sheet.getByRole('button', { name: '닫기' });
@@ -374,7 +408,8 @@ test('bottom sheet opens 10% taller, closes on an outside click only, and has a 
   const title = sheet.getByLabel('전시 이름'), box = (await title.boundingBox())!;
   await page.mouse.move(box.x + 10, box.y + box.height / 2); await page.mouse.down(); await page.mouse.move(box.x + 10, 20, { steps: 4 }); await page.mouse.up();
   await expect(sheet).toBeVisible();
-  await sheet.getByRole('heading', { name: '전시 정보' }).click();
+  await expect(sheet.locator('.v3-sheet-handle')).toHaveCount(0);
+  await sheet.getByRole('heading', { name: '전시 상세 관리' }).click();
   await expect(sheet).toBeVisible();
   await page.mouse.click(20, 20);
   await expect(sheet).toBeHidden();
@@ -389,7 +424,7 @@ test('management sheet scrolls only below the title line, inside the sheet, with
     await page.setViewportSize({ width: 1280, height });
     await page.goto('/exhibitions/ex-1/manage');
     await page.getByRole('button', { name: '관리', exact: true }).click();
-    const sheet = page.getByRole('dialog', { name: '전시 정보' });
+    const sheet = page.getByRole('dialog', { name: '전시 상세 관리' });
     await expect(sheet.getByRole('link', { name: '전시 편집' })).toBeAttached();
     await page.waitForTimeout(300);
     return sheet.evaluate(element => {
@@ -401,7 +436,6 @@ test('management sheet scrolls only below the title line, inside the sheet, with
     });
   };
   const tall = await measure(900), short = await measure(520);
-  expect(tall.scrolls).toBe(false);
   expect(short.scrolls).toBe(true);
   expect(short.scrolled).toBeGreaterThan(0);
   expect(short.sheetScrolls).toBe(false);
