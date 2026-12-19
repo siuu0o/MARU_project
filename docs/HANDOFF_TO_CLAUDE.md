@@ -70,8 +70,9 @@
 > **A 승인 후(2026-12-19 밤)**: A가 계약을 승인했다(사용자 전달). 두 브랜치를 통합 브랜치에 병합했다(병합 커밋 1ebda14 이후가 최신).
 > 병합 후 검사: backend 249 passed, 2 xfailed; contracts PASS; frontend typecheck·build·unit 40; e2e 25, integration 8, p1 8, p2 5, ws 4 통과
 > (`MARU_BROWSER_CHANNEL=chrome`, `PYTHON=<원본 venv python>` 필요. E2E가 `frontend/docs/test-results`를 덮어쓰므로 끝나면 `git checkout`으로 되돌린다).
-> **ADR-0012(2026-12-19 밤)**: 공개 관람 화면 3D 꾸미기를 B가 예외로 구현해 통합 브랜치에 병합했다(그림자·작품 스포트라이트·액자·나무 바닥·천장, "전시장 조명 끄기" 버튼). 화면만 바뀌고 서버·계약 변경 없음. unit 44, e2e 25·integration 8·p1 8·p2 5 통과. 후처리·편집 화면 꾸미기는 하지 않았다.
-> **남은 일**: A 화면(아직) → EC2 배포(운영 migration `c0a1f2e3d4b5`은 사용자 확인 + 백업, `/etc/maru/maru.env`에 Gemini 키) → 실제 화면에서 보고서 확인 → AT-20.
+> **ADR-0012(2026-12-19 밤, 통합 86abc38)**: 3D 꾸미기를 B가 예외로 구현해 통합 브랜치에 병합했다. 관람 화면: 주광 그림자·작품 스포트라이트·액자·광택 콘크리트 바닥·층고 4.6m 천장. 사용자 결정으로 "전시장 조명 끄기" 버튼은 없앴고, 편집 화면 3D에도 같은 조명을 보여 준다(천장·조명 기구·바닥 반사 제외). 서버·계약 변경 없음. unit 45, e2e 25·integration 8·p1 8·p2 5·3d 4·ws 4·2d 3 통과.
+> **ADR-0013(2026-12-19 밤, A 승인 대기 — 통합 브랜치에 아직 병합하지 않음)**: 편집자가 작품 스포트라이트 색·밝기를 시안별 조명에 저장한다. 계약 `feature/contract-lighting-spot`(`Lighting.spot {color, intensity 0~3}` 선택 필드 1개, 경로·WS 그대로), 구현 `feature/b-lighting-spot`(서버 + 조명 설정 패널 항목 2개). DB 변경 없음. 조명 저장 응답이 직전 값을 돌려주던 오류도 같이 고쳤다. backend 250 passed, 2 xfailed; contracts PASS; unit 45; e2e 25·p1 8·p2 5·integration 8·3d 4·ws 4·2d 3 통과. A가 승인하면 ADR 상태를 Accepted로 바꾸고 두 브랜치를 통합 브랜치에 병합한다.
+> **남은 일**: ADR-0013 A 승인 → 병합 → A 화면(아직) → EC2 배포(운영 migration `c0a1f2e3d4b5`은 사용자 확인 + 백업, `/etc/maru/maru.env`에 Gemini 키) → 실제 화면에서 보고서 확인 → AT-20.
 
 1. **ADR-0010 최종 시안 승인 요청(요청 → 승인/반려)** — 사용자 결정 사항:
    - "작품별 승인은 필요 없고, **최종 시안 승인**이 필요하다."
