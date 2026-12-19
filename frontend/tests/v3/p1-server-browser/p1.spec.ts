@@ -88,6 +88,19 @@ test('AT16/17: refusal makes no visit; anonymous WASD, explicit views, finish an
     await expect.poll(() => renderMode(guest)).toBe('demand');
     await guest.getByRole('combobox', { name: '관람 작품 선택' }).selectOption({ label: '관람 회화' });
     await expect(guest.getByRole('dialog', { name: '작품 정보' })).toBeVisible();
+    // The work itself is shown large in the dialog, and pressing it zooms in.
+    const closeup = guest.getByRole('dialog', { name: '작품 정보' });
+    await expect(closeup.getByRole('img', { name: '관람 회화' })).toBeVisible();
+    await expect(closeup.getByRole('heading', { name: '관람 회화' })).toBeVisible();
+    await closeup.getByRole('button', { name: '작품 더 크게 보기' }).click();
+    await expect(closeup.getByRole('button', { name: '작품 전체 보기' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(closeup.getByLabel('확대 배율')).toHaveText('250%');
+    await closeup.getByRole('button', { name: '축소', exact: true }).click();
+    await expect(closeup.getByLabel('확대 배율')).toHaveText('167%');
+    await closeup.getByRole('button', { name: '축소', exact: true }).click();
+    await expect(closeup.getByLabel('확대 배율')).toHaveText('111%');
+    await closeup.getByRole('button', { name: '축소', exact: true }).click();
+    await expect(closeup.getByRole('button', { name: '작품 더 크게 보기' })).toBeVisible();
     await expect.poll(() => requests.flatMap(r => r.body?.events ?? []).filter(event => event.type === 'view_start').length).toBe(1);
     await guest.getByRole('button', { name: '작품 정보 닫기' }).click();
     await expect.poll(() => requests.flatMap(r => r.body?.events ?? []).filter(event => event.type === 'position').length).toBeGreaterThan(1);
