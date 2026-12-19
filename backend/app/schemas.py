@@ -49,6 +49,8 @@ class ExhibitionPatch(ContractModel):
     # matching the contract's optional-but-non-nullable properties.
     title: str = Field(default=None, max_length=120)
     description: str = Field(default=None, max_length=400)
+    # Exhibition poster ADR: a ready poster asset of this exhibition, null removes the poster, omitted keeps it.
+    posterAssetId: str | None = Field(default=None, min_length=1)
 
 
 class VisibilityPatch(ContractModel):
