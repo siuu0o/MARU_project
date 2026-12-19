@@ -411,3 +411,43 @@ test('management sheet scrolls only below the title line, inside the sheet, with
   expect(short.bodyRight).toBeLessThanOrEqual(short.sheetRight);
   expect(short.bodyBottom).toBeLessThanOrEqual(short.sheetBottom);
 });
+
+test('exhibition header keeps 관리 left and 벽·문 편집 right of a 2D/3D segment', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  await page.goto('/exhibitions/ex-1/manage');
+  const segment = page.getByRole('group', { name: '전시 작업 전환' });
+  await expect(segment.locator(':scope > *')).toHaveText(['2D 편집', '3D 편집']);
+  await expect(page.locator('.v3-exhibition-nav > *')).toHaveText(['관리', '2D 편집3D 편집', '벽·문 편집']);
+  const geometryButton = page.getByRole('button', { name: '벽·문 편집' });
+  // Hovering the light buttons keeps a light background so the brown label stays readable.
+  const luminance = (rgb: string) => { const [r, g, b] = rgb.match(/\d+/g)!.map(Number).map(v => v / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  for (const button of [page.getByRole('button', { name: '관리', exact: true }), geometryButton]) {
+    await button.hover(); await page.waitForTimeout(250);
+    const { background, color } = await button.evaluate(element => { const style = getComputedStyle(element); return { background: style.backgroundColor, color: style.color }; });
+    const [light, dark] = [luminance(background), luminance(color)].sort((a, b) => b - a);
+    expect((light + 0.05) / (dark + 0.05)).toBeGreaterThanOrEqual(4.5);
+  }
+  await expect(page.locator('.v3-editor-status').getByRole('button', { name: '벽·문 편집' })).toHaveCount(0);
+  await page.screenshot({ path: test.info().outputPath('segment-manage.png'), clip: { x: 200, y: 80, width: 1240, height: 120 } });
+  // From the management tab the segment moves to 2D editing and opens the shared wall/door dialog once.
+  await geometryButton.click();
+  const geometry = page.getByRole('dialog', { name: '공통 공간 · 벽과 문 편집' });
+  await expect(geometry).toBeVisible();
+  await expect(page).toHaveURL(/\/exhibitions\/ex-1\/editor(\?|$)/);
+  expect(new URL(page.url()).searchParams.get('geometry')).toBeNull();
+  await expect(segment.getByRole('link', { name: '2D 편집' })).toHaveAttribute('aria-current', 'page');
+  await geometry.getByRole('button', { name: '닫기', exact: true }).click();
+  await page.reload(); await expect(page.getByRole('dialog', { name: '공통 공간 · 벽과 문 편집' })).toHaveCount(0);
+  // On the 3D tab it stays on 3D.
+  await segment.getByRole('link', { name: '3D 편집' }).click();
+  await expect(segment.getByRole('link', { name: '3D 편집' })).toHaveAttribute('aria-current', 'page');
+  await geometryButton.click();
+  await expect(page.getByRole('dialog', { name: '공통 공간 · 벽과 문 편집' })).toBeVisible();
+  await expect(page).toHaveURL(/\/exhibitions\/ex-1\/3d(\?|$)/);
+  await page.screenshot({ path: test.info().outputPath('segment-3d.png'), clip: { x: 200, y: 80, width: 1240, height: 120 } });
+  await page.getByRole('dialog', { name: '공통 공간 · 벽과 문 편집' }).getByRole('button', { name: '닫기', exact: true }).click();
+  // Public exhibitions lock the wall/door segment.
+  for (const scene of Object.values(server.scenes)) scene.exhibition.visibility = 'public';
+  await page.reload();
+  await expect(geometryButton).toBeDisabled();
+});

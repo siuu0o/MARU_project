@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, ContractError, errorMessage } from '../lib/api/client';
 import type { Exhibition, Layout, Operations } from '../lib/api/generated/contract';
 import { Dialog, QueryError, useUi } from '../components/ui';
@@ -50,7 +50,7 @@ export function ExhibitionManagementSheet({ id, close, title = '전시 관리' }
 
 export function ExhibitionPage() {
   const { id = '', tab = 'manage' } = useParams(), { user, notify } = useUi(), cache = useQueryClient();
-  const [search, setSearch] = useSearchParams();
+  const [search, setSearch] = useSearchParams(), navigate = useNavigate();
   const [busy, setBusy] = useState(false), [newLayout, setNewLayout] = useState(false);
   const layoutId = search.get('layout') ?? '';
   const setLayoutId = (layoutId: string) => setSearch(old => { const next = new URLSearchParams(old); next.set('layout', layoutId); return next; });
@@ -86,7 +86,7 @@ export function ExhibitionPage() {
   if (!exhibition.data || layouts.isPending || members.isPending) return <p>전시와 권한 불러오는 중…</p>;
   const show = exhibition.data;
   return <ExhibitionCollaboration key={id} exhibitionId={id} layoutId={activeLayout?.id ?? ''} enabled={!!activeLayout && !!role && show.visibility === 'private'}><section>
-    <div className="section-head"><div><h3>{show.title}</h3><p className="hint">{show.widthM} × {show.depthM} m · {show.visibility === 'public' ? '공개 · 편집 잠김' : '비공개'} · {role === 'owner' ? '관리자' : role === 'edit' ? '편집자' : '조회 전용'}</p></div><div className="v3-actions"><button className="button secondary" onClick={() => setManagedId(id)}>관리</button><Link className="button secondary" to={`/exhibitions/${id}/editor?${search}`}>2D 편집</Link><Link className="button secondary" to={`/exhibitions/${id}/3d?${search}`}>3D 편집</Link></div></div>
+    <div className="section-head"><div><h3>{show.title}</h3><p className="hint">{show.widthM} × {show.depthM} m · {show.visibility === 'public' ? '공개 · 편집 잠김' : '비공개'} · {role === 'owner' ? '관리자' : role === 'edit' ? '편집자' : '조회 전용'}</p></div><div className="v3-exhibition-nav"><button type="button" className="button light" onClick={() => setManagedId(id)}>관리</button><div className="v3-segment" role="group" aria-label="전시 작업 전환"><Link to={`/exhibitions/${id}/editor?${search}`} aria-current={tab === 'editor' ? 'page' : undefined}>2D 편집</Link><Link to={`/exhibitions/${id}/3d?${search}`} aria-current={tab === '3d' ? 'page' : undefined}>3D 편집</Link></div><button type="button" className="button light" disabled={!editable} onClick={() => { const next = new URLSearchParams(search); next.set('geometry', '1'); navigate(`/exhibitions/${id}/${tab === '3d' ? '3d' : 'editor'}?${next}`); }}>벽·문 편집</button></div></div>
     {managedId === id && <ExhibitionManagementSheet id={id} title="전시 정보" close={() => setManagedId('')} />}
     {layouts.isError && <QueryError error={layouts.error} retry={() => void layouts.refetch()} />}
     {members.isError && <QueryError error={members.error} retry={() => void members.refetch()} />}
