@@ -1,0 +1,127 @@
+{
+  "exhibitionId": "46322b7e-8ee0-43b2-bcf8-cd473c95f98d",
+  "initialPlacement": {
+    "placement": {
+      "id": "9bf4ac4d-4e4a-4ac8-aa2b-0ea341aed483",
+      "layoutId": "e3b9184f-941e-4b47-a670-22e04bfe697d",
+      "artworkId": "de41138a-c78b-4d49-8e2d-2430731e2e05",
+      "mode": "wall",
+      "widthM": 1.2,
+      "heightM": 0.8,
+      "depthM": 0.03,
+      "rotationDeg": 0,
+      "version": 1,
+      "wallId": "46322b7e-8ee0-43b2-bcf8-cd473c95f98d-north",
+      "offsetM": 3.25,
+      "centerYM": 1.55,
+      "side": 1
+    },
+    "layoutVersion": 2
+  },
+  "drag": {
+    "mouseVectorPx": [
+      90,
+      90
+    ],
+    "canvasRelative": true,
+    "markerBefore": [
+      197,
+      34.5
+    ],
+    "markerAfterDrop": [
+      287,
+      34.5
+    ],
+    "markerAfterReload": [
+      287,
+      34.5
+    ],
+    "canvasBoxYBeforeReload": 403.1875,
+    "canvasBoxYAfterReload": 452.1875,
+    "dropVsReloadGapPx": 0,
+    "sent": {
+      "wallId": "46322b7e-8ee0-43b2-bcf8-cd473c95f98d-north",
+      "offsetM": 5.02,
+      "expectedVersion": 1
+    },
+    "stored": {
+      "wallId": "46322b7e-8ee0-43b2-bcf8-cd473c95f98d-north",
+      "offsetM": 5.02,
+      "version": 2
+    }
+  },
+  "simulation": {
+    "runId": "eee3170f-ccc5-41b8-a928-34891304bcce",
+    "request": "100 visitors x 2 layouts x 10 repeats, seed 42 (UI defaults)",
+    "uiSubmitToCompletedSec": 8.399,
+    "engineVersion": "maru-a-star-1.1.0",
+    "metrics": [
+      {
+        "layoutId": "2b703885-2bab-4805-8a55-0faeaf2a09cd",
+        "completedVisitors": 100,
+        "meanCongestionWaitSec": 0.062,
+        "meanStaySec_de41138a-c78b-4d49-8e2d-2430731e2e05": 38.11550000000001,
+        "meanTravelDistanceM": 17.875999999999998,
+        "meanTravelTimeSec": 22.649,
+        "repeatId": 4.5,
+        "stdCongestionWaitSec": 0.42284914799781115,
+        "stdTravelDistanceM": 1.079163558104754,
+        "stdTravelTimeSec": 8.128302429524998,
+        "std_completedVisitors": 0,
+        "std_meanCongestionWaitSec": 0.11781765572273113,
+        "std_meanStaySec_de41138a-c78b-4d49-8e2d-2430731e2e05": 1.641774116618971,
+        "std_meanTravelDistanceM": 0.10326664514740473,
+        "std_meanTravelTimeSec": 0.6112029122967266,
+        "std_repeatId": 2.8722813232690143,
+        "std_stdCongestionWaitSec": 0.7463066380768196,
+        "std_stdTravelDistanceM": 0.17136515065405558,
+        "std_stdTravelTimeSec": 0.3534538359927649,
+        "std_visitRate_de41138a-c78b-4d49-8e2d-2430731e2e05": 0,
+        "visitRate_de41138a-c78b-4d49-8e2d-2430731e2e05": 1
+      },
+      {
+        "layoutId": "e3b9184f-941e-4b47-a670-22e04bfe697d",
+        "completedVisitors": 100,
+        "meanCongestionWaitSec": 0.07450000000000001,
+        "meanStaySec_de41138a-c78b-4d49-8e2d-2430731e2e05": 38.11550000000001,
+        "meanTravelDistanceM": 24.970000000000002,
+        "meanTravelTimeSec": 31.619999999999997,
+        "repeatId": 4.5,
+        "stdCongestionWaitSec": 0.4581949554233269,
+        "stdTravelDistanceM": 1.1122031661359055,
+        "stdTravelTimeSec": 11.20228727602368,
+        "std_completedVisitors": 0,
+        "std_meanCongestionWaitSec": 0.12908233806373356,
+        "std_meanStaySec_de41138a-c78b-4d49-8e2d-2430731e2e05": 1.641774116618971,
+        "std_meanTravelDistanceM": 0.10751744044572502,
+        "std_meanTravelTimeSec": 0.8424488115013284,
+        "std_repeatId": 2.8722813232690143,
+        "std_stdCongestionWaitSec": 0.6982799458846112,
+        "std_stdTravelDistanceM": 0.12862393726389795,
+        "std_stdTravelTimeSec": 0.518304722569566,
+        "std_visitRate_de41138a-c78b-4d49-8e2d-2430731e2e05": 0,
+        "visitRate_de41138a-c78b-4d49-8e2d-2430731e2e05": 1
+      }
+    ],
+    "artifacts": [
+      {
+        "layoutId": "2b703885-2bab-4805-8a55-0faeaf2a09cd",
+        "heatmap": 200,
+        "path": 200,
+        "heatmapJson": true,
+        "pathJson": true
+      },
+      {
+        "layoutId": "e3b9184f-941e-4b47-a670-22e04bfe697d",
+        "heatmap": 200,
+        "path": 200,
+        "heatmapJson": true,
+        "pathJson": true
+      }
+    ],
+    "uiCardsMatchApi": true,
+    "resultsPersistAfterReload": true
+  },
+  "pageErrors": [],
+  "ok": true
+}

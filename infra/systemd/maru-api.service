@@ -1,0 +1,28 @@
+[Unit]
+Description=MARU FastAPI (single WebSocket hub)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=maru
+Group=maru
+WorkingDirectory=/opt/maru/backend
+EnvironmentFile=/etc/maru/maru.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/maru/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1 --proxy-headers --forwarded-allow-ips=127.0.0.1 --no-access-log
+Restart=on-failure
+RestartSec=3
+UMask=0077
+StateDirectory=maru
+StateDirectoryMode=0750
+LogsDirectory=maru
+LogsDirectoryMode=0750
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/maru /var/log/maru
+
+[Install]
+WantedBy=multi-user.target

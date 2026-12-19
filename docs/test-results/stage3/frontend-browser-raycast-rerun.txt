@@ -1,0 +1,54 @@
+
+> maru-react-typescript@1.0.0 test:e2e
+> playwright test --config playwright.stage3.config.ts --grep 3D raycast adds GLB --reporter=list --output=/private/tmp/maru-stage3-browser-rerun-artifacts
+
+
+Running 1 test using 1 worker
+
+Browser scenario failed: 3D raycast adds GLB on floor and uploaded image on wall using expectedVersion zero
+  ✘  1 tests/v3/browser/editor.spec.ts:108:1 › 3D raycast adds GLB on floor and uploaded image on wall using expectedVersion zero (6.9s)
+
+
+  1) tests/v3/browser/editor.spec.ts:108:1 › 3D raycast adds GLB on floor and uploaded image on wall using expectedVersion zero 
+
+    Error: expect(received).toBeCloseTo(expected, precision)
+
+    Expected: 3
+    Received: 6
+
+    Expected precision:    1
+    Expected difference: < 0.05
+    Received difference:   3
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      117 |   };
+      118 |   await page.getByRole('button', { name: /테스트 조각/ }).click();
+    > 119 |   await clickWorld(3, -.015, 3); await expect.poll(async () => Number(await page.getByLabel('가로 위치 x (m)').inputValue())).toBeCloseTo(3, 1);
+          |                                                                                                                           ^
+      120 |   await page.getByRole('button', { name: '배치 저장' }).click(); await expect.poll(() => server.scenes['lay-A'].placements.length).toBe(1);
+      121 |   expect(server.scenes['lay-A'].placements[0]).toMatchObject({ mode: 'floor', version: 1 });
+      122 |   await page.getByRole('button', { name: '＋ 작품 등록' }).click(); await page.getByLabel('작품명').fill('업로드 회화');
+        at /private/tmp/maru-stage3-browser/frontend/tests/v3/browser/editor.spec.ts:119:123
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../maru-stage3-browser-rerun-artifacts/editor-3D-raycast-adds-GLB-7b55f--using-expectedVersion-zero/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../maru-stage3-browser-rerun-artifacts/editor-3D-raycast-adds-GLB-7b55f--using-expectedVersion-zero/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../maru-stage3-browser-rerun-artifacts/editor-3D-raycast-adds-GLB-7b55f--using-expectedVersion-zero/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../maru-stage3-browser-rerun-artifacts/editor-3D-raycast-adds-GLB-7b55f--using-expectedVersion-zero/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/v3/browser/editor.spec.ts:108:1 › 3D raycast adds GLB on floor and uploaded image on wall using expectedVersion zero 
+[WebServer] (node:54615) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+(node:54617) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

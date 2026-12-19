@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-21",
+  "branch": "feature/b-day8-integration",
+  "testedMergeHead": "c46264e3f7e484b2ecdeef68c3531f0e0aa1e566",
+  "baseIntegration": "a4a7e10607c4e217f57669cb5a422d965874145c",
+  "sources": {
+    "aReadiness": "b241cc6f9bbfd6b1ce0703572df014da3ab5e67d",
+    "bLiveSmoke": "2d94ec92f05f928c565c49a2fbddce0e24e1b854",
+    "bApiReadiness": "a4a46f05d390c5ebdb68ce13256e13a37229d5e0"
+  },
+  "excludedDay10": "2aba0868a886709c7c6f95e257dbe667f22490fe",
+  "runtime": {
+    "node": "24.22.3",
+    "npm": "11.19.1",
+    "browser": "installed Google Chrome on macOS",
+    "fixtureOnly": true
+  },
+  "results": {
+    "npm ci": "PASS,148 packages",
+    "npm run typecheck": "PASS",
+    "npm run build": "PASS,2.24s",
+    "npm test": "14 passed",
+    "raycastE2E": "3 passed,15.4s",
+    "fixtureBrowserE2E": "10 passed,27.7s",
+    "focusedBackendApiAndWs": "6 passed",
+    "finalBackendPytest": "134 passed,2 xfailed,5 warnings,9.72s",
+    "contractChecker": "47 operations,25 domain types,fixtures PASS",
+    "actualHttpSuccessOperations": 47
+  },
+  "applicationChanges": [],
+  "a2dUiRealServerE2E": "not run; assigned to A",
+  "aws": "not run"
+}

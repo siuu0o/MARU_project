@@ -1,0 +1,9 @@
+{
+  "serversStopped": true,
+  "exhibitionId": "de7fc930-fc4b-464b-be0e-47e582217a25",
+  "title": "MARU 실제 서버 49feb639 저장됨",
+  "description": "실제 FastAPI와 SQLite에 저장한 전시 설명",
+  "version": 2,
+  "layoutCount": 2,
+  "sqliteReadOnlyConnection": true
+}

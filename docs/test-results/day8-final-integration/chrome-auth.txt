@@ -1,0 +1,111 @@
+
+> maru-react-typescript@1.0.0 test:e2e:auth
+> playwright test --config playwright.auth.config.ts --reporter=list
+
+[WebServer] INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+[WebServer] INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+[WebServer] INFO  [alembic.runtime.migration] Running upgrade  -> fd0e8f556b34, initial schema
+[WebServer] INFO  [alembic.runtime.migration] Running upgrade fd0e8f556b34 -> 7057da55d1e4, store csrf token hash
+[WebServer] INFO  [alembic.runtime.migration] Running upgrade 7057da55d1e4 -> dd19c4f6d7d5, add simulation queue and results
+[WebServer] INFO  [alembic.runtime.migration] Running upgrade dd19c4f6d7d5 -> 949928de1d74, add anonymous visit sessions and events
+[WebServer] INFO:     Started server process [64257]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:4181 (Press CTRL+C to quit)
+[WebServer] {"timestamp":"2026-11-21T14:51:30+0900","level":"INFO","service":"api","event":"request_complete","requestId":"59f46f48-7edd-40f4-b2b3-e44391f8e3bc","statusCode":200}
+[WebServer] (node:64267) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:64277) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] {"timestamp":"2026-11-21T14:51:31+0900","level":"INFO","service":"api","event":"request_complete","requestId":"10244f16-fdcf-4916-bf0b-f649f695f83e","statusCode":401}
+[WebServer] {"timestamp":"2026-11-21T14:51:32+0900","level":"INFO","service":"api","event":"request_complete","requestId":"0184fafe-e94b-4cf0-8eb6-eaba4c6e5791","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:32+0900","level":"INFO","service":"api","event":"request_complete","requestId":"fe6e54ba-d58d-4373-81aa-352dc0b4016d","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:32+0900","level":"INFO","service":"api","event":"request_complete","requestId":"ea7f08c7-757b-4e31-8750-7550a60bc956","statusCode":401}
+[WebServer] {"timestamp":"2026-11-21T14:51:35+0900","level":"INFO","service":"api","event":"request_complete","requestId":"2dd388a4-70bd-4eab-8739-36dc017fb256","statusCode":201}
+[WebServer] {"timestamp":"2026-11-21T14:51:35+0900","level":"INFO","service":"api","event":"request_complete","requestId":"1a00e91b-371f-494f-91cd-a2572df709c6","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:35+0900","level":"INFO","service":"api","event":"request_complete","requestId":"a4e3e3c8-966c-488b-80d9-24f5d2ab6415","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:35+0900","level":"INFO","service":"api","event":"request_complete","requestId":"26bad4b8-899a-4f56-8d26-7eb217cb9eda","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:35+0900","level":"INFO","service":"api","event":"request_complete","requestId":"98c11d1d-fc81-4de0-9cf8-d9d45358c12f","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:36+0900","level":"INFO","service":"api","event":"request_complete","requestId":"e828a28f-4b8c-4f77-9bcb-27c4dc5972a1","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:36+0900","level":"INFO","service":"api","event":"request_complete","requestId":"f31ca0e4-fd32-479b-88b6-0802ad2d37d2","statusCode":201}
+[WebServer] {"timestamp":"2026-11-21T14:51:36+0900","level":"INFO","service":"api","event":"request_complete","requestId":"b999c6ff-ffd7-4e35-ae78-1ca26b64464f","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:36+0900","level":"INFO","service":"api","event":"request_complete","requestId":"eee0cc45-e502-4be4-a92e-a06fd9a2c691","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:36+0900","level":"INFO","service":"api","event":"request_complete","requestId":"3484387f-66cb-4311-92a6-025b32c89ebb","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:36+0900","level":"INFO","service":"api","event":"request_complete","requestId":"1051e9f5-ed19-4b84-b77e-c6710d03465d","statusCode":200}
+[WebServer] INFO:     127.0.0.1:57690 - "WebSocket /ws/exhibitions/95cd840f-5d9a-488d-827e-91254f420518" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] {"timestamp":"2026-11-21T14:51:36+0900","level":"INFO","service":"api","event":"request_complete","requestId":"17412d0f-b501-4f21-8703-83fe22ecbe55","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:36+0900","level":"INFO","service":"api","event":"request_complete","requestId":"458f1189-cb18-44a7-ba9a-efea18ac00fa","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:36+0900","level":"INFO","service":"api","event":"request_complete","requestId":"591d014d-c806-4934-b408-a7a292d96ab3","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:36+0900","level":"INFO","service":"api","event":"request_complete","requestId":"0641b7de-8925-427e-ac3c-79aeda157b9c","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:36+0900","level":"INFO","service":"api","event":"request_complete","requestId":"f5eb8ddf-ec81-4ddd-a0c2-cf39b62c1ea7","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:36+0900","level":"INFO","service":"api","event":"request_complete","requestId":"39296121-1a3d-427c-bafa-bba50fee6514","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:36+0900","level":"INFO","service":"api","event":"request_complete","requestId":"0b260986-48db-4dd8-a1f8-035cfe2f63bf","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:36+0900","level":"INFO","service":"api","event":"request_complete","requestId":"71e67414-df4b-47dd-9e84-1d19d11123ad","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:36+0900","level":"INFO","service":"api","event":"request_complete","requestId":"c6059372-e6d1-443f-9fb5-92b9936b901c","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:36+0900","level":"INFO","service":"api","event":"request_complete","requestId":"75074997-7711-48ff-85d5-571f5ec1a36d","statusCode":401}
+[WebServer] {"timestamp":"2026-11-21T14:51:36+0900","level":"INFO","service":"api","event":"request_complete","requestId":"5e69a085-0f25-41ef-95da-16581afa28d8","statusCode":401}
+  ✓  1 tests/v3/auth-browser/auth-server.spec.ts:24:1 › real B server: anonymous CSRF 401, signup/login without CSRF, first protected write and logout (5.4s)
+[WebServer] {"timestamp":"2026-11-21T14:51:37+0900","level":"INFO","service":"api","event":"request_complete","requestId":"ba83a74a-b716-4aad-b9e9-0b24962dfeef","statusCode":201}
+[WebServer] {"timestamp":"2026-11-21T14:51:37+0900","level":"INFO","service":"api","event":"request_complete","requestId":"3718314a-07b3-4b65-b0bb-04aac8192e2c","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:37+0900","level":"INFO","service":"api","event":"request_complete","requestId":"969d86eb-decf-4d15-89df-c2bd592dc20c","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:37+0900","level":"INFO","service":"api","event":"request_complete","requestId":"0f5a87fd-dd09-48bd-ad31-73d12cce5d31","statusCode":401}
+[WebServer] {"timestamp":"2026-11-21T14:51:37+0900","level":"INFO","service":"api","event":"request_complete","requestId":"dc1bab56-4246-449e-af8c-2f32232cdeb4","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:37+0900","level":"INFO","service":"api","event":"request_complete","requestId":"042b386a-6c46-49c8-b6c9-a5d6cbd715e1","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:37+0900","level":"INFO","service":"api","event":"request_complete","requestId":"751ffb54-9cb9-46ac-a22e-1dbb1614d9cb","statusCode":401}
+[WebServer] {"timestamp":"2026-11-21T14:51:37+0900","level":"INFO","service":"api","event":"request_complete","requestId":"4eb7f282-9702-4fb4-824c-eb5506534cf9","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:37+0900","level":"INFO","service":"api","event":"request_complete","requestId":"f07e003e-646b-4eb0-9c3c-71fd4dfd3b14","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:37+0900","level":"INFO","service":"api","event":"request_complete","requestId":"3aeb97aa-c0ab-4e59-a94d-b83b299fbe3c","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:37+0900","level":"INFO","service":"api","event":"request_complete","requestId":"126c32bc-a4a0-4a3c-84bc-4e7ac2373f21","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:37+0900","level":"INFO","service":"api","event":"request_complete","requestId":"00948992-ad45-431f-8f9f-631bd9243a01","statusCode":403}
+[WebServer] {"timestamp":"2026-11-21T14:51:37+0900","level":"INFO","service":"api","event":"request_complete","requestId":"d16b1f68-3534-4e31-a37c-21ebb4aa31be","statusCode":403}
+[WebServer] {"timestamp":"2026-11-21T14:51:37+0900","level":"INFO","service":"api","event":"request_complete","requestId":"9a4fddf5-bccc-45ca-98a3-8f99f680d617","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:37+0900","level":"INFO","service":"api","event":"request_complete","requestId":"adb95cd0-0f15-4458-a39d-c95c9fd05599","statusCode":201}
+[WebServer] {"timestamp":"2026-11-21T14:51:37+0900","level":"INFO","service":"api","event":"request_complete","requestId":"35615318-6354-49d3-86e8-7ad169f05de4","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:37+0900","level":"INFO","service":"api","event":"request_complete","requestId":"a57cb680-8c61-4ebc-aaf6-6bf3a1967b8d","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:37+0900","level":"INFO","service":"api","event":"request_complete","requestId":"464c8e3d-0cf7-477a-be3a-6774284793e1","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:37+0900","level":"INFO","service":"api","event":"request_complete","requestId":"c8072fe9-51f2-416c-805a-9fa776e53728","statusCode":200}
+[WebServer] INFO:     127.0.0.1:57753 - "WebSocket /ws/exhibitions/25f700ff-76af-4952-b6d8-d5a65fb5121b" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] {"timestamp":"2026-11-21T14:51:37+0900","level":"INFO","service":"api","event":"request_complete","requestId":"25c6adc6-96a8-404b-815d-bfafaab364be","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:37+0900","level":"INFO","service":"api","event":"request_complete","requestId":"a02b4b88-e610-405d-9e21-4f34b8387b70","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:37+0900","level":"INFO","service":"api","event":"request_complete","requestId":"9ecae070-424a-4400-ac3b-cb43535b1a4b","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:38+0900","level":"INFO","service":"api","event":"request_complete","requestId":"d5406a29-c614-4f40-a6aa-6e158c5b5b69","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:38+0900","level":"INFO","service":"api","event":"request_complete","requestId":"e8826682-6c04-41a7-b3a0-2643e1127783","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:38+0900","level":"INFO","service":"api","event":"request_complete","requestId":"c984e3a0-f425-4149-9fb2-a7d3001864d9","statusCode":200}
+  ✓  2 tests/v3/auth-browser/auth-server.spec.ts:56:1 › real B server: direct login works and protected writes still reject missing/wrong CSRF (1.4s)
+[WebServer] {"timestamp":"2026-11-21T14:51:38+0900","level":"INFO","service":"api","event":"request_complete","requestId":"d6415b05-b341-4b17-966d-f8bc53d19e34","statusCode":201}
+[WebServer] {"timestamp":"2026-11-21T14:51:38+0900","level":"INFO","service":"api","event":"request_complete","requestId":"876e03f8-5bbe-47f3-89cf-1fa451bdf03e","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:38+0900","level":"INFO","service":"api","event":"request_complete","requestId":"5af463b3-e51e-49b8-862e-a4d2799828f6","statusCode":201}
+[WebServer] {"timestamp":"2026-11-21T14:51:38+0900","level":"INFO","service":"api","event":"request_complete","requestId":"180525f6-ddbe-4cb6-bf91-3b1c28667c7e","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:38+0900","level":"INFO","service":"api","event":"request_complete","requestId":"7e0d7358-7954-4162-809e-20d569208d9b","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:38+0900","level":"INFO","service":"api","event":"request_complete","requestId":"dad1cb39-7141-4f9b-b190-aec68b8c52bf","statusCode":201}
+[WebServer] {"timestamp":"2026-11-21T14:51:38+0900","level":"INFO","service":"api","event":"request_complete","requestId":"de5f7d46-a1c9-4785-b233-d03c0fbbb9f9","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:38+0900","level":"INFO","service":"api","event":"request_complete","requestId":"51371f56-bd19-4ad5-b9a4-aed2ce175a8a","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:38+0900","level":"INFO","service":"api","event":"request_complete","requestId":"6d65006f-7bfa-41fa-8a8b-ab212378f1e0","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:38+0900","level":"INFO","service":"api","event":"request_complete","requestId":"da3c8e95-07e7-477e-b86b-b9d8e3c2bf12","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:38+0900","level":"INFO","service":"api","event":"request_complete","requestId":"d4abbd4f-6562-450b-b1f8-9153099fb192","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:39+0900","level":"INFO","service":"api","event":"request_complete","requestId":"cfbe21d3-e4b4-4596-9421-ae81b4febeea","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:39+0900","level":"INFO","service":"api","event":"request_complete","requestId":"533a7599-0a51-46a5-b57e-d07b7d121f68","statusCode":201}
+[WebServer] {"timestamp":"2026-11-21T14:51:39+0900","level":"INFO","service":"api","event":"request_complete","requestId":"e88e6105-1923-469a-8d84-0a6660967c7f","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:39+0900","level":"INFO","service":"api","event":"request_complete","requestId":"3328b158-36e4-4ff7-a794-f57231d43957","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:39+0900","level":"INFO","service":"api","event":"request_complete","requestId":"7e454814-7693-473d-9df4-3b337ab5c3d2","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:39+0900","level":"INFO","service":"api","event":"request_complete","requestId":"e6a87094-03f9-443d-b083-9f3b4f80d21c","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:39+0900","level":"INFO","service":"api","event":"request_complete","requestId":"05aca2ba-5982-4b2c-bffa-c97eee1c1f3e","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:39+0900","level":"INFO","service":"api","event":"request_complete","requestId":"5cf6fe56-98c7-4462-a259-dac5cc1d2efc","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:39+0900","level":"INFO","service":"api","event":"request_complete","requestId":"a0cf2310-4bee-49e3-a05c-f959f44d389c","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:39+0900","level":"INFO","service":"api","event":"request_complete","requestId":"a6c69167-d670-4be8-83b4-a4de28b1d5bf","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:39+0900","level":"INFO","service":"api","event":"request_complete","requestId":"82df0607-8caa-4c85-858e-bb7161380c7a","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:39+0900","level":"INFO","service":"api","event":"request_complete","requestId":"54069b87-dd4a-44e4-a323-209d39668f85","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:39+0900","level":"INFO","service":"api","event":"request_complete","requestId":"37c7c612-23db-4a70-85b5-51e1656bf48a","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:39+0900","level":"INFO","service":"api","event":"request_complete","requestId":"c4435cb1-6b1a-4ce7-93ac-4e80933efb37","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:39+0900","level":"INFO","service":"api","event":"request_complete","requestId":"97f2cd04-d3a9-48c2-9900-28c87cb0a23d","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:39+0900","level":"INFO","service":"api","event":"request_complete","requestId":"f9e7a878-bfca-48cf-9aa4-e9c4c943e53d","statusCode":409}
+[WebServer] {"timestamp":"2026-11-21T14:51:39+0900","level":"INFO","service":"api","event":"request_complete","requestId":"f57f01a1-2a64-4ac0-947a-216b89b63ecc","statusCode":200}
+[WebServer] {"timestamp":"2026-11-21T14:51:39+0900","level":"INFO","service":"api","event":"request_complete","requestId":"6e075b97-6f01-4a59-a620-6677dfe841cc","statusCode":200}
+  ✓  3 tests/v3/auth-browser/invite-server.spec.ts:9:1 › real server invitePath opens UI acceptance; missing token is disabled and reuse is rejected (1.5s)
+
+  3 passed (11.3s)

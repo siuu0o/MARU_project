@@ -1,0 +1,3347 @@
+[
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783297183208,
+    "message": {
+      "type": "system.hello",
+      "eventId": "e7fa9315-6d38-43bf-aec5-4c3c0a39362b",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "protocolVersion": "v3.0",
+        "serverTime": "2026-11-21T05:23:49.816240+00:00",
+        "geometryVersion": 1,
+        "userId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d"
+      },
+      "sentAt": "2026-11-21T05:23:49.816267Z"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783297202875,
+    "message": {
+      "type": "presence.snapshot",
+      "eventId": "4dd01309-22c6-4480-8045-05d443607580",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "members": [
+          {
+            "userId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d",
+            "name": "ws-editor"
+          }
+        ]
+      },
+      "sentAt": "2026-11-21T05:23:49.816327Z"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783302411166,
+    "message": {
+      "type": "layout.subscribe",
+      "eventId": "556bfded-3ed4-4d0b-9943-29e457044051",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+      },
+      "sentAt": "2026-11-21T05:23:49.821489+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783302457458,
+    "message": {
+      "type": "ping",
+      "eventId": "74b9c46d-37fd-49d7-a8f0-43d1a0ed752a",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "4463b4e3-40a6-4422-8537-f6de9bba18e5"
+      },
+      "sentAt": "2026-11-21T05:23:49.821695+00:00"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783302856916,
+    "message": {
+      "type": "pong",
+      "eventId": "5e961fa3-9211-4e42-888a-5012b37b82db",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "4463b4e3-40a6-4422-8537-f6de9bba18e5"
+      },
+      "sentAt": "2026-11-21T05:23:49.822021Z"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783302900125,
+    "message": {
+      "type": "lock.acquire",
+      "eventId": "0957ccca-825a-4fb6-9f59-93d75040a575",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d"
+      },
+      "sentAt": "2026-11-21T05:23:49.822136+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783303803791,
+    "message": {
+      "type": "server.error",
+      "eventId": "7272bf47-afa0-4000-ae2e-7e8026a5d76c",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "code": "FORBIDDEN",
+        "message": "\ud3b8\uc9d1 \uad8c\ud55c\uc774 \uc5c6\uc2b5\ub2c8\ub2e4.",
+        "refEventId": "0957ccca-825a-4fb6-9f59-93d75040a575"
+      },
+      "sentAt": "2026-11-21T05:23:49.822974Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783319834791,
+    "message": {
+      "type": "system.hello",
+      "eventId": "63ef5099-b26d-4e41-9451-3fe92ad316e6",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "protocolVersion": "v3.0",
+        "serverTime": "2026-11-21T05:23:49.838950+00:00",
+        "geometryVersion": 1,
+        "userId": "9a292823-45d4-4a1d-b565-a5a6dd2358e0"
+      },
+      "sentAt": "2026-11-21T05:23:49.838979Z"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783319850833,
+    "message": {
+      "type": "presence.snapshot",
+      "eventId": "f64ccbfe-947d-44d6-bb36-e4f3b88db709",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "members": [
+          {
+            "userId": "9a292823-45d4-4a1d-b565-a5a6dd2358e0",
+            "name": "ws-owner"
+          }
+        ]
+      },
+      "sentAt": "2026-11-21T05:23:49.839030Z"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783323169375,
+    "message": {
+      "type": "layout.subscribe",
+      "eventId": "fd972d4a-770d-4bf0-bb8b-e602ba017d74",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+      },
+      "sentAt": "2026-11-21T05:23:49.842390+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783323206083,
+    "message": {
+      "type": "ping",
+      "eventId": "280cd4c3-5de7-41f0-9743-6f10c39d1975",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "8e40c468-63c7-4634-8ec5-5b4bf4d03e71"
+      },
+      "sentAt": "2026-11-21T05:23:49.842449+00:00"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783323566791,
+    "message": {
+      "type": "pong",
+      "eventId": "dd1f9b10-83c2-46a6-96b6-e8cbb7ecafae",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "8e40c468-63c7-4634-8ec5-5b4bf4d03e71"
+      },
+      "sentAt": "2026-11-21T05:23:49.842731Z"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783324880041,
+    "message": {
+      "type": "system.hello",
+      "eventId": "b5175877-33bf-4d72-ac50-2aab470ee719",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "protocolVersion": "v3.0",
+        "serverTime": "2026-11-21T05:23:49.844048+00:00",
+        "geometryVersion": 1,
+        "userId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d"
+      },
+      "sentAt": "2026-11-21T05:23:49.844071Z"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783324916000,
+    "message": {
+      "type": "presence.snapshot",
+      "eventId": "f22880b5-0b2f-4236-bea9-4d433055b4f9",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "members": [
+          {
+            "userId": "9a292823-45d4-4a1d-b565-a5a6dd2358e0",
+            "name": "ws-owner"
+          },
+          {
+            "userId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d",
+            "name": "ws-editor"
+          }
+        ]
+      },
+      "sentAt": "2026-11-21T05:23:49.844112Z"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783327922666,
+    "message": {
+      "type": "layout.subscribe",
+      "eventId": "29b3c921-a692-46a7-a7e6-64e4e5d2f2de",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+      },
+      "sentAt": "2026-11-21T05:23:49.847154+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783327955000,
+    "message": {
+      "type": "ping",
+      "eventId": "db10fbb3-26bb-48b6-a92f-fec4811511b7",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "c5a333fc-7cf2-4364-8d23-fd5f5dd73086"
+      },
+      "sentAt": "2026-11-21T05:23:49.847201+00:00"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783328270041,
+    "message": {
+      "type": "pong",
+      "eventId": "e95857c8-0285-49ee-8708-1f4fc5e52b19",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "c5a333fc-7cf2-4364-8d23-fd5f5dd73086"
+      },
+      "sentAt": "2026-11-21T05:23:49.847443Z"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783329481875,
+    "message": {
+      "type": "system.hello",
+      "eventId": "0c10ab43-8433-4293-97f0-ed857c7219fb",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "protocolVersion": "v3.0",
+        "serverTime": "2026-11-21T05:23:49.848647+00:00",
+        "geometryVersion": 1,
+        "userId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d"
+      },
+      "sentAt": "2026-11-21T05:23:49.848668Z"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783329513458,
+    "message": {
+      "type": "presence.snapshot",
+      "eventId": "e23769ca-4c0e-41c3-8c7f-b2a094e0cc66",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "members": [
+          {
+            "userId": "9a292823-45d4-4a1d-b565-a5a6dd2358e0",
+            "name": "ws-owner"
+          },
+          {
+            "userId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d",
+            "name": "ws-editor"
+          },
+          {
+            "userId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d",
+            "name": "ws-editor"
+          }
+        ]
+      },
+      "sentAt": "2026-11-21T05:23:49.848708Z"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783332613166,
+    "message": {
+      "type": "layout.subscribe",
+      "eventId": "2c484952-3e5e-4c6a-b4a4-f2855cdf6bf4",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "66200819-e068-4672-a28d-3476c3ffc830"
+      },
+      "sentAt": "2026-11-21T05:23:49.851844+00:00",
+      "layoutId": "66200819-e068-4672-a28d-3476c3ffc830"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783332642583,
+    "message": {
+      "type": "ping",
+      "eventId": "293aaebf-c9d4-45e1-acdd-65c10de94d31",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "8e13c7f2-f1ab-45c0-a11d-1972bfb8dc82"
+      },
+      "sentAt": "2026-11-21T05:23:49.851891+00:00"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783332948458,
+    "message": {
+      "type": "pong",
+      "eventId": "a02f32a3-8457-40a4-84f0-c475bcd9616d",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "8e13c7f2-f1ab-45c0-a11d-1972bfb8dc82"
+      },
+      "sentAt": "2026-11-21T05:23:49.852118Z"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783332997708,
+    "message": {
+      "type": "ping",
+      "eventId": "5f3b21a2-ed95-4b5c-97fa-a56975d869a4",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "d6e0b8f3-9ecf-4b65-8870-59254b4d0317"
+      },
+      "sentAt": "2026-11-21T05:23:49.852232+00:00"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783333009833,
+    "message": {
+      "type": "presence.join",
+      "eventId": "cf058161-b2be-497a-9e2f-796009b99924",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "userId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d",
+        "name": "ws-editor"
+      },
+      "sentAt": "2026-11-21T05:23:49.844142Z"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783333017083,
+    "message": {
+      "type": "presence.join",
+      "eventId": "9c26217c-4ce5-4550-9183-72f4c19a6fef",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "userId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d",
+        "name": "ws-editor"
+      },
+      "sentAt": "2026-11-21T05:23:49.848737Z"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783333145666,
+    "message": {
+      "type": "pong",
+      "eventId": "d74fb056-09b8-4e9e-8aff-91b4fd347efe",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "d6e0b8f3-9ecf-4b65-8870-59254b4d0317"
+      },
+      "sentAt": "2026-11-21T05:23:49.852333Z"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783333183791,
+    "message": {
+      "type": "ping",
+      "eventId": "79fb9726-ef4a-4ab3-9cde-f00336cc3c64",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "de31cd06-0a4a-464c-afd7-31585de2b593"
+      },
+      "sentAt": "2026-11-21T05:23:49.852425+00:00"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783333193583,
+    "message": {
+      "type": "presence.join",
+      "eventId": "37779099-6acc-4be3-acbf-0319fe1d0f06",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "userId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d",
+        "name": "ws-editor"
+      },
+      "sentAt": "2026-11-21T05:23:49.848759Z"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783333349291,
+    "message": {
+      "type": "pong",
+      "eventId": "9eec7cbc-af41-4632-8fa7-8afe888e92cc",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "de31cd06-0a4a-464c-afd7-31585de2b593"
+      },
+      "sentAt": "2026-11-21T05:23:49.852515Z"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783333583333,
+    "message": {
+      "type": "lock.acquire",
+      "eventId": "df42f5b7-bd44-409c-8413-11b993d705d8",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d"
+      },
+      "sentAt": "2026-11-21T05:23:49.852764+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783333599041,
+    "message": {
+      "type": "lock.acquire",
+      "eventId": "354ed82f-5ba2-48c2-9c85-f4660f618419",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d"
+      },
+      "sentAt": "2026-11-21T05:23:49.852810+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783335090000,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "e5d6e5f3-ba91-41e5-ac6f-f90f002bf1e0",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "locked": true,
+        "holderUserId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d",
+        "expiresAt": "2026-11-21T05:24:09.853195+00:00"
+      },
+      "sentAt": "2026-11-21T05:23:49.854271Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783336592500,
+    "message": {
+      "type": "lock.denied",
+      "eventId": "cdb66fd5-b9e9-4873-9783-1517ee970183",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "holderUserId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d",
+        "expiresAt": "2026-11-21T05:24:09.853195+00:00",
+        "code": "LOCK_HELD"
+      },
+      "sentAt": "2026-11-21T05:23:49.855772Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783336603958,
+    "message": {
+      "type": "lock.granted",
+      "eventId": "0bb60be7-0ee9-4538-b613-4b2d9290e86e",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "lockToken": "<redacted>",
+        "expiresAt": "2026-11-21T05:24:09.853195+00:00"
+      },
+      "sentAt": "2026-11-21T05:23:49.854228Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783336974333,
+    "message": {
+      "type": "lock.release",
+      "eventId": "8d011aa6-702f-4026-ab31-ddd947407b64",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "lockToken": "<redacted>"
+      },
+      "sentAt": "2026-11-21T05:23:49.856215+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783338059291,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "554af0fc-2ec1-4a02-9bc5-073a0c2659ec",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "locked": false
+      },
+      "sentAt": "2026-11-21T05:23:49.857260Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783338069416,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "3662ac1f-f9c5-4557-a8ec-b2f2af66bfb5",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "locked": false
+      },
+      "sentAt": "2026-11-21T05:23:49.857231Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783338233875,
+    "message": {
+      "type": "lock.acquire",
+      "eventId": "e1efb6b9-32c8-4a72-8e56-ff4d2358b7c9",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d"
+      },
+      "sentAt": "2026-11-21T05:23:49.857432+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783338244125,
+    "message": {
+      "type": "lock.acquire",
+      "eventId": "27c32728-0a74-4b5c-b107-a4729611a3ce",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d"
+      },
+      "sentAt": "2026-11-21T05:23:49.857455+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783339217125,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "55d45be2-294e-4cae-8a7f-9c677dd66c43",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "locked": true,
+        "holderUserId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d",
+        "expiresAt": "2026-11-21T05:24:09.857867+00:00"
+      },
+      "sentAt": "2026-11-21T05:23:49.858360Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783340124541,
+    "message": {
+      "type": "lock.denied",
+      "eventId": "624a1c36-a8f8-48c5-8002-18b09508dafc",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "holderUserId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d",
+        "expiresAt": "2026-11-21T05:24:09.857867+00:00",
+        "code": "LOCK_HELD"
+      },
+      "sentAt": "2026-11-21T05:23:49.859271Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783340141375,
+    "message": {
+      "type": "lock.granted",
+      "eventId": "da6c018b-9d77-4451-bd87-1c9cfac8e709",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "lockToken": "<redacted>",
+        "expiresAt": "2026-11-21T05:24:09.857867+00:00"
+      },
+      "sentAt": "2026-11-21T05:23:49.858320Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783340559125,
+    "message": {
+      "type": "lock.release",
+      "eventId": "f6086b49-a298-4c67-a685-bbbfe20dc77e",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "lockToken": "<redacted>"
+      },
+      "sentAt": "2026-11-21T05:23:49.859785+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783341336958,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "2927f92f-0f3d-48f0-b99e-0c390fd808fd",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "locked": false
+      },
+      "sentAt": "2026-11-21T05:23:49.860512Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783341350291,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "d3101da8-fa62-4122-a238-7bb6f050d50e",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "locked": false
+      },
+      "sentAt": "2026-11-21T05:23:49.860484Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783341510375,
+    "message": {
+      "type": "lock.acquire",
+      "eventId": "de52f674-4c11-46db-9ca6-0b847b184a13",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d"
+      },
+      "sentAt": "2026-11-21T05:23:49.860732+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783341521166,
+    "message": {
+      "type": "lock.acquire",
+      "eventId": "ac94211a-d2a9-424a-a690-dccbc6a97787",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d"
+      },
+      "sentAt": "2026-11-21T05:23:49.860715+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783342276958,
+    "message": {
+      "type": "lock.granted",
+      "eventId": "4052a217-8395-4754-9d17-6329c12232eb",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "lockToken": "<redacted>",
+        "expiresAt": "2026-11-21T05:24:09.861097+00:00"
+      },
+      "sentAt": "2026-11-21T05:23:49.861446Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783342287500,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "d5b6812c-0ee3-4368-92a4-49d536451c9d",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "locked": true,
+        "holderUserId": "9a292823-45d4-4a1d-b565-a5a6dd2358e0",
+        "expiresAt": "2026-11-21T05:24:09.861097+00:00"
+      },
+      "sentAt": "2026-11-21T05:23:49.861479Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783342977458,
+    "message": {
+      "type": "lock.denied",
+      "eventId": "d3f8fa6d-526a-4ed7-b19d-84141eeabb9f",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "holderUserId": "9a292823-45d4-4a1d-b565-a5a6dd2358e0",
+        "expiresAt": "2026-11-21T05:24:09.861097+00:00",
+        "code": "LOCK_HELD"
+      },
+      "sentAt": "2026-11-21T05:23:49.862164Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783346217166,
+    "message": {
+      "type": "lock.renew",
+      "eventId": "3ec89e56-ab5f-46c4-be74-01f7f42abf1b",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "lockToken": "<redacted>"
+      },
+      "sentAt": "2026-11-21T05:23:49.865456+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783347122083,
+    "message": {
+      "type": "lock.renewed",
+      "eventId": "e94aaac1-b461-4d02-b061-486dc9d84cb8",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "expiresAt": "2026-11-21T05:24:09.865901+00:00"
+      },
+      "sentAt": "2026-11-21T05:23:49.866287Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783347173625,
+    "message": {
+      "type": "placement.preview",
+      "eventId": "1fba4d74-a691-4263-abbe-ac0863526af2",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "placementDraft": {
+          "mode": "wall",
+          "wallId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5-north",
+          "offsetM": 3,
+          "centerYM": 1.6,
+          "side": 1,
+          "widthM": 1.1,
+          "heightM": 0.8,
+          "depthM": 0.04,
+          "rotationDeg": 5
+        }
+      },
+      "sentAt": "2026-11-21T05:23:49.866400+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783349030541,
+    "message": {
+      "type": "placement.preview",
+      "eventId": "48bf6ba4-1a1b-48a0-b9b6-cc63246e6ce8",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "placementDraft": {
+          "mode": "wall",
+          "widthM": 1.1,
+          "heightM": 0.8,
+          "depthM": 0.04,
+          "rotationDeg": 5.0,
+          "wallId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5-north",
+          "offsetM": 3.0,
+          "centerYM": 1.6,
+          "side": 1
+        }
+      },
+      "sentAt": "2026-11-21T05:23:49.868060Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783477045791,
+    "message": {
+      "type": "placement.preview",
+      "eventId": "1fba4d74-a691-4263-abbe-ac0863526af2",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "placementDraft": {
+          "mode": "wall",
+          "widthM": 1.1,
+          "heightM": 0.8,
+          "depthM": 0.04,
+          "rotationDeg": 5.0,
+          "wallId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5-north",
+          "offsetM": 3.0,
+          "centerYM": 1.6,
+          "side": 1
+        }
+      },
+      "sentAt": "2026-11-21T05:23:49.996180+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783477109500,
+    "message": {
+      "type": "ping",
+      "eventId": "c4811358-0ec6-41c9-a978-64477fa037d8",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "2055c6d1-674d-4f07-aeef-428d1d6d3fd5"
+      },
+      "sentAt": "2026-11-21T05:23:49.996340+00:00"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783477410791,
+    "message": {
+      "type": "pong",
+      "eventId": "9c413446-eeed-402f-a44e-12520da4168a",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "2055c6d1-674d-4f07-aeef-428d1d6d3fd5"
+      },
+      "sentAt": "2026-11-21T05:23:49.996533Z"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783477463500,
+    "message": {
+      "type": "ping",
+      "eventId": "26593090-a8c9-4b76-91d6-164a98a078f7",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "5b1592ae-ac26-45f7-8da4-d5e53421cced"
+      },
+      "sentAt": "2026-11-21T05:23:49.996694+00:00"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783477644416,
+    "message": {
+      "type": "pong",
+      "eventId": "3181f979-7882-4747-ba1d-ffde03fa3070",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "5b1592ae-ac26-45f7-8da4-d5e53421cced"
+      },
+      "sentAt": "2026-11-21T05:23:49.996802Z"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783491151208,
+    "message": {
+      "type": "placement.committed",
+      "eventId": "a5dd2ac4-a2f6-4ff0-a065-ae35a852c433",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "placement": {
+          "id": "d3dc488d-a877-4324-bf16-e4997841b96b",
+          "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+          "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+          "mode": "wall",
+          "widthM": 1.1,
+          "heightM": 0.8,
+          "depthM": 0.04,
+          "rotationDeg": 5.0,
+          "version": 1,
+          "wallId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5-north",
+          "offsetM": 3.0,
+          "centerYM": 1.6,
+          "side": 1
+        },
+        "layoutVersion": 2
+      },
+      "sentAt": "2026-11-21T05:23:50.009703Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783494338000,
+    "message": {
+      "type": "placement.committed",
+      "eventId": "706f30c7-59f9-4066-9c4d-d05b3c016ccb",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "placement": {
+          "id": "d3dc488d-a877-4324-bf16-e4997841b96b",
+          "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+          "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+          "mode": "wall",
+          "widthM": 1.1,
+          "heightM": 0.8,
+          "depthM": 0.04,
+          "rotationDeg": 5.0,
+          "version": 1,
+          "wallId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5-north",
+          "offsetM": 3.0,
+          "centerYM": 1.6,
+          "side": 1
+        },
+        "layoutVersion": 2
+      },
+      "sentAt": "2026-11-21T05:23:50.009768Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783497308083,
+    "message": {
+      "type": "lock.release",
+      "eventId": "3204a679-746e-4bd8-9d39-6b1f91ebe3b7",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "lockToken": "<redacted>"
+      },
+      "sentAt": "2026-11-21T05:23:50.016539+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783498104625,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "b49612fb-0841-46e4-b586-df411d5e577b",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "locked": false
+      },
+      "sentAt": "2026-11-21T05:23:50.017277Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783498145416,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "918749f6-002e-4534-9365-27196244f93c",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "locked": false
+      },
+      "sentAt": "2026-11-21T05:23:50.017311Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783500663041,
+    "message": {
+      "type": "lock.acquire",
+      "eventId": "9d0a8aed-27b6-4713-9981-7baf55c19706",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d"
+      },
+      "sentAt": "2026-11-21T05:23:50.019901+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783501506416,
+    "message": {
+      "type": "lock.granted",
+      "eventId": "deeb976a-6473-48ef-960b-e1d1c8bf9f59",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "lockToken": "<redacted>",
+        "expiresAt": "2026-11-21T05:24:10.020280+00:00"
+      },
+      "sentAt": "2026-11-21T05:23:50.020683Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783506522625,
+    "message": {
+      "type": "ping",
+      "eventId": "122075a0-648b-4cc2-bb02-a55bbeb66a8b",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "e2054859-f80d-4221-9039-7c1cc536cb0e"
+      },
+      "sentAt": "2026-11-21T05:23:50.025762+00:00"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783506539833,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "dc6fd4b7-c6d6-4782-a489-2a431ca9c455",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "locked": true,
+        "holderUserId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d",
+        "expiresAt": "2026-11-21T05:24:10.020280+00:00"
+      },
+      "sentAt": "2026-11-21T05:23:50.020719Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783506652083,
+    "message": {
+      "type": "pong",
+      "eventId": "390fb57d-3225-4217-b14a-5d08998222f9",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "e2054859-f80d-4221-9039-7c1cc536cb0e"
+      },
+      "sentAt": "2026-11-21T05:23:50.025846Z"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783506693125,
+    "message": {
+      "type": "ping",
+      "eventId": "9399801b-6c6f-4640-a460-ad8c1ffad01d",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "9e25026a-b160-4581-a7bd-bffcc9bf8135"
+      },
+      "sentAt": "2026-11-21T05:23:50.025933+00:00"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783506809958,
+    "message": {
+      "type": "pong",
+      "eventId": "c4ebc082-556c-443f-8426-4ee98e471f66",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "9e25026a-b160-4581-a7bd-bffcc9bf8135"
+      },
+      "sentAt": "2026-11-21T05:23:50.026005Z"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783512980333,
+    "message": {
+      "type": "placement.committed",
+      "eventId": "056c22df-0590-4ed1-9f2b-a00de7342b7d",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "placement": {
+          "id": "d3dc488d-a877-4324-bf16-e4997841b96b",
+          "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+          "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+          "mode": "wall",
+          "widthM": 1.1,
+          "heightM": 0.8,
+          "depthM": 0.04,
+          "rotationDeg": 5.0,
+          "version": 2,
+          "wallId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5-north",
+          "offsetM": 4.0,
+          "centerYM": 1.6,
+          "side": 1
+        },
+        "layoutVersion": 3
+      },
+      "sentAt": "2026-11-21T05:23:50.031667Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783515745083,
+    "message": {
+      "type": "placement.committed",
+      "eventId": "b9f73fa6-5ee1-48f2-a5b3-d5098a782c39",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "placement": {
+          "id": "d3dc488d-a877-4324-bf16-e4997841b96b",
+          "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+          "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+          "mode": "wall",
+          "widthM": 1.1,
+          "heightM": 0.8,
+          "depthM": 0.04,
+          "rotationDeg": 5.0,
+          "version": 2,
+          "wallId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5-north",
+          "offsetM": 4.0,
+          "centerYM": 1.6,
+          "side": 1
+        },
+        "layoutVersion": 3
+      },
+      "sentAt": "2026-11-21T05:23:50.031704Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783519412625,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "611eef79-e14e-4321-92d1-ec1da01e04d6",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "locked": false
+      },
+      "sentAt": "2026-11-21T05:23:50.038474Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783519426041,
+    "message": {
+      "type": "presence.leave",
+      "eventId": "2e19140a-d199-48f6-8599-ac7d7d4e0194",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "userId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d"
+      },
+      "sentAt": "2026-11-21T05:23:50.038502Z"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783521798291,
+    "message": {
+      "type": "lock.acquire",
+      "eventId": "d21820ef-ac32-4351-86e2-e44af92ca6c6",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d"
+      },
+      "sentAt": "2026-11-21T05:23:50.041035+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783522664458,
+    "message": {
+      "type": "lock.granted",
+      "eventId": "eaa87255-9f2d-4552-9680-2e83f980bfa4",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "lockToken": "<redacted>",
+        "expiresAt": "2026-11-21T05:24:10.041414+00:00"
+      },
+      "sentAt": "2026-11-21T05:23:50.041831Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783525727208,
+    "message": {
+      "type": "placement.committed",
+      "eventId": "a0cca035-1dab-4320-8613-7342bd99b449",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "placement": {
+          "id": "d3dc488d-a877-4324-bf16-e4997841b96b",
+          "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+          "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+          "mode": "wall",
+          "widthM": 1.1,
+          "heightM": 0.8,
+          "depthM": 0.04,
+          "rotationDeg": 5.0,
+          "version": 3,
+          "wallId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5-north",
+          "offsetM": 5.0,
+          "centerYM": 1.6,
+          "side": 1
+        },
+        "layoutVersion": 4
+      },
+      "sentAt": "2026-11-21T05:23:50.044467Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783529753291,
+    "message": {
+      "type": "system.hello",
+      "eventId": "af1641df-155a-44c6-8806-abaed2c4f83f",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "protocolVersion": "v3.0",
+        "serverTime": "2026-11-21T05:23:50.048911+00:00",
+        "geometryVersion": 1,
+        "userId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d"
+      },
+      "sentAt": "2026-11-21T05:23:50.048932Z"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783529805291,
+    "message": {
+      "type": "presence.snapshot",
+      "eventId": "2cf5c09e-4888-4659-b6e2-6961474482da",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "members": [
+          {
+            "userId": "9a292823-45d4-4a1d-b565-a5a6dd2358e0",
+            "name": "ws-owner"
+          },
+          {
+            "userId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d",
+            "name": "ws-editor"
+          },
+          {
+            "userId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d",
+            "name": "ws-editor"
+          }
+        ]
+      },
+      "sentAt": "2026-11-21T05:23:50.048970Z"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783532780916,
+    "message": {
+      "type": "layout.subscribe",
+      "eventId": "c35b26db-ca07-4169-a601-1a92de70e8e3",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+      },
+      "sentAt": "2026-11-21T05:23:50.052016+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783532810291,
+    "message": {
+      "type": "ping",
+      "eventId": "700bda0c-a641-4b0e-ab72-4de971efb59b",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "71dae0d0-3282-4580-87b4-e2dc9c495abe"
+      },
+      "sentAt": "2026-11-21T05:23:50.052059+00:00"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783533084500,
+    "message": {
+      "type": "pong",
+      "eventId": "4e1d2709-00df-4e04-980c-2e522ee91e1f",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "71dae0d0-3282-4580-87b4-e2dc9c495abe"
+      },
+      "sentAt": "2026-11-21T05:23:50.052269Z"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783535889708,
+    "message": {
+      "type": "ping",
+      "eventId": "7c7fe741-c6ee-4e1e-97e6-b71da36a3683",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "e63f3f7d-88d8-4b31-af7d-921297243ed1"
+      },
+      "sentAt": "2026-11-21T05:23:50.055135+00:00"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783536040750,
+    "message": {
+      "type": "pong",
+      "eventId": "ed9270fd-308c-452d-9dfb-9d91fca329f4",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "e63f3f7d-88d8-4b31-af7d-921297243ed1"
+      },
+      "sentAt": "2026-11-21T05:23:50.055229Z"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783544078541,
+    "message": {
+      "type": "lock.release",
+      "eventId": "b4cfcef6-96e4-42b7-83c3-837445d97b69",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "lockToken": "<redacted>"
+      },
+      "sentAt": "2026-11-21T05:23:50.063305+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783544099625,
+    "message": {
+      "type": "presence.join",
+      "eventId": "1b18f8e4-7090-4938-ac42-1c215122910d",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "userId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d",
+        "name": "ws-editor"
+      },
+      "sentAt": "2026-11-21T05:23:50.049002Z"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783544979333,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "b7e63671-5acc-488b-9dc6-6abf5e543aaa",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "locked": false
+      },
+      "sentAt": "2026-11-21T05:23:50.064077Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783544991958,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "b9078b52-790a-4259-96be-7159adc90bb1",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "locked": false
+      },
+      "sentAt": "2026-11-21T05:23:50.064109Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783545027291,
+    "message": {
+      "type": "lock.acquire",
+      "eventId": "a73aaf30-ffbe-4bd0-9d3f-4719b24a4019",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d"
+      },
+      "sentAt": "2026-11-21T05:23:50.064270+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783545886125,
+    "message": {
+      "type": "lock.granted",
+      "eventId": "ff140090-22cf-42ce-b8c6-fe7be7d78fd8",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "lockToken": "<redacted>",
+        "expiresAt": "2026-11-21T05:24:10.064623+00:00"
+      },
+      "sentAt": "2026-11-21T05:23:50.065043Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783548758416,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "1cae873f-5d7f-4a22-bfd7-fc184e083d1a",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "locked": true,
+        "holderUserId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d",
+        "expiresAt": "2026-11-21T05:24:10.064623+00:00"
+      },
+      "sentAt": "2026-11-21T05:23:50.065077Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783548850500,
+    "message": {
+      "type": "placement.committed",
+      "eventId": "9abb4db6-055c-4fb6-8c39-678e9ccda7db",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "placement": {
+          "id": "d3dc488d-a877-4324-bf16-e4997841b96b",
+          "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+          "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+          "mode": "wall",
+          "widthM": 1.1,
+          "heightM": 0.8,
+          "depthM": 0.04,
+          "rotationDeg": 5.0,
+          "version": 4,
+          "wallId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5-north",
+          "offsetM": 4.0,
+          "centerYM": 1.6,
+          "side": 1
+        },
+        "layoutVersion": 5
+      },
+      "sentAt": "2026-11-21T05:23:50.067557Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783551653916,
+    "message": {
+      "type": "placement.committed",
+      "eventId": "f0580fec-b572-4a95-83bc-07ff79bdeaec",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "placement": {
+          "id": "d3dc488d-a877-4324-bf16-e4997841b96b",
+          "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+          "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+          "mode": "wall",
+          "widthM": 1.1,
+          "heightM": 0.8,
+          "depthM": 0.04,
+          "rotationDeg": 5.0,
+          "version": 4,
+          "wallId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5-north",
+          "offsetM": 4.0,
+          "centerYM": 1.6,
+          "side": 1
+        },
+        "layoutVersion": 5
+      },
+      "sentAt": "2026-11-21T05:23:50.067589Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783554353000,
+    "message": {
+      "type": "lock.release",
+      "eventId": "a1e788fd-32ef-4776-8497-8630d5ad2ee1",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "lockToken": "<redacted>"
+      },
+      "sentAt": "2026-11-21T05:23:50.073591+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783555374541,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "cf4efc79-14a4-4743-90df-2910dbd280f5",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "locked": false
+      },
+      "sentAt": "2026-11-21T05:23:50.074497Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783555391750,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "d5b82950-80da-479a-86dc-8054a5350bb9",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "locked": false
+      },
+      "sentAt": "2026-11-21T05:23:50.074458Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783555437375,
+    "message": {
+      "type": "ping",
+      "eventId": "d322ceae-e41a-4654-b2ec-b817af758ce9",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "e3fa4c3b-e46a-4e67-93ea-f810d1d3d7c1"
+      },
+      "sentAt": "2026-11-21T05:23:50.074673+00:00"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783555574083,
+    "message": {
+      "type": "pong",
+      "eventId": "92e536f9-5ae6-493e-b29a-a52397f8da8a",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "e3fa4c3b-e46a-4e67-93ea-f810d1d3d7c1"
+      },
+      "sentAt": "2026-11-21T05:23:50.074771Z"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783555615500,
+    "message": {
+      "type": "ping",
+      "eventId": "d03386f7-b6cf-4bb1-b304-67c5c9620607",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "dadcf382-983f-4105-981d-8285bd52f1b6"
+      },
+      "sentAt": "2026-11-21T05:23:50.074855+00:00"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783555628083,
+    "message": {
+      "type": "presence.leave",
+      "eventId": "3da2175b-a34f-4273-8286-8477c905d919",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "userId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d"
+      },
+      "sentAt": "2026-11-21T05:23:50.038525Z"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783555635375,
+    "message": {
+      "type": "presence.join",
+      "eventId": "a6abbea4-b0ad-46d0-8445-a6069d59d8dc",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "userId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d",
+        "name": "ws-editor"
+      },
+      "sentAt": "2026-11-21T05:23:50.049024Z"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783555715583,
+    "message": {
+      "type": "pong",
+      "eventId": "1640539d-e510-4416-977b-f7abe6f29fcc",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "dadcf382-983f-4105-981d-8285bd52f1b6"
+      },
+      "sentAt": "2026-11-21T05:23:50.074927Z"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783555985041,
+    "message": {
+      "type": "lock.acquire",
+      "eventId": "3c3ced56-8eba-4616-9a1f-8fba0238e55f",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228"
+      },
+      "sentAt": "2026-11-21T05:23:50.075197+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783555995500,
+    "message": {
+      "type": "lock.acquire",
+      "eventId": "245c4fd5-6527-464c-ae80-9a2da45b49a4",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228"
+      },
+      "sentAt": "2026-11-21T05:23:50.075221+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783556870041,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "5cd9b3a3-7dfb-4d96-9abe-d60ef33fab2e",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "locked": true,
+        "holderUserId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d",
+        "expiresAt": "2026-11-21T05:24:10.075608+00:00"
+      },
+      "sentAt": "2026-11-21T05:23:50.076046Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783557488875,
+    "message": {
+      "type": "lock.denied",
+      "eventId": "b1eaf6d0-6d9d-4059-b253-2b56f5b29329",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "holderUserId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d",
+        "expiresAt": "2026-11-21T05:24:10.075608+00:00",
+        "code": "LOCK_HELD"
+      },
+      "sentAt": "2026-11-21T05:23:50.076679Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783557497541,
+    "message": {
+      "type": "lock.granted",
+      "eventId": "5621e445-168d-4150-b44e-6d8046a7af65",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "lockToken": "<redacted>",
+        "expiresAt": "2026-11-21T05:24:10.075608+00:00"
+      },
+      "sentAt": "2026-11-21T05:23:50.076012Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783557877333,
+    "message": {
+      "type": "lock.release",
+      "eventId": "5666bd7c-9ade-4207-a0de-706359f584ab",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "lockToken": "<redacted>"
+      },
+      "sentAt": "2026-11-21T05:23:50.077120+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783558651833,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "6263fee2-513e-420b-ae58-bb3b5dee6f5c",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "locked": false
+      },
+      "sentAt": "2026-11-21T05:23:50.077803Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783558661666,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "2f1b9d75-2dc1-40e1-a11c-4840d44bfab3",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "locked": false
+      },
+      "sentAt": "2026-11-21T05:23:50.077779Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783558803416,
+    "message": {
+      "type": "lock.acquire",
+      "eventId": "250de7f9-8c5b-4622-991f-5254ae2e92b8",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228"
+      },
+      "sentAt": "2026-11-21T05:23:50.078033+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783558815666,
+    "message": {
+      "type": "lock.acquire",
+      "eventId": "fb561f25-5691-428f-aa51-5ec2410de190",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228"
+      },
+      "sentAt": "2026-11-21T05:23:50.078014+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783559648791,
+    "message": {
+      "type": "lock.granted",
+      "eventId": "66cd69be-bb2b-40b3-937e-7224bce523a4",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "lockToken": "<redacted>",
+        "expiresAt": "2026-11-21T05:24:10.078447+00:00"
+      },
+      "sentAt": "2026-11-21T05:23:50.078835Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783559679291,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "220e5a84-8f0e-4a55-a277-474fd3a57d48",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "locked": true,
+        "holderUserId": "9a292823-45d4-4a1d-b565-a5a6dd2358e0",
+        "expiresAt": "2026-11-21T05:24:10.078447+00:00"
+      },
+      "sentAt": "2026-11-21T05:23:50.078868Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783560342916,
+    "message": {
+      "type": "lock.denied",
+      "eventId": "b146be6e-f54e-4d57-8f51-e2ea04659059",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "holderUserId": "9a292823-45d4-4a1d-b565-a5a6dd2358e0",
+        "expiresAt": "2026-11-21T05:24:10.078447+00:00",
+        "code": "LOCK_HELD"
+      },
+      "sentAt": "2026-11-21T05:23:50.079528Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783560637166,
+    "message": {
+      "type": "lock.release",
+      "eventId": "362c20f4-083c-4fd1-b2bb-b31577fbb40f",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "lockToken": "<redacted>"
+      },
+      "sentAt": "2026-11-21T05:23:50.079879+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783561286625,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "bd1d778e-a34c-4fb3-a472-293411934447",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "locked": false
+      },
+      "sentAt": "2026-11-21T05:23:50.080470Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783561316041,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "5cfd6712-807e-4136-9932-e7c8986ec59f",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "locked": false
+      },
+      "sentAt": "2026-11-21T05:23:50.080494Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783561449625,
+    "message": {
+      "type": "lock.acquire",
+      "eventId": "9310ec8d-198b-464d-8d95-4d49b000d51b",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228"
+      },
+      "sentAt": "2026-11-21T05:23:50.080665+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783561458416,
+    "message": {
+      "type": "lock.acquire",
+      "eventId": "4ed9988e-fa60-4c8c-9c35-1c6dd2cbd54a",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228"
+      },
+      "sentAt": "2026-11-21T05:23:50.080684+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783562212416,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "2bedec13-d560-493f-a5a8-ef2f7d1711d8",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "locked": true,
+        "holderUserId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d",
+        "expiresAt": "2026-11-21T05:24:10.081051+00:00"
+      },
+      "sentAt": "2026-11-21T05:23:50.081394Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783562845791,
+    "message": {
+      "type": "lock.denied",
+      "eventId": "07e5be26-94e1-4016-b2a0-fc78ac31b2d7",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "holderUserId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d",
+        "expiresAt": "2026-11-21T05:24:10.081051+00:00",
+        "code": "LOCK_HELD"
+      },
+      "sentAt": "2026-11-21T05:23:50.081984Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783562856041,
+    "message": {
+      "type": "lock.granted",
+      "eventId": "62fd2511-4e45-42b6-8124-d37c052f288b",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "lockToken": "<redacted>",
+        "expiresAt": "2026-11-21T05:24:10.081051+00:00"
+      },
+      "sentAt": "2026-11-21T05:23:50.081365Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783566259250,
+    "message": {
+      "type": "lock.renew",
+      "eventId": "b0b7ec35-34c2-46e8-be59-1aeab5d53539",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "lockToken": "<redacted>"
+      },
+      "sentAt": "2026-11-21T05:23:50.085501+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783566975958,
+    "message": {
+      "type": "lock.renewed",
+      "eventId": "ac823992-068b-41f1-a184-6235a81d3e87",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "expiresAt": "2026-11-21T05:24:10.085944+00:00"
+      },
+      "sentAt": "2026-11-21T05:23:50.086163Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783567017666,
+    "message": {
+      "type": "placement.preview",
+      "eventId": "0a085b30-d653-4f2a-ad3d-e47d91788568",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "placementDraft": {
+          "mode": "floor",
+          "xM": 4,
+          "zM": 4,
+          "widthM": 1,
+          "heightM": 1.5,
+          "depthM": 0.8,
+          "rotationDeg": 30
+        }
+      },
+      "sentAt": "2026-11-21T05:23:50.086253+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783568531333,
+    "message": {
+      "type": "placement.preview",
+      "eventId": "d6e9c79a-7576-4f1f-b5b3-39991bf93807",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "placementDraft": {
+          "mode": "floor",
+          "widthM": 1.0,
+          "heightM": 1.5,
+          "depthM": 0.8,
+          "rotationDeg": 30.0,
+          "xM": 4.0,
+          "zM": 4.0
+        }
+      },
+      "sentAt": "2026-11-21T05:23:50.087583Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783697036541,
+    "message": {
+      "type": "placement.preview",
+      "eventId": "0a085b30-d653-4f2a-ad3d-e47d91788568",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "placementDraft": {
+          "mode": "floor",
+          "widthM": 1.0,
+          "heightM": 1.5,
+          "depthM": 0.8,
+          "rotationDeg": 30.0,
+          "xM": 4.0,
+          "zM": 4.0
+        }
+      },
+      "sentAt": "2026-11-21T05:23:50.216144+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783697121333,
+    "message": {
+      "type": "ping",
+      "eventId": "49ad4e14-e965-4a88-96b3-b7b27bc18824",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "2b4d920b-69b8-4a50-a100-9197c7697d2d"
+      },
+      "sentAt": "2026-11-21T05:23:50.216341+00:00"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783697459541,
+    "message": {
+      "type": "pong",
+      "eventId": "6ceab25c-b804-4e10-8695-829f819aff3d",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "2b4d920b-69b8-4a50-a100-9197c7697d2d"
+      },
+      "sentAt": "2026-11-21T05:23:50.216563Z"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783697526875,
+    "message": {
+      "type": "ping",
+      "eventId": "0a7ae42f-f9d7-46ed-8733-71bd314b5b5d",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "50a947ca-cebc-4444-9532-8facfe8f4879"
+      },
+      "sentAt": "2026-11-21T05:23:50.216746+00:00"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783697795000,
+    "message": {
+      "type": "pong",
+      "eventId": "07dda10c-141c-4804-bf85-dbb3b847b599",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "50a947ca-cebc-4444-9532-8facfe8f4879"
+      },
+      "sentAt": "2026-11-21T05:23:50.216928Z"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783714732041,
+    "message": {
+      "type": "placement.committed",
+      "eventId": "e97aa808-a21a-46d4-83ac-99b9bb93bb8b",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "placement": {
+          "id": "d3b24c3b-7ce5-47ba-a16e-46492b7fccd1",
+          "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+          "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+          "mode": "floor",
+          "widthM": 1.0,
+          "heightM": 1.5,
+          "depthM": 0.8,
+          "rotationDeg": 30.0,
+          "version": 1,
+          "xM": 4.0,
+          "zM": 4.0
+        },
+        "layoutVersion": 6
+      },
+      "sentAt": "2026-11-21T05:23:50.233157Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783719041208,
+    "message": {
+      "type": "placement.committed",
+      "eventId": "e33aae7c-29f6-4df2-b733-e7cb722ab224",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "placement": {
+          "id": "d3b24c3b-7ce5-47ba-a16e-46492b7fccd1",
+          "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+          "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+          "mode": "floor",
+          "widthM": 1.0,
+          "heightM": 1.5,
+          "depthM": 0.8,
+          "rotationDeg": 30.0,
+          "version": 1,
+          "xM": 4.0,
+          "zM": 4.0
+        },
+        "layoutVersion": 6
+      },
+      "sentAt": "2026-11-21T05:23:50.233085Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783723108916,
+    "message": {
+      "type": "lock.release",
+      "eventId": "8e8c1ac8-70b1-4ca8-add6-22250a53ba7d",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "lockToken": "<redacted>"
+      },
+      "sentAt": "2026-11-21T05:23:50.242330+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783724297083,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "a1500f3d-ed10-4efc-aa10-61ec7cb4bb70",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "locked": false
+      },
+      "sentAt": "2026-11-21T05:23:50.243454Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783724319041,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "9eaad7a9-3c8e-401a-a65a-d1eabba16ac9",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "locked": false
+      },
+      "sentAt": "2026-11-21T05:23:50.243407Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783727500250,
+    "message": {
+      "type": "lock.acquire",
+      "eventId": "eae56a69-5df6-404f-bcb1-ef329f11913d",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228"
+      },
+      "sentAt": "2026-11-21T05:23:50.246732+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783728514833,
+    "message": {
+      "type": "lock.granted",
+      "eventId": "9ef95bf4-9c86-4f0d-9250-682a87a4339f",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "lockToken": "<redacted>",
+        "expiresAt": "2026-11-21T05:24:10.247156+00:00"
+      },
+      "sentAt": "2026-11-21T05:23:50.247692Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783734908375,
+    "message": {
+      "type": "ping",
+      "eventId": "015aab69-64d2-43fb-b4c9-df43bbfeb46b",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "8deb7c17-afdb-4db5-b40f-7f5ffab76d80"
+      },
+      "sentAt": "2026-11-21T05:23:50.254142+00:00"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783734926833,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "6999b632-0e8f-4f2e-ab96-32923f39ae09",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "locked": true,
+        "holderUserId": "9a292823-45d4-4a1d-b565-a5a6dd2358e0",
+        "expiresAt": "2026-11-21T05:24:10.247156+00:00"
+      },
+      "sentAt": "2026-11-21T05:23:50.247738Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783735079416,
+    "message": {
+      "type": "pong",
+      "eventId": "e15ff7a3-cf82-45bc-af89-02ebe47f9d86",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "8deb7c17-afdb-4db5-b40f-7f5ffab76d80"
+      },
+      "sentAt": "2026-11-21T05:23:50.254265Z"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783735116250,
+    "message": {
+      "type": "ping",
+      "eventId": "3dc7ba92-db8c-46f5-ae44-f38fab4cae75",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "c01024e8-56fb-4567-9731-d6a0f2e23dde"
+      },
+      "sentAt": "2026-11-21T05:23:50.254358+00:00"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783735246041,
+    "message": {
+      "type": "pong",
+      "eventId": "e24f2194-91ac-46cb-b87e-ea15d9a698e3",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "c01024e8-56fb-4567-9731-d6a0f2e23dde"
+      },
+      "sentAt": "2026-11-21T05:23:50.254440Z"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783742577458,
+    "message": {
+      "type": "placement.committed",
+      "eventId": "9caeae1b-55d8-4cfe-90bb-beb86d716c4d",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "placement": {
+          "id": "d3b24c3b-7ce5-47ba-a16e-46492b7fccd1",
+          "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+          "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+          "mode": "floor",
+          "widthM": 1.0,
+          "heightM": 1.5,
+          "depthM": 0.8,
+          "rotationDeg": 30.0,
+          "version": 2,
+          "xM": 5.0,
+          "zM": 4.0
+        },
+        "layoutVersion": 7
+      },
+      "sentAt": "2026-11-21T05:23:50.261153Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783746247291,
+    "message": {
+      "type": "placement.committed",
+      "eventId": "39db011e-ecdc-4bf3-945a-b9aba7856f52",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "placement": {
+          "id": "d3b24c3b-7ce5-47ba-a16e-46492b7fccd1",
+          "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+          "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+          "mode": "floor",
+          "widthM": 1.0,
+          "heightM": 1.5,
+          "depthM": 0.8,
+          "rotationDeg": 30.0,
+          "version": 2,
+          "xM": 5.0,
+          "zM": 4.0
+        },
+        "layoutVersion": 7
+      },
+      "sentAt": "2026-11-21T05:23:50.261111Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783750332416,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "3fc16355-e29c-428d-8d69-7ffa9cc265f0",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "locked": false
+      },
+      "sentAt": "2026-11-21T05:23:50.269401Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783750342958,
+    "message": {
+      "type": "presence.leave",
+      "eventId": "15a20e83-1256-465f-aa06-cf3b46a67c31",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "userId": "9a292823-45d4-4a1d-b565-a5a6dd2358e0"
+      },
+      "sentAt": "2026-11-21T05:23:50.269458Z"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783752773083,
+    "message": {
+      "type": "lock.acquire",
+      "eventId": "d5108b9c-5336-40ed-ba13-2761ef80a6da",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228"
+      },
+      "sentAt": "2026-11-21T05:23:50.272009+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783753673416,
+    "message": {
+      "type": "lock.granted",
+      "eventId": "61ed98d7-3368-4c18-9ee2-2c712821fcfc",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "lockToken": "<redacted>",
+        "expiresAt": "2026-11-21T05:24:10.272394+00:00"
+      },
+      "sentAt": "2026-11-21T05:23:50.272863Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783757086416,
+    "message": {
+      "type": "placement.committed",
+      "eventId": "f2b99590-dd50-4ca1-a169-4e5db0f4da1d",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "placement": {
+          "id": "d3b24c3b-7ce5-47ba-a16e-46492b7fccd1",
+          "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+          "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+          "mode": "floor",
+          "widthM": 1.0,
+          "heightM": 1.5,
+          "depthM": 0.8,
+          "rotationDeg": 30.0,
+          "version": 3,
+          "xM": 6.0,
+          "zM": 4.0
+        },
+        "layoutVersion": 8
+      },
+      "sentAt": "2026-11-21T05:23:50.275677Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783761612500,
+    "message": {
+      "type": "system.hello",
+      "eventId": "c20492b8-e4d2-40da-946a-7bb0efe52f32",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "protocolVersion": "v3.0",
+        "serverTime": "2026-11-21T05:23:50.280761+00:00",
+        "geometryVersion": 1,
+        "userId": "9a292823-45d4-4a1d-b565-a5a6dd2358e0"
+      },
+      "sentAt": "2026-11-21T05:23:50.280783Z"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783761654875,
+    "message": {
+      "type": "presence.snapshot",
+      "eventId": "0f12ca59-5293-4535-8925-4492bb38b093",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "members": [
+          {
+            "userId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d",
+            "name": "ws-editor"
+          },
+          {
+            "userId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d",
+            "name": "ws-editor"
+          },
+          {
+            "userId": "9a292823-45d4-4a1d-b565-a5a6dd2358e0",
+            "name": "ws-owner"
+          }
+        ]
+      },
+      "sentAt": "2026-11-21T05:23:50.280821Z"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783764922958,
+    "message": {
+      "type": "layout.subscribe",
+      "eventId": "f58a9af9-35b0-421e-94dc-4f08ffa0342f",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+      },
+      "sentAt": "2026-11-21T05:23:50.284156+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783764952625,
+    "message": {
+      "type": "ping",
+      "eventId": "e1a0eb5e-aa24-44c0-bf45-b66337bc8153",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "3d19a02c-0f41-453a-9f30-11823e232ce1"
+      },
+      "sentAt": "2026-11-21T05:23:50.284202+00:00"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783765283250,
+    "message": {
+      "type": "pong",
+      "eventId": "9e3946f8-f79d-4799-a21f-3bf7f067ba9b",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "3d19a02c-0f41-453a-9f30-11823e232ce1"
+      },
+      "sentAt": "2026-11-21T05:23:50.284458Z"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783768435541,
+    "message": {
+      "type": "ping",
+      "eventId": "6d22d2ee-7bd1-4327-a0a8-33c77a32c915",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "997f29ae-76dc-4791-aa7f-184058cf0ffb"
+      },
+      "sentAt": "2026-11-21T05:23:50.287682+00:00"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783768592083,
+    "message": {
+      "type": "pong",
+      "eventId": "795cc2fa-ed48-4d92-b3e2-5ec9d53be6f6",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "997f29ae-76dc-4791-aa7f-184058cf0ffb"
+      },
+      "sentAt": "2026-11-21T05:23:50.287784Z"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783777025708,
+    "message": {
+      "type": "lock.release",
+      "eventId": "d2764e63-ad57-4260-bcfd-3e231900536b",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "lockToken": "<redacted>"
+      },
+      "sentAt": "2026-11-21T05:23:50.296257+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783777044625,
+    "message": {
+      "type": "presence.join",
+      "eventId": "24a3c0ae-f59e-401e-aeff-af2b2dc038e8",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "userId": "9a292823-45d4-4a1d-b565-a5a6dd2358e0",
+        "name": "ws-owner"
+      },
+      "sentAt": "2026-11-21T05:23:50.280875Z"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783777875541,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "e6b487f4-fc82-4ef9-b742-43ce1fb41640",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "locked": false
+      },
+      "sentAt": "2026-11-21T05:23:50.297053Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783777911541,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "0c0c1c8b-7c36-406b-ac3c-bd83621c97f2",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "locked": false
+      },
+      "sentAt": "2026-11-21T05:23:50.297083Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783777947125,
+    "message": {
+      "type": "lock.acquire",
+      "eventId": "393d1b5e-ebd4-48ee-a47f-b50366efea98",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228"
+      },
+      "sentAt": "2026-11-21T05:23:50.297189+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783778856416,
+    "message": {
+      "type": "lock.granted",
+      "eventId": "74af9ac4-11e8-44bf-96d9-5b5a1624d211",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "lockToken": "<redacted>",
+        "expiresAt": "2026-11-21T05:24:10.297540+00:00"
+      },
+      "sentAt": "2026-11-21T05:23:50.298018Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783781901750,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "5429c4ca-f397-4bc1-b997-d4be338d4fbc",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "locked": true,
+        "holderUserId": "9a292823-45d4-4a1d-b565-a5a6dd2358e0",
+        "expiresAt": "2026-11-21T05:24:10.297540+00:00"
+      },
+      "sentAt": "2026-11-21T05:23:50.298054Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783782024458,
+    "message": {
+      "type": "placement.committed",
+      "eventId": "5b766fed-a658-4b33-9e02-875dffa817a2",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "placement": {
+          "id": "d3b24c3b-7ce5-47ba-a16e-46492b7fccd1",
+          "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+          "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+          "mode": "floor",
+          "widthM": 1.0,
+          "heightM": 1.5,
+          "depthM": 0.8,
+          "rotationDeg": 30.0,
+          "version": 4,
+          "xM": 5.0,
+          "zM": 4.0
+        },
+        "layoutVersion": 9
+      },
+      "sentAt": "2026-11-21T05:23:50.300647Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783785085541,
+    "message": {
+      "type": "placement.committed",
+      "eventId": "8ee623a7-0956-4256-a628-1da0e35178d4",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "placement": {
+          "id": "d3b24c3b-7ce5-47ba-a16e-46492b7fccd1",
+          "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+          "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+          "mode": "floor",
+          "widthM": 1.0,
+          "heightM": 1.5,
+          "depthM": 0.8,
+          "rotationDeg": 30.0,
+          "version": 4,
+          "xM": 5.0,
+          "zM": 4.0
+        },
+        "layoutVersion": 9
+      },
+      "sentAt": "2026-11-21T05:23:50.300678Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783787980458,
+    "message": {
+      "type": "lock.release",
+      "eventId": "b91c763b-6f80-4836-88b3-000840bab0d4",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "lockToken": "<redacted>"
+      },
+      "sentAt": "2026-11-21T05:23:50.307216+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252783788917333,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "a7a527c7-2e0b-4e06-837c-5aaffcdc39f1",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "locked": false
+      },
+      "sentAt": "2026-11-21T05:23:50.308089Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783788930375,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "c75d54a6-d1ff-4b7b-a54d-acd2d72c36b2",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "locked": false
+      },
+      "sentAt": "2026-11-21T05:23:50.308050Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783788971708,
+    "message": {
+      "type": "ping",
+      "eventId": "21c7d1f3-6514-4f6b-8bda-cd54ba42c657",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "488d0b3b-3f71-43d1-b1e1-9220d29b5a7f"
+      },
+      "sentAt": "2026-11-21T05:23:50.308211+00:00"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783789081916,
+    "message": {
+      "type": "pong",
+      "eventId": "1a7303ff-7865-4480-9fd5-036fbc24213c",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "488d0b3b-3f71-43d1-b1e1-9220d29b5a7f"
+      },
+      "sentAt": "2026-11-21T05:23:50.308289Z"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783789114458,
+    "message": {
+      "type": "ping",
+      "eventId": "a58a3b60-e6ae-49d0-87df-34afcfacc157",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "3f8d7aea-ee1c-4382-b211-88c033ea9a2a"
+      },
+      "sentAt": "2026-11-21T05:23:50.308361+00:00"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783789124958,
+    "message": {
+      "type": "presence.leave",
+      "eventId": "17cfac02-4bf4-4019-8aa0-670a2fd4816d",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "userId": "9a292823-45d4-4a1d-b565-a5a6dd2358e0"
+      },
+      "sentAt": "2026-11-21T05:23:50.269430Z"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783789131416,
+    "message": {
+      "type": "presence.join",
+      "eventId": "308e9273-261a-4842-93dc-1a2e59712677",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "userId": "9a292823-45d4-4a1d-b565-a5a6dd2358e0",
+        "name": "ws-owner"
+      },
+      "sentAt": "2026-11-21T05:23:50.280851Z"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783789215083,
+    "message": {
+      "type": "pong",
+      "eventId": "ed403878-a388-4ec1-b282-8e7b060cd9da",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "nonce": "3f8d7aea-ee1c-4382-b211-88c033ea9a2a"
+      },
+      "sentAt": "2026-11-21T05:23:50.308430Z"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783789259208,
+    "message": {
+      "type": "lock.acquire",
+      "eventId": "ac8340a9-665b-423e-b90e-fda411b2bc02",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d"
+      },
+      "sentAt": "2026-11-21T05:23:50.308506+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252783790138833,
+    "message": {
+      "type": "lock.granted",
+      "eventId": "bc8ffc24-a5c1-4923-a9f4-f32a605b23c2",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "lockToken": "<redacted>",
+        "expiresAt": "2026-11-21T05:24:10.308867+00:00"
+      },
+      "sentAt": "2026-11-21T05:23:50.309310Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252803959276458,
+    "message": {
+      "type": "lock.acquire",
+      "eventId": "37a7f85e-75e2-40eb-9351-8fb0b386fc47",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d"
+      },
+      "sentAt": "2026-11-21T05:24:10.478314+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252803959350083,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "e0121625-e775-4a3b-9534-ca4f1b0a99b7",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "locked": true,
+        "holderUserId": "0a59bd44-6470-4562-829e-8f7a80fd1c2d",
+        "expiresAt": "2026-11-21T05:24:10.308867+00:00"
+      },
+      "sentAt": "2026-11-21T05:23:50.309343Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252803963460750,
+    "message": {
+      "type": "lock.granted",
+      "eventId": "46b1ca71-52b4-4e79-9a60-7da8da3a08bb",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "lockToken": "<redacted>",
+        "expiresAt": "2026-11-21T05:24:30.480167+00:00"
+      },
+      "sentAt": "2026-11-21T05:24:10.482241Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-owner",
+    "atMonotonicNs": 252803973016958,
+    "message": {
+      "type": "lock.release",
+      "eventId": "a4d91aff-b857-46ea-b925-4b168b75e1d1",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "lockToken": "<redacted>"
+      },
+      "sentAt": "2026-11-21T05:24:10.492225+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-owner",
+    "atMonotonicNs": 252803975059583,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "d4dfa199-0bcd-46e7-ba80-fca273475780",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "locked": false
+      },
+      "sentAt": "2026-11-21T05:24:10.494201Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252803975092583,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "f47b0927-59af-448c-88cc-a3c5efaed8a7",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "locked": true,
+        "holderUserId": "9a292823-45d4-4a1d-b565-a5a6dd2358e0",
+        "expiresAt": "2026-11-21T05:24:30.480167+00:00"
+      },
+      "sentAt": "2026-11-21T05:24:10.482424Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252803975107916,
+    "message": {
+      "type": "lock.changed",
+      "eventId": "7e5b8a09-6366-42af-956b-5595dfc7ae51",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "locked": false
+      },
+      "sentAt": "2026-11-21T05:24:10.494123Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "send",
+    "account": "ws-editor",
+    "atMonotonicNs": 252803975195916,
+    "message": {
+      "type": "lock.acquire",
+      "eventId": "b09a3e69-8f15-4d4b-ad9a-df990622683e",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d"
+      },
+      "sentAt": "2026-11-21T05:24:10.494435+00:00",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  },
+  {
+    "direction": "receive",
+    "account": "ws-editor",
+    "atMonotonicNs": 252803976838166,
+    "message": {
+      "type": "lock.granted",
+      "eventId": "bf4d8066-7a78-4761-992b-31dcc19638cf",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "payload": {
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "lockToken": "<redacted>",
+        "expiresAt": "2026-11-21T05:24:30.495185+00:00"
+      },
+      "sentAt": "2026-11-21T05:24:10.495995Z",
+      "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6"
+    }
+  }
+]

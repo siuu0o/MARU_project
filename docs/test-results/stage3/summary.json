@@ -1,0 +1,26 @@
+{
+  "baseIntegration": "e873999c01e69b25ae14875c4d20f6144706bcef",
+  "aBranch": "fix/a-auth-csrf-flow",
+  "aHead": "6c8547ba549fac7c4b0340f1c1ed0da538c0b668",
+  "mergeCommit": "b652803dee568944b5e3b6f2bf17fdec5653c10b",
+  "mergeConflicts": false,
+  "runtime": {
+    "node": "24.22.3",
+    "npm": "11.19.1",
+    "scope": "/private/tmp/maru-stage3-runtime; global defaults unchanged"
+  },
+  "results": {
+    "npm ci": "PASS (148 packages; optional fsevents script warning)",
+    "npm run typecheck": "PASS",
+    "npm run build": "PASS (2.19s; chunk-size warning)",
+    "npm test": "14 passed",
+    "shared contract checker": "47 operations, 25 domain types PASS",
+    "pytest -q": "134 passed, 2 xfailed, 5 warnings (6.16s)",
+    "Chrome fixture E2E": "7 passed, 1 failed (27.4s)",
+    "failed scenario rerun": "1 failed (floor xM expected 3, actual 6)"
+  },
+  "realApiWebSocketIntegration": "NOT RUN by requested scope",
+  "authServerE2E": "NOT RUN by requested scope",
+  "aws": "NOT RUN",
+  "sourceChangesAfterMerge": []
+}

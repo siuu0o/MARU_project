@@ -1,0 +1,23 @@
+{
+ "deployedAtUtc": "2026-11-28T17:22:26+00:00",
+ "sourceCommit": "0bd2b6f",
+ "sourceBranch": "feature/b-day13-integration",
+ "previous": "deployment-manifest-day12-integration.json (0813cf4)",
+ "method": "code-only partial update; no pip/alembic/systemd/nginx change; api+worker restarted",
+ "releaseTgzSha256": "349dc91de1cf7fbdc7c1c9dccafb9e92882c35d1dc23f9c94f92e61a764d63f4",
+ "preDeploySnapshot": "/var/lib/maru/backups/pre-day13/manifest-20261128T172121Z.json",
+ "rollbackDir": "/opt/maru/.rollback/day13-20261128T172151Z",
+ "engineVersion": "maru-a-star-1.2.0",
+ "productFiles": {
+  "backend/app/api/analysis_exports.py": "2f5ce95e9b67450442749f29d501b2ac95497a99f215bdf4006af31c86b58906",
+  "backend/app/api/geometry_layout.py": "0cf6807935fa2f4ed2c1c42e10538cccf18456b8a272c623b3bcab19c8235912",
+  "backend/app/schemas.py": "2bfb0127639909e4bf2eb22ae02004f3e80b4c7dc1c1651e59f8f9205bdcfdb7",
+  "backend/app/simulation/engine.py": "c124d66e9aec75badea7abbfbd59637a2a55be5da94b7008bd5f957c28086b72",
+  "backend/app/ws/hub.py": "033fa39e3fa0cd581d4f6ca0a7b3e60316e727d0cbc36eeeb4c5b5e44ed09b84",
+  "backend/tools/verify_cloudwatch.py": "f70155d526a85ac846007a02ecae11a19c363a6c55366f9bfa35a4ad5aa36e44",
+  "backend/tools/verify_ec2_floorplan.py": "c3697e49608a6c857b68ff048ec7f562c102a9a74523a8fdfda850f378e42332",
+  "backend/tools/verify_recovery.py": "43bb1fcbc052cc11c0955586ad7ddbc3d397d3d9af80c922bb24d490ae856080",
+  "contracts/openapi.yaml": "9ed2763e970c565fc7e62201c79dc7c8f3a554e9d3c3eb5b8506526eda36591b",
+  "contracts/ws.protocol.md": "09400a4abd90cb906f1edf87d01faecfae4f4acb351face3a5becd3ce78abb59"
+ }
+}

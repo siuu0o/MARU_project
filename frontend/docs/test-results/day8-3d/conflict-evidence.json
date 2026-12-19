@@ -1,0 +1,658 @@
+{
+  "source": {
+    "branch": "fix/a-day8-3d-server",
+    "head": "a65e2dd629e7df6f7e07fdfa46416e0897527842",
+    "backendReference": "7cd6819bd1e676ba9a55187c6a09afdd83c40835",
+    "frontendTree": "2bf0a854ae5b3d90a684b9b514fdcb60b7375f2d",
+    "backendTree": "25341549446aed777de001080f543f93b6f20bd5",
+    "sourceChanges": ""
+  },
+  "transport": "real FastAPI/SQLite/WS; loopback object-store transport double; not AWS",
+  "exchanges": [
+    {
+      "method": "GET",
+      "path": "/api/layouts/aa93222d-ac4a-4c2e-9b2e-882ea7631869/scene",
+      "status": 200,
+      "body": null,
+      "response": {
+        "exhibition": {
+          "id": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97",
+          "ownerId": "0b65d7e8-154a-4c89-95af-4725489cfeac",
+          "title": "Day8 실제 3D 전시",
+          "description": "",
+          "visibility": "private",
+          "widthM": 12,
+          "depthM": 8,
+          "geometryVersion": 1,
+          "finalLayoutId": "aa93222d-ac4a-4c2e-9b2e-882ea7631869",
+          "version": 1
+        },
+        "geometry": {
+          "exhibitionId": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97",
+          "geometryVersion": 1,
+          "widthM": 12,
+          "depthM": 8,
+          "walls": [
+            {
+              "id": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97-north",
+              "p1": {
+                "xM": 0,
+                "zM": 0
+              },
+              "p2": {
+                "xM": 12,
+                "zM": 0
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": 1
+            },
+            {
+              "id": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97-east",
+              "p1": {
+                "xM": 12,
+                "zM": 0
+              },
+              "p2": {
+                "xM": 12,
+                "zM": 8
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": -1
+            },
+            {
+              "id": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97-south",
+              "p1": {
+                "xM": 12,
+                "zM": 8
+              },
+              "p2": {
+                "xM": 0,
+                "zM": 8
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": -1
+            },
+            {
+              "id": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97-west",
+              "p1": {
+                "xM": 0,
+                "zM": 8
+              },
+              "p2": {
+                "xM": 0,
+                "zM": 0
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": 1
+            }
+          ],
+          "doors": [
+            {
+              "id": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97-entry",
+              "wallId": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97-south",
+              "offsetM": 1,
+              "widthM": 0.9,
+              "heightM": 2.1,
+              "role": "both"
+            }
+          ]
+        },
+        "layout": {
+          "id": "aa93222d-ac4a-4c2e-9b2e-882ea7631869",
+          "exhibitionId": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97",
+          "name": "A안",
+          "version": 1
+        },
+        "artworks": [
+          {
+            "id": "b0c9c161-05b8-40f4-80d4-355d347fd750",
+            "exhibitionId": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97",
+            "title": "실서버 바닥 GLB",
+            "kind": "sculpture",
+            "assetId": "935abcf5-3b19-4a5c-8ec2-d52767633858",
+            "assetStatus": "ready"
+          }
+        ],
+        "placements": [],
+        "issuedAt": "2026-11-21T05:11:50.707016+00:00"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/layouts/aa93222d-ac4a-4c2e-9b2e-882ea7631869/placements/b0c9c161-05b8-40f4-80d4-355d347fd750",
+      "status": 200,
+      "body": {
+        "expectedVersion": 0,
+        "placement": {
+          "mode": "floor",
+          "xM": 3.011889455041425,
+          "zM": 3.0065087234465846,
+          "widthM": 0.8,
+          "heightM": 1.3,
+          "depthM": 0.8,
+          "rotationDeg": 0
+        }
+      },
+      "response": {
+        "placement": {
+          "id": "76d1372d-a133-4402-8aaf-efe8c7782d02",
+          "layoutId": "aa93222d-ac4a-4c2e-9b2e-882ea7631869",
+          "artworkId": "b0c9c161-05b8-40f4-80d4-355d347fd750",
+          "mode": "floor",
+          "widthM": 0.8,
+          "heightM": 1.3,
+          "depthM": 0.8,
+          "rotationDeg": 0,
+          "version": 1,
+          "xM": 3.011889455041425,
+          "zM": 3.0065087234465846
+        },
+        "layoutVersion": 2
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/layouts/aa93222d-ac4a-4c2e-9b2e-882ea7631869/scene",
+      "status": 200,
+      "body": null,
+      "response": {
+        "exhibition": {
+          "id": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97",
+          "ownerId": "0b65d7e8-154a-4c89-95af-4725489cfeac",
+          "title": "Day8 실제 3D 전시",
+          "description": "",
+          "visibility": "private",
+          "widthM": 12,
+          "depthM": 8,
+          "geometryVersion": 1,
+          "finalLayoutId": "aa93222d-ac4a-4c2e-9b2e-882ea7631869",
+          "version": 1
+        },
+        "geometry": {
+          "exhibitionId": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97",
+          "geometryVersion": 1,
+          "widthM": 12,
+          "depthM": 8,
+          "walls": [
+            {
+              "id": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97-north",
+              "p1": {
+                "xM": 0,
+                "zM": 0
+              },
+              "p2": {
+                "xM": 12,
+                "zM": 0
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": 1
+            },
+            {
+              "id": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97-east",
+              "p1": {
+                "xM": 12,
+                "zM": 0
+              },
+              "p2": {
+                "xM": 12,
+                "zM": 8
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": -1
+            },
+            {
+              "id": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97-south",
+              "p1": {
+                "xM": 12,
+                "zM": 8
+              },
+              "p2": {
+                "xM": 0,
+                "zM": 8
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": -1
+            },
+            {
+              "id": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97-west",
+              "p1": {
+                "xM": 0,
+                "zM": 8
+              },
+              "p2": {
+                "xM": 0,
+                "zM": 0
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": 1
+            }
+          ],
+          "doors": [
+            {
+              "id": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97-entry",
+              "wallId": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97-south",
+              "offsetM": 1,
+              "widthM": 0.9,
+              "heightM": 2.1,
+              "role": "both"
+            }
+          ]
+        },
+        "layout": {
+          "id": "aa93222d-ac4a-4c2e-9b2e-882ea7631869",
+          "exhibitionId": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97",
+          "name": "A안",
+          "version": 2
+        },
+        "artworks": [
+          {
+            "id": "b0c9c161-05b8-40f4-80d4-355d347fd750",
+            "exhibitionId": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97",
+            "title": "실서버 바닥 GLB",
+            "kind": "sculpture",
+            "assetId": "935abcf5-3b19-4a5c-8ec2-d52767633858",
+            "assetStatus": "ready"
+          }
+        ],
+        "placements": [
+          {
+            "id": "76d1372d-a133-4402-8aaf-efe8c7782d02",
+            "layoutId": "aa93222d-ac4a-4c2e-9b2e-882ea7631869",
+            "artworkId": "b0c9c161-05b8-40f4-80d4-355d347fd750",
+            "mode": "floor",
+            "widthM": 0.8,
+            "heightM": 1.3,
+            "depthM": 0.8,
+            "rotationDeg": 0,
+            "version": 1,
+            "xM": 3.011889455041425,
+            "zM": 3.0065087234465846
+          }
+        ],
+        "issuedAt": "2026-11-21T05:11:51.410152+00:00"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/layouts/aa93222d-ac4a-4c2e-9b2e-882ea7631869/placements/b0c9c161-05b8-40f4-80d4-355d347fd750",
+      "status": 200,
+      "body": {
+        "expectedVersion": 1,
+        "placement": {
+          "widthM": 0.8,
+          "heightM": 1.3,
+          "depthM": 0.8,
+          "rotationDeg": 0,
+          "mode": "floor",
+          "xM": 4.5,
+          "zM": 3.5
+        }
+      },
+      "response": {
+        "placement": {
+          "id": "76d1372d-a133-4402-8aaf-efe8c7782d02",
+          "layoutId": "aa93222d-ac4a-4c2e-9b2e-882ea7631869",
+          "artworkId": "b0c9c161-05b8-40f4-80d4-355d347fd750",
+          "mode": "floor",
+          "widthM": 0.8,
+          "heightM": 1.3,
+          "depthM": 0.8,
+          "rotationDeg": 0,
+          "version": 2,
+          "xM": 4.5,
+          "zM": 3.5
+        },
+        "layoutVersion": 3
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/layouts/aa93222d-ac4a-4c2e-9b2e-882ea7631869/placements/b0c9c161-05b8-40f4-80d4-355d347fd750",
+      "status": 409,
+      "body": {
+        "expectedVersion": 1,
+        "placement": {
+          "widthM": 0.8,
+          "heightM": 1.3,
+          "depthM": 0.8,
+          "rotationDeg": 0,
+          "mode": "floor",
+          "xM": 5.5,
+          "zM": 3.0065087234465846
+        }
+      },
+      "response": {
+        "error": {
+          "code": "VERSION_CONFLICT",
+          "message": "작품 배치가 다른 작업자에 의해 수정되었습니다.",
+          "details": {
+            "latestVersion": 2
+          }
+        },
+        "requestId": "6f18b3dd-d973-4492-8ec4-ab57dc46efc8"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/layouts/aa93222d-ac4a-4c2e-9b2e-882ea7631869/scene",
+      "status": 200,
+      "body": null,
+      "response": {
+        "exhibition": {
+          "id": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97",
+          "ownerId": "0b65d7e8-154a-4c89-95af-4725489cfeac",
+          "title": "Day8 실제 3D 전시",
+          "description": "",
+          "visibility": "private",
+          "widthM": 12,
+          "depthM": 8,
+          "geometryVersion": 1,
+          "finalLayoutId": "aa93222d-ac4a-4c2e-9b2e-882ea7631869",
+          "version": 1
+        },
+        "geometry": {
+          "exhibitionId": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97",
+          "geometryVersion": 1,
+          "widthM": 12,
+          "depthM": 8,
+          "walls": [
+            {
+              "id": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97-north",
+              "p1": {
+                "xM": 0,
+                "zM": 0
+              },
+              "p2": {
+                "xM": 12,
+                "zM": 0
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": 1
+            },
+            {
+              "id": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97-east",
+              "p1": {
+                "xM": 12,
+                "zM": 0
+              },
+              "p2": {
+                "xM": 12,
+                "zM": 8
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": -1
+            },
+            {
+              "id": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97-south",
+              "p1": {
+                "xM": 12,
+                "zM": 8
+              },
+              "p2": {
+                "xM": 0,
+                "zM": 8
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": -1
+            },
+            {
+              "id": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97-west",
+              "p1": {
+                "xM": 0,
+                "zM": 8
+              },
+              "p2": {
+                "xM": 0,
+                "zM": 0
+              },
+              "heightM": 3,
+              "thicknessM": 0.1,
+              "isBoundary": true,
+              "frontSign": 1
+            }
+          ],
+          "doors": [
+            {
+              "id": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97-entry",
+              "wallId": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97-south",
+              "offsetM": 1,
+              "widthM": 0.9,
+              "heightM": 2.1,
+              "role": "both"
+            }
+          ]
+        },
+        "layout": {
+          "id": "aa93222d-ac4a-4c2e-9b2e-882ea7631869",
+          "exhibitionId": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97",
+          "name": "A안",
+          "version": 3
+        },
+        "artworks": [
+          {
+            "id": "b0c9c161-05b8-40f4-80d4-355d347fd750",
+            "exhibitionId": "aea647f0-7a86-46c3-8bd8-8bf8f2191c97",
+            "title": "실서버 바닥 GLB",
+            "kind": "sculpture",
+            "assetId": "935abcf5-3b19-4a5c-8ec2-d52767633858",
+            "assetStatus": "ready"
+          }
+        ],
+        "placements": [
+          {
+            "id": "76d1372d-a133-4402-8aaf-efe8c7782d02",
+            "layoutId": "aa93222d-ac4a-4c2e-9b2e-882ea7631869",
+            "artworkId": "b0c9c161-05b8-40f4-80d4-355d347fd750",
+            "mode": "floor",
+            "widthM": 0.8,
+            "heightM": 1.3,
+            "depthM": 0.8,
+            "rotationDeg": 0,
+            "version": 2,
+            "xM": 4.5,
+            "zM": 3.5
+          }
+        ],
+        "issuedAt": "2026-11-21T05:11:51.867791+00:00"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/layouts/aa93222d-ac4a-4c2e-9b2e-882ea7631869/placements/b0c9c161-05b8-40f4-80d4-355d347fd750",
+      "status": 200,
+      "body": {
+        "expectedVersion": 2,
+        "placement": {
+          "widthM": 0.8,
+          "heightM": 1.3,
+          "depthM": 0.8,
+          "rotationDeg": 0,
+          "mode": "floor",
+          "xM": 4.75,
+          "zM": 3.5
+        }
+      },
+      "response": {
+        "placement": {
+          "id": "76d1372d-a133-4402-8aaf-efe8c7782d02",
+          "layoutId": "aa93222d-ac4a-4c2e-9b2e-882ea7631869",
+          "artworkId": "b0c9c161-05b8-40f4-80d4-355d347fd750",
+          "mode": "floor",
+          "widthM": 0.8,
+          "heightM": 1.3,
+          "depthM": 0.8,
+          "rotationDeg": 0,
+          "version": 3,
+          "xM": 4.75,
+          "zM": 3.5
+        },
+        "layoutVersion": 4
+      }
+    }
+  ],
+  "writes": [
+    {
+      "path": "/api/layouts/aa93222d-ac4a-4c2e-9b2e-882ea7631869/placements/b0c9c161-05b8-40f4-80d4-355d347fd750",
+      "body": {
+        "expectedVersion": 0,
+        "placement": {
+          "mode": "floor",
+          "xM": 3.011889455041425,
+          "zM": 3.0065087234465846,
+          "widthM": 0.8,
+          "heightM": 1.3,
+          "depthM": 0.8,
+          "rotationDeg": 0
+        }
+      },
+      "grantBeforeRequest": true,
+      "lockMatched": true,
+      "csrfPresent": true
+    },
+    {
+      "path": "/api/layouts/aa93222d-ac4a-4c2e-9b2e-882ea7631869/placements/b0c9c161-05b8-40f4-80d4-355d347fd750",
+      "body": {
+        "expectedVersion": 1,
+        "placement": {
+          "widthM": 0.8,
+          "heightM": 1.3,
+          "depthM": 0.8,
+          "rotationDeg": 0,
+          "mode": "floor",
+          "xM": 5.5,
+          "zM": 3.0065087234465846
+        }
+      },
+      "grantBeforeRequest": true,
+      "lockMatched": true,
+      "csrfPresent": true
+    },
+    {
+      "path": "/api/layouts/aa93222d-ac4a-4c2e-9b2e-882ea7631869/placements/b0c9c161-05b8-40f4-80d4-355d347fd750",
+      "body": {
+        "expectedVersion": 2,
+        "placement": {
+          "widthM": 0.8,
+          "heightM": 1.3,
+          "depthM": 0.8,
+          "rotationDeg": 0,
+          "mode": "floor",
+          "xM": 4.75,
+          "zM": 3.5
+        }
+      },
+      "grantBeforeRequest": true,
+      "lockMatched": true,
+      "csrfPresent": true
+    }
+  ],
+  "events": [
+    {
+      "type": "system.hello",
+      "order": 1
+    },
+    {
+      "type": "presence.snapshot",
+      "order": 2
+    },
+    {
+      "type": "lock.granted",
+      "artworkId": "b0c9c161-05b8-40f4-80d4-355d347fd750",
+      "order": 3
+    },
+    {
+      "type": "placement.committed",
+      "artworkId": "b0c9c161-05b8-40f4-80d4-355d347fd750",
+      "order": 5
+    },
+    {
+      "type": "lock.changed",
+      "artworkId": "b0c9c161-05b8-40f4-80d4-355d347fd750",
+      "order": 6
+    },
+    {
+      "type": "lock.granted",
+      "artworkId": "b0c9c161-05b8-40f4-80d4-355d347fd750",
+      "order": 7
+    },
+    {
+      "type": "lock.changed",
+      "artworkId": "b0c9c161-05b8-40f4-80d4-355d347fd750",
+      "order": 9
+    },
+    {
+      "type": "placement.committed",
+      "artworkId": "b0c9c161-05b8-40f4-80d4-355d347fd750",
+      "order": 10
+    },
+    {
+      "type": "lock.granted",
+      "artworkId": "b0c9c161-05b8-40f4-80d4-355d347fd750",
+      "order": 11
+    },
+    {
+      "type": "placement.committed",
+      "artworkId": "b0c9c161-05b8-40f4-80d4-355d347fd750",
+      "order": 13
+    },
+    {
+      "type": "lock.changed",
+      "artworkId": "b0c9c161-05b8-40f4-80d4-355d347fd750",
+      "order": 14
+    },
+    {
+      "type": "system.hello",
+      "order": 15
+    },
+    {
+      "type": "presence.snapshot",
+      "order": 16
+    },
+    {
+      "type": "lock.granted",
+      "artworkId": "b0c9c161-05b8-40f4-80d4-355d347fd750",
+      "order": 17
+    }
+  ],
+  "assets": [
+    {
+      "mime": "model/gltf-binary",
+      "status": 200,
+      "bytes": 1192,
+      "fixtureBytesMatch": true
+    },
+    {
+      "mime": "model/gltf-binary",
+      "status": 200,
+      "bytes": 1192,
+      "fixtureBytesMatch": true
+    }
+  ],
+  "errors": [],
+  "faultInjection": "genuine commit notification delayed while a valid real REST PUT advances DB version; no fabricated 409",
+  "redactions": [
+    "Optional assetUrl/posterUrl fields omitted; original captures validated before export"
+  ]
+}

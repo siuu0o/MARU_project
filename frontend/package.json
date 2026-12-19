@@ -1,0 +1,54 @@
+{
+  "name": "maru-react-typescript",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "packageManager": "npm@11.19.1",
+  "engines": {
+    "node": ">=24.22.3 <25"
+  },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint",
+    "test": "node --import ./tests/v3/register.mjs --test tests/v3/core.test.mjs tests/v3/p1.test.mjs tests/v3/replay.test.mjs tests/v3/comparison.test.mjs tests/v3/gallery.test.mjs tests/v3/observation.test.mjs tests/v3/final-requests.test.mjs",
+    "test:e2e": "playwright test",
+    "test:e2e:auth": "playwright test --config playwright.auth.config.ts",
+    "test:e2e:ws:server": "playwright test --config playwright.ws-server.config.ts",
+    "test:e2e:cross-editor": "playwright test --config playwright.ws-server.config.ts --grep cross-editor",
+    "test:e2e:3d:server": "playwright test --config playwright.3d-server.config.ts",
+    "test:e2e:2d:server": "playwright test --config playwright.2d-server.config.ts",
+    "test:e2e:integration": "playwright test --config playwright.integration.config.ts",
+    "test:e2e:deployed": "playwright test --config playwright.deployed.config.ts",
+    "generate:contracts": "python scripts/generate-contracts.py",
+    "test:e2e:p1": "playwright test --config playwright.p1.config.ts",
+    "test:e2e:p2": "playwright test --config playwright.p2.config.ts"
+  },
+  "dependencies": {
+    "@react-three/drei": "10.7.9",
+    "@react-three/fiber": "9.8.2",
+    "@tanstack/react-query": "5.108.0",
+    "konva": "10.9.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-konva": "19.3.2",
+    "react-router-dom": "7.18.5",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@types/three": "0.183.1",
+    "@vitejs/plugin-react": "^5.0.0",
+    "oxlint": "^1.89.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

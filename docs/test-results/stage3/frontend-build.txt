@@ -1,0 +1,19 @@
+
+> maru-react-typescript@1.0.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 733 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                       0.39 kB │ gzip:   0.31 kB
+dist/assets/index--wOL2amg.css      169.20 kB │ gzip:  98.92 kB
+dist/assets/index-DkwbnrR_.js       691.37 kB │ gzip: 216.02 kB
+dist/assets/Editor3D-1PxxiESh.js  1,023.76 kB │ gzip: 277.35 kB
+✓ built in 2.19s
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.

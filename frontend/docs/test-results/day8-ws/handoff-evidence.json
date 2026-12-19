@@ -1,0 +1,1557 @@
+{
+  "source": {
+    "branch": "fix/a-day8-ws-collaboration",
+    "head": "38ad36bf3e1602289ab5b704d026d102679f05b6",
+    "backendReference": "4cd66ca6587d5dd466008c9c3c64915c59ff5005",
+    "frontendTree": "e8a79cacb52aca81dd9dc2061986eb26c7a1988b",
+    "backendTree": "25341549446aed777de001080f543f93b6f20bd5",
+    "sourceChanges": ""
+  },
+  "transport": "real React + FastAPI + SQLite + native WebSockets; no HTTP/WS interception or transport double",
+  "initialData": "only ready Asset metadata seeded in disposable DB; actual Artwork and Placement APIs",
+  "twoPhysicalDevices": false,
+  "differentBrowserContexts": true,
+  "distinctUserIds": true,
+  "participation": {
+    "invitePath": "/invitations/accept",
+    "acceptanceStatus": 200,
+    "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+    "users": {
+      "A": "f7982afa-4a92-4d0e-b1d0-d06789471d9c",
+      "B": "c2d47d4c-f65b-49e3-aac2-c71d30f29748"
+    }
+  },
+  "actors": [
+    {
+      "actor": "A",
+      "frames": [
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 2,
+          "type": "system.hello",
+          "payload": {
+            "protocolVersion": "v3.0",
+            "serverTime": "2026-11-21T05:37:02.225528+00:00",
+            "geometryVersion": 1,
+            "userId": "f7982afa-4a92-4d0e-b1d0-d06789471d9c"
+          }
+        },
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 5,
+          "type": "presence.snapshot",
+          "payload": {
+            "members": [
+              {
+                "userId": "f7982afa-4a92-4d0e-b1d0-d06789471d9c",
+                "name": "협업 사용자 A"
+              }
+            ]
+          }
+        },
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 6,
+          "type": "presence.join",
+          "payload": {
+            "userId": "c2d47d4c-f65b-49e3-aac2-c71d30f29748",
+            "name": "협업 사용자 B"
+          }
+        },
+        {
+          "direction": "sent",
+          "connection": 1,
+          "order": 7,
+          "type": "layout.subscribe",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913"
+          }
+        },
+        {
+          "direction": "sent",
+          "connection": 1,
+          "order": 8,
+          "type": "lock.acquire",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4"
+          }
+        },
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 9,
+          "type": "lock.granted",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "tokenPresent": true,
+            "expiresAt": "2026-11-21T05:37:22.607285+00:00"
+          }
+        },
+        {
+          "direction": "sent",
+          "connection": 1,
+          "order": 10,
+          "type": "placement.preview",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "placementDraft": {
+              "mode": "floor",
+              "xM": 3,
+              "zM": 4,
+              "widthM": 0.8,
+              "heightM": 1.3,
+              "depthM": 0.8,
+              "rotationDeg": 0
+            }
+          }
+        },
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 12,
+          "type": "placement.committed",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "placement": {
+              "id": "26ec8ddd-7f39-4be2-b54e-51f830138567",
+              "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+              "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+              "mode": "floor",
+              "widthM": 0.8,
+              "heightM": 1.3,
+              "depthM": 0.8,
+              "rotationDeg": 0,
+              "version": 1,
+              "xM": 3,
+              "zM": 3
+            },
+            "layoutVersion": 2
+          }
+        },
+        {
+          "direction": "sent",
+          "connection": 1,
+          "order": 15,
+          "type": "lock.release",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "tokenPresent": true
+          }
+        },
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 18,
+          "type": "lock.changed",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "locked": false
+          }
+        },
+        {
+          "direction": "sent",
+          "connection": 1,
+          "order": 19,
+          "type": "lock.acquire",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4"
+          }
+        },
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 20,
+          "type": "lock.granted",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "tokenPresent": true,
+            "expiresAt": "2026-11-21T05:37:24.001223+00:00"
+          }
+        },
+        {
+          "direction": "sent",
+          "connection": 1,
+          "order": 21,
+          "type": "placement.preview",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "placementDraft": {
+              "widthM": 0.8,
+              "heightM": 1.3,
+              "depthM": 0.8,
+              "rotationDeg": 0,
+              "mode": "floor",
+              "xM": 5,
+              "zM": 3
+            }
+          }
+        },
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 23,
+          "type": "placement.committed",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "placement": {
+              "id": "26ec8ddd-7f39-4be2-b54e-51f830138567",
+              "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+              "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+              "mode": "floor",
+              "widthM": 0.8,
+              "heightM": 1.3,
+              "depthM": 0.8,
+              "rotationDeg": 0,
+              "version": 2,
+              "xM": 5,
+              "zM": 3
+            },
+            "layoutVersion": 3
+          }
+        },
+        {
+          "direction": "sent",
+          "connection": 1,
+          "order": 26,
+          "type": "lock.release",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "tokenPresent": true
+          }
+        },
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 29,
+          "type": "lock.changed",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "locked": false
+          }
+        },
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 30,
+          "type": "lock.changed",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "locked": true,
+            "holderUserId": "c2d47d4c-f65b-49e3-aac2-c71d30f29748",
+            "expiresAt": "2026-11-21T05:37:26.569388+00:00"
+          }
+        },
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 31,
+          "type": "placement.preview",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "placementDraft": {
+              "mode": "floor",
+              "widthM": 0.8,
+              "heightM": 1.3,
+              "depthM": 0.8,
+              "rotationDeg": 0,
+              "xM": 7,
+              "zM": 3
+            }
+          }
+        },
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 32,
+          "type": "placement.committed",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "placement": {
+              "id": "26ec8ddd-7f39-4be2-b54e-51f830138567",
+              "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+              "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+              "mode": "floor",
+              "widthM": 0.8,
+              "heightM": 1.3,
+              "depthM": 0.8,
+              "rotationDeg": 0,
+              "version": 3,
+              "xM": 7,
+              "zM": 3
+            },
+            "layoutVersion": 4
+          }
+        },
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 35,
+          "type": "lock.changed",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "locked": false
+          }
+        }
+      ],
+      "reads": [
+        {
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/scene",
+          "order": 1
+        },
+        {
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/scene",
+          "order": 3
+        },
+        {
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/placements",
+          "order": 4
+        },
+        {
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/scene",
+          "order": 13
+        },
+        {
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/placements",
+          "order": 14
+        },
+        {
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/scene",
+          "order": 16
+        },
+        {
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/placements",
+          "order": 17
+        },
+        {
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/scene",
+          "order": 24
+        },
+        {
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/placements",
+          "order": 25
+        },
+        {
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/scene",
+          "order": 27
+        },
+        {
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/placements",
+          "order": 28
+        },
+        {
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/scene",
+          "order": 33
+        },
+        {
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/placements",
+          "order": 34
+        }
+      ],
+      "exchanges": [
+        {
+          "method": "PUT",
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/placements/49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+          "status": 200,
+          "body": {
+            "expectedVersion": 0,
+            "placement": {
+              "mode": "floor",
+              "xM": 3,
+              "zM": 3,
+              "widthM": 0.8,
+              "heightM": 1.3,
+              "depthM": 0.8,
+              "rotationDeg": 0
+            }
+          },
+          "response": {
+            "placement": {
+              "id": "26ec8ddd-7f39-4be2-b54e-51f830138567",
+              "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+              "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+              "mode": "floor",
+              "widthM": 0.8,
+              "heightM": 1.3,
+              "depthM": 0.8,
+              "rotationDeg": 0,
+              "version": 1,
+              "xM": 3,
+              "zM": 3
+            },
+            "layoutVersion": 2
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/placements/49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+          "status": 200,
+          "body": {
+            "expectedVersion": 1,
+            "placement": {
+              "widthM": 0.8,
+              "heightM": 1.3,
+              "depthM": 0.8,
+              "rotationDeg": 0,
+              "mode": "floor",
+              "xM": 5,
+              "zM": 3
+            }
+          },
+          "response": {
+            "placement": {
+              "id": "26ec8ddd-7f39-4be2-b54e-51f830138567",
+              "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+              "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+              "mode": "floor",
+              "widthM": 0.8,
+              "heightM": 1.3,
+              "depthM": 0.8,
+              "rotationDeg": 0,
+              "version": 2,
+              "xM": 5,
+              "zM": 3
+            },
+            "layoutVersion": 3
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/scene",
+          "status": 200,
+          "body": null,
+          "response": {
+            "exhibition": {
+              "id": "54dca532-e5f6-4189-ad84-37669e6d4e6d",
+              "ownerId": "f7982afa-4a92-4d0e-b1d0-d06789471d9c",
+              "title": "Day8 실제 WS 공동 전시",
+              "description": "",
+              "visibility": "private",
+              "widthM": 12,
+              "depthM": 8,
+              "geometryVersion": 1,
+              "finalLayoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+              "version": 1
+            },
+            "geometry": {
+              "exhibitionId": "54dca532-e5f6-4189-ad84-37669e6d4e6d",
+              "geometryVersion": 1,
+              "widthM": 12,
+              "depthM": 8,
+              "walls": [
+                {
+                  "id": "54dca532-e5f6-4189-ad84-37669e6d4e6d-north",
+                  "p1": {
+                    "xM": 0,
+                    "zM": 0
+                  },
+                  "p2": {
+                    "xM": 12,
+                    "zM": 0
+                  },
+                  "heightM": 3,
+                  "thicknessM": 0.1,
+                  "isBoundary": true,
+                  "frontSign": 1
+                },
+                {
+                  "id": "54dca532-e5f6-4189-ad84-37669e6d4e6d-east",
+                  "p1": {
+                    "xM": 12,
+                    "zM": 0
+                  },
+                  "p2": {
+                    "xM": 12,
+                    "zM": 8
+                  },
+                  "heightM": 3,
+                  "thicknessM": 0.1,
+                  "isBoundary": true,
+                  "frontSign": -1
+                },
+                {
+                  "id": "54dca532-e5f6-4189-ad84-37669e6d4e6d-south",
+                  "p1": {
+                    "xM": 12,
+                    "zM": 8
+                  },
+                  "p2": {
+                    "xM": 0,
+                    "zM": 8
+                  },
+                  "heightM": 3,
+                  "thicknessM": 0.1,
+                  "isBoundary": true,
+                  "frontSign": -1
+                },
+                {
+                  "id": "54dca532-e5f6-4189-ad84-37669e6d4e6d-west",
+                  "p1": {
+                    "xM": 0,
+                    "zM": 8
+                  },
+                  "p2": {
+                    "xM": 0,
+                    "zM": 0
+                  },
+                  "heightM": 3,
+                  "thicknessM": 0.1,
+                  "isBoundary": true,
+                  "frontSign": 1
+                }
+              ],
+              "doors": [
+                {
+                  "id": "54dca532-e5f6-4189-ad84-37669e6d4e6d-entry",
+                  "wallId": "54dca532-e5f6-4189-ad84-37669e6d4e6d-south",
+                  "offsetM": 1,
+                  "widthM": 0.9,
+                  "heightM": 2.1,
+                  "role": "both"
+                }
+              ]
+            },
+            "layout": {
+              "id": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+              "exhibitionId": "54dca532-e5f6-4189-ad84-37669e6d4e6d",
+              "name": "A안",
+              "version": 4
+            },
+            "artworks": [
+              {
+                "id": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+                "exhibitionId": "54dca532-e5f6-4189-ad84-37669e6d4e6d",
+                "title": "공동 편집 작품",
+                "kind": "sculpture",
+                "assetId": "68bce0a7-36ce-4e52-a082-b3095c3ee472",
+                "assetStatus": "ready"
+              }
+            ],
+            "placements": [
+              {
+                "id": "26ec8ddd-7f39-4be2-b54e-51f830138567",
+                "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+                "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+                "mode": "floor",
+                "widthM": 0.8,
+                "heightM": 1.3,
+                "depthM": 0.8,
+                "rotationDeg": 0,
+                "version": 3,
+                "xM": 7,
+                "zM": 3
+              }
+            ],
+            "issuedAt": "2026-11-21T05:37:08.719681+00:00"
+          }
+        }
+      ],
+      "writes": [
+        {
+          "body": {
+            "expectedVersion": 0,
+            "placement": {
+              "mode": "floor",
+              "xM": 3,
+              "zM": 3,
+              "widthM": 0.8,
+              "heightM": 1.3,
+              "depthM": 0.8,
+              "rotationDeg": 0
+            }
+          },
+          "grantBeforeRequest": true,
+          "tokenMatched": true,
+          "csrfPresent": true
+        },
+        {
+          "body": {
+            "expectedVersion": 1,
+            "placement": {
+              "widthM": 0.8,
+              "heightM": 1.3,
+              "depthM": 0.8,
+              "rotationDeg": 0,
+              "mode": "floor",
+              "xM": 5,
+              "zM": 3
+            }
+          },
+          "grantBeforeRequest": true,
+          "tokenMatched": true,
+          "csrfPresent": true
+        }
+      ],
+      "renders": [
+        {
+          "phase": "B preview visible to A",
+          "state": {
+            "xM": 7,
+            "zM": 3,
+            "fill": "#8dbcc9",
+            "opacity": 0.6
+          }
+        },
+        {
+          "phase": "B committed visible to A",
+          "state": {
+            "xM": 7,
+            "zM": 3,
+            "fill": "#c89d7c",
+            "opacity": 1
+          }
+        }
+      ],
+      "database": [
+        {
+          "phase": "initial saved",
+          "state": {
+            "layoutVersion": 2,
+            "placements": [
+              {
+                "id": "26ec8ddd-7f39-4be2-b54e-51f830138567",
+                "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+                "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+                "mode": "floor",
+                "widthM": 0.8,
+                "heightM": 1.3,
+                "depthM": 0.8,
+                "rotationDeg": 0,
+                "version": 1,
+                "xM": 3,
+                "zM": 3
+              }
+            ],
+            "rawRows": [
+              {
+                "id": "26ec8ddd-7f39-4be2-b54e-51f830138567",
+                "layout_id": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+                "artwork_id": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+                "mode": "floor",
+                "wall_id": null,
+                "offset_m": null,
+                "center_y_m": null,
+                "side": null,
+                "x_m": 3,
+                "z_m": 3,
+                "width_m": 0.8,
+                "height_m": 1.3,
+                "depth_m": 0.8,
+                "rotation_deg": 0,
+                "version": 1
+              }
+            ],
+            "locks": []
+          }
+        },
+        {
+          "phase": "preview not persisted",
+          "state": {
+            "layoutVersion": 2,
+            "placements": [
+              {
+                "id": "26ec8ddd-7f39-4be2-b54e-51f830138567",
+                "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+                "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+                "mode": "floor",
+                "widthM": 0.8,
+                "heightM": 1.3,
+                "depthM": 0.8,
+                "rotationDeg": 0,
+                "version": 1,
+                "xM": 3,
+                "zM": 3
+              }
+            ],
+            "rawRows": [
+              {
+                "id": "26ec8ddd-7f39-4be2-b54e-51f830138567",
+                "layout_id": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+                "artwork_id": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+                "mode": "floor",
+                "wall_id": null,
+                "offset_m": null,
+                "center_y_m": null,
+                "side": null,
+                "x_m": 3,
+                "z_m": 3,
+                "width_m": 0.8,
+                "height_m": 1.3,
+                "depth_m": 0.8,
+                "rotation_deg": 0,
+                "version": 1
+              }
+            ],
+            "locks": [
+              {
+                "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+                "userId": "f7982afa-4a92-4d0e-b1d0-d06789471d9c"
+              }
+            ]
+          }
+        },
+        {
+          "phase": "A commit persisted",
+          "state": {
+            "layoutVersion": 3,
+            "placements": [
+              {
+                "id": "26ec8ddd-7f39-4be2-b54e-51f830138567",
+                "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+                "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+                "mode": "floor",
+                "widthM": 0.8,
+                "heightM": 1.3,
+                "depthM": 0.8,
+                "rotationDeg": 0,
+                "version": 2,
+                "xM": 5,
+                "zM": 3
+              }
+            ],
+            "rawRows": [
+              {
+                "id": "26ec8ddd-7f39-4be2-b54e-51f830138567",
+                "layout_id": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+                "artwork_id": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+                "mode": "floor",
+                "wall_id": null,
+                "offset_m": null,
+                "center_y_m": null,
+                "side": null,
+                "x_m": 5,
+                "z_m": 3,
+                "width_m": 0.8,
+                "height_m": 1.3,
+                "depth_m": 0.8,
+                "rotation_deg": 0,
+                "version": 2
+              }
+            ],
+            "locks": []
+          }
+        },
+        {
+          "phase": "handoff persisted",
+          "state": {
+            "layoutVersion": 4,
+            "placements": [
+              {
+                "id": "26ec8ddd-7f39-4be2-b54e-51f830138567",
+                "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+                "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+                "mode": "floor",
+                "widthM": 0.8,
+                "heightM": 1.3,
+                "depthM": 0.8,
+                "rotationDeg": 0,
+                "version": 3,
+                "xM": 7,
+                "zM": 3
+              }
+            ],
+            "rawRows": [
+              {
+                "id": "26ec8ddd-7f39-4be2-b54e-51f830138567",
+                "layout_id": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+                "artwork_id": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+                "mode": "floor",
+                "wall_id": null,
+                "offset_m": null,
+                "center_y_m": null,
+                "side": null,
+                "x_m": 7,
+                "z_m": 3,
+                "width_m": 0.8,
+                "height_m": 1.3,
+                "depth_m": 0.8,
+                "rotation_deg": 0,
+                "version": 3
+              }
+            ],
+            "locks": []
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "actor": "B",
+      "frames": [
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 2,
+          "type": "system.hello",
+          "payload": {
+            "protocolVersion": "v3.0",
+            "serverTime": "2026-11-21T05:37:02.342326+00:00",
+            "geometryVersion": 1,
+            "userId": "c2d47d4c-f65b-49e3-aac2-c71d30f29748"
+          }
+        },
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 5,
+          "type": "presence.snapshot",
+          "payload": {
+            "members": [
+              {
+                "userId": "f7982afa-4a92-4d0e-b1d0-d06789471d9c",
+                "name": "협업 사용자 A"
+              },
+              {
+                "userId": "c2d47d4c-f65b-49e3-aac2-c71d30f29748",
+                "name": "협업 사용자 B"
+              }
+            ]
+          }
+        },
+        {
+          "direction": "sent",
+          "connection": 1,
+          "order": 6,
+          "type": "layout.subscribe",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913"
+          }
+        },
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 7,
+          "type": "lock.changed",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "locked": true,
+            "holderUserId": "f7982afa-4a92-4d0e-b1d0-d06789471d9c",
+            "expiresAt": "2026-11-21T05:37:22.607285+00:00"
+          }
+        },
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 8,
+          "type": "placement.preview",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "placementDraft": {
+              "mode": "floor",
+              "widthM": 0.8,
+              "heightM": 1.3,
+              "depthM": 0.8,
+              "rotationDeg": 0,
+              "xM": 3,
+              "zM": 4
+            }
+          }
+        },
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 9,
+          "type": "placement.committed",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "placement": {
+              "id": "26ec8ddd-7f39-4be2-b54e-51f830138567",
+              "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+              "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+              "mode": "floor",
+              "widthM": 0.8,
+              "heightM": 1.3,
+              "depthM": 0.8,
+              "rotationDeg": 0,
+              "version": 1,
+              "xM": 3,
+              "zM": 3
+            },
+            "layoutVersion": 2
+          }
+        },
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 12,
+          "type": "lock.changed",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "locked": false
+          }
+        },
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 13,
+          "type": "lock.changed",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "locked": true,
+            "holderUserId": "f7982afa-4a92-4d0e-b1d0-d06789471d9c",
+            "expiresAt": "2026-11-21T05:37:24.001223+00:00"
+          }
+        },
+        {
+          "direction": "sent",
+          "connection": 1,
+          "order": 14,
+          "type": "lock.acquire",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4"
+          }
+        },
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 15,
+          "type": "lock.denied",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "holderUserId": "f7982afa-4a92-4d0e-b1d0-d06789471d9c",
+            "expiresAt": "2026-11-21T05:37:24.001223+00:00",
+            "code": "LOCK_HELD"
+          }
+        },
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 16,
+          "type": "placement.preview",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "placementDraft": {
+              "mode": "floor",
+              "widthM": 0.8,
+              "heightM": 1.3,
+              "depthM": 0.8,
+              "rotationDeg": 0,
+              "xM": 5,
+              "zM": 3
+            }
+          }
+        },
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 17,
+          "type": "placement.committed",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "placement": {
+              "id": "26ec8ddd-7f39-4be2-b54e-51f830138567",
+              "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+              "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+              "mode": "floor",
+              "widthM": 0.8,
+              "heightM": 1.3,
+              "depthM": 0.8,
+              "rotationDeg": 0,
+              "version": 2,
+              "xM": 5,
+              "zM": 3
+            },
+            "layoutVersion": 3
+          }
+        },
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 20,
+          "type": "lock.changed",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "locked": false
+          }
+        },
+        {
+          "direction": "sent",
+          "connection": 1,
+          "order": 21,
+          "type": "lock.acquire",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4"
+          }
+        },
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 22,
+          "type": "lock.granted",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "tokenPresent": true,
+            "expiresAt": "2026-11-21T05:37:26.569388+00:00"
+          }
+        },
+        {
+          "direction": "sent",
+          "connection": 1,
+          "order": 23,
+          "type": "placement.preview",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "placementDraft": {
+              "widthM": 0.8,
+              "heightM": 1.3,
+              "depthM": 0.8,
+              "rotationDeg": 0,
+              "mode": "floor",
+              "xM": 7,
+              "zM": 3
+            }
+          }
+        },
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 25,
+          "type": "placement.committed",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "placement": {
+              "id": "26ec8ddd-7f39-4be2-b54e-51f830138567",
+              "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+              "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+              "mode": "floor",
+              "widthM": 0.8,
+              "heightM": 1.3,
+              "depthM": 0.8,
+              "rotationDeg": 0,
+              "version": 3,
+              "xM": 7,
+              "zM": 3
+            },
+            "layoutVersion": 4
+          }
+        },
+        {
+          "direction": "sent",
+          "connection": 1,
+          "order": 28,
+          "type": "lock.release",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "tokenPresent": true
+          }
+        },
+        {
+          "direction": "received",
+          "connection": 1,
+          "order": 31,
+          "type": "lock.changed",
+          "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+          "payload": {
+            "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+            "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+            "locked": false
+          }
+        }
+      ],
+      "reads": [
+        {
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/scene",
+          "order": 1
+        },
+        {
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/scene",
+          "order": 3
+        },
+        {
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/placements",
+          "order": 4
+        },
+        {
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/scene",
+          "order": 10
+        },
+        {
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/placements",
+          "order": 11
+        },
+        {
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/scene",
+          "order": 18
+        },
+        {
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/placements",
+          "order": 19
+        },
+        {
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/scene",
+          "order": 26
+        },
+        {
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/placements",
+          "order": 27
+        },
+        {
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/scene",
+          "order": 29
+        },
+        {
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/placements",
+          "order": 30
+        }
+      ],
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/scene",
+          "status": 200,
+          "body": null,
+          "response": {
+            "exhibition": {
+              "id": "54dca532-e5f6-4189-ad84-37669e6d4e6d",
+              "ownerId": "f7982afa-4a92-4d0e-b1d0-d06789471d9c",
+              "title": "Day8 실제 WS 공동 전시",
+              "description": "",
+              "visibility": "private",
+              "widthM": 12,
+              "depthM": 8,
+              "geometryVersion": 1,
+              "finalLayoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+              "version": 1
+            },
+            "geometry": {
+              "exhibitionId": "54dca532-e5f6-4189-ad84-37669e6d4e6d",
+              "geometryVersion": 1,
+              "widthM": 12,
+              "depthM": 8,
+              "walls": [
+                {
+                  "id": "54dca532-e5f6-4189-ad84-37669e6d4e6d-north",
+                  "p1": {
+                    "xM": 0,
+                    "zM": 0
+                  },
+                  "p2": {
+                    "xM": 12,
+                    "zM": 0
+                  },
+                  "heightM": 3,
+                  "thicknessM": 0.1,
+                  "isBoundary": true,
+                  "frontSign": 1
+                },
+                {
+                  "id": "54dca532-e5f6-4189-ad84-37669e6d4e6d-east",
+                  "p1": {
+                    "xM": 12,
+                    "zM": 0
+                  },
+                  "p2": {
+                    "xM": 12,
+                    "zM": 8
+                  },
+                  "heightM": 3,
+                  "thicknessM": 0.1,
+                  "isBoundary": true,
+                  "frontSign": -1
+                },
+                {
+                  "id": "54dca532-e5f6-4189-ad84-37669e6d4e6d-south",
+                  "p1": {
+                    "xM": 12,
+                    "zM": 8
+                  },
+                  "p2": {
+                    "xM": 0,
+                    "zM": 8
+                  },
+                  "heightM": 3,
+                  "thicknessM": 0.1,
+                  "isBoundary": true,
+                  "frontSign": -1
+                },
+                {
+                  "id": "54dca532-e5f6-4189-ad84-37669e6d4e6d-west",
+                  "p1": {
+                    "xM": 0,
+                    "zM": 8
+                  },
+                  "p2": {
+                    "xM": 0,
+                    "zM": 0
+                  },
+                  "heightM": 3,
+                  "thicknessM": 0.1,
+                  "isBoundary": true,
+                  "frontSign": 1
+                }
+              ],
+              "doors": [
+                {
+                  "id": "54dca532-e5f6-4189-ad84-37669e6d4e6d-entry",
+                  "wallId": "54dca532-e5f6-4189-ad84-37669e6d4e6d-south",
+                  "offsetM": 1,
+                  "widthM": 0.9,
+                  "heightM": 2.1,
+                  "role": "both"
+                }
+              ]
+            },
+            "layout": {
+              "id": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+              "exhibitionId": "54dca532-e5f6-4189-ad84-37669e6d4e6d",
+              "name": "A안",
+              "version": 2
+            },
+            "artworks": [
+              {
+                "id": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+                "exhibitionId": "54dca532-e5f6-4189-ad84-37669e6d4e6d",
+                "title": "공동 편집 작품",
+                "kind": "sculpture",
+                "assetId": "68bce0a7-36ce-4e52-a082-b3095c3ee472",
+                "assetStatus": "ready"
+              }
+            ],
+            "placements": [
+              {
+                "id": "26ec8ddd-7f39-4be2-b54e-51f830138567",
+                "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+                "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+                "mode": "floor",
+                "widthM": 0.8,
+                "heightM": 1.3,
+                "depthM": 0.8,
+                "rotationDeg": 0,
+                "version": 1,
+                "xM": 3,
+                "zM": 3
+              }
+            ],
+            "issuedAt": "2026-11-21T05:37:05.200743+00:00"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/placements/49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+          "status": 200,
+          "body": {
+            "expectedVersion": 2,
+            "placement": {
+              "widthM": 0.8,
+              "heightM": 1.3,
+              "depthM": 0.8,
+              "rotationDeg": 0,
+              "mode": "floor",
+              "xM": 7,
+              "zM": 3
+            }
+          },
+          "response": {
+            "placement": {
+              "id": "26ec8ddd-7f39-4be2-b54e-51f830138567",
+              "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+              "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+              "mode": "floor",
+              "widthM": 0.8,
+              "heightM": 1.3,
+              "depthM": 0.8,
+              "rotationDeg": 0,
+              "version": 3,
+              "xM": 7,
+              "zM": 3
+            },
+            "layoutVersion": 4
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/layouts/ee42632e-aafa-4ecc-8db7-0d07fb8fe913/scene",
+          "status": 200,
+          "body": null,
+          "response": {
+            "exhibition": {
+              "id": "54dca532-e5f6-4189-ad84-37669e6d4e6d",
+              "ownerId": "f7982afa-4a92-4d0e-b1d0-d06789471d9c",
+              "title": "Day8 실제 WS 공동 전시",
+              "description": "",
+              "visibility": "private",
+              "widthM": 12,
+              "depthM": 8,
+              "geometryVersion": 1,
+              "finalLayoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+              "version": 1
+            },
+            "geometry": {
+              "exhibitionId": "54dca532-e5f6-4189-ad84-37669e6d4e6d",
+              "geometryVersion": 1,
+              "widthM": 12,
+              "depthM": 8,
+              "walls": [
+                {
+                  "id": "54dca532-e5f6-4189-ad84-37669e6d4e6d-north",
+                  "p1": {
+                    "xM": 0,
+                    "zM": 0
+                  },
+                  "p2": {
+                    "xM": 12,
+                    "zM": 0
+                  },
+                  "heightM": 3,
+                  "thicknessM": 0.1,
+                  "isBoundary": true,
+                  "frontSign": 1
+                },
+                {
+                  "id": "54dca532-e5f6-4189-ad84-37669e6d4e6d-east",
+                  "p1": {
+                    "xM": 12,
+                    "zM": 0
+                  },
+                  "p2": {
+                    "xM": 12,
+                    "zM": 8
+                  },
+                  "heightM": 3,
+                  "thicknessM": 0.1,
+                  "isBoundary": true,
+                  "frontSign": -1
+                },
+                {
+                  "id": "54dca532-e5f6-4189-ad84-37669e6d4e6d-south",
+                  "p1": {
+                    "xM": 12,
+                    "zM": 8
+                  },
+                  "p2": {
+                    "xM": 0,
+                    "zM": 8
+                  },
+                  "heightM": 3,
+                  "thicknessM": 0.1,
+                  "isBoundary": true,
+                  "frontSign": -1
+                },
+                {
+                  "id": "54dca532-e5f6-4189-ad84-37669e6d4e6d-west",
+                  "p1": {
+                    "xM": 0,
+                    "zM": 8
+                  },
+                  "p2": {
+                    "xM": 0,
+                    "zM": 0
+                  },
+                  "heightM": 3,
+                  "thicknessM": 0.1,
+                  "isBoundary": true,
+                  "frontSign": 1
+                }
+              ],
+              "doors": [
+                {
+                  "id": "54dca532-e5f6-4189-ad84-37669e6d4e6d-entry",
+                  "wallId": "54dca532-e5f6-4189-ad84-37669e6d4e6d-south",
+                  "offsetM": 1,
+                  "widthM": 0.9,
+                  "heightM": 2.1,
+                  "role": "both"
+                }
+              ]
+            },
+            "layout": {
+              "id": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+              "exhibitionId": "54dca532-e5f6-4189-ad84-37669e6d4e6d",
+              "name": "A안",
+              "version": 4
+            },
+            "artworks": [
+              {
+                "id": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+                "exhibitionId": "54dca532-e5f6-4189-ad84-37669e6d4e6d",
+                "title": "공동 편집 작품",
+                "kind": "sculpture",
+                "assetId": "68bce0a7-36ce-4e52-a082-b3095c3ee472",
+                "assetStatus": "ready"
+              }
+            ],
+            "placements": [
+              {
+                "id": "26ec8ddd-7f39-4be2-b54e-51f830138567",
+                "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+                "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+                "mode": "floor",
+                "widthM": 0.8,
+                "heightM": 1.3,
+                "depthM": 0.8,
+                "rotationDeg": 0,
+                "version": 3,
+                "xM": 7,
+                "zM": 3
+              }
+            ],
+            "issuedAt": "2026-11-21T05:37:08.729533+00:00"
+          }
+        }
+      ],
+      "writes": [
+        {
+          "body": {
+            "expectedVersion": 2,
+            "placement": {
+              "widthM": 0.8,
+              "heightM": 1.3,
+              "depthM": 0.8,
+              "rotationDeg": 0,
+              "mode": "floor",
+              "xM": 7,
+              "zM": 3
+            }
+          },
+          "grantBeforeRequest": true,
+          "tokenMatched": true,
+          "csrfPresent": true
+        }
+      ],
+      "renders": [
+        {
+          "phase": "initial committed",
+          "state": {
+            "xM": 3,
+            "zM": 3,
+            "fill": "#c89d7c",
+            "opacity": 1
+          }
+        },
+        {
+          "phase": "A preview visible to B",
+          "state": {
+            "xM": 5,
+            "zM": 3,
+            "fill": "#8dbcc9",
+            "opacity": 0.6
+          }
+        },
+        {
+          "phase": "A committed visible to B",
+          "state": {
+            "xM": 5,
+            "zM": 3,
+            "fill": "#c89d7c",
+            "opacity": 1
+          }
+        }
+      ],
+      "database": [
+        {
+          "phase": "B now owns the lease",
+          "state": {
+            "layoutVersion": 3,
+            "placements": [
+              {
+                "id": "26ec8ddd-7f39-4be2-b54e-51f830138567",
+                "layoutId": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+                "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+                "mode": "floor",
+                "widthM": 0.8,
+                "heightM": 1.3,
+                "depthM": 0.8,
+                "rotationDeg": 0,
+                "version": 2,
+                "xM": 5,
+                "zM": 3
+              }
+            ],
+            "rawRows": [
+              {
+                "id": "26ec8ddd-7f39-4be2-b54e-51f830138567",
+                "layout_id": "ee42632e-aafa-4ecc-8db7-0d07fb8fe913",
+                "artwork_id": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+                "mode": "floor",
+                "wall_id": null,
+                "offset_m": null,
+                "center_y_m": null,
+                "side": null,
+                "x_m": 5,
+                "z_m": 3,
+                "width_m": 0.8,
+                "height_m": 1.3,
+                "depth_m": 0.8,
+                "rotation_deg": 0,
+                "version": 2
+              }
+            ],
+            "locks": [
+              {
+                "artworkId": "49fce6f5-fc9d-4d14-a410-2fd995c7f3b4",
+                "userId": "c2d47d4c-f65b-49e3-aac2-c71d30f29748"
+              }
+            ]
+          }
+        }
+      ],
+      "errors": []
+    }
+  ]
+}

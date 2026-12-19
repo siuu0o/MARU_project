@@ -1,0 +1,183 @@
+{
+  "status": "PASS",
+  "databasePath": "/var/folders/99/c8j4y_9x09jgm5fmgqywvms40000gn/T/maru-live-ws-gi_0gmr8/collaboration.db",
+  "apiUrl": "http://127.0.0.1:57244",
+  "sourceCommit": "3ec19dd78108b3b65ecc47af8957c017062f25a9",
+  "transportMocks": false,
+  "assetPreparation": "ready metadata only; no S3 or file bytes",
+  "excluded": [
+    "React UI collaboration",
+    "external devices/network",
+    "S3",
+    "file rendering"
+  ],
+  "checks": [
+    "Distinct accounts: non-member REST/WS denied, view invite accepted/read-only, owner promotes edit",
+    "wall: concurrent acquire round 1: 1 grant / 1 denial / 1 DB lock",
+    "wall: concurrent acquire round 2: 1 grant / 1 denial / 1 DB lock",
+    "wall: concurrent acquire round 3: 1 grant / 1 denial / 1 DB lock",
+    "wall: preview delivered once, no DB write; renewal, token privacy, commit to both, release",
+    "wall: stale 409/no commit, disconnect cleanup, missed v3 recovered by Scene, fresh lock v4, other-layout isolation",
+    "floor: concurrent acquire round 1: 1 grant / 1 denial / 1 DB lock",
+    "floor: concurrent acquire round 2: 1 grant / 1 denial / 1 DB lock",
+    "floor: concurrent acquire round 3: 1 grant / 1 denial / 1 DB lock",
+    "floor: preview delivered once, no DB write; renewal, token privacy, commit to both, release",
+    "floor: stale 409/no commit, disconnect cleanup, missed v3 recovered by Scene, fresh lock v4, other-layout isolation",
+    "Real 20s TTL: old PUT 423, other account reacquires, placement DB unchanged",
+    "Active edit->view: WS closed 4403, DB lock removed, PUT 403, Scene still readable"
+  ],
+  "finalScene": {
+    "exhibition": {
+      "id": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "ownerId": "9a292823-45d4-4a1d-b565-a5a6dd2358e0",
+      "title": "Two account WS acceptance",
+      "description": "",
+      "visibility": "private",
+      "widthM": 12.0,
+      "depthM": 8.0,
+      "geometryVersion": 1,
+      "finalLayoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+      "version": 1
+    },
+    "geometry": {
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "geometryVersion": 1,
+      "widthM": 12.0,
+      "depthM": 8.0,
+      "walls": [
+        {
+          "id": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5-north",
+          "p1": {
+            "xM": 0.0,
+            "zM": 0.0
+          },
+          "p2": {
+            "xM": 12.0,
+            "zM": 0.0
+          },
+          "heightM": 3.0,
+          "thicknessM": 0.1,
+          "isBoundary": true,
+          "frontSign": 1
+        },
+        {
+          "id": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5-east",
+          "p1": {
+            "xM": 12.0,
+            "zM": 0.0
+          },
+          "p2": {
+            "xM": 12.0,
+            "zM": 8.0
+          },
+          "heightM": 3.0,
+          "thicknessM": 0.1,
+          "isBoundary": true,
+          "frontSign": -1
+        },
+        {
+          "id": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5-south",
+          "p1": {
+            "xM": 12.0,
+            "zM": 8.0
+          },
+          "p2": {
+            "xM": 0.0,
+            "zM": 8.0
+          },
+          "heightM": 3.0,
+          "thicknessM": 0.1,
+          "isBoundary": true,
+          "frontSign": -1
+        },
+        {
+          "id": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5-west",
+          "p1": {
+            "xM": 0.0,
+            "zM": 8.0
+          },
+          "p2": {
+            "xM": 0.0,
+            "zM": 0.0
+          },
+          "heightM": 3.0,
+          "thicknessM": 0.1,
+          "isBoundary": true,
+          "frontSign": 1
+        }
+      ],
+      "doors": [
+        {
+          "id": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5-entry",
+          "wallId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5-south",
+          "offsetM": 1.0,
+          "widthM": 0.9,
+          "heightM": 2.1,
+          "role": "both"
+        }
+      ]
+    },
+    "layout": {
+      "id": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+      "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+      "name": "A\uc548",
+      "version": 9
+    },
+    "artworks": [
+      {
+        "id": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+        "title": "painting",
+        "kind": "painting",
+        "assetId": "54c1b943-6bae-428d-bacc-bb3513924eef",
+        "assetStatus": "ready"
+      },
+      {
+        "id": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "exhibitionId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5",
+        "title": "sculpture",
+        "kind": "sculpture",
+        "assetId": "a36bc563-50c3-4cf1-8aab-f5461a2e2487",
+        "assetStatus": "ready"
+      }
+    ],
+    "placements": [
+      {
+        "id": "d3dc488d-a877-4324-bf16-e4997841b96b",
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "128e0aa6-9b45-4d25-9c26-47dac53c2e3d",
+        "mode": "wall",
+        "widthM": 1.1,
+        "heightM": 0.8,
+        "depthM": 0.04,
+        "rotationDeg": 5.0,
+        "version": 4,
+        "wallId": "4e5f11f7-23c5-40da-bb5a-7f924f7e4dc5-north",
+        "offsetM": 4.0,
+        "centerYM": 1.6,
+        "side": 1
+      },
+      {
+        "id": "d3b24c3b-7ce5-47ba-a16e-46492b7fccd1",
+        "layoutId": "0eaba1ac-540f-426c-a63b-57551c1964d6",
+        "artworkId": "4760ad18-ee62-4b02-b042-9531ac761228",
+        "mode": "floor",
+        "widthM": 1.0,
+        "heightM": 1.5,
+        "depthM": 0.8,
+        "rotationDeg": 30.0,
+        "version": 4,
+        "xM": 5.0,
+        "zM": 4.0
+      }
+    ]
+  },
+  "distinctAccounts": 2,
+  "concurrentRaces": 6,
+  "ttlSeconds": 20,
+  "integrity": "ok",
+  "foreignKeyViolations": 0,
+  "serversStopped": true,
+  "httpExchanges": 81,
+  "wsReceived": 121
+}

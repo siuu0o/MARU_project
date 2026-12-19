@@ -1,0 +1,34 @@
+{
+ "manifestCreatedAtUtc": "20261128T172753Z",
+ "backupFileUnchanged": true,
+ "live": {
+  "source": "live",
+  "integrity": "ok",
+  "domainTablesEqual": true,
+  "mismatchedTables": {},
+  "info": {
+   "sessions": 13,
+   "edit_locks": 0
+  }
+ },
+ "restored": {
+  "source": "restoredBackup",
+  "integrity": "ok",
+  "domainTablesEqual": true,
+  "mismatchedTables": {},
+  "info": {
+   "sessions": 13,
+   "edit_locks": 0
+  },
+  "alembic": {
+   "expectedHead": "949928de1d74",
+   "atHead": true
+  }
+ },
+ "s3": {
+  "checked": 35,
+  "missing": 0,
+  "errorCodes": {}
+ },
+ "pass": true
+}
