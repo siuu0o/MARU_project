@@ -168,8 +168,19 @@ def list_artworks(exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1
     return {"items": [artwork_dto(db, art) for art in rows]}
 
 
+async def _announce(exhibition_id: str, artwork_id: str, review_status: str, review_note: str | None) -> None:
+    """Tell everyone in the exhibition that the catalogue changed (new, renamed/described or deleted artwork).
+
+    There is no separate catalogue event in the WS protocol; `artwork.reviewed` already means "this artwork's
+    record changed, read the scene again", and clients do exactly that. The payload keeps its contract shape.
+    """
+    from app.ws.hub import hub
+    await hub.broadcast(exhibition_id, "artwork.reviewed",
+                        {"artworkId": artwork_id, "reviewStatus": review_status, "reviewNote": review_note})
+
+
 @router.post("/api/exhibitions/{id}/artworks", status_code=201)
-def create_artwork(exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1)], body: ArtworkCreate, _: UserSession = Depends(csrf_session), user: User = Depends(current_user), db: Session = Depends(get_db)):
+async def create_artwork(exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1)], body: ArtworkCreate, _: UserSession = Depends(csrf_session), user: User = Depends(current_user), db: Session = Depends(get_db)):
     exhibition = db.get(Exhibition, exhibition_id)
     if not exhibition: fail(404, "NOT_FOUND", "전시를 찾을 수 없습니다.")
     edit_access(db, exhibition, user)
@@ -186,11 +197,12 @@ def create_artwork(exhibition_id: Annotated[str, ApiPath(alias="id", min_length=
     art = Artwork(id=str(uuid4()), exhibition_id=exhibition_id, title=body.title.strip(), kind=body.kind, asset_id=asset.id,
                   review_status="approved")
     db.add(art); db.commit(); db.refresh(art)
+    await _announce(exhibition_id, art.id, art.review_status, art.review_note)
     return artwork_dto(db, art)
 
 
 @router.patch("/api/exhibitions/{id}/artworks/{artworkId}")
-def patch_artwork(
+async def patch_artwork(
     exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1)],
     artwork_id: Annotated[str, ApiPath(alias="artworkId", min_length=1)],
     body: ArtworkPatch,
@@ -213,11 +225,12 @@ def patch_artwork(
         artwork.description = body.description.strip()
     db.commit()
     db.refresh(artwork)
+    await _announce(exhibition.id, artwork.id, artwork.review_status or "approved", artwork.review_note)
     return artwork_dto(db, artwork)
 
 
 @router.delete("/api/exhibitions/{id}/artworks/{artworkId}", status_code=204)
-def delete_artwork(
+async def delete_artwork(
     exhibition_id: Annotated[str, ApiPath(alias="id", min_length=1)],
     artwork_id: Annotated[str, ApiPath(alias="artworkId", min_length=1)],
     response: Response,
@@ -240,8 +253,10 @@ def delete_artwork(
     )
     if placed:
         fail(409, "ARTWORK_PLACED", "모든 시안에서 작품 배치를 제거한 뒤 작품을 삭제해 주세요.")
+    gone = (artwork.id, artwork.review_status or "approved", artwork.review_note)
     db.delete(artwork)
     db.commit()
+    await _announce(exhibition.id, *gone)
     response.status_code = 204
 
 

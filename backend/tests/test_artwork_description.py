@@ -79,3 +79,26 @@ def test_migration_adds_description_and_approves_waiting_artworks(tmp_path):
     alembic(db, "downgrade", "e8b2f6a1c3d4")
     with closing(sqlite3.connect(db)) as conn:
         assert "description" not in [row[1] for row in conn.execute("PRAGMA table_info(artworks)")]
+
+
+def test_catalogue_changes_reach_the_other_participants(test_client):
+    """A rename or description written by one account must refresh the others' scene (they hear artwork.reviewed)."""
+    from test_p2_server import ORIGIN
+    client, factory = test_client
+    csrf = register(client, "desc-ws@example.com", "Owner")
+    ex = create_exhibition(client, csrf)
+    with client.websocket_connect(f"/ws/exhibitions/{ex['id']}", headers=ORIGIN) as ws:
+        ws.receive_json(); ws.receive_json()
+
+        def heard():
+            for _ in range(5):
+                event = ws.receive_json()
+                if event["type"] == "artwork.reviewed":
+                    return event["payload"]
+        art = make_artwork(client, factory, ex, csrf)
+        assert heard() == {"artworkId": art, "reviewStatus": "approved", "reviewNote": None}
+        path = f"/api/exhibitions/{ex['id']}/artworks/{art}"
+        assert client.patch(path, headers={"X-CSRF-Token": csrf}, json={"title": "작품", "description": "새 설명"}).status_code == 200
+        assert heard() == {"artworkId": art, "reviewStatus": "approved", "reviewNote": None}
+        assert client.delete(path, headers={"X-CSRF-Token": csrf}).status_code == 204
+        assert heard()["artworkId"] == art
