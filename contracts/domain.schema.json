@@ -302,6 +302,7 @@
           ]
         },
         "posterUrl": {
+          "description": "ADR-0013: 포스터가 지정돼 있으면 서버가 발급한 임시 GET URL(만료 있음). 없으면 생략한다.",
           "type": "string",
           "format": "uri"
         },
