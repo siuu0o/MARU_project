@@ -105,7 +105,9 @@ class Artwork(Base):
     asset_id: Mapped[str] = mapped_column(ForeignKey("assets.id"), index=True)
     title: Mapped[str] = mapped_column(String(120))
     kind: Mapped[str] = mapped_column(String(20))
-    # ADR-0006 review: owner uploads start approved, edit-member uploads start pending.
+    # ADR-0009: optional artwork description (0..400), always serialized ("" when empty).
+    description: Mapped[str] = mapped_column(String(400), default="", server_default="")
+    # ADR-0006 review columns are kept for contract compatibility; ADR-0009 makes every upload approved.
     review_status: Mapped[str] = mapped_column(String(20), default="approved", server_default="approved")
     review_note: Mapped[str | None] = mapped_column(String(300), nullable=True)
     reviewed_by: Mapped[str | None] = mapped_column(String(36), nullable=True)

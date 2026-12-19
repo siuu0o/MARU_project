@@ -32,7 +32,8 @@ export function HeatmapView({ data, label, lines = [], scaleMax }: { data: Heatm
   return <figure className="v3-heatmap"><canvas ref={canvas} role="img" aria-label={label} /><figcaption>{label}<br />가로 x {data.cols * data.cellSizeM} m · 깊이 z {data.rows * data.cellSizeM} m · 격자 {data.cellSizeM} m<br />밝음 0 → 진함 {maximum.toFixed(3)}{maximum === 0 && ' · 기록된 점유 없음'}</figcaption></figure>;
 }
 
-export function ResultMap({ heatmapUrl, pathUrl }: { heatmapUrl: string; pathUrl: string }) {
+/** samplePaths=false hides the first-3-arrivals path overlays (not representative); the path JSON link stays with the caller. */
+export function ResultMap({ heatmapUrl, pathUrl, samplePaths = true }: { heatmapUrl: string; pathUrl: string; samplePaths?: boolean }) {
   const [showPaths, setShowPaths] = useState(false);
   const [showReplay, setShowReplay] = useState(false);
   const maximum = useContext(CommonScale);
@@ -41,8 +42,8 @@ export function ResultMap({ heatmapUrl, pathUrl }: { heatmapUrl: string; pathUrl
   return <div className="v3-result-map">
     {map.isPending && <p role="status">히트맵 불러오는 중…</p>}{map.isError && <QueryError error={map.error} retry={() => void map.refetch()} />}
     {map.data && <HeatmapView data={map.data} scaleMax={maximum} label="시안 공통 색 스케일 · 상대 혼잡도 (0.5초 tick 점유 합의 반복 평균)" lines={showPaths && route.data ? paths(route.data, map.data) : []} />}
-    <label className="v3-inline-check"><input type="checkbox" checked={showPaths} onChange={event => setShowPaths(event.target.checked)} />표본 경로 겹쳐 보기</label>
-    <label className="v3-inline-check"><input type="checkbox" checked={showReplay} onChange={event => setShowReplay(event.target.checked)} />3D 표본 경로 보기</label>
+    {samplePaths && <><label className="v3-inline-check"><input type="checkbox" checked={showPaths} onChange={event => setShowPaths(event.target.checked)} />표본 경로 겹쳐 보기</label>
+    <label className="v3-inline-check"><input type="checkbox" checked={showReplay} onChange={event => setShowReplay(event.target.checked)} />3D 표본 경로 보기</label></>}
     {showReplay && map.data && route.data !== undefined && <Suspense fallback={<p>3D 표본 경로 불러오는 중…</p>}><PathReplay grid={map.data} paths={paths(route.data, map.data)} /></Suspense>}
     {showPaths && <p className="hint">첫 반복의 최대 3명 표본 경로입니다. 전체 관람객 경로를 뜻하지 않습니다.</p>}
     {(showPaths || showReplay) && route.isPending && <p role="status">표본 경로 불러오는 중…</p>}{(showPaths || showReplay) && route.isError && <QueryError error={route.error} retry={() => void route.refetch()} />}

@@ -1768,9 +1768,9 @@ paths:
     patch:
       tags:
       - Artworks
-      summary: 작품 이름 변경
+      summary: 작품 이름·설명 변경
       operationId: patch_api_exhibitions_id_artworks_artworkid
-      description: 'v3 공통 계약: 작품 이름 변경. 서버가 소속/권한/공개 잠금과 입력을 검증한다.'
+      description: 'v3 공통 계약: 작품 이름·설명 변경(ADR-0009). description을 생략하면 기존 설명 유지, 빈 문자열이면 설명 삭제. 서버가 소속/권한/공개 잠금과 입력을 검증한다.'
       parameters:
       - name: id
         in: path
@@ -1806,6 +1806,9 @@ paths:
                   type: string
                   minLength: 1
                   maxLength: 120
+                description:
+                  type: string
+                  maxLength: 400
               required:
               - title
       responses:

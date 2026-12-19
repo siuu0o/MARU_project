@@ -38,13 +38,51 @@ test('kebab opens only the artwork commands and supports Escape, outside click a
   await expect(row.getByRole('button', { name: '작품 수정', exact: true })).toBeHidden();
   await trigger.click(); await page.getByRole('heading', { name: '작품 카탈로그' }).click();
   await expect(row.getByRole('button', { name: '작품 수정', exact: true })).toBeHidden();
-  await trigger.click(); await row.getByRole('button', { name: '작품 수정', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: '작품 수정', exact: true })).toBeVisible();
-  await page.getByLabel('작품 이름', { exact: true }).fill('   ');
-  await expect(page.getByRole('button', { name: '이름 저장' })).toBeDisabled();
+  await trigger.click();
+  await expect(row.getByRole('group', { name: '테스트 벽면 회화 작업' }).getByRole('button')).toHaveText(['작품 수정', '작품 삭제']);
+  await row.getByRole('button', { name: '작품 수정', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: '작품 수정', exact: true });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('textbox', { name: '작품 설명', exact: true })).toHaveAttribute('maxlength', '400');
+  await page.getByLabel('작품 제목', { exact: true }).fill('   ');
+  await expect(dialog.getByRole('button', { name: '저장', exact: true })).toBeDisabled();
   await page.getByRole('button', { name: '취소', exact: true }).click();
   expect(server.lockAcquisitions).toEqual([]);
   for (const scene of Object.values(server.scenes)) scene.exhibition.visibility = 'public';
   await page.reload(); await expect(trigger).toHaveAttribute('aria-disabled', 'true');
   await trigger.click({ force: true }); await expect(row.getByRole('button', { name: '작품 삭제', exact: true })).toBeHidden();
+});
+
+test('artwork edit saves the title and sends the description only when it changed (ADR-0009)', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  const bodies: Record<string, unknown>[] = [];
+  await page.route(url => /^\/api\/exhibitions\/[^/]+\/artworks\/[^/]+$/.test(url.pathname), async route => {
+    if (route.request().method() !== 'PATCH') return route.fallback();
+    const body = route.request().postDataJSON(), id = new URL(route.request().url()).pathname.split('/').at(-1);
+    bodies.push(body);
+    let saved;
+    for (const scene of Object.values(server.scenes)) for (const art of scene.artworks) if (art.id === id) saved = Object.assign(art, body);
+    await route.fulfill({ json: saved });
+  });
+  await page.goto('/exhibitions/ex-1/editor');
+  await expect(page.getByRole('status').filter({ hasText: '실시간 연결됨' })).toBeVisible();
+  const edit = async (title: string) => {
+    const row = page.getByRole('group', { name: `${title} 카탈로그 항목`, exact: true });
+    await row.getByRole('button', { name: '작품 더보기' }).click();
+    await row.getByRole('button', { name: '작품 수정', exact: true }).click();
+    return page.getByRole('dialog', { name: '작품 수정', exact: true });
+  };
+  let dialog = await edit('테스트 벽면 회화');
+  await expect(dialog.getByRole('textbox', { name: '작품 설명', exact: true })).toHaveValue('');
+  await dialog.getByLabel('작품 제목', { exact: true }).fill('  새 제목  ');
+  await dialog.getByRole('button', { name: '저장', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(bodies).toEqual([{ title: '새 제목' }]);
+  dialog = await edit('새 제목');
+  await dialog.getByRole('textbox', { name: '작품 설명', exact: true }).fill('  봄 풍경을 담은 회화입니다.\n두 번째 줄  ');
+  await dialog.getByRole('button', { name: '저장', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(bodies[1]).toEqual({ title: '새 제목', description: '봄 풍경을 담은 회화입니다.\n두 번째 줄' });
+  dialog = await edit('새 제목');
+  await expect(dialog.getByRole('textbox', { name: '작품 설명', exact: true })).toHaveValue('봄 풍경을 담은 회화입니다.\n두 번째 줄');
 });

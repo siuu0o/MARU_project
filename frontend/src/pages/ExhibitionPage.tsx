@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { api, errorMessage } from '../lib/api/client';
+import { api, ContractError, errorMessage } from '../lib/api/client';
 import type { Exhibition, Layout, Operations } from '../lib/api/generated/contract';
 import { Dialog, QueryError, useUi } from '../components/ui';
 import { EditorWorkspace } from '../features/editor2d/EditorWorkspace';
@@ -55,6 +55,19 @@ export function ExhibitionPage() {
   const setLayoutId = (layoutId: string) => setSearch(old => { const next = new URLSearchParams(old); next.set('layout', layoutId); return next; });
   const runId = search.get('run') ?? '';
   const setRunId = (run: string) => setSearch(old => { const next = new URLSearchParams(old); next.set('run', run); return next; });
+  // Remember this account's last run per exhibition so leaving and coming back keeps the result. Only the ID is stored;
+  // the server is asked again before it is shown, and an ID it no longer knows (or this account cannot read) is forgotten.
+  const runKey = user ? `maru:last-run:${user.id}:${id}` : '';
+  const runTab = tab === 'simulation' || tab === 'analysis' || tab === 'export';
+  const remembered = useMemo(() => { if (!runKey || runId || !runTab) return ''; try { return localStorage.getItem(runKey) ?? ''; } catch { return ''; } }, [runKey, runId, runTab]);
+  const restore = useQuery({ queryKey: ['simulation-status', remembered], queryFn: () => api.call('get_api_simulations_runid', { params: { runId: remembered } }), enabled: !!remembered, retry: false });
+  useEffect(() => {
+    if (!runKey) return;
+    if (runId) { try { localStorage.setItem(runKey, runId); } catch { /* Only a navigation convenience. */ } return; }
+    if (!remembered) return;
+    if (restore.data) setSearch(old => { const next = new URLSearchParams(old); next.set('run', remembered); return next; }, { replace: true });
+    else if (restore.error instanceof ContractError && [403, 404].includes(restore.error.status)) { try { localStorage.removeItem(runKey); } catch { /* ignore */ } }
+  }, [runKey, runId, remembered, restore.data, restore.error, setSearch]);
   const [duplicate, setDuplicate] = useState(false);
   const [managedId, setManagedId] = useState('');
   const exhibition = useQuery({ queryKey: ['exhibition', id], queryFn: () => api.call('get_api_exhibitions_id', { params: { id } }) });
