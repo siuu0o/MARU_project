@@ -274,7 +274,7 @@ paths:
       - Exhibitions
       summary: 새 전시, 기본 A시안, 외곽 벽 4개, both 출입구 원자 생성
       operationId: post_api_exhibitions
-      description: 'v3 공통 계약: 새 전시, 기본 A시안, 외곽 벽 4개, both 출입구 원자 생성. 서버가 소속/권한/공개 잠금과 입력을 검증한다.'
+      description: 'v3 공통 계약: 새 전시, 기본 A시안, 외곽 벽 4개, both 출입구 원자 생성. 서버가 소속/권한/공개 잠금과 입력을 검증한다. ADR-0016: finalLayoutId는 null로 시작한다(최종 시안은 소유자 확정 또는 승인 요청 승인으로 정해진다).'
       security:
       - maruSession: []
       parameters:
@@ -483,6 +483,56 @@ paths:
               schema: *id001
         '422':
           description: 좌표/파일/요청 검증 실패
+          content:
+            application/json:
+              schema: *id001
+    delete:
+      tags:
+      - Exhibitions
+      summary: 전시 영구 삭제(소유자만)
+      operationId: delete_api_exhibitions_id
+      description: 'ADR-0016: 전시 소유자만(edit/view 참여자 403, 비참여자 404). 공개 중이면 409 PUBLIC_LOCKED(먼저 비공개로 바꾼다). 전시와 참여자·초대·벽·문·시안·배치·조명·작품·잠금·채팅·채팅 요약·승인 요청·보고서·시뮬레이션·관람 기록을 한 트랜잭션으로 영구 삭제하고, 확정 뒤 S3 객체를 지운다(일부 실패해도 204, 서버 로그에 남김). 복구 없음. 열린 편집 WS는 4404로 닫힌다. 이후 이 전시의 모든 요청은 404.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: resource ID
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+        description: GET /api/auth/csrf로 발급된 토큰
+      security:
+      - maruSession: []
+      responses:
+        '204':
+          description: 성공
+        '400':
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema: *id001
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema: *id001
+        '403':
+          description: 권한 없음
+          content:
+            application/json:
+              schema: *id001
+        '404':
+          description: 없음/타 전시
+          content:
+            application/json:
+              schema: *id001
+        '409':
+          description: 버전/공개/벽 참조 충돌
           content:
             application/json:
               schema: *id001

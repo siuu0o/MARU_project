@@ -77,7 +77,7 @@ lock.release ──────────────────────�
 - Server hub는 **한 프로세스**의 WebSocket connection registry. FastAPI Uvicorn workers=1로 고정. 인메모리 presence, DB 저장 `edit_locks`가 lock의 최종 기준.
 - 서버는 전송 순서를 보장하는 전용 event sequence를 제공하지 않는다. **최종 `Placement.version`과 `layoutVersion` 비교만 신뢰.** 수신 이벤트가 현재 버전보다 오래되면 무시하고, 버전이 1 이상 건너뛰면 GET `scene` 재조회.
 - WS reconnect: 지수 백오프(1s,2s,4s,8s, max 10s), 기존 draft 중단/잠금 토큰 폐기, `GET /api/layouts/{id}/scene`로 전체 동기화하고 subscribe/reacquire. 자동으로 로컬 draft를 덮어써 서버에 저장하지 않는다.
-- `session` 철회, owner의 회원 강제 제거, 전시 공개 전환 때 권한 변화를 즉시 검사하여 해당 연결을 close. `lockToken`, 세션 쿠키/초대 token을 브로드캐스트하거나 app 로그에 남기지 않는다.
+- `session` 철회, owner의 회원 강제 제거, 전시 공개 전환 때 권한 변화를 즉시 검사하여 해당 연결을 close. 전시가 삭제되면(ADR-0016) 그 전시의 연결을 이벤트 없이 close code `4404`로 닫는다; 클라이언트는 재접속하지 않고 REST 404로 삭제를 처리한다. `lockToken`, 세션 쿠키/초대 token을 브로드캐스트하거나 app 로그에 남기지 않는다.
 - `Origin` 허용은 현재 접속 HTTPS 도메인과 같아야 한다(도메인 바뀌는 시연 터널에서도 서버에 전달된 `Host/X-Forwarded-Host`를 신뢰 가능한 Nginx에서 정상화; 외부 클라가 직접 forwarded header를 넣지 못하게 프록시에서 덮어씀).
 
 ## 5. 메세지 예시
