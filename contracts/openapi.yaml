@@ -1084,6 +1084,132 @@ paths:
           content:
             application/json:
               schema: *id001
+  /api/exhibitions/{id}/chat/summaries:
+    post:
+      tags:
+      - Chat
+      summary: 전시 채팅 요약 만들기 (ADR-0015)
+      operationId: post_api_exhibitions_id_chat_summaries
+      description: 'ADR-0015: 전시 참여자(owner/edit/view) 누구나. 요약은 queued로 만들어지고 worker가 채운다(완료는 latest GET으로 확인). 메시지가 없으면 409 NO_MESSAGES, 만드는 중이면 409 SUMMARY_IN_PROGRESS, 전시당 24시간에 20회를 넘으면 429 SUMMARY_LIMIT. 외부 AI가 설정된 경우에만 채팅이 서버 밖으로 나가며(ADR-0011 §4와 같은 가명 처리·분량 제한), 아니면 source=rule 기본 요약이 된다.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: resource ID
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+        description: GET /api/auth/csrf로 발급된 토큰
+      security:
+      - maruSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties: {}
+      responses:
+        '202':
+          description: 접수
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  summary:
+                    $ref: ./domain.schema.json#/$defs/ChatSummary
+                required:
+                - summary
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema: *id001
+        '403':
+          description: 권한 없음
+          content:
+            application/json:
+              schema: *id001
+        '404':
+          description: 없음/타 전시
+          content:
+            application/json:
+              schema: *id001
+        '409':
+          description: 충돌
+          content:
+            application/json:
+              schema: *id001
+        '422':
+          description: 요청 검증 실패
+          content:
+            application/json:
+              schema: *id001
+        '429':
+          description: 하루 요약 횟수 초과
+          content:
+            application/json:
+              schema: *id001
+  /api/exhibitions/{id}/chat/summaries/latest:
+    get:
+      tags:
+      - Chat
+      summary: 전시 채팅의 가장 최근 요약 (ADR-0015)
+      operationId: get_api_exhibitions_id_chat_summaries_latest
+      description: 'ADR-0015: 전시 참여자(owner/edit/view)만. 가장 최근에 요청한 요약 1개, 없으면 summary=null. queued/running이면 다시 읽어 완료를 확인한다.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: resource ID
+      security:
+      - maruSession: []
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  summary:
+                    anyOf:
+                    - $ref: ./domain.schema.json#/$defs/ChatSummary
+                    - type: 'null'
+                required:
+                - summary
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema: *id001
+        '403':
+          description: 권한 없음
+          content:
+            application/json:
+              schema: *id001
+        '404':
+          description: 없음/타 전시
+          content:
+            application/json:
+              schema: *id001
+        '422':
+          description: 요청 검증 실패
+          content:
+            application/json:
+              schema: *id001
   /api/exhibitions/{id}/final-layout/requests:
     get:
       tags:
@@ -1153,7 +1279,7 @@ paths:
       - Exhibitions
       summary: 최종 시안 승인 요청 만들기 (ADR-0010)
       operationId: post_api_exhibitions_id_final_layout_requests
-      description: 'ADR-0010: edit 멤버만(owner는 403, 바로 확정한다). 대기 중 요청은 시안마다 1개(같은 시안에 또 요청하면 409 REQUEST_PENDING), 서로 다른 시안은 여러 개 가능. 이미 최종인 시안은 409 LAYOUT_ALREADY_FINAL, 공개 중 409 PUBLIC_LOCKED. 만들면 보고서가 queued로 붙는다(ADR-0011). includeChat=true일 때만 전시 채팅을 외부 AI 요약에 쓴다. 저장 후 WS finalRequest.changed.'
+      description: 'ADR-0010: edit 멤버만(owner는 403, 바로 확정한다). 대기 중 요청은 시안마다 1개(같은 시안에 또 요청하면 409 REQUEST_PENDING), 서로 다른 시안은 여러 개 가능. 이미 최종인 시안은 409 LAYOUT_ALREADY_FINAL, 공개 중 409 PUBLIC_LOCKED. 만들면 보고서가 queued로 붙는다(ADR-0011). includeChat=true일 때만 전시 채팅을 외부 AI 요약에 쓴다. chatSummaryId(ADR-0015)가 있으면 채팅 원문 대신 그 요약을 쓴다. 저장 후 WS finalRequest.changed.'
       parameters:
       - name: id
         in: path
@@ -1187,6 +1313,11 @@ paths:
                   maxLength: 300
                 includeChat:
                   type: boolean
+                chatSummaryId:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+                  description: 'ADR-0015: 이 전시의 ready 상태 채팅 요약. 있으면 보고서가 채팅 원문을 외부로 다시 보내지 않고 이 요약을 쓴다(includeChat보다 우선). 다른 전시 것이거나 ready가 아니면 409 SUMMARY_NOT_READY.'
               required:
               - layoutId
       responses:

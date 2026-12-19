@@ -257,6 +257,26 @@ class FinalRequestReport(Base):
     concerns_json: Mapped[str] = mapped_column(Text, default="[]")
     facts_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     include_chat: Mapped[bool] = mapped_column(Boolean, default=False)
+    # ADR-0015: a ready chat summary used instead of the raw chat (wins over include_chat).
+    chat_summary_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     regenerations: Mapped[int] = mapped_column(Integer, default=0)
     queued_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    generated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class ChatSummary(Base):
+    """ADR-0015 summary of an exhibition's chat; the worker fills it (status queued -> running -> ready)."""
+    __tablename__ = "chat_summaries"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    exhibition_id: Mapped[str] = mapped_column(ForeignKey("exhibitions.id", ondelete="CASCADE"), index=True)
+    requested_by: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    status: Mapped[str] = mapped_column(String(10), default="queued", index=True)
+    source: Mapped[str | None] = mapped_column(String(4), nullable=True)
+    summary: Mapped[str] = mapped_column(Text, default="")
+    highlights_json: Mapped[str] = mapped_column(Text, default="[]")
+    concerns_json: Mapped[str] = mapped_column(Text, default="[]")
+    message_count: Mapped[int] = mapped_column(Integer, default=0)
+    participant_count: Mapped[int] = mapped_column(Integer, default=0)
+    up_to_seq: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
     generated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

@@ -25,7 +25,7 @@ def report_dto(report: FinalRequestReport | None) -> dict:
             "highlights": json.loads(report.highlights_json), "concerns": json.loads(report.concerns_json),
             "facts": facts,
             # Once ready this says whether chat really left the server, not what was asked for.
-            "includedChat": facts["chat"] is not None if ready else bool(report.include_chat),
+            "includedChat": facts["chat"] is not None if ready else bool(report.include_chat or report.chat_summary_id),
             "generatedAt": iso(report.generated_at)}
 
 
