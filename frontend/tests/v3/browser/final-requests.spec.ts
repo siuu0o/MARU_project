@@ -69,15 +69,23 @@ test('an edit member requests the layout as final with the chat notice, sees the
   await expect(bar.getByRole('button', { name: '요청 기록 1건' })).toBeVisible();
 });
 
-test('the owner reviews the report, needs a reason to reject and approving makes the layout final', async ({ page }) => {
+test('the owner reviews requests in the management sheet, needs a reason to reject and approving makes the layout final', async ({ page }) => {
   const server = new FixtureServer(); addLayoutB(server); await server.attach(page);
   const api = await requestServer(page, server);
   api.make('lay-A', bob, { message: 'A안으로 해 주세요', report: ready('ai') });
   api.make('lay-B', bob, { report: ready('rule') });
   await page.goto('/exhibitions/ex-1/editor');
-  const bar = page.getByRole('region', { name: '최종 시안 승인' });
-  await expect(bar).toContainText('최종 시안 승인 요청 2건');
-  await bar.getByRole('listitem').filter({ hasText: 'B안' }).getByRole('button', { name: '검토하기' }).click();
+  // The owner no longer gets a review bar over the editor; the 관리 button carries the pending count.
+  await expect(page.getByRole('region', { name: '최종 시안 승인', exact: true })).toHaveCount(0);
+  const manage = page.getByRole('button', { name: '관리, 최종 시안 승인 요청 2건 대기' });
+  await expect(manage).toContainText('2');
+  await manage.click();
+  const management = page.getByRole('dialog', { name: '전시 상세 관리' });
+  const card = management.getByRole('region', { name: '최종 시안 승인 요청' });
+  await expect(card).toContainText('대기 2건');
+  await expect(card.getByRole('listitem')).toHaveCount(2);
+  await page.screenshot({ path: test.info().outputPath('management-final-requests.png') });
+  await card.getByRole('button', { name: 'B안 승인 요청 검토하기' }).click();
 
   const sheet = page.getByRole('dialog', { name: '최종 시안 승인 요청' }), detail = sheet.getByRole('article');
   await expect(detail.getByRole('heading', { name: 'B안' })).toBeVisible();
@@ -98,9 +106,17 @@ test('the owner reviews the report, needs a reason to reject and approving makes
   await detail.getByRole('button', { name: '승인', exact: true }).click();
   await expect(detail).toContainText('승인됨');
   expect(api.calls.at(-1)).toEqual({ method: 'POST', path: '/api/exhibitions/ex-1/final-layout/requests/req-1/decision', body: { decision: 'approved', expectedVersion: 1 } });
-  await sheet.getByRole('button', { name: '닫기' }).click();
+  // Escape closes only the review sheet stacked on the management sheet.
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+  await expect(management).toBeVisible();
+  await expect(card.getByRole('listitem').filter({ hasText: 'A안' })).toContainText('승인됨');
+  await expect(card.getByRole('listitem').filter({ hasText: 'B안' })).toContainText('반려됨');
+  await expect(card).not.toContainText('대기');
+  await expect(management.locator('.manage-info-grid')).toContainText('A안');
+  await management.getByRole('button', { name: '닫기', exact: true }).click();
   await expect(page.getByRole('group', { name: '배치 시안' }).getByRole('button', { name: 'A안 · 확정' })).toBeVisible();
-  await expect(bar).not.toContainText('최종 시안 승인 요청');
+  await expect(page.getByRole('button', { name: '관리', exact: true })).toBeVisible();
 });
 
 test('a request that arrives over WS shows up at once and approval is blocked when the layout changed since', async ({ page }) => {
@@ -108,12 +124,12 @@ test('a request that arrives over WS shows up at once and approval is blocked wh
   const api = await requestServer(page, server);
   await page.goto('/exhibitions/ex-1/editor');
   await expect(page.getByRole('status').filter({ hasText: '실시간 연결됨' })).toBeVisible();
-  const bar = page.getByRole('region', { name: '최종 시안 승인' });
-  await expect(bar).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '관리', exact: true })).toBeVisible();
   const item = api.make('lay-A', bob, { report: ready('rule'), layoutVersion: 2 });
   server['broadcast']('finalRequest.changed', { request: item });
-  await expect(bar).toContainText('최종 시안 승인 요청 1건');
-  await bar.getByRole('button', { name: '검토하기' }).click();
+  await page.getByRole('button', { name: '관리, 최종 시안 승인 요청 1건 대기' }).click();
+  const management = page.getByRole('dialog', { name: '전시 상세 관리' });
+  await management.getByRole('region', { name: '최종 시안 승인 요청' }).getByRole('button', { name: 'A안 승인 요청 검토하기' }).click();
   const detail = page.getByRole('dialog', { name: '최종 시안 승인 요청' }).getByRole('article');
   await expect(detail.getByRole('note')).toContainText('배치가 바뀌었습니다');
   await expect(detail.getByRole('button', { name: '승인', exact: true })).toBeDisabled();
@@ -121,6 +137,10 @@ test('a request that arrives over WS shows up at once and approval is blocked wh
   await detail.getByRole('button', { name: '보고서 다시 만들기' }).click();
   await expect.poll(() => api.calls.at(-1)).toEqual({ method: 'POST', path: '/api/exhibitions/ex-1/final-layout/requests/req-1/report', body: { includeChat: false } });
   await expect(detail.getByRole('region', { name: '요약 보고서' })).toContainText('보고서 만드는 중');
+  // 시안 보기 leaves both sheets for the requested layout.
+  await detail.getByRole('button', { name: '시안 보기' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect(new URL(page.url()).searchParams.get('layout')).toBe('lay-A');
 });
 
 test('while public the edit member cannot send a request', async ({ page }) => {

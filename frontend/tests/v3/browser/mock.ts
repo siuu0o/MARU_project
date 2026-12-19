@@ -77,6 +77,7 @@ export class FixtureServer {
       else if (path === '/api/invitations/accept') response = { exhibitionId: 'ex-1', role: 'edit' };
       else if (path === '/api/assets/uploads') { response = { assetId: 'asset-uploaded', uploadUrl: 'http://127.0.0.1:4178/__upload/object', objectKey: 'private/test-image', expiresInSec: 300, requiredHeaders: { 'Content-Type': body.mimeType } }; status = 201; }
       else if (path === '/api/assets/asset-uploaded/complete') response = { assetId: 'asset-uploaded', status: 'ready' };
+      else if (path.endsWith('/artworks') && method === 'GET') response = { items: this.scenes['lay-A'].artworks };
       else if (path.endsWith('/artworks') && method === 'POST') { const art = { id: 'art-uploaded', exhibitionId: 'ex-1', ...body, assetStatus: 'ready' }; for (const s of Object.values(this.scenes)) s.artworks.push(art); response = art; status = 201; }
       else if (path.endsWith('/layouts') && method === 'GET') response = { items: Object.values(this.scenes).map(s => s.layout) };
       else if (path.endsWith('/chat/messages') && method === 'GET') response = { items: [], hasMore: false };

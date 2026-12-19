@@ -228,7 +228,7 @@ test('P2: editor management preserves draft, sidebar opens list, selected B prin
   await expect(page.getByLabel('벽 시작에서 거리 (m)')).toBeEnabled();
   await page.getByLabel('벽 시작에서 거리 (m)').fill('3.1');
   await page.getByRole('button', { name: '관리', exact: true }).click();
-  const sheet = page.getByRole('dialog', { name: '전시 정보', exact: true });
+  const sheet = page.getByRole('dialog', { name: '전시 상세 관리', exact: true });
   await expect(sheet.getByRole('heading', { name: '전시 기본 정보' })).toBeVisible();
   await expect(sheet.getByRole('heading', { name: '참여자 및 권한 관리' })).toBeVisible();
   await expect(page).toHaveURL(`/exhibitions/${show.id}/editor`);

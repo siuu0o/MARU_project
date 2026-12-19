@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, errorMessage } from '../../lib/api/client';
@@ -11,27 +11,38 @@ import { onProposal } from './proposal';
 type Role = 'owner' | 'edit' | 'view';
 const when = (iso: string) => new Date(iso).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
-/**
- * ADR-0010/0011 final-layout approval requests: edit members ask for a layout to become final, the owner approves or
- * rejects with the request's summary report in view. The server enforces roles, the public lock and LAYOUT_CHANGED;
- * the buttons here only mirror those rules.
- */
-export function FinalLayoutRequests({ exhibition, layouts, activeLayoutId, role }: { exhibition: Exhibition; layouts: Layout[]; activeLayoutId: string; role: Role }) {
-  const { user } = useUi(), cache = useQueryClient(), collaboration = useExhibitionCollaboration();
-  const id = exhibition.id;
-  const list = useQuery({
+/** One cached list per exhibition; it is polled only while a report is still being written (completion is not broadcast). */
+export function useFinalRequests(id: string, enabled = true) {
+  return useQuery({
     queryKey: ['final-requests', id],
     queryFn: () => api.call('get_api_exhibitions_id_final_layout_requests', { params: { id } }),
     refetchInterval: query => needsPolling(query.state.data?.items ?? []) ? 3000 : false,
+    enabled,
   });
-  // `chat` turns on "팀 채팅도 보고서 요약에 포함" when the dialog is opened from a chat summary (ADR-0014).
-  const [requesting, setRequesting] = useState<false | { chat: boolean }>(false), [sheet, setSheet] = useState<string | null>(null);
-  const refresh = async (approved = false) => {
+}
+
+function useRefresh(id: string) {
+  const cache = useQueryClient();
+  return async (approved = false) => {
     await Promise.all([
       cache.invalidateQueries({ queryKey: ['final-requests', id] }),
       ...(approved ? [cache.invalidateQueries({ queryKey: ['exhibition', id] }), cache.invalidateQueries({ queryKey: ['exhibitions'] }), cache.invalidateQueries({ queryKey: ['layouts', id] })] : []),
     ]);
   };
+}
+
+/**
+ * ADR-0010/0011 final-layout approval requests: edit members ask for a layout to become final from the layout bar; the
+ * owner reviews them in the exhibition management sheet (FinalRequestsCard). The server enforces roles, the public lock
+ * and LAYOUT_CHANGED; the buttons here only mirror those rules. This bar also keeps the list fresh over the WebSocket.
+ */
+export function FinalLayoutRequests({ exhibition, layouts, activeLayoutId, role }: { exhibition: Exhibition; layouts: Layout[]; activeLayoutId: string; role: Role }) {
+  const { user } = useUi(), collaboration = useExhibitionCollaboration();
+  const id = exhibition.id;
+  const list = useFinalRequests(id);
+  // `chat` turns on "팀 채팅도 보고서 요약에 포함" when the dialog is opened from a chat summary (ADR-0014).
+  const [requesting, setRequesting] = useState<false | { chat: boolean }>(false), [sheet, setSheet] = useState<string | null>(null);
+  const refresh = useRefresh(id);
   useEffect(() => collaboration?.subscribe({
     // A reconnect trusts the list GET (ws.protocol.md); an approval changes the exhibition's final layout and version.
     sync: () => refresh(),
@@ -44,7 +55,7 @@ export function FinalLayoutRequests({ exhibition, layouts, activeLayoutId, role 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [collaboration, id]);
 
-  const items = sortRequests(list.data?.items ?? []), pending = items.filter(item => item.status === 'pending');
+  const items = sortRequests(list.data?.items ?? []);
   const active = layouts.find(layout => layout.id === activeLayoutId), locked = exhibition.visibility === 'public';
   const activePending = active ? pendingForLayout(items, active.id) : undefined;
   const own = active && user ? latestOwnForLayout(items, active.id, user.id) : undefined;
@@ -57,13 +68,11 @@ export function FinalLayoutRequests({ exhibition, layouts, activeLayoutId, role 
     if (!layout || layout.id !== layoutId || !allowed || closed) return;
     if (open) setSheet(open.id); else setRequesting({ chat: true });
   }), []);
+  // The owner checks requests in the management sheet; the header's 관리 button carries the pending count.
+  if (role === 'owner') return null;
   if (list.isError) return <div className="panel v3-final-bar" role="region" aria-label="최종 시안 승인"><p role="alert">최종 시안 승인 요청을 불러오지 못했습니다. {errorMessage(list.error)}</p><button className="button light" onClick={() => void list.refetch()}>다시 불러오기</button></div>;
   if (!list.data || (!items.length && !canRequest)) return null;
   return <div className="panel v3-final-bar" role="region" aria-label="최종 시안 승인">
-    {role === 'owner' && pending.length > 0 && <div className="v3-final-pending">
-      <b>최종 시안 승인 요청 {pending.length}건</b>
-      <ul>{pending.map(item => <li key={item.id}><span><b>{item.layoutName}</b> · {item.requestedBy.name} · {when(item.createdAt)}</span><span className="v3-final-chip">{reportLabel(item.report)}</span><button className="button" onClick={() => setSheet(item.id)}>검토하기</button></li>)}</ul>
-    </div>}
     {canRequest && active && (activePending
       ? <p className="v3-final-line"><span><b>{active.name}</b> 최종 시안 {STATUS_LABEL.pending}{activePending.requestedBy.userId === user?.id ? '' : ` · ${activePending.requestedBy.name} 요청`}</span><button className="button light" onClick={() => setSheet(activePending.id)}>요청 보기</button></p>
       : <p className="v3-final-line"><span>{own?.status === 'rejected' ? <><b>{active.name}</b> 요청이 반려됐습니다{own.decisionNote ? `: ${own.decisionNote}` : '.'}</> : <>이 시안을 최종 시안으로 정하려면 관리자에게 승인을 요청하세요.</>}</span><button className="button" disabled={locked} title={locked ? '공개 중에는 요청할 수 없습니다.' : undefined} onClick={() => setRequesting({ chat: false })}>최종 시안으로 요청</button></p>)}
@@ -71,6 +80,32 @@ export function FinalLayoutRequests({ exhibition, layouts, activeLayoutId, role 
     {requesting && active && <RequestDialog exhibitionId={id} layout={active} fromChat={requesting.chat} close={() => setRequesting(false)} created={request => { setRequesting(false); setSheet(request.id); void refresh(); }} />}
     {sheet !== null && <RequestSheet exhibition={exhibition} layouts={layouts} items={items} role={role} userId={user?.id ?? ''} selectedId={sheet} select={setSheet} close={() => setSheet(null)} refresh={refresh} />}
   </div>;
+}
+
+const CARD_LIMIT = 4;
+
+/** The management sheet's request card: every role sees the list, the owner reviews (approve/reject) from here. */
+export function FinalRequestsCard({ exhibition, layouts, role, leave }: { exhibition: Exhibition; layouts: Layout[]; role?: Role; leave?: () => void }) {
+  const { user } = useUi(), list = useFinalRequests(exhibition.id, !!role), refresh = useRefresh(exhibition.id);
+  const [sheet, setSheet] = useState<string | null>(null), headingId = useId();
+  const items = sortRequests(list.data?.items ?? []), pending = items.filter(item => item.status === 'pending').length;
+  const shown = items.slice(0, CARD_LIMIT);
+  return <section className="approval-panel v3-final-card" aria-labelledby={headingId}>
+    <header><h4 id={headingId}>최종 시안 승인 요청</h4>{pending > 0 && <span className="v3-final-status pending">대기 {pending}건</span>}</header>
+    {!role ? <p className="hint">참여자만 볼 수 있습니다.</p>
+      : list.isError ? <p role="alert">승인 요청을 불러오지 못했습니다. {errorMessage(list.error)} <button type="button" className="button light" onClick={() => void list.refetch()}>다시 불러오기</button></p>
+      : !list.data ? <p role="status" className="hint">승인 요청 불러오는 중…</p>
+      : !items.length ? <p className="hint">접수된 승인 요청이 없습니다.</p>
+      : <>
+        <ul>{shown.map(item => <li key={item.id}>
+          <div><b>{item.layoutName}</b><small>{item.requestedBy.name} · {when(item.createdAt)} · {reportLabel(item.report)}</small></div>
+          <span className={`v3-final-status ${item.status}`}>{STATUS_LABEL[item.status]}</span>
+          <button type="button" className={`button ${role === 'owner' && item.status === 'pending' ? '' : 'light'}`} aria-label={`${item.layoutName} 승인 요청 ${role === 'owner' && item.status === 'pending' ? '검토하기' : '보기'}`} onClick={() => setSheet(item.id)}>{role === 'owner' && item.status === 'pending' ? '검토하기' : '보기'}</button>
+        </li>)}</ul>
+        {items.length > CARD_LIMIT && <button type="button" className="v3-final-history" onClick={() => setSheet(items[CARD_LIMIT].id)}>요청 기록 {items.length}건 모두 보기</button>}
+      </>}
+    {sheet !== null && role && <RequestSheet exhibition={exhibition} layouts={layouts} items={items} role={role} userId={user?.id ?? ''} selectedId={sheet} select={setSheet} close={() => setSheet(null)} leave={() => { setSheet(null); leave?.(); }} refresh={refresh} />}
+  </section>;
 }
 
 function RequestDialog({ exhibitionId, layout, fromChat, close, created }: { exhibitionId: string; layout: Layout; fromChat: boolean; close: () => void; created: (request: FinalLayoutRequest) => void }) {
@@ -91,18 +126,18 @@ function RequestDialog({ exhibitionId, layout, fromChat, close, created }: { exh
   </form></Dialog>;
 }
 
-function RequestSheet({ exhibition, layouts, items, role, userId, selectedId, select, close, refresh }: { exhibition: Exhibition; layouts: Layout[]; items: FinalLayoutRequest[]; role: Role; userId: string; selectedId: string; select: (id: string) => void; close: () => void; refresh: (approved?: boolean) => Promise<void> }) {
+function RequestSheet({ exhibition, layouts, items, role, userId, selectedId, select, close, leave, refresh }: { exhibition: Exhibition; layouts: Layout[]; items: FinalLayoutRequest[]; role: Role; userId: string; selectedId: string; select: (id: string) => void; close: () => void; leave?: () => void; refresh: (approved?: boolean) => Promise<void> }) {
   const selected = items.find(item => item.id === selectedId) ?? items[0];
   return <Dialog title="최종 시안 승인 요청" variant="bottom-sheet" close={close}><div className="v3-final-sheet">
     <nav aria-label="승인 요청 목록"><ul>{items.map(item => <li key={item.id}><button type="button" aria-current={item.id === selected?.id ? 'true' : undefined} onClick={() => select(item.id)}>
       <span><b>{item.layoutName}</b><span className={`v3-final-status ${item.status}`}>{STATUS_LABEL[item.status]}</span></span><small>{item.requestedBy.name} · {when(item.createdAt)}</small>
     </button></li>)}</ul></nav>
-    {selected ? <RequestDetail key={selected.id} request={selected} exhibition={exhibition} layouts={layouts} role={role} userId={userId} close={close} refresh={refresh} /> : <p>요청이 없습니다.</p>}
+    {selected ? <RequestDetail key={selected.id} request={selected} exhibition={exhibition} layouts={layouts} role={role} userId={userId} close={leave ?? close} refresh={refresh} /> : <p>요청이 없습니다.</p>}
   </div></Dialog>;
 }
 
 function RequestDetail({ request, exhibition, layouts, role, userId, close, refresh }: { request: FinalLayoutRequest; exhibition: Exhibition; layouts: Layout[]; role: Role; userId: string; close: () => void; refresh: (approved?: boolean) => Promise<void> }) {
-  const cache = useQueryClient(), navigate = useNavigate(), { tab } = useParams(), [search] = useSearchParams();
+  const cache = useQueryClient(), navigate = useNavigate(), { id: routeId, tab } = useParams(), [search] = useSearchParams();
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [rejecting, setRejecting] = useState(false), [note, setNote] = useState(''), [chat, setChat] = useState(false);
   const pending = request.status === 'pending', locked = exhibition.visibility === 'public';
   const owner = role === 'owner', requester = request.requestedBy.userId === userId;
@@ -120,7 +155,8 @@ function RequestDetail({ request, exhibition, layouts, role, userId, close, refr
   }, true);
   const reject = (event: FormEvent) => { event.preventDefault(); void act(async () => { await api.call('post_api_exhibitions_id_final_layout_requests_requestid_decision', { params, body: { decision: 'rejected', note: note.trim(), expectedVersion: exhibition.version } }); setRejecting(false); }); };
   const viewLayout = () => {
-    const next = new URLSearchParams(search); next.set('layout', request.layoutId);
+    // Keep the editor's own query (run, view) only when already inside this exhibition; from the list start clean.
+    const next = new URLSearchParams(routeId === exhibition.id ? search : undefined); next.set('layout', request.layoutId);
     close(); navigate(`/exhibitions/${encodeURIComponent(exhibition.id)}/${tab === '3d' ? '3d' : 'editor'}?${next}`);
   };
   return <article className="v3-final-detail" aria-label={`${request.layoutName} 승인 요청`}>

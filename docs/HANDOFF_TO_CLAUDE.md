@@ -70,6 +70,7 @@
 > **A 승인 후(2026-12-19 밤)**: A가 계약을 승인했다(사용자 전달). 두 브랜치를 통합 브랜치에 병합했다(병합 커밋 1ebda14 이후가 최신).
 > 병합 후 검사: backend 249 passed, 2 xfailed; contracts PASS; frontend typecheck·build·unit 40; e2e 25, integration 8, p1 8, p2 5, ws 4 통과
 > (`MARU_BROWSER_CHANNEL=chrome`, `PYTHON=<원본 venv python>` 필요. E2E가 `frontend/docs/test-results`를 덮어쓰므로 끝나면 `git checkout`으로 되돌린다).
+> **ADR-0012(2026-12-19 밤)**: 공개 관람 화면 3D 꾸미기를 B가 예외로 구현해 통합 브랜치에 병합했다(그림자·작품 스포트라이트·액자·나무 바닥·천장, "전시장 조명 끄기" 버튼). 화면만 바뀌고 서버·계약 변경 없음. unit 44, e2e 25·integration 8·p1 8·p2 5 통과. 후처리·편집 화면 꾸미기는 하지 않았다.
 > **남은 일**: A 화면(아직) → EC2 배포(운영 migration `c0a1f2e3d4b5`은 사용자 확인 + 백업, `/etc/maru/maru.env`에 Gemini 키) → 실제 화면에서 보고서 확인 → AT-20.
 
 1. **ADR-0010 최종 시안 승인 요청(요청 → 승인/반려)** — 사용자 결정 사항:
