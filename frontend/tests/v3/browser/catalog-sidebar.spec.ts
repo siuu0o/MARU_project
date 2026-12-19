@@ -140,3 +140,28 @@ test('a long 작품 속성 form scrolls inside its block instead of growing the 
   const save = panel.getByRole('button', { name: '배치 저장' });
   await save.scrollIntoViewIfNeeded(); await expect(save).toBeInViewport();
 });
+
+test('the editor blocks end at the bottom of the window and follow its size, in 2D and 3D', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  const fits = async () => page.evaluate(() => {
+    const blocks = [...document.querySelectorAll('.v3-workspace>.panel')].map(element => element.getBoundingClientRect());
+    const shown = document.querySelector('.v3-plan-stage .konvajs-content, .v3-three canvas');
+    if (!shown) return null;   // the 3D view is still loading
+    const view = shown.getBoundingClientRect();
+    const middle = document.querySelector('.v3-canvas-panel')!.getBoundingClientRect();
+    return {
+      bottom: Math.round(innerHeight - blocks[0].bottom),
+      level: blocks.every(box => Math.abs(box.top - blocks[0].top) < 1 && Math.abs(box.bottom - blocks[0].bottom) < 1),
+      filled: Math.round(middle.bottom - view.bottom),
+    };
+  });
+  for (const [path, size] of [['/exhibitions/ex-1/editor', { width: 1440, height: 900 }], ['/exhibitions/ex-1/editor', { width: 1600, height: 1100 }], ['/exhibitions/ex-1/3d', { width: 1440, height: 900 }]] as const) {
+    await page.setViewportSize(size);
+    if (!page.url().endsWith(path)) await page.goto(path);
+    await expect(page.getByRole('status').filter({ hasText: '실시간 연결됨' })).toBeVisible();
+    // Scrolled to the top, the blocks end 20px above the window's bottom edge (content below them, like chat, follows on scroll).
+    await expect.poll(fits).toEqual({ bottom: 20, level: true, filled: expect.any(Number) });
+    const { filled } = (await fits())!;
+    expect(filled).toBeGreaterThanOrEqual(0); expect(filled).toBeLessThanOrEqual(2);
+  }
+});

@@ -239,8 +239,9 @@ test('2D wall drag snaps to its nearby wall and PUT matches the reloaded scene',
   const canvas = page.locator('.v3-plan canvas').first();
   const bounds = await canvas.boundingBox();
   if (!bounds) throw new Error('2D canvas is missing');
-  const ppm = Math.min((bounds.width - 64) / 12, 496 / 8);
-  const at = (x: number, z: number) => ({ x: bounds.x + (bounds.width - 12 * ppm) / 2 + x * ppm, y: bounds.y + (560 - 8 * ppm) / 2 + z * ppm });
+  // The plan fills its block (its height follows the window), so the scale comes from the stage's own size.
+  const ppm = Math.min((bounds.width - 64) / 12, (bounds.height - 64) / 8);
+  const at = (x: number, z: number) => ({ x: bounds.x + (bounds.width - 12 * ppm) / 2 + x * ppm, y: bounds.y + (bounds.height - 8 * ppm) / 2 + z * ppm });
   const start = at(2.2, 8 - .072), offWall = at(10.01, 7.2);
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
@@ -251,7 +252,7 @@ test('2D wall drag snaps to its nearby wall and PUT matches the reloaded scene',
     const surface = element as HTMLCanvasElement, context = surface.getContext('2d')!;
     const sample = (x: number, z: number) => {
       const px = ((surface.clientWidth - 12 * positions.ppm) / 2 + x * positions.ppm) * surface.width / surface.clientWidth;
-      const py = ((560 - 8 * positions.ppm) / 2 + z * positions.ppm) * surface.height / surface.clientHeight;
+      const py = ((surface.clientHeight - 8 * positions.ppm) / 2 + z * positions.ppm) * surface.height / surface.clientHeight;
       return [...context.getImageData(Math.round(px), Math.round(py), 1, 1).data].slice(0, 3);
     };
     return { attached: sample(10.01, 8 - .072), offWall: sample(10.01, 7.2) };

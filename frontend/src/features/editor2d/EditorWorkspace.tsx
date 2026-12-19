@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { api, ContractError, errorMessage } from '../../lib/api/client';
@@ -30,6 +30,16 @@ export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refr
   const [peers, setPeers] = useState<Array<{ userId: string; name: string }>>([]), [locks, setLocks] = useState<Record<string, boolean>>({});
   const [previews, setPreviews] = useState<Record<string, PlacementDraft>>({});
   const client = useRef<CollaborationClient | null>(null), selection = useRef(0), selectedRef = useRef(''), saving = useRef(false);
+  // The three blocks end at the bottom of the window: the workspace gets the height left below its top (wide screens; CSS).
+  const workspace = useRef<HTMLDivElement>(null), mounted = !!scene.data;
+  useLayoutEffect(() => {
+    const element = workspace.current; if (!element) return;
+    const fit = () => { const top = element.getBoundingClientRect().top + window.scrollY; element.style.setProperty('--v3-fit', `${Math.max(460, Math.floor(window.innerHeight - top - 20))}px`); };
+    fit();
+    const observer = new ResizeObserver(fit); observer.observe(document.body);
+    window.addEventListener('resize', fit);
+    return () => { observer.disconnect(); window.removeEventListener('resize', fit); };
+  }, [mounted]);
   // The header shows the live connection and participants (in place of the old status line under the toolbar).
   useEffect(() => {
     publishPresence('editor', { exhibitionId, status, ready, editable, peers, reconnect: () => { client.current?.stop(); client.current?.start(); } });
@@ -154,7 +164,7 @@ export function EditorWorkspace({ exhibitionId, layoutId, editable, view3d, refr
   if (!scene.data) return <p>Scene 불러오는 중…</p>;
   const data = scene.data, invalid = draft ? validatePlacement(draft, data.geometry) : undefined;
   return <>
-    <div className="workspace v3-workspace">
+    <div ref={workspace} className="workspace v3-workspace">
       <aside className="panel v3-section v3-catalog-panel"><h3>작품 카탈로그</h3><p className="hint">작품 선택 → 벽 또는 바닥 클릭 → 속성 조절 → 저장</p><button className="button" disabled={!editable || busy} onClick={() => { cancel(); setUpload(true); }}>＋ 작품 등록</button><div className="v3-catalog">{data.artworks.map(art => <div className={`v3-catalog-item ${selected === art.id ? 'selected' : ''}`} role="group" aria-label={`${art.title} 카탈로그 항목`} key={art.id}><button className={`v3-art ${selected === art.id ? 'selected' : ''}`} disabled={busy || !editable || !ready} onClick={() => void select(art)}><b>{art.title}</b><small>{art.kind === 'video' ? 'MP4 영상' : art.kind === 'sculpture' ? 'GLB 조각' : art.kind === 'photo' ? '사진' : '회화'} · {data.placements.some(p => p.artworkId === art.id) ? '배치됨' : '미배치'} {locks[art.id] ? '🔒' : ''}</small></button><ArtworkActions artwork={art} disabled={busy || !editable || !ready} changed={async deleted => {
         if (deleted && selectedRef.current === art.id) cancel();
         await Promise.all([cache.invalidateQueries({ queryKey: ['scene'] }), cache.invalidateQueries({ queryKey: ['observation-artworks', exhibitionId] }), sync()]);
