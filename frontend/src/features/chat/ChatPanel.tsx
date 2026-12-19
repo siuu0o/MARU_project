@@ -10,7 +10,7 @@ export function ChatPanel({ exhibitionId, layoutId, visibility }: { exhibitionId
   const cache = useQueryClient(), { user } = useUi();
   const collaboration = useExhibitionCollaboration();
   const [messages, setMessages] = useState<ChatMessage[]>([]), [body, setBody] = useState('');
-  const [connected, setConnected] = useState(false), [busy, setBusy] = useState(false), [more, setMore] = useState(false), [error, setError] = useState('');
+  const [connected, setConnected] = useState(false), [pending, setPending] = useState(0), [more, setMore] = useState(false), [error, setError] = useState('');
   const [open, setOpen] = useState(false), [seenSeq, setSeenSeq] = useState<number | null>(null);
   const cursor = useRef(0), synchronize = useRef<() => Promise<void>>(async () => {});
   const panelId = useId(), list = useRef<HTMLOListElement>(null), input = useRef<HTMLTextAreaElement>(null), toggle = useRef<HTMLButtonElement>(null);
@@ -66,21 +66,25 @@ export function ChatPanel({ exhibitionId, layoutId, visibility }: { exhibitionId
   useEffect(() => { if (open && list.current) list.current.scrollTop = list.current.scrollHeight; }, [open, messages.length]);
   useEffect(() => { if (open) input.current?.focus(); }, [open]);
   const close = () => { setOpen(false); toggle.current?.focus(); };
-  const send = async (value = body) => {
-    const text = value.trim(); if (!text || busy) return;
-    // Clear at once and keep the caret in the box so the next message can be typed while this one is being sent.
-    setBusy(true); setError(''); setBody('');
-    try {
-      const message = await api.call('post_api_exhibitions_id_chat_messages', { params: { id: exhibitionId }, body: { body: text } });
-      append([message]);
-      void synchronize.current().catch(() => setError('메시지는 저장됐지만 이력 갱신에 실패했습니다. 다시 불러와 주세요.'));
-    } catch (cause) { setError(errorMessage(cause)); setBody(current => current || value); }
-    finally { setBusy(false); input.current?.focus(); }
+  // Sends go out one after another in the order they were entered, so Enter works again while an earlier message is still on its way.
+  const outbox = useRef<Promise<void>>(Promise.resolve());
+  const send = (value = body) => {
+    const text = value.trim(); if (!text) return;
+    // Clear at once and keep the caret in the box so the next message can be typed straight away.
+    setError(''); setBody(''); setPending(count => count + 1); input.current?.focus();
+    outbox.current = outbox.current.then(async () => {
+      try {
+        const message = await api.call('post_api_exhibitions_id_chat_messages', { params: { id: exhibitionId }, body: { body: text } });
+        append([message]);
+        void synchronize.current().catch(() => setError('메시지는 저장됐지만 이력 갱신에 실패했습니다. 다시 불러와 주세요.'));
+      } catch (cause) { setError(errorMessage(cause)); setBody(current => current || value); }
+      finally { setPending(count => count - 1); }
+    });
   };
   // Enter sends, Shift+Enter adds a line; Enter that only finishes an IME (Hangul) composition is ignored.
   const sendOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing || event.keyCode === 229) return;
-    event.preventDefault(); void send(event.currentTarget.value);
+    event.preventDefault(); send(event.currentTarget.value);
   };
   return <div className="v3-chat-float">
     <section id={panelId} className="v3-chat" aria-label="전시 채팅" hidden={!open} onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); close(); } }}>
@@ -90,7 +94,7 @@ export function ChatPanel({ exhibitionId, layoutId, visibility }: { exhibitionId
       {!messages.length && <p className="v3-chat-empty">아직 메시지가 없습니다.</p>}
       {(more || error) && <button type="button" className="v3-chat-reload" onClick={() => void synchronize.current().catch(() => {})}>{more ? '메시지 더 불러오기' : '채팅 다시 불러오기'}</button>}
       {error && <p role="alert">{error}</p>}
-      <form onSubmit={event => { event.preventDefault(); void send(); }}><textarea ref={input} aria-label="채팅 메시지" rows={1} value={body} maxLength={1000} placeholder="Enter 전송 · Shift+Enter 줄바꿈" onChange={event => setBody(event.target.value)} onKeyDown={sendOnEnter} /><button className="v3-chat-send" aria-label="메시지 보내기" aria-busy={busy} disabled={busy || !body.trim()}><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button></form>
+      <form onSubmit={event => { event.preventDefault(); send(); }}><textarea ref={input} aria-label="채팅 메시지" rows={1} value={body} maxLength={1000} placeholder="Enter 전송 · Shift+Enter 줄바꿈" onChange={event => setBody(event.target.value)} onKeyDown={sendOnEnter} /><button className="v3-chat-send" aria-label="메시지 보내기" aria-busy={pending > 0} disabled={!body.trim()}><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button></form>
     </section>
     <button ref={toggle} type="button" className="v3-chat-fab" aria-label={unread > 0 ? `전시 채팅, 읽지 않은 메시지 ${unread}개` : '전시 채팅'} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(value => !value)}>
       <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12Z" /></svg>

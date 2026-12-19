@@ -116,12 +116,11 @@ test('after Enter sends, the caret stays in the chat box so the next message can
   const panel = page.getByRole('region', { name: '전시 채팅' }), input = panel.getByRole('textbox', { name: '채팅 메시지' });
   await input.fill('첫 메시지'); await input.press('Enter');
   await expect(input).toHaveValue(''); await expect(input).toBeFocused();
-  await page.keyboard.type('바로 이어서');
-  await expect(input).toHaveValue('바로 이어서');
-  await expect(panel.getByRole('listitem').filter({ hasText: '첫 메시지' })).toHaveCount(1);
-  await expect(input).toBeFocused(); await expect(input).toHaveValue('바로 이어서');
-  await page.keyboard.press('Enter');
+  // Typed and sent while the first message is still on its way (the stub answers after 400 ms).
+  await page.keyboard.type('바로 이어서'); await page.keyboard.press('Enter');
+  await expect(input).toHaveValue(''); await expect(input).toBeFocused();
   await expect(panel.getByRole('listitem').filter({ hasText: '바로 이어서' })).toHaveCount(1);
+  await expect(panel.getByRole('listitem')).toHaveText([/첫 메시지/, /바로 이어서/]);
   await expect(input).toBeFocused();
   expect(chat.posted).toEqual(['첫 메시지', '바로 이어서']);
   chat.state.failNext = true;
