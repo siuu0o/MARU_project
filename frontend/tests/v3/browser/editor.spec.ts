@@ -228,8 +228,25 @@ test('simulation charts render only completed API metrics', async ({ page }) => 
   await expect(page.locator('.v3-result-card').first()).toContainText('12.50 m');
   await expect(page.locator('.v3-result-card').last()).toContainText('10.00 m');
   await page.getByRole('link', { name: '▥ 결과 분석', exact: true }).click();
+  await expect(page.getByRole('region', { name: '비교 결론' })).toContainText('더 나아요');
   await expect(page.locator('.v3-result-card')).toHaveCount(2);
   expect(new URL(page.url()).searchParams.get('run')).toBe('run-day12');
+  // Leave the exhibition and come back through a plain link (no ?run=): the last run is asked again and shown.
+  await page.goto('/');
+  await page.goto('/exhibitions/ex-1/analysis');
+  await expect(page.getByRole('region', { name: '비교 결론' })).toContainText('더 나아요');
+  expect(new URL(page.url()).searchParams.get('run')).toBe('run-day12');
+});
+
+test('a remembered run the server no longer knows is forgotten instead of shown', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  await page.route('**/api/simulations/gone-run', route => route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: '없음', details: {} } } }));
+  await page.goto('/exhibitions/ex-1/analysis');
+  await page.evaluate(() => localStorage.setItem('maru:last-run:user-1:ex-1', 'gone-run'));
+  await page.reload();
+  await expect(page.getByText('아직 선택한 실행이 없어요', { exact: false })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('maru:last-run:user-1:ex-1'))).toBeNull();
+  expect(new URL(page.url()).searchParams.get('run')).toBeNull();
 });
 
 test('two contexts deny simultaneous lock; disconnect cancels draft and reloads server scene', async ({ browser }) => {

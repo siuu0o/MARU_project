@@ -193,7 +193,7 @@ test('Day11-15: real worker 100×2×10 results, normalized observations, B CSV/J
   await expect(guest.locator('.v3-visit-screen')).toHaveCount(0);
   await page.goto(`/exhibitions/${show.id}/analysis?run=${runId}`);
   await expect(page.getByRole('button', { name: '시안 이름 변경', exact: true })).toBeDisabled();
-  await expect(page.getByRole('heading', { name: '온라인 관측과 예측 비교' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '실제 관람 기록과 비교' })).toBeVisible();   // opens itself once a session exists
   await page.getByRole('combobox', { name: '관측 비교 시안' }).selectOption(show.layoutId);
   await expect(page.getByText('관측 표본 1개 세션', { exact: false })).toBeVisible();
   await expect(page.getByText('서로 다른 모집단입니다.', { exact: false })).toBeVisible();
