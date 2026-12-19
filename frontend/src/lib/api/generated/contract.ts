@@ -30,6 +30,8 @@ export type Lighting = { "ambientIntensity": number; "directional": { "color": s
 export type LayoutLighting = { "layoutId": string; "version": number; "lighting": Lighting };
 export type SimulationReplayRef = { "url": string; "tickSec": number; "repetition": number; "agentCount": number; "durationSec": number };
 export type SimulationReplay = { "version": 1; "layoutId": string; "repetition": number; "tickSec": number; "agentCount": number; "durationSec": number; "frames": Array<{ "t": number; "p": Array<Array<unknown>> }> };
+export type FinalRequestReport = { "status": "queued" | "running" | "ready" | "failed"; "source": ("ai" | "rule" | null); "summary": string; "highlights": Array<string>; "concerns": Array<string>; "facts": ({ "placementCount": number; "simulation": ({ "runId": string; "engineVersion": string; "visitorCount": (number | null); "repetitions": (number | null); "meanTravelDistanceM": number; "meanTravelTimeSec": number; "meanCongestionWaitSec": number; "artworks": Array<{ "artworkId": string; "title": string; "visitRate": number; "meanStaySec": number }> } | null); "observation": ({ "sessionCount": number; "artworkViewCount": number; "meanViewDurationSec": (number | null) } | null); "chat": ({ "messageCount": number; "participantCount": number } | null) } | null); "includedChat": boolean; "generatedAt": (string | null) };
+export type FinalLayoutRequest = { "id": string; "exhibitionId": string; "layoutId": string; "layoutName": string; "layoutVersion": number; "requestedBy": { "userId": string; "name": string }; "message": string; "status": "pending" | "approved" | "rejected" | "withdrawn" | "superseded"; "decisionNote": (string | null); "decidedBy": ({ "userId": string; "name": string } | null); "createdAt": string; "decidedAt": (string | null); "report": FinalRequestReport };
 export interface Operations {
   get_api_healthz: { body: undefined; response: { "status": "ok"; "version": string } };
   get_api_auth_csrf: { body: undefined; response: { "csrfToken": string } };
@@ -49,6 +51,11 @@ export interface Operations {
   post_api_exhibitions_id_invitations: { body: InvitationCreate; response: { "invitationId": string; "inviteToken": string; "invitePath": string; "expiresAt": string } };
   get_api_exhibitions_id_chat_messages: { body: undefined; response: { "items": Array<ChatMessage>; "hasMore": boolean } };
   post_api_exhibitions_id_chat_messages: { body: { "body": string }; response: ChatMessage };
+  get_api_exhibitions_id_final_layout_requests: { body: undefined; response: { "items": Array<FinalLayoutRequest> } };
+  post_api_exhibitions_id_final_layout_requests: { body: { "layoutId": string; "message"?: string; "includeChat"?: boolean }; response: FinalLayoutRequest };
+  delete_api_exhibitions_id_final_layout_requests_requestid: { body: undefined; response: { "request": FinalLayoutRequest } };
+  post_api_exhibitions_id_final_layout_requests_requestid_decision: { body: { "decision": "approved" | "rejected"; "note"?: string; "expectedVersion": number }; response: { "request": FinalLayoutRequest; "exhibition": Exhibition } };
+  post_api_exhibitions_id_final_layout_requests_requestid_report: { body: { "includeChat"?: boolean }; response: { "request": FinalLayoutRequest } };
   post_api_invitations_accept: { body: { "inviteToken": string }; response: { "exhibitionId": string; "role": "edit" | "view" } };
   get_api_exhibitions_id_geometry: { body: undefined; response: Geometry };
   put_api_exhibitions_id_geometry: { body: GeometryWrite; response: Geometry };
@@ -175,6 +182,31 @@ export const endpoints = {
   "post_api_exhibitions_id_chat_messages": {
     "method": "POST",
     "path": "/api/exhibitions/{id}/chat/messages",
+    "requiresCsrf": true
+  },
+  "get_api_exhibitions_id_final_layout_requests": {
+    "method": "GET",
+    "path": "/api/exhibitions/{id}/final-layout/requests",
+    "requiresCsrf": false
+  },
+  "post_api_exhibitions_id_final_layout_requests": {
+    "method": "POST",
+    "path": "/api/exhibitions/{id}/final-layout/requests",
+    "requiresCsrf": true
+  },
+  "delete_api_exhibitions_id_final_layout_requests_requestid": {
+    "method": "DELETE",
+    "path": "/api/exhibitions/{id}/final-layout/requests/{requestId}",
+    "requiresCsrf": true
+  },
+  "post_api_exhibitions_id_final_layout_requests_requestid_decision": {
+    "method": "POST",
+    "path": "/api/exhibitions/{id}/final-layout/requests/{requestId}/decision",
+    "requiresCsrf": true
+  },
+  "post_api_exhibitions_id_final_layout_requests_requestid_report": {
+    "method": "POST",
+    "path": "/api/exhibitions/{id}/final-layout/requests/{requestId}/report",
     "requiresCsrf": true
   },
   "post_api_invitations_accept": {

@@ -2,7 +2,8 @@
 
 - 날짜: 2026-12-19
 - 제안: B(사용자 결정 "작품별 승인은 필요없고 최종 시안 승인이 필요", "요청 → 승인/반려 절차"). 초안 작성 B(Claude).
-- 상태: **Proposed** — A 검토·동의 전. 동의 후 이 브랜치(`feature/contract-final-layout-approval`)에서 계약을 원자 수정한다.
+- 상태: **B 승인, A 승인 대기** — B(사용자)가 2026-12-19에 아래 결정을 내리고 계약·서버 선행 구현을 지시했다.
+  계약은 이 브랜치(`feature/contract-final-layout-approval`)에만 있고, A 승인 전에는 통합 브랜치에 병합하지 않는다.
 
 ## 배경 및 현재 동작
 - 최종 시안은 owner만 `PUT /api/exhibitions/{id}/final-layout {layoutId, expectedVersion}`으로 바로 확정한다. edit 멤버는 확정할 수 없고, 확정해 달라고 알릴 방법도 없다.
@@ -12,19 +13,20 @@
 1. 새 도메인 타입 `FinalLayoutRequest`
    - `id`, `exhibitionId`, `layoutId`, `layoutName`(요청 시점 이름), `layoutVersion`(요청 시점 배치 버전),
      `requestedBy {userId, name}`, `message`(0~300, 기본 `""`), `status: pending | approved | rejected | withdrawn | superseded`,
-     `decisionNote`(반려 사유, 승인·대기 중에는 `null`), `decidedBy {userId, name} | null`, `createdAt`, `decidedAt | null`.
+     `decisionNote`(반려 사유, 승인·대기 중에는 `null`), `decidedBy {userId, name} | null`, `createdAt`, `decidedAt | null`,
+     `report`(ADR-0011 보고서, 항상 포함).
 2. REST(전부 로그인 + 전시 멤버, 쓰기는 CSRF)
    | 메서드·경로 | 누가 | 동작 |
    |---|---|---|
    | `GET /api/exhibitions/{id}/final-layout/requests` | owner·edit·view | 최신순 목록(최대 50). `?status=pending` 필터 |
-   | `POST /api/exhibitions/{id}/final-layout/requests {layoutId, message?}` | **edit** | 요청 생성 201. 전시당 **대기 중 요청은 1개**(있으면 409 `REQUEST_PENDING`) |
-   | `POST …/requests/{requestId}/decision {decision, note?, expectedVersion}` | **owner** | `approved`: 최종 시안 확정과 같은 트랜잭션으로 `finalLayoutId` 변경, 전시 `version`+1. `rejected`: `note` 필수(1~300, 없으면 422 `DECISION_NOTE_REQUIRED`). 응답 200 `{request, exhibition}` |
+   | `POST /api/exhibitions/{id}/final-layout/requests {layoutId, message?, includeChat?}` | **edit** | 요청 생성 201. 대기 중 요청은 **시안마다 1개**, 서로 다른 시안은 여러 개 가능. 같은 시안에 또 요청하면 409 `REQUEST_PENDING`, 이미 최종인 시안은 409 `LAYOUT_ALREADY_FINAL` |
+   | `POST …/requests/{requestId}/decision {decision, note?, expectedVersion}` | **owner** | `approved`: 최종 시안 확정과 같은 트랜잭션으로 `finalLayoutId` 변경, 전시 `version`+1, 다른 대기 요청은 `superseded`. `rejected`: `note` 필수(1~300, 없으면 422 `DECISION_NOTE_REQUIRED`), `expectedVersion`은 검사하지 않음. 응답 200 `{request, exhibition}` |
    | `DELETE …/requests/{requestId}` | 요청한 본인 | 대기 중일 때만 철회 → `withdrawn`, 200 `{request}` |
 3. 규칙
    - 공개 중(`visibility=public`)에는 생성·결정·철회 모두 409 `PUBLIC_LOCKED`(기존 공개 잠금과 같음).
    - 요청 뒤 그 시안의 배치가 바뀌었으면(`layoutVersion` 불일치) 승인은 409 `LAYOUT_CHANGED`(details: `requestedVersion`, `latestVersion`). owner가 바뀐 시안을 보지 않고 승인하는 일을 막는다. 반려는 가능.
    - 이미 결정·철회된 요청에 결정·철회하면 409 `REQUEST_CLOSED`.
-   - owner가 기존 `PUT final-layout`으로 직접 확정하면, 대기 중 요청은 `superseded`가 된다(같은 시안이어도). 요청한 시안이 삭제돼도 `superseded`.
+   - owner가 기존 `PUT final-layout`으로 직접 확정하면, 대기 중 요청은 모두 `superseded`가 된다(같은 시안이어도). 요청한 시안이 삭제되면 그 시안의 대기 요청이 `superseded`.
    - owner 본인은 요청하지 않는다(403). 바로 확정하면 된다. view는 목록만 본다.
    - 공개 전환 조건은 바뀌지 않는다(확정된 시안 필요).
 4. WS: `finalRequest.changed` (서버→전시 전체), payload `{request}` — 생성·결정·철회·superseded 저장 **후** 발행.
@@ -36,12 +38,12 @@
 
 ## 제외한 대안
 - 작품별 승인 유지: 사용자 결정으로 제외(ADR-0009).
-- 여러 요청 동시 허용: owner가 비교·결정하기 복잡하고 화면도 커진다. 필요하면 나중에 확장(대기 1개 제한만 풀면 됨).
+- 전시당 대기 요청 1개 제한: 사용자 결정으로 제외. 여러 시안을 후보로 올려 owner가 보고서를 보고 고른다.
 - 요청 없이 edit 멤버에게 확정 권한 부여: 마스터 플랜의 "owner만 최종안" 규칙(§권한)과 충돌.
 
 ## 영향 파일/계약 (동의 후)
-- `contracts/openapi.yaml`: 경로 4개 추가(54 → 58 operations), 오류 코드 `REQUEST_PENDING`·`LAYOUT_CHANGED`·`REQUEST_CLOSED`·`DECISION_NOTE_REQUIRED`.
-- `contracts/domain.schema.json`: `FinalLayoutRequest` 추가(30 → 31 types). `contracts/ws.protocol.md`: `finalRequest.changed` 1줄.
+- `contracts/openapi.yaml`: ADR-0011의 1개와 합쳐 operation 5개 추가(54 → 59), 오류 코드 `REQUEST_PENDING`·`LAYOUT_ALREADY_FINAL`·`LAYOUT_CHANGED`·`REQUEST_CLOSED`·`DECISION_NOTE_REQUIRED`.
+- `contracts/domain.schema.json`: `FinalLayoutRequest`·`FinalRequestReport` 추가(30 → 32 types). `contracts/ws.protocol.md`: `finalRequest.changed` 1줄.
 - 생성 타입 재생성(직접 편집 없음). fixtures 변경 없음.
 - B: 테이블 `final_layout_requests` migration, API·WS·테스트. A: 위 화면과 E2E.
 
@@ -59,7 +61,11 @@
 ## 롤백
 - 구현 커밋 revert, migration downgrade(요청 테이블 삭제 — 기록만 사라지고 최종 시안 값은 그대로).
 
-## 결정이 필요한 점(A·B)
-1. 대기 중 요청을 전시당 1개로 제한할지.
-2. 승인 시 요청 뒤 배치가 바뀌었으면 막을지(`LAYOUT_CHANGED`), 아니면 최신 상태로 그냥 확정할지.
-3. WS 이벤트 이름 `finalRequest.changed`.
+## B 결정 (2026-12-19, 사용자)
+1. 대기 중 요청은 여러 개 허용한다(시안마다 1개). 승인 요청은 처음부터 보고서(ADR-0011)와 함께 받는다.
+2. 요청 뒤 배치가 바뀌었으면 승인을 막는다(`LAYOUT_CHANGED`).
+3. WS 이벤트 이름은 `finalRequest.changed`로 한다.
+
+## A가 확인할 점
+- 위 세 결정과 계약(`FinalLayoutRequest`, 경로 4개, WS 1줄)에 동의하는지. 동의는 이 브랜치의 PR 리뷰 승인으로 남긴다.
+- 계약 선행 상태라 이 브랜치만으로는 backend `pytest`의 경로 수 검사가 실패한다. 서버 구현 브랜치(`feature/b-final-layout-approval`)에서 통과한다.
