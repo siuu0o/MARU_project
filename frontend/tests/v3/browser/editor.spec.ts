@@ -324,3 +324,90 @@ test('public state disables editing; invalid numeric draft does not crash render
   server.scenes['lay-A'].exhibition.visibility = 'private'; await page.reload(); await expect(page.getByRole('status').filter({ hasText: '실시간 연결됨' })).toBeVisible();
   await page.getByRole('button', { name: /테스트 조각/ }).click(); await page.getByLabel('가로 위치 x (m)').fill(''); await expect(page.getByRole('button', { name: '배치 저장' })).toBeDisabled(); await expect(page.getByRole('alert')).toContainText('숫자');
 });
+
+test('management sheet fits a 1280×720 window without scrolling', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/exhibitions/ex-1/manage');
+  await page.getByRole('button', { name: '관리', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: '전시 정보' });
+  await expect(sheet.getByRole('link', { name: '전시 편집' })).toBeVisible();
+  const size = await sheet.evaluate(element => { const body = element.querySelector('.v3-sheet-body')!; return { scroll: body.scrollHeight, client: body.clientHeight, top: element.getBoundingClientRect().top }; });
+  expect(size.scroll).toBeLessThanOrEqual(size.client);
+  expect(size.top).toBeGreaterThanOrEqual(0);
+  await expect(sheet.locator('.v3-sheet-handle')).toHaveCount(0);
+});
+
+test('wall and door editing opens as the same bottom sheet: fixed title, inner scroll, outside click closes', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/exhibitions/ex-1/editor');
+  await page.getByRole('button', { name: '벽·문 편집' }).click();
+  const sheet = page.getByRole('dialog', { name: '공통 공간 · 벽과 문 편집' });
+  await expect(sheet.getByRole('button', { name: '공통 공간 저장' })).toBeAttached(); await page.waitForTimeout(300);
+  const layout = await sheet.evaluate(element => {
+    const body = element.querySelector<HTMLElement>('.v3-sheet-body')!, line = element.querySelector('.topbar')!.getBoundingClientRect().bottom;
+    body.scrollTop = body.scrollHeight;
+    return { bottomSheet: element.classList.contains('v3-bottom-sheet'), sheetScrolls: element.scrollHeight > element.clientHeight, bodyTop: body.getBoundingClientRect().top, line, lineAfter: element.querySelector('.topbar')!.getBoundingClientRect().bottom, height: element.getBoundingClientRect().height };
+  });
+  expect(layout.bottomSheet).toBe(true);
+  expect(layout.sheetScrolls).toBe(false);
+  expect(layout.bodyTop).toBeGreaterThanOrEqual(layout.line);
+  expect(layout.lineAfter).toBe(layout.line);
+  expect(layout.height).toBeGreaterThanOrEqual(659);
+  await sheet.getByRole('heading', { name: '공통 공간 · 벽과 문 편집' }).click();
+  await expect(sheet).toBeVisible();
+  await page.mouse.click(20, 20);
+  await expect(sheet).toBeHidden();
+});
+
+test('bottom sheet opens 10% taller, closes on an outside click only, and has a plain close button', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/exhibitions/ex-1/manage');
+  const open = async () => { await page.getByRole('button', { name: '관리', exact: true }).click(); const sheet = page.getByRole('dialog', { name: '전시 정보' }); await expect(sheet.getByRole('link', { name: '전시 편집' })).toBeAttached(); await page.waitForTimeout(300); return sheet; };
+  let sheet = await open();
+  expect(await sheet.evaluate(element => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(692);
+  const close = sheet.getByRole('button', { name: '닫기' });
+  await close.hover();
+  expect(await close.evaluate(element => { const style = getComputedStyle(element); return [style.borderTopWidth, style.backgroundColor, style.boxShadow]; })).toEqual(['0px', 'rgba(0, 0, 0, 0)', 'none']);
+  const title = sheet.getByLabel('전시 이름'), box = (await title.boundingBox())!;
+  await page.mouse.move(box.x + 10, box.y + box.height / 2); await page.mouse.down(); await page.mouse.move(box.x + 10, 20, { steps: 4 }); await page.mouse.up();
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole('heading', { name: '전시 정보' }).click();
+  await expect(sheet).toBeVisible();
+  await page.mouse.click(20, 20);
+  await expect(sheet).toBeHidden();
+  sheet = await open();
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+});
+
+test('management sheet scrolls only below the title line, inside the sheet, without resizing its columns', async ({ page }) => {
+  const server = new FixtureServer(); await server.attach(page);
+  const measure = async (height: number) => {
+    await page.setViewportSize({ width: 1280, height });
+    await page.goto('/exhibitions/ex-1/manage');
+    await page.getByRole('button', { name: '관리', exact: true }).click();
+    const sheet = page.getByRole('dialog', { name: '전시 정보' });
+    await expect(sheet.getByRole('link', { name: '전시 편집' })).toBeAttached();
+    await page.waitForTimeout(300);
+    return sheet.evaluate(element => {
+      const body = element.querySelector<HTMLElement>('.v3-sheet-body')!, line = element.querySelector('.topbar')!.getBoundingClientRect().bottom;
+      const columns = [...element.querySelectorAll('.v3-manage-columns>.v3-form')].map(column => Math.round(column.getBoundingClientRect().width));
+      const sheetBox = element.getBoundingClientRect(), bodyBox = body.getBoundingClientRect();
+      body.scrollTop = body.scrollHeight;
+      return { columns, scrolls: body.scrollHeight > body.clientHeight, sheetScrolls: element.scrollHeight > element.clientHeight, bodyTop: bodyBox.top, line, lineAfter: element.querySelector('.topbar')!.getBoundingClientRect().bottom, bodyRight: bodyBox.right, bodyBottom: bodyBox.bottom, sheetRight: sheetBox.right, sheetBottom: sheetBox.bottom, scrolled: body.scrollTop };
+    });
+  };
+  const tall = await measure(900), short = await measure(520);
+  expect(tall.scrolls).toBe(false);
+  expect(short.scrolls).toBe(true);
+  expect(short.scrolled).toBeGreaterThan(0);
+  expect(short.sheetScrolls).toBe(false);
+  expect(short.columns).toEqual(tall.columns);
+  expect(short.bodyTop).toBeGreaterThanOrEqual(short.line);
+  expect(short.lineAfter).toBe(short.line);
+  expect(short.bodyRight).toBeLessThanOrEqual(short.sheetRight);
+  expect(short.bodyBottom).toBeLessThanOrEqual(short.sheetBottom);
+});
