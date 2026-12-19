@@ -3,7 +3,7 @@
 export type PointXZ = { "xM": number; "zM": number };
 export type Wall = { "id": string; "p1": PointXZ; "p2": PointXZ; "heightM": number; "thicknessM": number; "isBoundary": boolean; "frontSign": -1 | 1 };
 export type Door = { "id": string; "wallId": string; "offsetM": number; "widthM": number; "heightM": number; "role": "entrance" | "exit" | "both" };
-export type Artwork = { "id": string; "exhibitionId": string; "title": string; "kind": "painting" | "photo" | "sculpture" | "video"; "assetId": string; "assetUrl"?: string; "assetStatus"?: "pending" | "ready" | "failed"; "reviewStatus"?: "pending" | "approved" | "rejected"; "reviewNote"?: (string | null) };
+export type Artwork = { "id": string; "exhibitionId": string; "title": string; "kind": "painting" | "photo" | "sculpture" | "video"; "assetId": string; "assetUrl"?: string; "assetStatus"?: "pending" | "ready" | "failed"; "reviewStatus"?: "pending" | "approved" | "rejected"; "reviewNote"?: (string | null); "description"?: string };
 export type Layout = { "id": string; "exhibitionId": string; "name": string; "version": number };
 export type Exhibition = { "id": string; "ownerId": string; "title": string; "description"?: string; "visibility": "private" | "public"; "widthM": number; "depthM": number; "geometryVersion": number; "finalLayoutId": (string | null); "posterUrl"?: string; "version": number };
 export type Geometry = { "exhibitionId": string; "geometryVersion": number; "widthM": number; "depthM": number; "walls": Array<Wall>; "doors": Array<Door> };
@@ -58,7 +58,7 @@ export interface Operations {
   get_api_assets_assetid_read_url: { body: undefined; response: { "url": string; "expiresInSec": number } };
   get_api_exhibitions_id_artworks: { body: undefined; response: { "items": Array<Artwork> } };
   post_api_exhibitions_id_artworks: { body: { "title": string; "kind": "painting" | "photo" | "sculpture" | "video"; "assetId": string }; response: Artwork };
-  patch_api_exhibitions_id_artworks_artworkid: { body: { "title": string }; response: Artwork };
+  patch_api_exhibitions_id_artworks_artworkid: { body: { "title": string; "description"?: string }; response: Artwork };
   delete_api_exhibitions_id_artworks_artworkid: { body: undefined; response: void };
   post_api_exhibitions_id_artworks_artworkid_review: { body: { "decision": "approved" | "rejected"; "note"?: (string | null) }; response: Artwork };
   get_api_exhibitions_id_layouts: { body: undefined; response: { "items": Array<Layout> } };
