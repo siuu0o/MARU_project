@@ -45,15 +45,6 @@ function concreteTexture() {
   });
 }
 
-/** Dark-to-clear strip: the soft darkening where a wall meets the floor. */
-function edgeShadeTexture() {
-  return canvasTexture(64, context => {
-    const gradient = context.createLinearGradient(0, 0, 0, 64);
-    gradient.addColorStop(0, 'rgba(20,18,15,.2)'); gradient.addColorStop(.4, 'rgba(20,18,15,.06)'); gradient.addColorStop(1, 'rgba(20,18,15,0)');
-    context.fillStyle = gradient; context.fillRect(0, 0, 64, 64);
-  });
-}
-
 /** Blurred dark rectangle: the shadow a framed picture throws on the wall behind it. */
 function dropShadowTexture() {
   return canvasTexture(128, context => {
@@ -84,10 +75,9 @@ export function GalleryFloorMaterial({ geometry, reflect = true }: { geometry: G
     depthScale={1} minDepthThreshold={.5} maxDepthThreshold={1.3} />;
 }
 
-/** What only a visitor standing inside sees: ceiling with linear lights, boundary walls up to it, shade where walls meet the floor. */
+/** What only a visitor standing inside sees: ceiling with linear lights and boundary walls up to it. */
 export function GalleryShell({ geometry }: { geometry: Geometry }) {
   const height = ceilingHeight(geometry), cx = geometry.widthM / 2, cz = geometry.depthM / 2;
-  const edgeShade = useMemo(() => edgeShadeTexture(), []);
   const strips = useMemo(() => ceilingStrips(geometry), [geometry]);
   return <>
     <mesh rotation={[Math.PI / 2, 0, 0]} position={[cx, height, cz]}>
@@ -101,9 +91,6 @@ export function GalleryShell({ geometry }: { geometry: Geometry }) {
         {/* The stored wall height is kept for placements; the public room only shows boundary walls up to its higher ceiling. */}
         {wall.isBoundary && height > wall.heightM && <mesh position={[mx, (height + wall.heightM) / 2, mz]} rotation={[0, yaw, 0]} receiveShadow>
           <boxGeometry args={[f.length + wall.thicknessM, height - wall.heightM, wall.thicknessM]} /><meshStandardMaterial color={WALL_WHITE} roughness={.95} /></mesh>}
-        {[1, -1].map(side => <mesh key={side} position={[mx + f.nx * side * (wall.thicknessM / 2 + .25), .004, mz + f.nz * side * (wall.thicknessM / 2 + .25)]}
-          rotation={[-Math.PI / 2, 0, yaw + (side === 1 ? Math.PI : 0)]} raycast={() => {}}>
-          <planeGeometry args={[f.length, .5]} /><meshBasicMaterial map={edgeShade} transparent depthWrite={false} /></mesh>)}
       </group>;
     })}
   </>;
