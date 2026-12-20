@@ -1,6 +1,6 @@
 # MARU 수용 테스트(AT-01~20) 진행 현황
 
-기준: `feature/b-day13-integration` (2026-11-29). 계획서 §14 표 기준. "통과"는 아래 적힌 범위에서만이며,
+기준: `feature/b-day13-integration` (2026-11-29 작성, **16~18번은 2026-12-20 갱신**). 최종 검사 결과는 `HANDOFF_TO_CLAUDE.md` §13. 계획서 §14 표 기준. "통과"는 아래 적힌 범위에서만이며,
 로컬 실서버(FastAPI+SQLite+브라우저, S3는 loopback 대역)와 EC2 실서버(실제 private S3)를 구분한다.
 
 | AT | 내용 | 서버(B) | 화면/브라우저(A) | EC2 실서버 | 남은 것 |
@@ -20,9 +20,9 @@
 | 13 | 도면 후보→수동 보정→승인 벽만 저장 | ✅ [AT-13](test-results/AT-13.md) | ✅ A 보정 UI E2E | ✅ [실제 S3 분석](test-results/day12-integration-ec2/README.md) | EC2 UI 조작(선택) |
 | 14 | seed 재현, 시안 순서 불변 | ✅ [AT-14](test-results/AT-14.md) + 엔진 1.2.0 결정성 테스트 | — | ✅ 1.1.0 Day 12, **1.2.0 [Day 13](test-results/day13-ec2/README.md) 순서 반대 결과 hash 동일** | — |
 | 15 | 100×2×10 실측 | ✅ 로컬 1.2.0 2.803초 | ✅ 실제 worker 결과 UI 표시(로컬) | ✅ 1.2.0 t3.small 엔진 8.286초, 왕복 11.41/10.87초 ([Day 13](test-results/day13-ec2/README.md)) | — |
-| 16 | 동의 거절 시 기록 없음 | ✅ 동의 없는 scene 거부 | ❌ 동의 화면 없음 | — | A 화면 → 통합 → EC2 |
-| 17 | 동의→관람→로그→철회 | ✅ `test_guest_consent_logging_and_revoke`, 관측 단위 정렬 | ❌ 1인칭 관람·로그 전송 없음 | — | A 화면 → 통합 → EC2 |
-| 18 | B 시안 CSV, finalLayout 불변 | ✅ [AT-18](test-results/AT-18.md) | ❌ 다운로드 버튼 없음 | — | A 버튼 → 통합 |
+| 16 | 동의 거절 시 기록 없음 | ✅ 동의 없는 scene 거부 | ✅ p1 실서버 E2E "AT16/17: refusal makes no visit…" | — | — |
+| 17 | 동의→관람→로그→철회 | ✅ `test_guest_consent_logging_and_revoke`, 관측 단위 정렬 | ✅ p1 실서버 E2E 2건(1인칭 관람·기록·종료·철회, 새로고침 후 동의 유지) | — | 운영 사이트에서 사용자 확인(선택) |
+| 18 | B 시안 CSV, finalLayout 불변 | ✅ [AT-18](test-results/AT-18.md) | ✅ p1 실서버 E2E(선택한 B 시안 CSV/JSON 다운로드, 최종 시안 불변) | — | — |
 | 19 | 랩 중지→재가동→백업 복구 | ✅ 로컬 [AT-19](test-results/AT-19.md), `verify_recovery.py` | — | ✅ [Day 13](test-results/day13-ec2/README.md) Stop/Start 후 DB·복원본·S3 35개 일치 | — |
 | 20 | 외부 두 기기 HTTPS/WSS 협업 | ✅ | ✅ 로컬 2-context E2E | 미완: 11/26 시도는 다른 계정 초대 기록 없음 | **EC2 세션: 맥북+갤럭시북, 다른 계정 초대 후** |
 
