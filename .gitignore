@@ -220,5 +220,5 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Internal working records: kept on the developer machine only (server IDs, IPs, bucket names).
-docs/HANDOFF_TO_CLAUDE.md
+docs/MARU_개발기록.md
 docs/archive-local/
