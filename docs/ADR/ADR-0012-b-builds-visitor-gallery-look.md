@@ -3,6 +3,7 @@
 - 날짜: 2026-12-19
 - 결정: 사용자(B) 요청 "3D 관람 화면이 너무 단순하다, 진짜처럼 보이게". A가 "B가 하라"고 동의(사용자 전달). A는 ADR-0010/0011 승인 요청 화면을 만드는 중이라 겹치지 않게 **공개 관람 화면의 표현만** B가 구현한다.
 - 상태: Accepted
+- 2026-12-20 사용자 후속 요청: 3D 편집·관람에서 외부 빛이 만드는 그림자를 제거한다. A가 공통 `GalleryLighting`의 기본 방향광에 `castShadow=false`를 적용한다. 저장된 주광의 색·세기·방향과 실내 작품 핀 조명은 유지한다. 아래 주광 그림자·shadow map 설명은 최초 구현 이력이다. 서버·계약 변경은 없다.
 - 범위(이 파일들만):
   - `frontend/src/features/visitor/GalleryLook.tsx`(신규), `galleryLayout.ts`(신규), `VisitorViewer.tsx`(연결).
   - `frontend/src/features/editor3d/Editor3D.tsx`: `WallMesh`에 선택 속성 `solid`(기본 `false`), `Painting`·`Sculpture`에 `castShadow`, 편집 캔버스에 전시장 조명 연결.

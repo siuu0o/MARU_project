@@ -109,19 +109,15 @@ export function GalleryShell({ geometry }: { geometry: Geometry }) {
   </>;
 }
 
-/** Saved layout lighting with a shadow from the main light.
- *  The saved light shines from its position toward the origin. A directional light only has a
- *  direction, so moving lamp and target together to the room centre keeps the same look while the
- *  shadow map only has to cover the room (sharper shadows for the same texture size). */
+/** Saved fill-light colour, intensity and direction. This light can sit outside the room,
+ *  so it must not cast exterior shadows across either the editor or the visitor gallery. */
 export function GalleryLighting({ settings, geometry }: { settings: Settings; geometry: Geometry }) {
-  const reach = Math.hypot(geometry.widthM, geometry.depthM) / 2 + 1.5, cx = geometry.widthM / 2, cz = geometry.depthM / 2;
+  const cx = geometry.widthM / 2, cz = geometry.depthM / 2;
   const aim = useMemo(() => new Object3D(), []);
   return <>
     <ambientLight intensity={settings.ambient * AMBIENT_SHARE} />
     <primitive object={aim} position={[cx, 0, cz]} />
-    <directionalLight color={settings.color} position={[cx + settings.x, settings.y, cz + settings.z]} target={aim} intensity={settings.intensity} castShadow
-      shadow-mapSize={[2048, 2048]} shadow-bias={-.0004} shadow-normalBias={.04} shadow-radius={6}
-      shadow-camera-left={-reach} shadow-camera-right={reach} shadow-camera-top={reach} shadow-camera-bottom={-reach} shadow-camera-near={.1} shadow-camera-far={120} />
+    <directionalLight color={settings.color} position={[cx + settings.x, settings.y, cz + settings.z]} target={aim} intensity={settings.intensity} castShadow={false} />
   </>;
 }
 
